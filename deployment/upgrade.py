@@ -29,6 +29,7 @@ TREES = SOURCE_TREES + tuple(folder + "/public" for folder in CLIENTS + PANELS) 
 FILES = (
     "deploy.sh", "compose.production.yaml", ".env.production.example",
     "DEPLOYMENT.fa.md", "UPGRADE.fa.md", "deployment/config.py",
+    "deployment/check-sms.sh",
     "deployment/cleanup.py", "deployment/jobs.sh", "deployment/upgrade.py",
     "deployment/Caddyfile", "deployment/Dockerfile.caddy",
     "landing/package.json", "landing/package-lock.json", "landing/.dockerignore",
