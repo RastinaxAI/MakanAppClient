@@ -14,6 +14,7 @@ JOB_NAME=''
 BUILDING_SERVICE=''
 QUIESCED=()
 AUTO_RESUME=0
+UPDATE_ONLY=0
 
 say() { printf '\n[MakanApp] %s\n' "$*"; }
 die() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
@@ -26,6 +27,7 @@ usage() {
   cat <<'HELP'
 Usage: bash deploy.sh [command]
   up           Install missing prerequisites, check DNS/API, build and deploy (default)
+  update       Rebuild and deploy using existing credentials; never create replacement keys
   install      Install Docker Engine and Compose on Ubuntu/Debian
   init         Generate or validate persistent keys; never replace an existing env file
                Then run: bash ./deploy.sh check, followed by bash ./deploy.sh up
@@ -54,7 +56,7 @@ HELP
 
 case "$COMMAND" in
   help|-h|--help) usage; exit 0 ;;
-  up|install|init|check|verify|status|logs|backup|clean|down|admin|sms) ;;
+  up|update|install|init|check|verify|status|logs|backup|clean|down|admin|sms) ;;
   *) usage; die "Unknown command: $COMMAND" ;;
 esac
 if [[ "$COMMAND" != init && "$COMMAND" != logs && "$COMMAND" != clean && $# -gt 0 ]]; then
@@ -72,7 +74,7 @@ ensure_host_tools() {
   done
   if (( missing )); then
     [[ "$COMMAND" != clean ]] || die 'Cleanup requires python3 and flock (util-linux); Docker is not required.'
-    case "$COMMAND" in up|install|init) ;; *) die 'Install prerequisites first: sudo bash deploy.sh install' ;; esac
+    case "$COMMAND" in up|update|install|init) ;; *) die 'Install prerequisites first: sudo bash deploy.sh install' ;; esac
     require_root
     command -v apt-get >/dev/null || die 'Install python3, curl, util-linux, coreutils and iproute2 for your OS.'
     say 'Installing host prerequisites'
@@ -303,6 +305,13 @@ cleanup() {
 }
 
 ensure_host_tools
+if [[ "$COMMAND" == update ]]; then
+  [[ -f "$ENV_FILE" ]] || die 'Update requires the existing credential file. Restore .env.production (or set MAKAN_ENV_FILE to its original path); update never generates replacement keys.'
+  cfg validate
+  # Reuse the same locked build, backup, migration and HTTPS verification flow.
+  UPDATE_ONLY=1
+  COMMAND=up
+fi
 # Explicitly select the server Engine, independent of stale Desktop/Podman contexts.
 unset DOCKER_CONTEXT COMPOSE_PROFILES COMPOSE_FILE COMPOSE_PROJECT_NAME
 # Compose shell variables take priority over --env-file; clear only our schema keys.
@@ -361,7 +370,7 @@ case "$COMMAND" in
     fi ;;
   up)
     say 'MakanApp: unified deployment for all five sites'
-    init_environment
+    if (( UPDATE_ONLY == 0 )); then init_environment; fi
     preflight
     if [[ "${MAKAN_SKIP_BUILD:-0}" != 1 ]]; then
       say 'Building production images sequentially to limit memory usage'

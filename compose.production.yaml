@@ -29,7 +29,7 @@ x-panel-environment: &panel-environment
   COOKIE_SECURE: 'true'
 
 x-client-health: &client-health
-  test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/enter', {signal: AbortSignal.timeout(4000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+  test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/health', {signal: AbortSignal.timeout(4000)}).then(async r=>{const b=await r.json();process.exit(r.ok&&b.application==='makan-client'&&b.status==='ok'?0:1)}).catch(()=>process.exit(1))"]
   interval: 15s
   timeout: 5s
   start_period: 30s

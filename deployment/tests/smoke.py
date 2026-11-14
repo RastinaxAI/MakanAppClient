@@ -117,13 +117,29 @@ def main():
                 headers = directory / "headers"
                 code = run(curl + ["-H", "Host: " + host, "-D", str(headers), "-o", "/dev/null", "-w", "%{http_code}", f"http://127.0.0.1:{http_port}{path}"], capture_output=True, text=True).stdout
                 assert code == "308" and f"location: https://{host}{path}" in headers.read_text().lower()
-                code = run(curl + ["--resolve", f"{host}:{https_port}:127.0.0.1", "--cacert", str(certificate), "-D", str(headers), "-o", "/dev/null", "-w", "%{http_code}", f"https://{host}:{https_port}{path}"], capture_output=True, text=True).stdout
+                page_body = directory / (identity + "-page")
+                code = run(curl + ["--resolve", f"{host}:{https_port}:127.0.0.1", "--cacert", str(certificate), "-D", str(headers), "-o", str(page_body), "-w", "%{http_code}", f"https://{host}:{https_port}{path}"], capture_output=True, text=True).stdout
                 assert code == "200", f"{host}: HTTP {code}"
                 assert f"x-makan-service: {identity}" in headers.read_text().lower()
                 print(f"PASS TLS + redirect + routing: {host}", flush=True)
             www = run(curl + ["--resolve", f"www.makanapp.org:{https_port}:127.0.0.1", "--cacert", str(certificate), "-D", "-", "-o", "/dev/null", f"https://www.makanapp.org:{https_port}/smoke?check=1"], capture_output=True, text=True).stdout.lower()
             assert "308" in www and "location: https://makanapp.org/smoke?check=1" in www
             print("PASS canonical www redirect preserves path/query", flush=True)
+            health_probes = {}
+            for service in ("app", "testapp"):
+                host = service + ".makanapp.org"
+                health_headers, health_body = directory / "health-headers", directory / "health-body"
+                code = run(curl + ["--resolve", f"{host}:{https_port}:127.0.0.1", "--cacert", str(certificate), "-D", str(health_headers), "-o", str(health_body), "-w", "%{http_code}", f"https://{host}:{https_port}/api/health"], capture_output=True, text=True).stdout
+                assert code == "200", f"{host}: health HTTP {code}"
+                assert json.loads(health_body.read_text()) == {"application": "makan-client", "status": "ok"}
+                response_headers = health_headers.read_text().lower()
+                assert "cache-control: no-store" in response_headers
+                assert "set-cookie:" not in response_headers
+                page_bytes, probe_bytes = (directory / (service + "-page")).stat().st_size, health_body.stat().st_size
+                assert probe_bytes < 128 and probe_bytes < page_bytes
+                health_probes[service] = {"login_page_bytes": page_bytes, "health_probe_bytes": probe_bytes}
+            (work / "last-smoke-health.json").write_text(json.dumps(health_probes, indent=2) + "\n")
+            print("PASS lightweight client health identity, no-store and no session cookies: " + json.dumps(health_probes), flush=True)
             for service in ("app", "testapp", "management", "testmanagement"):
                 host = service + ".makanapp.org"
                 source = ROOT / (service + "/web" if service in ("app", "testapp") else service)

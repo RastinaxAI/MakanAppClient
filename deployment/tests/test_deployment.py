@@ -99,6 +99,16 @@ class DeploymentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must differ"):
             config.validate(self.env_file)
 
+    def test_installation_templates_use_the_backend_for_their_environment(self):
+        for name in ("app", "testapp", "management", "testmanagement"):
+            folder = ROOT / name / "web" if name in ("app", "testapp") else ROOT / name
+            expected = "http://94.184.32.84" + (":8090" if name.startswith("test") else "")
+            fallback = json.loads((folder / "config/network.json").read_text())["backendOrigin"] if name in ("app", "testapp") else expected
+            for template in (".env.example", ".env.docker.example"):
+                with self.subTest(application=name, template=template):
+                    values = config.dotenv(folder / template)
+                    self.assertEqual(expected, values.get("BACKEND_BASE_URL") or fallback)
+
     def test_dns_rejects_stale_ipv6_records(self):
         values = config.validate(self.env_file)
         records = [(None, None, None, None, (values["MAKAN_SERVER_IP"], 443)),
@@ -159,6 +169,41 @@ exit 1
         result = subprocess.run(["bash", str(ROOT / "deploy.sh"), "down", "--volumes"], capture_output=True, text=True)
         self.assertNotEqual(0, result.returncode)
         self.assertIn("Unexpected arguments", result.stderr)
+
+    def test_update_without_credentials_does_not_initialize_or_contact_docker(self):
+        bin_folder = self.folder / "no-update-engine"
+        bin_folder.mkdir()
+        docker = bin_folder / "docker"
+        docker.write_text("#!/bin/sh\necho 'Update must not contact Docker without credentials' >&2\nexit 90\n")
+        docker.chmod(0o700)
+        missing_file = self.folder / "missing-update.env"
+        environment = dict(os.environ, PATH=str(bin_folder) + os.pathsep + os.environ["PATH"], MAKAN_ENV_FILE=str(missing_file))
+        result = subprocess.run(["bash", str(ROOT / "deploy.sh"), "update"], env=environment, capture_output=True, text=True)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Update requires the existing credential file", result.stderr)
+        self.assertNotIn("Update must not contact Docker", result.stderr)
+        self.assertFalse(missing_file.exists())
+
+    def test_update_preserves_keys_and_runs_deployment_engine_preflight(self):
+        bin_folder = self.folder / "update-engine"
+        bin_folder.mkdir()
+        docker = bin_folder / "docker"
+        docker.write_text("""#!/bin/bash
+if [[ "$1" == --host ]]; then shift 2; fi
+if [[ "$1" == info ]]; then exit 0; fi
+if [[ "$1" == compose && "$2" == version ]]; then echo 2.24.0; exit 0; fi
+if [[ "$1" == version ]]; then echo 1.43; exit 0; fi
+echo 'Unexpected Docker mutation in update regression test' >&2
+exit 90
+""")
+        docker.chmod(0o700)
+        environment = dict(os.environ, PATH=str(bin_folder) + os.pathsep + os.environ["PATH"], MAKAN_ENV_FILE=str(self.env_file))
+        before = self.env_file.read_bytes()
+        result = subprocess.run(["bash", str(ROOT / "deploy.sh"), "update"], env=environment, capture_output=True, text=True)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Docker Engine 25+", result.stderr)
+        self.assertNotIn("Unexpected Docker mutation", result.stderr)
+        self.assertEqual(before, self.env_file.read_bytes())
 
     def test_cleanup_preview_does_not_require_a_running_docker_engine(self):
         bin_folder = self.folder / "no-engine"
