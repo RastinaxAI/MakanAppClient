@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+"""Build and apply a single-file upgrade using Python's standard library."""
+
+import argparse
+import fcntl
+import hashlib
+import io
+import json
+import os
+from pathlib import Path, PurePosixPath
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+from datetime import datetime, timezone
+
+
+MARKER = b"\n__MAKANAPP_UPGRADE_ARCHIVE_V1__\n"
+MANIFEST = "makan-upgrade.json"
+CLIENTS = ("app/web", "testapp/web")
+PANELS = ("management", "testmanagement")
+SOURCE_TREES = tuple(folder + "/src" for folder in CLIENTS + PANELS) + (
+    "landing/apps/web/src", "landing/apps/api/app", "landing/apps/api/alembic",
+)
+TREES = SOURCE_TREES + tuple(folder + "/public" for folder in CLIENTS + PANELS) + (
+    "landing/apps/web/public",
+)
+FILES = (
+    "deploy.sh", "compose.production.yaml", ".env.production.example",
+    "DEPLOYMENT.fa.md", "UPGRADE.fa.md", "deployment/config.py",
+    "deployment/cleanup.py", "deployment/jobs.sh", "deployment/upgrade.py",
+    "deployment/Caddyfile", "deployment/Dockerfile.caddy",
+    "landing/package.json", "landing/package-lock.json", "landing/.dockerignore",
+    "landing/infrastructure/postgres/Dockerfile.production",
+    "landing/infrastructure/postgres/init-roles.sh",
+) + tuple(
+    folder + "/" + name
+    for folder in CLIENTS + PANELS
+    for name in ("Dockerfile", ".dockerignore", "package.json", "package-lock.json",
+                 "next.config.ts", "tsconfig.json", "scripts/docker-start.mjs")
+) + tuple(
+    folder + "/" + name
+    for folder in CLIENTS
+    for name in ("config/network.json", "contracts/client-surface.json",
+                 "design/tokens.json", "scripts/build-public-brand.mjs")
+) + tuple(
+    folder + "/" + name
+    for folder in PANELS
+    for name in ("postcss.config.mjs", "contracts/platform-permissions.json")
+) + tuple(
+    "landing/apps/web/" + name
+    for name in ("Dockerfile", "package.json", "next.config.ts", "tsconfig.json",
+                 "postcss.config.mjs")
+) + tuple(
+    "landing/apps/api/" + name
+    for name in ("Dockerfile", ".dockerignore", "pyproject.toml", "uv.lock",
+                 "install_locked.py", "configure_apt.sh", "alembic.ini")
+)
+OPTIONAL_FILES = tuple(folder + "/next-env.d.ts" for folder in CLIENTS + PANELS + ("landing/apps/web",))
+SKIP_NAMES = {"node_modules", "__pycache__", ".next", ".git", ".venv", ".makan-sessions"}
+PRIVATE_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".env", ".sqlite", ".sqlite3", ".db"}
+FONT_ORIGINALS = {"Vazirmatn.ttf", "Vazirmatn-Regular.ttf", "Vazirmatn-Bold.ttf"}
+
+
+def safe_name(name):
+    path = PurePosixPath(name)
+    if not name or path.is_absolute() or ".." in path.parts or str(path) != name or "\\" in name:
+        raise ValueError("Invalid package path: " + name)
+    if name != ".env.production.example" and (
+        any(part.startswith(".env") or part in SKIP_NAMES or part.startswith(".makan-") for part in path.parts)
+        or path.suffix in PRIVATE_SUFFIXES
+    ):
+        raise ValueError("Private or generated path is forbidden: " + name)
+    if name not in FILES + OPTIONAL_FILES and not any(name.startswith(tree + "/") for tree in TREES):
+        raise ValueError("Path is outside deployment inputs: " + name)
+    return path
+
+
+def input_files(root):
+    names = set(FILES)
+    names.update(name for name in OPTIONAL_FILES if (root / name).is_file())
+    for tree in TREES:
+        directory = root / tree
+        if not directory.is_dir() or directory.is_symlink():
+            raise ValueError("Missing source directory or symlink: " + tree)
+        for parent, directories, filenames in os.walk(directory, followlinks=False):
+            for child in list(directories):
+                path = Path(parent) / child
+                if path.is_symlink():
+                    raise ValueError("Symlinks cannot enter an upgrade: " + str(path))
+                if child in SKIP_NAMES:
+                    directories.remove(child)
+            for filename in filenames:
+                font_original = tree in tuple(folder + "/public" for folder in CLIENTS) and filename in FONT_ORIGINALS
+                if filename.endswith((".pyc", ".pyo")) or font_original:
+                    continue
+                names.add((Path(parent) / filename).relative_to(root).as_posix())
+    for name in sorted(names):
+        safe_name(name)
+        path = root / name
+        if path.is_symlink() or not path.is_file() or any(p.is_symlink() for p in path.parents if p != root.parent):
+            raise ValueError("Missing input or symlink: " + name)
+        yield name, path
+
+
+def make_package(root, output):
+    records, contents = {}, {}
+    for name, path in input_files(root):
+        body = path.read_bytes()
+        records[name] = {"sha256": hashlib.sha256(body).hexdigest(), "size": len(body),
+                         "mode": 0o755 if path.stat().st_mode & 0o111 else 0o644}
+        contents[name] = body
+    try:
+        commit = subprocess.check_output(["git", "-C", str(root), "rev-parse", "--short", "HEAD"], text=True, stderr=subprocess.DEVNULL).strip()
+        dirty = bool(subprocess.check_output(["git", "-C", str(root), "status", "--porcelain"], text=True))
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        commit, dirty = "source", True
+    manifest = {"format": 1, "commit": commit, "dirty": dirty,
+                "created_at": datetime.now(timezone.utc).isoformat(), "files": records}
+    contents[MANIFEST] = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode()
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz", compresslevel=6) as archive:
+        for name, body in contents.items():
+            member = tarfile.TarInfo(name)
+            member.size, member.mode = len(body), records.get(name, {}).get("mode", 0o600)
+            archive.addfile(member, io.BytesIO(body))
+    payload = buffer.getvalue()
+    checksum = hashlib.sha256(payload).hexdigest()
+    program = (root / "deployment/upgrade.py").read_text()
+    header = (
+        "#!/usr/bin/env bash\nset -Eeuo pipefail\numask 077\n"
+        "command -v python3 >/dev/null || { echo 'Python 3 is required on the server.' >&2; exit 1; }\n"
+        f"python3 - install \"$0\" --sha256 {checksum} \"$@\" <<'MAKANAPP_UPGRADE_PYTHON_V1'\n"
+        + program + "\nMAKANAPP_UPGRADE_PYTHON_V1\nexit $?"
+    ).encode() + MARKER
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=output.parent, prefix=".makan-upgrade-", delete=False) as temporary:
+        temporary_path = Path(temporary.name)
+        try:
+            temporary.write(header)
+            temporary.write(payload)
+            temporary.flush()
+            os.fchmod(temporary.fileno(), 0o700)
+            os.replace(temporary_path, output)
+        finally:
+            temporary_path.unlink(missing_ok=True)
+    digest = hashlib.sha256(output.read_bytes()).hexdigest()
+    output.with_suffix(output.suffix + ".sha256").write_text(digest + "  " + output.name + "\n")
+    print(f"\nUpgrade ready: {output}\nSize: {output.stat().st_size / 1_000_000:.1f} MB; {len(records)} files; revision {commit}", flush=True)
+    print(f"\nRun on your computer:\nscp {output} root@89.46.217.168:/root/makanapp-upgrade.sh\nssh -t root@89.46.217.168 'bash /root/makanapp-upgrade.sh'", flush=True)
+    return output
+
+
+def read_bundle(bundle, checksum):
+    data = bundle.read_bytes()
+    header, separator, payload = data.partition(MARKER)
+    if not header or not separator or hashlib.sha256(payload).hexdigest() != checksum:
+        raise ValueError("Upgrade checksum failed. Upload the complete file again.")
+    with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as archive:
+        members = archive.getmembers()
+        if len(members) > 20000 or sum(member.size for member in members) > 512 * 1024 * 1024:
+            raise ValueError("Upgrade exceeds the expected size.")
+        names = [member.name for member in members]
+        if len(names) != len(set(names)) or MANIFEST not in names or any(not member.isfile() for member in members):
+            raise ValueError("Upgrade must contain unique regular files and a manifest.")
+        manifest = json.loads(archive.extractfile(MANIFEST).read())
+        records = manifest["files"]
+        if manifest.get("format") != 1 or set(names) != set(records) | {MANIFEST} or not set(FILES) <= set(records):
+            raise ValueError("Upgrade manifest is incomplete or unsupported.")
+        files = {}
+        for name, record in records.items():
+            safe_name(name)
+            body = archive.extractfile(name).read()
+            if len(body) != record["size"] or hashlib.sha256(body).hexdigest() != record["sha256"]:
+                raise ValueError("File integrity check failed: " + name)
+            if record["mode"] not in (0o644, 0o755):
+                raise ValueError("Invalid permission in upgrade: " + name)
+            files[name] = body
+        if any(not any(name.startswith(tree + "/") for name in records) for tree in TREES):
+            raise ValueError("Upgrade is missing a source or public directory.")
+    return manifest, files
+
+
+def destination_checks(target, files):
+    private_paths = [".deployment", ".deployment/source-backups", ".deployment/upgrade.lock", ".deployment/deploy.lock"]
+    for name in list(files) + private_paths:
+        destination = target / name
+        for path in (destination, *destination.parents):
+            if path == target:
+                break
+            if path.is_symlink():
+                raise ValueError("Existing symlink blocks safe installation: " + str(path))
+        if destination.exists() and name in files and not destination.is_file():
+            raise ValueError("Expected an existing regular file: " + str(destination))
+    for tree in SOURCE_TREES + (".deployment", ".deployment/source-backups"):
+        if (target / tree).exists() and not (target / tree).is_dir():
+            raise ValueError("Expected an existing directory: " + tree)
+
+
+def replace_sources(target, stage, backup, files):
+    """Keep old sources privately; restore them if copying fails before deployment."""
+    changed = []
+    try:
+        for tree in SOURCE_TREES:
+            destination, previous = target / tree, backup / "trees" / tree
+            previous.parent.mkdir(parents=True, exist_ok=True)
+            state = {"path": destination, "backup": previous, "directory": True, "saved": False, "installed": False}
+            changed.append(state)
+            if destination.exists():
+                destination.replace(previous)
+                state["saved"] = True
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            (stage / tree).replace(destination)
+            state["installed"] = True
+        for name in files:
+            if any(name.startswith(tree + "/") for tree in SOURCE_TREES):
+                continue
+            destination, previous = target / name, backup / "files" / name
+            state = {"path": destination, "backup": previous, "directory": False, "saved": False, "installed": False}
+            changed.append(state)
+            if destination.exists():
+                previous.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(destination, previous)
+                state["saved"] = True
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            (stage / name).replace(destination)
+            state["installed"] = True
+    except BaseException:
+        for state in reversed(changed):
+            path = state["path"]
+            if state["installed"]:
+                if state["directory"]:
+                    shutil.rmtree(path)
+                else:
+                    path.unlink()
+            if state["saved"]:
+                state["backup"].replace(path)
+        raise
+
+
+def install_bundle(bundle, checksum, target):
+    manifest, files = read_bundle(bundle, checksum)
+    target = target.resolve()
+    env_file = Path(os.environ.get("MAKAN_ENV_FILE", str(target / ".env.production"))).resolve()
+    if not target.is_dir() or not (target / "deploy.sh").is_file() or not env_file.is_file():
+        raise ValueError(f"Existing installation/credentials not found at {target}. Set --directory and MAKAN_ENV_FILE to the original paths; no new keys were created.")
+    destination_checks(target, files)
+    work = target / ".deployment"
+    work.mkdir(mode=0o700, exist_ok=True)
+    with (work / "upgrade.lock").open("a") as upgrade_lock:
+        try:
+            fcntl.flock(upgrade_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValueError("Another upgrade is running. Wait for it to finish.") from None
+        with tempfile.TemporaryDirectory(prefix="upgrade-stage-", dir=work) as temporary:
+            stage = Path(temporary)
+            for name, body in files.items():
+                path = stage / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(body)
+                path.chmod(manifest["files"][name]["mode"])
+            subprocess.run([sys.executable, str(stage / "deployment/config.py"), "validate", "--env-file", str(env_file)], check=True)
+            with (work / "deploy.lock").open("a") as deployment_lock:
+                try:
+                    fcntl.flock(deployment_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    raise ValueError("A deployment/backup is running. Wait before applying the upgrade.") from None
+                destination_checks(target, files)
+                stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+                backup_root = work / "source-backups"
+                backup_root.mkdir(mode=0o700, exist_ok=True)
+                backup = Path(tempfile.mkdtemp(prefix=stamp + "-", dir=backup_root))
+                print(f"\n[MakanApp] Applying revision {manifest['commit']}; previous sources: {backup}", flush=True)
+                (backup / "new-release.json").write_text(json.dumps(manifest, indent=2) + "\n")
+                replace_sources(target, stage, backup, files)
+        # deploy.sh acquires its own deployment lock; keep the separate upgrade lock.
+        environment = dict(os.environ, MAKAN_ENV_FILE=str(env_file))
+        environment.pop("MAKAN_SKIP_BUILD", None)
+        result = subprocess.run(["bash", str(target / "deploy.sh"), "update"], cwd=target, env=environment)
+        if result.returncode:
+            print("\nUpgrade stopped. Credentials, data and previous sources are retained. Review the error, then run this same upgrade file again.", file=sys.stderr)
+        return result.returncode
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Single-file upgrade for the existing five-site MakanApp installation.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    package = commands.add_parser("package")
+    package.add_argument("--root", type=Path, required=True)
+    package.add_argument("--output", type=Path)
+    install = commands.add_parser("install")
+    install.add_argument("bundle", type=Path)
+    install.add_argument("--sha256", required=True)
+    install.add_argument("--directory", type=Path, default=Path("/opt/makanapp"))
+    args = parser.parse_args()
+    try:
+        if args.command == "package":
+            root = args.root.resolve()
+            make_package(root, (args.output or root / "release/makanapp-upgrade.sh").resolve())
+            return 0
+        return install_bundle(args.bundle, args.sha256, args.directory)
+    except (ValueError, OSError, tarfile.TarError, KeyError, subprocess.CalledProcessError) as error:
+        print("\nERROR: " + str(error), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

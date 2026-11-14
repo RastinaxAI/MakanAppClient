@@ -1,0 +1,225 @@
+"""Exercise the actual single-file installer without touching a server or Docker."""
+
+from contextlib import redirect_stdout
+import fcntl
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from deployment import config, upgrade
+
+
+class UpgradeTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="makan-upgrade-test-")
+        self.addCleanup(self.temporary.cleanup)
+        self.folder = Path(self.temporary.name)
+        self.source, self.target = self.folder / "source", self.folder / "installed"
+        for name in upgrade.FILES:
+            path = self.source / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("fixture\n")
+        for tree in upgrade.TREES:
+            path = self.source / tree / "current.txt"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("new source\n")
+        for name in ("deployment/upgrade.py", "deployment/config.py", ".env.production.example"):
+            shutil.copy2(ROOT / name, self.source / name)
+        (self.source / "deploy.sh").write_text("""#!/bin/bash
+set -euo pipefail
+[[ "$1" == update ]]
+[[ ! -v MAKAN_SKIP_BUILD ]]
+[[ -f "$MAKAN_ENV_FILE" ]]
+printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
+""")
+        self.target.mkdir()
+        (self.target / "deploy.sh").write_text("old launcher\n")
+        for tree in upgrade.SOURCE_TREES:
+            path = self.target / tree / "obsolete.txt"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("old source\n")
+        self.env_file = self.target / ".env.production"
+        with redirect_stdout(io.StringIO()):
+            config.initialize(self.env_file)
+        self.credentials = self.env_file.read_bytes()
+        for name in ("app/web/.makan-sessions/session.keep", "testapp/web/.next/server/keep", "landing/.media/keep"):
+            path = self.target / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"private existing runtime data")
+        self.bundle = self.folder / "makanapp-upgrade.sh"
+        with redirect_stdout(io.StringIO()):
+            upgrade.make_package(self.source, self.bundle)
+        self.payload = self.bundle.read_bytes().partition(upgrade.MARKER)[2]
+        self.checksum = hashlib.sha256(self.payload).hexdigest()
+
+    def install(self, extra_environment=None):
+        environment = {key: value for key, value in os.environ.items() if key != "MAKAN_ENV_FILE"}
+        environment["MAKAN_SKIP_BUILD"] = "1"
+        environment.update(extra_environment or {})
+        return subprocess.run(["bash", str(self.bundle), "--directory", str(self.target)],
+                              env=environment, capture_output=True, text=True, timeout=30)
+
+    def mutated_archive(self, extra=None, tamper=False, symlink=False):
+        manifest, files = upgrade.read_bundle(self.bundle, self.checksum)
+        if extra:
+            files[extra] = b"must not escape"
+            manifest["files"][extra] = {"sha256": hashlib.sha256(files[extra]).hexdigest(), "size": len(files[extra]), "mode": 0o644}
+        if tamper:
+            files["deploy.sh"] = b"changed after manifest creation"
+        files[upgrade.MANIFEST] = json.dumps(manifest).encode()
+        buffer = io.BytesIO()
+        with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
+            for name, body in files.items():
+                member = tarfile.TarInfo(name)
+                member.size = len(body)
+                archive.addfile(member, io.BytesIO(body))
+            if symlink:
+                member = tarfile.TarInfo("app/web/src/link")
+                member.type, member.linkname = tarfile.SYMTYPE, "/etc/passwd"
+                archive.addfile(member)
+        payload = buffer.getvalue()
+        path = self.folder / "modified-bundle.sh"
+        path.write_bytes(b"header" + upgrade.MARKER + payload)
+        return path, hashlib.sha256(payload).hexdigest()
+
+    def test_single_file_updates_sources_and_preserves_credentials_and_runtime_data(self):
+        result = self.install()
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertTrue((self.target / "upgrade-invoked.txt").is_file())
+        self.assertEqual(self.credentials, self.env_file.read_bytes())
+        self.assertEqual(0o600, self.env_file.stat().st_mode & 0o777)
+        for tree in upgrade.SOURCE_TREES:
+            self.assertEqual("new source\n", (self.target / tree / "current.txt").read_text())
+            self.assertFalse((self.target / tree / "obsolete.txt").exists())
+        for name in ("app/web/.makan-sessions/session.keep", "testapp/web/.next/server/keep", "landing/.media/keep"):
+            self.assertEqual(b"private existing runtime data", (self.target / name).read_bytes())
+        backups = list((self.target / ".deployment/source-backups").iterdir())
+        self.assertEqual(1, len(backups))
+        self.assertEqual(0o700, backups[0].stat().st_mode & 0o777)
+        self.assertEqual("old source\n", (backups[0] / "trees/app/web/src/obsolete.txt").read_text())
+        self.assertEqual("old launcher\n", (backups[0] / "files/deploy.sh").read_text())
+
+    def test_missing_credentials_do_not_generate_keys_or_change_sources(self):
+        self.env_file.unlink()
+        result = self.install()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("no new keys were created", result.stderr)
+        self.assertFalse(self.env_file.exists())
+        self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
+        self.assertFalse((self.target / ".deployment").exists())
+
+    def test_external_credential_path_is_reused_without_creating_a_local_env_file(self):
+        external = self.folder / "original-production.env"
+        self.env_file.replace(external)
+        result = self.install({"MAKAN_ENV_FILE": str(external)})
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(self.credentials, external.read_bytes())
+        self.assertFalse(self.env_file.exists())
+        self.assertTrue((self.target / "upgrade-invoked.txt").is_file())
+
+    def test_invalid_existing_credentials_stop_before_source_replacement(self):
+        self.env_file.chmod(0o644)
+        result = self.install()
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual(self.credentials, self.env_file.read_bytes())
+        self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
+        self.assertFalse((self.target / "upgrade-invoked.txt").exists())
+
+    def test_incomplete_upload_fails_before_any_source_changes(self):
+        self.bundle.write_bytes(self.bundle.read_bytes()[:-17])
+        result = self.install()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("checksum failed", result.stderr)
+        self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
+        self.assertEqual(self.credentials, self.env_file.read_bytes())
+
+    def test_manifest_integrity_prevents_copying_tampered_files(self):
+        bundle, checksum = self.mutated_archive(tamper=True)
+        with self.assertRaisesRegex(ValueError, "integrity"):
+            upgrade.read_bundle(bundle, checksum)
+
+    def test_private_and_traversal_paths_cannot_enter_the_installed_tree(self):
+        for name in ("../outside", "/etc/passwd", ".env.production", "app/web/src/.env.local", "app/web/public/private.key"):
+            with self.subTest(name=name):
+                bundle, checksum = self.mutated_archive(extra=name)
+                with self.assertRaises(ValueError):
+                    upgrade.read_bundle(bundle, checksum)
+
+    def test_archive_links_are_rejected(self):
+        bundle, checksum = self.mutated_archive(symlink=True)
+        with self.assertRaisesRegex(ValueError, "regular files"):
+            upgrade.read_bundle(bundle, checksum)
+
+    def test_destination_symlink_does_not_write_outside_the_installation(self):
+        source_tree = self.target / "app/web/src"
+        outside = self.folder / "outside"
+        source_tree.replace(outside)
+        source_tree.symlink_to(outside, target_is_directory=True)
+        result = self.install()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("symlink", result.stderr)
+        self.assertEqual("old source\n", (outside / "obsolete.txt").read_text())
+        self.assertFalse((outside / "current.txt").exists())
+
+    def test_an_active_deployment_blocks_source_replacement(self):
+        work = self.target / ".deployment"
+        work.mkdir()
+        with (work / "deploy.lock").open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            result = self.install()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("deployment/backup is running", result.stderr)
+        self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
+
+    def test_copy_failure_restores_previous_sources_before_deployment(self):
+        stage, backup = self.folder / "stage", self.folder / "backup"
+        backup.mkdir()
+        for tree in upgrade.SOURCE_TREES:
+            directory = stage / tree
+            directory.mkdir(parents=True)
+            (directory / "current.txt").write_text("new")
+        (stage / "deploy.sh").write_text("new launcher")
+        original_replace = Path.replace
+
+        def failing_replace(path, destination):
+            if path == stage / "deploy.sh":
+                raise OSError("simulated full disk")
+            return original_replace(path, destination)
+
+        with patch.object(Path, "replace", failing_replace):
+            with self.assertRaisesRegex(OSError, "full disk"):
+                upgrade.replace_sources(self.target, stage, backup, {"deploy.sh": b"new launcher"})
+        self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
+        for tree in upgrade.SOURCE_TREES:
+            self.assertEqual("old source\n", (self.target / tree / "obsolete.txt").read_text())
+            self.assertFalse((self.target / tree / "current.txt").exists())
+
+    def test_package_entrypoint_does_not_require_or_contact_docker(self):
+        for name in ("deploy.sh", "deployment/jobs.sh"):
+            shutil.copy2(ROOT / name, self.source / name)
+        binary = self.folder / "bin"
+        binary.mkdir()
+        docker = binary / "docker"
+        docker.write_text("#!/bin/sh\necho 'Docker must not be contacted during packaging' >&2\nexit 90\n")
+        docker.chmod(0o700)
+        environment = dict(os.environ, PATH=str(binary) + os.pathsep + os.environ["PATH"])
+        result = subprocess.run(["bash", str(self.source / "deploy.sh"), "package"], env=environment,
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertTrue((self.source / "release/makanapp-upgrade.sh").is_file())
+        self.assertNotIn("Docker must not be contacted", result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

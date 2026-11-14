@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from deployment import config
+from deployment import config, upgrade
 
 
 class DeploymentTests(unittest.TestCase):
@@ -143,6 +143,12 @@ class DeploymentTests(unittest.TestCase):
         self.assertNotEqual(services["landing-api"]["environment"]["DATABASE_URL"], services["landing-migrate"]["environment"]["DATABASE_URL"])
         self.assertTrue(model["networks"]["landing_database"]["internal"])
         self.assertEqual(10, len(model["volumes"]))
+        packaged = {name for name, _ in upgrade.input_files(ROOT)}
+        for service in services.values():
+            for mount in service.get("volumes", []):
+                if mount["type"] == "bind":
+                    name = Path(mount["source"]).relative_to(ROOT).as_posix()
+                    self.assertTrue(name in packaged or any(item.startswith(name + "/") for item in packaged), name)
 
     def test_launcher_refuses_new_keys_when_platform_data_exists(self):
         bin_folder = self.folder / "bin"
