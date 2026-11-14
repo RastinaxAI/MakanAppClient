@@ -153,13 +153,31 @@ def effective_id(now):
     )
 
 
-def projection(item: Page, revision: PageRevision, private=False, session: Session | None = None):
+def projection(
+    item: Page,
+    revision: PageRevision,
+    private=False,
+    session: Session | None = None,
+    assets: list[MediaAsset] | None = None,
+):
     content = revision.content_json
     payload = dict(content["payload"])
     if not private:
         payload.pop("evidence_reference", None)
         payload.pop("related_ids", None)
         payload.pop("item_ids", None)
+    if assets is None:
+        assets = (
+            list(
+                session.scalars(
+                    select(MediaAsset)
+                    .join(RevisionMediaRef, RevisionMediaRef.media_id == MediaAsset.id)
+                    .where(RevisionMediaRef.revision_id == revision.id)
+                )
+            )
+            if session
+            else []
+        )
     fields = dict(
         id=item.id,
         slug=item.slug.split(":", 1)[-1],
@@ -177,14 +195,8 @@ def projection(item: Page, revision: PageRevision, private=False, session: Sessi
         updated_at=revision.created_at,
         media=[
             {"id": str(m.id), "width": m.width, "height": m.height, "alt_text": m.alt_text}
-            for m in session.scalars(
-                select(MediaAsset)
-                .join(RevisionMediaRef, RevisionMediaRef.media_id == MediaAsset.id)
-                .where(RevisionMediaRef.revision_id == revision.id)
-            )
-        ]
-        if session
-        else [],
+            for m in assets
+        ],
     )
     if private:
         scheduled = bool(item.scheduled_revision_id and item.scheduled_at)
@@ -266,9 +278,20 @@ def page_list(session: Session, query: ContentQuery, resource="content", public=
         statement.order_by(PageRevision.content_json["sort_order"].as_integer(), Page.id)
         .offset(query.offset)
         .limit(query.page_size)
-    )
+    ).all()
+    assets_by_revision = {}
+    if rows:
+        assets = session.execute(
+            select(RevisionMediaRef.revision_id, MediaAsset)
+            .join(MediaAsset, MediaAsset.id == RevisionMediaRef.media_id)
+            .where(RevisionMediaRef.revision_id.in_([revision.id for _, revision in rows]))
+        )
+        for revision_id, asset in assets:
+            assets_by_revision.setdefault(revision_id, []).append(asset)
     return {
-        "items": [projection(p, r, not public, session) for p, r in rows],
+        "items": [
+            projection(p, r, not public, session, assets_by_revision.get(r.id, [])) for p, r in rows
+        ],
         "pagination": {
             "page": query.page,
             "page_size": query.page_size,

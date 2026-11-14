@@ -16,7 +16,7 @@ import {
 } from "@/lib/public-api";
 import { CmsRenderer, asFeatures, asAudiences, asFaqs } from "./renderer";
 import type { CmsContent } from "./types";
-import { FeaturedLearning } from "@/features/learning/public";
+import { FeaturedLearning } from "@/features/learning/featured";
 import { JsonLd } from "@/features/seo/structured-data";
 import { getSeoStatus } from "@/lib/public-api";
 import { contentRequirements } from "./content-requirements";

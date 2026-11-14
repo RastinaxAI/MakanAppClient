@@ -15,7 +15,9 @@ def main():
             count = import_initial(session)
             release = refresh_product_copy(session)
         print(f"Imported {count} existing authored content records; existing edits preserved.")
-        print(f"Product release copy refreshed: {len(release['updated'])}; draft revisions preserved.")
+        print(
+            f"Product release copy refreshed: {len(release['updated'])}; draft revisions preserved."
+        )
     finally:
         engine.dispose()
 

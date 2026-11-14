@@ -113,7 +113,7 @@ def request_code(request: Request, session: Session, phone: str | None, purpose=
         raise problem
     if not debug and recipient:
         try:
-            send_code(request, sms_row, recipient, code)
+            delivered_code = send_code(request, sms_row, recipient, code)
         except ApiProblem:
             with session.begin():
                 session.execute(
@@ -124,7 +124,10 @@ def request_code(request: Request, session: Session, phone: str | None, purpose=
             session.execute(
                 update(AdminOtp)
                 .where(AdminOtp.id == row_id, AdminOtp.used_at.is_(None))
-                .values(delivered=True)
+                .values(
+                    code_digest=security.digest("otp:" + str(row_id), delivered_code),
+                    delivered=True,
+                )
             )
     return OtpStatus(debug=debug, retry_after=settings.auth_otp_resend_seconds)
 

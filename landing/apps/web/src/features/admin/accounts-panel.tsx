@@ -16,6 +16,7 @@ import { OtpConfirmation } from "./otp-confirmation";
 import { adminRequest, resetAdminNavigation } from "./client";
 import { roleLabels } from "./admin-shell";
 import { normalizePhone } from "./login-form";
+import { isOtpCode } from "@/lib/otp-code";
 type Account = {
   id: string;
   phone: string | null;
@@ -202,7 +203,7 @@ function PhoneAccounts({
                         <select
                           aria-label={`نقش ${item.phone || item.email}`}
                           value={item.role}
-                          disabled={busy || code.length !== 6}
+                          disabled={busy || !isOtpCode(code)}
                           onChange={(e) =>
                             void change(item, {
                               role: e.target.value as Account["role"],
@@ -219,7 +220,7 @@ function PhoneAccounts({
                         <Button
                           variant="ghost"
                           className="text-xs"
-                          disabled={busy || code.length !== 6}
+                          disabled={busy || !isOtpCode(code)}
                           onClick={() =>
                             void change(item, { is_active: !item.is_active })
                           }
@@ -306,7 +307,7 @@ function PhoneAccounts({
                 <Button
                   className="w-full text-xs"
                   type="submit"
-                  disabled={busy || code.length !== 6}
+                  disabled={busy || !isOtpCode(code)}
                 >
                   <UserPlus aria-hidden="true" />
                   ایجاد حساب مدیر

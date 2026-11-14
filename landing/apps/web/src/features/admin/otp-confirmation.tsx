@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { adminRequest } from "./client";
 import { normalizeDigits } from "./login-form";
+import { OTP_CODE_MAX_LENGTH } from "@/lib/otp-code";
 export function OtpConfirmation({
   value,
   onChange,
@@ -71,7 +72,7 @@ export function OtpConfirmation({
             dir="ltr"
             inputMode="numeric"
             autoComplete="one-time-code"
-            maxLength={6}
+            maxLength={OTP_CODE_MAX_LENGTH}
             value={value}
             onChange={(e) => onChange(normalizeDigits(e.target.value))}
           />

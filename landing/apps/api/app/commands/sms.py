@@ -10,18 +10,20 @@ from app.core.config import Settings
 from app.core.security import Security
 from app.db.session import build_engine
 from app.models import AdminOtp, SmsConfiguration
+from app.schemas.otp import normalize_otp_api_key
 from app.services.auth import audit
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["configure", "reset-debug"])
+    parser.add_argument("action", choices=["configure", "configure-otp", "reset-debug"])
     args = parser.parse_args()
     settings = Settings()
     security = Security(settings)
     if args.action == "reset-debug" and settings.app_env not in ("development", "test"):
         raise SystemExit("Fixed OTP recovery is forbidden outside local development/test.")
     username = password = None
+    api_key = None
     body_id = None
     if args.action == "configure":
         username = getpass("MeliPayamak username: ")
@@ -33,6 +35,11 @@ def main():
             or not 1 <= body_id <= 2147483647
         ):
             raise SystemExit("Invalid SMS configuration; nothing changed.")
+    elif args.action == "configure-otp":
+        try:
+            api_key = normalize_otp_api_key(getpass("Console OTP API key or full HTTPS URL: "))
+        except ValueError:
+            raise SystemExit("Invalid console OTP configuration; nothing changed.") from None
     engine = build_engine(settings)
     try:
         with Session(engine) as session, session.begin():
@@ -42,9 +49,17 @@ def main():
                 row = SmsConfiguration(id=1, row_version=1)
                 session.add(row)
             if args.action == "configure":
+                row.encrypted_otp_api_key = None
                 row.encrypted_username = security.encrypt(username, "sms:username")
                 row.encrypted_password = security.encrypt(password, "sms:password")
                 row.body_id = body_id
+                row.enabled = True
+                row.debug_mode = False
+            elif args.action == "configure-otp":
+                row.encrypted_otp_api_key = security.encrypt(api_key, "sms:console-otp")
+                row.encrypted_username = None
+                row.encrypted_password = None
+                row.body_id = None
                 row.enabled = True
                 row.debug_mode = False
             else:

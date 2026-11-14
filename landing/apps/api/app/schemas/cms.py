@@ -305,6 +305,9 @@ class MediaInfo(StrictSchema):
     created_at: datetime
 
 
-class MediaUpdate(StrictSchema):
+class MediaUploadInput(StrictSchema):
     alt_text: str = Field(min_length=1, max_length=500)
+
+
+class MediaUpdate(MediaUploadInput):
     make_public: bool = False

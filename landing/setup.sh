@@ -111,6 +111,12 @@ from pathlib import Path
 
 config = json.loads(Path(sys.argv[1]).read_text())
 services = config['services']
+environment = services['api']['environment']
+if environment.get('APP_ENV') != 'production':
+    raise SystemExit('Public deployment requires APP_ENV=production; refusing development cookies and API docs.')
+for name in ('AUTH_OTP_DEBUG', 'AUTH_LEGACY_PASSWORD_LOGIN'):
+    if str(environment.get(name, '')).lower() != 'false':
+        raise SystemExit(f'Public deployment requires {name}=false.')
 services.pop('caddy', None)
 for service, port in (('web', 3000), ('api', 8000)):
     services[service]['ports'] = [{
@@ -147,6 +153,8 @@ report_failure() {
     compose ps -a >&2 || true
     compose logs --tail 40 db api web >&2 || true
     # Show wait reasons and blocking PIDs, without dumping SQL or secrets.
+    # Expand POSTGRES_DB inside the container.
+    # shellcheck disable=SC2016
     compose exec -T -e PGCONNECT_TIMEOUT=5 -e 'PGOPTIONS=-c statement_timeout=5000' db sh -c 'psql -U postgres -d "$POSTGRES_DB" -c "SELECT pid, usename, state, wait_event_type, wait_event, pg_blocking_pids(pid) AS blocked_by FROM pg_stat_activity WHERE datname = current_database();"' >&2 || true
 }
 trap report_failure ERR
@@ -243,6 +251,15 @@ config = r'''server {
     listen [::]:80;
     server_name makanapp.org;
     client_max_body_size 6m;
+    server_tokens off;
+    client_body_timeout 15s;
+    client_header_timeout 15s;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "same-origin" always;
+    add_header Permissions-Policy 'camera=(), microphone=(), geolocation=(), autoplay=(), fullscreen=(self "https://www.aparat.com")' always;
 
     gzip on;
     gzip_vary on;
@@ -255,6 +272,8 @@ config = r'''server {
     location /api/v1/ {
         proxy_pass http://127.0.0.1:8000;
         proxy_http_version 1.1;
+        # Let the API enforce its absolute upload deadline while bytes arrive.
+        proxy_request_buffering off;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header X-Makan-Proxy-Key __PROXY_KEY__;

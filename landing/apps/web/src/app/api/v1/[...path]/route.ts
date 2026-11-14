@@ -1,4 +1,5 @@
 import { backendUrl, permittedCookies } from "@/lib/admin-api";
+import { readRequestBody, RequestBodyError } from "@/lib/request-body";
 import { randomUUID } from "node:crypto";
 
 type Context = { params: Promise<{ path: string[] }> };
@@ -76,34 +77,13 @@ async function bridge(request: Request, context: Context) {
     );
     let body: ArrayBuffer | undefined;
     if (!["GET", "HEAD"].includes(request.method) && request.body) {
-      const reader = request.body.getReader();
-      const chunks: Uint8Array[] = [];
-      let size = 0;
-      for (;;) {
-        const chunk = await reader.read();
-        if (chunk.done) break;
-        size += chunk.value.byteLength;
-        const maximum =
-          path === "admin/media"
-            ? 5 * 1024 * 1024 + 65536
-            : /^admin\/(content|pages|features|audiences|faqs|settings|learn|blog|builder)/.test(
-                  path,
-                )
-              ? 262144
-              : 16384;
-        if (size > maximum) {
-          await reader.cancel();
-          return failure(413, "PAYLOAD_TOO_LARGE");
-        }
-        chunks.push(chunk.value);
-      }
-      const bytes = new Uint8Array(size);
-      let offset = 0;
-      for (const chunk of chunks) {
-        bytes.set(chunk, offset);
-        offset += chunk.byteLength;
-      }
-      body = bytes.buffer;
+      const maximum =
+        path === "admin/media"
+          ? 5 * 1024 * 1024 + 65536
+          : /^admin\/(content|pages|features|audiences|faqs|settings|learn|blog|builder)/.test(path)
+            ? 262144
+            : 16384;
+      body = await readRequestBody(request, maximum);
     }
     const url = backendUrl(path);
     url.search = new URL(request.url).search;
@@ -137,7 +117,8 @@ async function bridge(request: Request, context: Context) {
       status: upstream.status,
       headers: out,
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof RequestBodyError) return failure(error.status, error.code);
     return failure(503, "SERVICE_UNAVAILABLE");
   }
 }

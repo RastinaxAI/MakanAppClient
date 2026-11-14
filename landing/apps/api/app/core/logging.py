@@ -29,7 +29,7 @@ def configure_logging() -> None:
     logger.handlers = [handler]
     logger.setLevel(logging.INFO)
     logger.propagate = False
-    for name in ("uvicorn.error", "uvicorn.access"):
+    for name in ("uvicorn.error", "uvicorn.access", "httpx", "httpcore"):
         server_logger = logging.getLogger(name)
         server_logger.handlers = [handler]
         server_logger.propagate = False

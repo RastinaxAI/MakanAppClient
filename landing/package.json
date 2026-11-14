@@ -5,6 +5,10 @@
   "workspaces": [
     "apps/web"
   ],
+  "overrides": {
+    "happy-dom": "21.0.4",
+    "minimatch@>=7.0.0 <11.0.1": "11.0.8"
+  },
   "scripts": {
     "dev": "npm run dev --workspace @makan/web -- --port 3200",
     "build": "npm run build --workspace @makan/web",

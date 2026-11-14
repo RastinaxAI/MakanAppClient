@@ -1,6 +1,7 @@
-"""MeliPayamak's official HTTPS REST pattern endpoint; credentials never enter logs."""
+"""MeliPayamak console OTP and legacy pattern delivery; secrets stay on the server."""
 
 import json
+import re
 from decimal import Decimal, InvalidOperation
 
 import httpx
@@ -9,9 +10,14 @@ from sqlalchemy.orm import Session
 
 from app.core.problems import ApiProblem
 from app.models import SmsConfiguration
-from app.schemas.otp import SmsSettingsOutput
+from app.schemas.otp import OTP_CODE_PATTERN, SmsSettingsOutput, normalize_otp_api_key
 
 BASE_URL = "https://rest.payamak-panel.com/api/SendSMS/"
+OTP_BASE_URL = "https://console.melipayamak.com/api/send/otp/"
+
+
+def console_otp(row: SmsConfiguration | None) -> bool:
+    return bool(row and row.encrypted_otp_api_key)
 
 
 def local_debug(settings, row: SmsConfiguration | None) -> bool:
@@ -22,18 +28,24 @@ def local_debug(settings, row: SmsConfiguration | None) -> bool:
 
 def configured(row: SmsConfiguration | None) -> bool:
     return bool(
-        row and row.enabled and row.encrypted_username and row.encrypted_password and row.body_id
+        row
+        and row.enabled
+        and (
+            console_otp(row) or (row.encrypted_username and row.encrypted_password and row.body_id)
+        )
     )
 
 
 def read_settings(session: Session, settings) -> SmsSettingsOutput:
     row = session.get(SmsConfiguration, 1)
     return SmsSettingsOutput(
+        provider="melipayamak_otp" if console_otp(row) else "melipayamak",
         enabled=bool(row and row.enabled),
         debug_mode=local_debug(settings, row),
         debug_allowed=settings.app_env in ("development", "test"),
-        credentials_configured=bool(row and row.encrypted_username and row.encrypted_password),
-        body_id=row.body_id if row else None,
+        credentials_configured=console_otp(row)
+        or bool(row and row.encrypted_username and row.encrypted_password),
+        body_id=row.body_id if row and not console_otp(row) else None,
         row_version=row.row_version if row else 1,
     )
 
@@ -88,7 +100,47 @@ def provider_call(request, row: SmsConfiguration, method: str, payload: dict):
         ) from None
 
 
-def send_code(request, row: SmsConfiguration, phone: str, code: str):
-    return provider_call(
+def console_code(request, row: SmsConfiguration, phone: str) -> str:
+    try:
+        token = normalize_otp_api_key(
+            request.app.state.security.decrypt(row.encrypted_otp_api_key, "sms:console-otp")
+        )
+        transport = getattr(request.app.state, "sms_test_transport", None)
+        with httpx.Client(timeout=8, follow_redirects=False, transport=transport) as client:
+            # Dependency loggers use the project's redacting formatter; never log this URL.
+            with client.stream("POST", OTP_BASE_URL + token, json={"to": phone}) as response:
+                response.raise_for_status()
+                data = bytearray()
+                for chunk in response.iter_bytes():
+                    data.extend(chunk)
+                    if len(data) > 16384:
+                        raise ValueError("Oversized provider response")
+                result = json.loads(data)
+        if not isinstance(result, dict):
+            raise ValueError("Invalid provider response")
+        value = result.get("code")
+        if type(value) is int:
+            value = str(value)
+        status = result.get("status")
+        if isinstance(status, str):
+            status = status.strip()
+        if (
+            not isinstance(value, str)
+            or not re.fullmatch(OTP_CODE_PATTERN, value)
+            or status not in (None, "", "عملیات موفق")
+        ):
+            raise ValueError("Provider rejected delivery")
+        return value
+    except (httpx.HTTPError, ValueError, TypeError, KeyError, OverflowError, InvalidTag):
+        raise ApiProblem(
+            503, "SMS_UNAVAILABLE", "ارسال پیامک انجام نشد؛ تنظیمات پنل پیامکی را بررسی کنید."
+        ) from None
+
+
+def send_code(request, row: SmsConfiguration, phone: str, code: str) -> str:
+    if console_otp(row):
+        return console_code(request, row, phone)
+    provider_call(
         request, row, "BaseServiceNumber", {"text": code, "to": phone, "bodyId": row.body_id}
     )
+    return code

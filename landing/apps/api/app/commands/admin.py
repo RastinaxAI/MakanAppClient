@@ -16,10 +16,25 @@ from app.services.auth import audit, revoke_all
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["bootstrap", "recover", "bind-phone"])
+    parser.add_argument("action", choices=["bootstrap", "recover", "bind-phone", "replace-owner"])
     parser.add_argument("--email")
     parser.add_argument("--phone")
     args = parser.parse_args()
+    if args.action == "replace-owner":
+        from app.services.admin_registry import replace_owner
+
+        phone = args.phone or input("Only administrator phone: ")
+        engine = build_engine(Settings())
+        try:
+            with Session(engine) as session, session.begin():
+                result = replace_owner(session, phone)
+            print(
+                "Only the selected owner remains active; other phone numbers removed, "
+                f"{result['retired_accounts']} old accounts retired, and sessions revoked."
+            )
+        finally:
+            engine.dispose()
+        return
     if args.phone or not args.email or args.action == "bind-phone":
         from app.schemas.otp import normalize_phone
 

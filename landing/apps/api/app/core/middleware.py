@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from time import perf_counter
 from uuid import uuid4
@@ -6,6 +7,8 @@ from starlette.requests import Request
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core.errors import error_response
+
+BODY_READ_SECONDS = 60.0
 
 
 class RequestContextMiddleware:
@@ -46,6 +49,7 @@ class RequestContextMiddleware:
                 )
             ) and scope["method"] in (
                 "POST",
+                "PUT",
                 "PATCH",
                 "DELETE",
             ):
@@ -72,21 +76,31 @@ class RequestContextMiddleware:
                     )
                 ):
                     limit = 262144
-                while True:
-                    part = await receive()
-                    if part["type"] == "http.disconnect":
-                        return
-                    body.extend(part.get("body", b""))
-                    if len(body) > limit:
-                        await error_response(
-                            Request(scope),
-                            413,
-                            "PAYLOAD_TOO_LARGE",
-                            "حجم درخواست بیش از حد مجاز است.",
-                        )(scope, receive, send_with_headers)
-                        return
-                    if not part.get("more_body", False):
-                        break
+                try:
+                    async with asyncio.timeout(BODY_READ_SECONDS):
+                        while True:
+                            part = await receive()
+                            if part["type"] == "http.disconnect":
+                                return
+                            body.extend(part.get("body", b""))
+                            if len(body) > limit:
+                                await error_response(
+                                    Request(scope),
+                                    413,
+                                    "PAYLOAD_TOO_LARGE",
+                                    "حجم درخواست بیش از حد مجاز است.",
+                                )(scope, receive, send_with_headers)
+                                return
+                            if not part.get("more_body", False):
+                                break
+                except TimeoutError:
+                    response = error_response(
+                        Request(scope), 408, "REQUEST_TIMEOUT", "مهلت ارسال درخواست تمام شد."
+                    )
+                    if scope.get("http_version") == "1.1":
+                        response.headers["Connection"] = "close"
+                    await response(scope, receive, send_with_headers)
+                    return
                 original_receive = receive
                 sent_body = False
 

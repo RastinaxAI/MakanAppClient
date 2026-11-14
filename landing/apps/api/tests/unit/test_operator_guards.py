@@ -39,9 +39,10 @@ def test_restore_existing_volume_rejects_before_decrypt(operator_module, tmp_pat
             decrypt.assert_not_called()
 
 
-def test_operation_lock_serializes_and_releases_on_failure(operator_module, tmp_path):
+def test_operation_lock_serializes_and_releases_on_failure(operator_module, tmp_path, monkeypatch):
     path = tmp_path / "acceptance.env"
     operator_module.initialize(path, None, True)
+    monkeypatch.setattr(operator_module, "ROOT", tmp_path)
     operator = operator_module.Operator(path)
     with pytest.raises(RuntimeError):
         with operator.lock():

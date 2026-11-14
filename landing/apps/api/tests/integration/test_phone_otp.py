@@ -390,7 +390,8 @@ def test_forward_migration_preserves_legacy_owner_without_inventing_phone(databa
                 and row.phone is None
             )
             assert (
-                session.scalar(text("SELECT version_num FROM alembic_version")) == "0009_demo_crm"
+                session.scalar(text("SELECT version_num FROM alembic_version"))
+                == "0010_console_otp"
             )
 
 
@@ -477,3 +478,243 @@ def test_operator_cannot_enable_fixed_debug_in_production(phone_context, monkeyp
     monkeypatch.setattr(sys, "argv", ["sms", "reset-debug"])
     with pytest.raises(SystemExit):
         sms_command.main()
+
+
+CONSOLE_KEY = "a" * 32
+
+
+def console_configuration(engine, security):
+    with Session(engine) as session, session.begin():
+        session.add(
+            SmsConfiguration(
+                id=1,
+                enabled=True,
+                debug_mode=False,
+                encrypted_otp_api_key=security.encrypt(CONSOLE_KEY, "sms:console-otp"),
+            )
+        )
+
+
+@pytest.mark.parametrize("provider_code", ["123456", "01234567", "9876543210"])
+@pytest.mark.parametrize("provider_status", [None, "", "عملیات موفق", " عملیات موفق "])
+async def test_console_otp_verifies_provider_generated_code_without_exposing_it(
+    phone_context,
+    provider_code,
+    provider_status,
+):
+    config, engine, security, _ = phone_context
+    console_configuration(engine, security)
+    app = create_app(config)
+
+    def deliver(request):
+        assert request.method == "POST"
+        assert str(request.url) == "https://console.melipayamak.com/api/send/otp/" + CONSOLE_KEY
+        assert request.headers["content-type"] == "application/json"
+        assert __import__("json").loads(request.content) == {"to": PHONE}
+        return httpx.Response(200, json={"code": provider_code, "status": provider_status})
+
+    async with api_client(app) as client:
+        app.state.sms_test_transport = httpx.MockTransport(deliver)
+        sent = await action(client, "auth/otp/request", {"phone": PHONE})
+        assert sent.status_code == 200 and not sent.json()["debug"]
+        assert provider_code not in sent.text and CONSOLE_KEY not in sent.text
+        assert "code" not in sent.json()
+        with Session(engine) as session:
+            row = session.scalar(select(AdminOtp))
+            assert row.delivered and not row.debug_code
+            assert row.code_digest == security.digest("otp:" + str(row.id), provider_code)
+        logged_in = await action(client, "auth/otp/verify", {"phone": PHONE, "code": provider_code})
+        assert logged_in.status_code == 200 and logged_in.json()["role"] == "owner"
+        assert (
+            await action(
+                client,
+                "auth/otp/verify",
+                {
+                    "phone": PHONE,
+                    "code": provider_code,
+                },
+            )
+        ).status_code != 200
+
+
+@pytest.mark.parametrize("kind", ["unknown", "inactive"])
+async def test_console_provider_is_not_called_for_other_or_disabled_numbers(phone_context, kind):
+    config, engine, security, _ = phone_context
+    console_configuration(engine, security)
+    phone = "09129999999"
+    if kind == "inactive":
+        phone = PHONE
+        with Session(engine) as session, session.begin():
+            session.execute(update(Admin).where(Admin.phone == phone).values(is_active=False))
+    app = create_app(config)
+
+    def forbidden_send(request):
+        pytest.fail("A number outside the active admin registry reached the SMS provider")
+
+    async with api_client(app) as client:
+        app.state.sms_test_transport = httpx.MockTransport(forbidden_send)
+        assert (await action(client, "auth/otp/request", {"phone": phone})).status_code == 200
+        assert (
+            await action(
+                client,
+                "auth/otp/verify",
+                {
+                    "phone": phone,
+                    "code": "111111",
+                },
+            )
+        ).status_code == 401
+
+
+@pytest.mark.parametrize(
+    "status,body",
+    [
+        (200, {"code": None, "status": "provider-error"}),
+        (200, {"code": "123456", "status": "delivery rejected"}),
+        (200, {"code": "12345", "status": None}),
+        (200, {"code": "12345678901", "status": None}),
+        (200, {"code": True, "status": None}),
+        (200, None),
+        (302, {"code": "123456"}),
+        (500, {"code": "123456"}),
+    ],
+)
+async def test_console_failure_never_enables_debug_or_leaks_credentials(
+    phone_context, status, body
+):
+    config, engine, security, _ = phone_context
+    console_configuration(engine, security)
+    app = create_app(config)
+    async with api_client(app) as client:
+        app.state.sms_test_transport = httpx.MockTransport(
+            lambda request: httpx.Response(status, json=body)
+        )
+        sent = await action(client, "auth/otp/request", {"phone": PHONE})
+        assert sent.status_code == 503 and CONSOLE_KEY not in sent.text
+        assert (
+            await action(
+                client,
+                "auth/otp/verify",
+                {
+                    "phone": PHONE,
+                    "code": "111111",
+                },
+            )
+        ).status_code == 401
+
+
+async def test_console_settings_are_encrypted_preserved_and_support_long_step_up_codes(
+    phone_context,
+):
+    config, engine, security, _ = phone_context
+    app = create_app(config)
+    async with api_client(app) as client:
+        await enter(client)
+        await action(client, "auth/otp/reauth")
+        body = {
+            "provider": "melipayamak_otp",
+            "enabled": True,
+            "debug_mode": False,
+            "api_key": "https://console.melipayamak.com/api/send/otp/" + CONSOLE_KEY,
+            "confirmation_code": "111111",
+        }
+        result = await action(client, "settings/sms", body, "PATCH", 1)
+        assert result.status_code == 200 and result.json()["credentials_configured"]
+        assert result.json()["provider"] == "melipayamak_otp"
+        assert "api_key" not in result.json() and CONSOLE_KEY not in result.text
+        with Session(engine) as session:
+            row = session.get(SmsConfiguration, 1)
+            assert CONSOLE_KEY.encode() not in row.encrypted_otp_api_key
+            assert security.decrypt(row.encrypted_otp_api_key, "sms:console-otp") == CONSOLE_KEY
+            original = row.encrypted_otp_api_key
+
+        def no_delivery(request):
+            pytest.fail("Configuration check must not send an OTP")
+
+        app.state.sms_test_transport = httpx.MockTransport(no_delivery)
+        checked = await action(client, "settings/sms/check")
+        assert checked.status_code == 200 and checked.json()["configured"]
+        assert checked.json()["connected"] is None
+        clear_resend(engine)
+        app.state.sms_test_transport = httpx.MockTransport(
+            lambda request: httpx.Response(200, json={"code": "9876543210", "status": ""})
+        )
+        assert (await action(client, "auth/otp/reauth")).status_code == 200
+        result = await action(
+            client,
+            "settings/sms",
+            {
+                **body,
+                "api_key": None,
+                "confirmation_code": "9876543210",
+            },
+            "PATCH",
+            result.json()["row_version"],
+        )
+        assert result.status_code == 200
+        with Session(engine) as session:
+            assert session.get(SmsConfiguration, 1).encrypted_otp_api_key == original
+
+
+async def test_replacing_owner_clears_other_phones_revokes_sessions_and_keeps_history(
+    phone_context,
+):
+    from app.services.admin_registry import replace_owner
+
+    config, engine, _, ids = phone_context
+    target = "09120000004"
+    async with api_client(create_app(config)) as client:
+        await enter(client)
+        with Session(engine) as session, session.begin():
+            result = replace_owner(session, target)
+            assert result == {"active_admins": 1, "removed_phone_numbers": 2, "retired_accounts": 1}
+        assert (await client.get("/api/v1/admin/auth/me")).status_code == 401
+        with Session(engine) as session:
+            admins = list(session.scalars(select(Admin)))
+            active = [row for row in admins if row.is_active]
+            assert len(active) == 1 and active[0].phone == target and active[0].role == "owner"
+            assert active[0].id == ids["owner"]
+            assert all(row.phone in (None, target) for row in admins)
+            assert all(row.email is None and row.password_hash is None for row in admins)
+            assert session.scalar(select(func.count()).select_from(AdminOtp)) == 0
+            assert session.scalar(select(func.count()).select_from(AuditLog)) >= 2
+        assert (await enter(client, target)).json()["role"] == "owner"
+
+
+def test_replace_owner_promotes_an_existing_target_and_preserves_actor_records(phone_context):
+    from app.services.admin_registry import replace_owner
+
+    _, engine, _, ids = phone_context
+    with Session(engine) as session, session.begin():
+        replace_owner(session, "09120000002")
+    with Session(engine) as session:
+        assert session.get(Admin, ids["editor"]).is_active
+        assert session.get(Admin, ids["editor"]).role == "owner"
+        previous = session.get(Admin, ids["owner"])
+        assert previous.phone is None and not previous.is_active
+
+
+def test_console_operator_accepts_a_private_url_without_environment_credentials(
+    database_factory,
+    monkeypatch,
+    capsys,
+):
+    import sys
+
+    from app.commands import sms as sms_command
+
+    with database_factory() as (_, runtime, engine):
+        monkeypatch.setenv("DATABASE_URL", runtime.render_as_string(hide_password=False))
+        monkeypatch.setattr(sys, "argv", ["sms", "configure-otp"])
+        monkeypatch.setattr(
+            sms_command,
+            "getpass",
+            lambda prompt: "https://console.melipayamak.com/api/send/otp/" + CONSOLE_KEY,
+        )
+        sms_command.main()
+        output = capsys.readouterr()
+        assert CONSOLE_KEY not in output.out + output.err
+        with Session(engine) as session:
+            row = session.get(SmsConfiguration, 1)
+            assert row.enabled and not row.debug_mode and row.encrypted_otp_api_key
+            assert row.encrypted_username is None and row.encrypted_password is None

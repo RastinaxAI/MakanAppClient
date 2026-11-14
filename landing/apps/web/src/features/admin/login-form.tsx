@@ -19,6 +19,7 @@ import {
   resetAdminNavigation,
 } from "./client";
 import { CmsReady } from "@/features/cms/ready";
+import { isOtpCode, OTP_CODE_MAX_LENGTH } from "@/lib/otp-code";
 
 export function normalizeDigits(value: string) {
   return value.replace(/[۰-۹٠-٩]/g, (digit) =>
@@ -85,8 +86,8 @@ export function LoginForm({ debug = false }: { debug?: boolean }) {
         return;
       }
       const code = normalizeDigits(values.code || "").trim();
-      if (!/^[0-9]{6}$/.test(code)) {
-        setError("کد شش‌رقمی را وارد کنید.");
+      if (!isOtpCode(code)) {
+        setError("کد پیامکی را کامل وارد کنید.");
         return;
       }
       await adminRequest("auth/otp/verify", "POST", {
@@ -162,7 +163,7 @@ export function LoginForm({ debug = false }: { debug?: boolean }) {
                 dir="ltr"
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                maxLength={6}
+                maxLength={OTP_CODE_MAX_LENGTH}
                 placeholder="— — — — — —"
                 className="login-otp-input"
                 aria-describedby="otp-help"
@@ -184,12 +185,18 @@ export function LoginForm({ debug = false }: { debug?: boolean }) {
             {error}
           </p>
         )}
-        <Button type="submit" className="login-submit" disabled={busy}>
+        <Button
+          type="submit"
+          className="login-submit"
+          disabled={busy || (!sent && remaining > 0)}
+        >
           {isSubmitting
             ? "در حال بررسی…"
             : sent
               ? "ورود به پنل"
-              : "دریافت کد ورود"}
+              : remaining > 0
+                ? `دریافت دوباره (${remaining.toLocaleString("fa-IR")})`
+                : "دریافت کد ورود"}
           {busy ? (
             <LoaderCircle
               className="animate-spin motion-reduce:animate-none"

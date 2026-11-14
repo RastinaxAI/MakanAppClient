@@ -43,7 +43,7 @@ def decode_image(body: bytes, declared_type: str) -> tuple[bytes, int, int]:
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(BytesIO(body)) as image:
+            with Image.open(BytesIO(body), formats=tuple(TYPES)) as image:
                 if image.format not in TYPES or declared_type != TYPES[image.format]:
                     raise ApiProblem(
                         415, "INVALID_MEDIA_TYPE", "نوع واقعی فایل با تصویر مجاز سازگار نیست."
@@ -64,6 +64,12 @@ def decode_image(body: bytes, declared_type: str) -> tuple[bytes, int, int]:
         raise ApiProblem(415, "INVALID_MEDIA_TYPE", "فایل تصویر سالم و معتبر نیست.") from None
     except (Image.DecompressionBombWarning, Image.DecompressionBombError):
         raise ApiProblem(413, "IMAGE_TOO_LARGE", "ابعاد تصویر بیش از حد مجاز است.") from None
+
+
+def check_upload_access(request: Request, session: Session) -> None:
+    # Authenticate before multipart parsing, without holding a transaction while parsing.
+    with session.begin():
+        authorize(request, session, True)
 
 
 def upload(request: Request, session: Session, file: UploadFile, alt: str):

@@ -44,5 +44,6 @@ class SmsConfiguration(Timestamps, Base):
     debug_mode: Mapped[bool] = mapped_column(Boolean, default=False)
     encrypted_username: Mapped[bytes | None] = mapped_column(LargeBinary)
     encrypted_password: Mapped[bytes | None] = mapped_column(LargeBinary)
+    encrypted_otp_api_key: Mapped[bytes | None] = mapped_column(LargeBinary)
     body_id: Mapped[int | None] = mapped_column(Integer)
     row_version: Mapped[int] = mapped_column(Integer, default=1)

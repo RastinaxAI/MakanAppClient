@@ -3,10 +3,13 @@ from inspect import signature
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import FileResponse
+from pydantic import ValidationError
 from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import UploadFile
 
 from app.core.problems import ApiProblem
 from app.db.session import get_session
@@ -27,6 +30,7 @@ from app.schemas.cms import (
     ImageRef,
     MediaInfo,
     MediaUpdate,
+    MediaUploadInput,
     PublicContent,
     RevisionAction,
     RevisionInfo,
@@ -34,7 +38,7 @@ from app.schemas.cms import (
     SettingsInput,
     SettingsOutput,
 )
-from app.schemas.common import ErrorResponse, PaginatedResponse, PaginationQuery
+from app.schemas.common import MAX_PAGE, ErrorResponse, PaginatedResponse, PaginationQuery
 from app.services import builder, cms, media, site_settings
 from app.services.auth import audit, principal, require_capability
 
@@ -232,14 +236,45 @@ def media_list(request: Request, query: Annotated[PaginationQuery, Query()], ses
         }
 
 
-@router.post("/admin/media", response_model=MediaInfo, status_code=201)
-def upload(
-    request: Request,
-    session: SessionDep,
-    file: Annotated[UploadFile, File()],
-    alt_text: Annotated[str, Form(min_length=1, max_length=500)],
-):
-    return media.upload(request, session, file, alt_text)
+@router.post(
+    "/admin/media",
+    response_model=MediaInfo,
+    status_code=201,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                "multipart/form-data": {
+                    "schema": {
+                        "type": "object",
+                        "required": ["file", "alt_text"],
+                        "additionalProperties": False,
+                        "properties": {
+                            "file": {"type": "string", "format": "binary"},
+                            **MediaUploadInput.model_json_schema()["properties"],
+                        },
+                    }
+                }
+            },
+        }
+    },
+)
+async def upload(request: Request, session: SessionDep):
+    await run_in_threadpool(media.check_upload_access, request, session)
+    if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != (
+        "multipart/form-data"
+    ):
+        raise ApiProblem(415, "INVALID_MEDIA_TYPE", "فایل تصویر را با فرم بارگذاری ارسال کنید.")
+    async with request.form(max_files=1, max_fields=1, max_part_size=2048) as form:
+        file = form.get("file")
+        if set(form) != {"file", "alt_text"} or not isinstance(file, UploadFile):
+            raise ApiProblem(422, "VALIDATION_ERROR", "تصویر و متن جایگزین آن الزامی است.")
+        try:
+            data = MediaUploadInput(alt_text=form.get("alt_text"))
+        except ValidationError:
+            raise ApiProblem(422, "VALIDATION_ERROR", "متن جایگزین تصویر معتبر نیست.") from None
+        # Recheck authentication when committing the file, in case access changed meanwhile.
+        return await run_in_threadpool(media.upload, request, session, file, data.alt_text)
 
 
 @router.patch("/admin/media/{media_id}", response_model=MediaInfo)
@@ -430,7 +465,7 @@ def page(slug: str, session: SessionDep):
 def public_list(
     resource: Literal["features", "audiences", "faqs"],
     session: SessionDep,
-    page: int = Query(1, ge=1),
+    page: int = Query(1, ge=1, le=MAX_PAGE),
     page_size: int = Query(20, ge=1, le=100),
     q: str = Query("", max_length=100),
     category_id: UUID | None = None,

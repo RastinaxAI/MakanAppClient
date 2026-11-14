@@ -77,11 +77,18 @@ def save(data: SmsSettingsInput, request: Request, session: SessionDep):
             row = SmsConfiguration(id=1, row_version=1)
             session.add(row)
         security = request.app.state.security
-        if data.username is not None:
+        if data.provider == "melipayamak_otp":
+            if data.api_key is not None:
+                row.encrypted_otp_api_key = security.encrypt(
+                    data.api_key.get_secret_value(), "sms:console-otp"
+                )
+        else:
+            row.encrypted_otp_api_key = None
+        if data.provider == "melipayamak" and data.username is not None:
             row.encrypted_username = security.encrypt(
                 data.username.get_secret_value(), "sms:username"
             )
-        if data.password is not None:
+        if data.provider == "melipayamak" and data.password is not None:
             row.encrypted_password = security.encrypt(
                 data.password.get_secret_value(), "sms:password"
             )
@@ -90,8 +97,7 @@ def save(data: SmsSettingsInput, request: Request, session: SessionDep):
             raise ApiProblem(
                 422,
                 "SMS_CONFIGURATION_REQUIRED",
-                "برای ورود واقعی نام کاربری، رمز و شناسه الگوی تأییدشده را ثبت کنید. "
-                "اتصال پنل باید فعال باشد.",
+                "مشخصات سرویس انتخاب‌شده را کامل کنید و اتصال پنل را فعال کنید.",
             )
         row.row_version = current.row_version + 1
         audit(
@@ -112,6 +118,13 @@ def check(request: Request, session: SessionDep):
         admin, _, _ = principal(request, session, True)
         require_capability(admin, "settings")
         row = session.get(SmsConfiguration, 1)
+        if sms.console_otp(row):
+            return {
+                "connected": None,
+                "configured": sms.configured(row),
+                "message": "کلید سرویس رمز یک‌بارمصرف ثبت شده است. "
+                "اعتبار آنلاین آن هنگام درخواست کد ورود بررسی می‌شود؛ پیامکی ارسال نشد.",
+            }
         if not row or not row.encrypted_username or not row.encrypted_password:
             raise ApiProblem(422, "SMS_CONFIGURATION_REQUIRED", "ابتدا مشخصات پنل را ذخیره کنید.")
     sms.provider_call(request, row, "GetCredit", {})

@@ -8,7 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { adminRequest } from "./client";
 import { OtpConfirmation } from "./otp-confirmation";
+import { isOtpCode } from "@/lib/otp-code";
 export type SmsSettings = {
+  provider: "melipayamak" | "melipayamak_otp";
   enabled: boolean;
   debug_mode: boolean;
   debug_allowed: boolean;
@@ -20,6 +22,8 @@ export function SmsPanel({ initial }: { initial: SmsSettings }) {
   const [data, setData] = useState(initial);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [apiKey, setApiKey] = useState("");
+  const [savedProvider, setSavedProvider] = useState(initial.provider);
   const [bodyId, setBodyId] = useState(String(initial.body_id || ""));
   const [confirmation, setConfirmation] = useState("");
   const [busy, setBusy] = useState(false);
@@ -33,11 +37,13 @@ export function SmsPanel({ initial }: { initial: SmsSettings }) {
         "settings/sms",
         "PATCH",
         {
+          provider: data.provider,
           enabled: data.enabled,
           debug_mode: data.debug_mode,
           username: username || null,
           password: password || null,
           body_id: bodyId ? Number(bodyId) : null,
+          api_key: apiKey || null,
           confirmation_code: confirmation,
         },
         data.row_version,
@@ -45,6 +51,8 @@ export function SmsPanel({ initial }: { initial: SmsSettings }) {
       setData(result);
       setUsername("");
       setPassword("");
+      setApiKey("");
+      setSavedProvider(result.provider);
       setConfirmation("");
       setMessage("تنظیمات پنل پیامکی ذخیره شد.");
     } catch (error) {
@@ -82,56 +90,109 @@ export function SmsPanel({ initial }: { initial: SmsSettings }) {
           <div className="admin-editor-layout">
             <AdminPanel
               title="اتصال ملی‌پیامک"
-              description="اطلاعات وب‌سرویس و الگوی خدماتی تأییدشده را وارد کنید."
+              description="روش ارسال کد ورود را انتخاب و اطلاعات همان سرویس را ثبت کنید."
             >
+              <div className="mb-5 space-y-2">
+                <Label htmlFor="sms-provider">روش ارسال کد ورود</Label>
+                <select
+                  id="sms-provider"
+                  className="min-h-11 w-full rounded-lg border border-input bg-white px-3 text-sm"
+                  value={data.provider}
+                  onChange={(e) => {
+                    setData({
+                      ...data,
+                      provider: e.target.value as SmsSettings["provider"],
+                    });
+                    setApiKey("");
+                    setMessage("");
+                  }}
+                >
+                  <option value="melipayamak_otp">
+                    رمز یک‌بارمصرف کنسول ملی‌پیامک
+                  </option>
+                  <option value="melipayamak">وب‌سرویس الگوی خدماتی</option>
+                </select>
+              </div>
               <div className="admin-form-grid">
-                <div className="space-y-2">
-                  <Label htmlFor="sms-user">نام کاربری ملی‌پیامک</Label>
-                  <Input
-                    id="sms-user"
-                    dir="ltr"
-                    autoComplete="off"
-                    maxLength={128}
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder={
-                      data.credentials_configured ? "قبلاً ذخیره شده" : ""
-                    }
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="sms-password">رمز وب‌سرویس ملی‌پیامک</Label>
-                  <Input
-                    id="sms-password"
-                    type="password"
-                    dir="ltr"
-                    autoComplete="new-password"
-                    maxLength={256}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={
-                      data.credentials_configured
-                        ? "برای حفظ رمز، خالی بگذارید"
-                        : ""
-                    }
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="sms-template">
-                    شناسه الگوی خدماتی (Body ID)
-                  </Label>
-                  <Input
-                    id="sms-template"
-                    dir="ltr"
-                    type="number"
-                    min={1}
-                    value={bodyId}
-                    onChange={(e) => setBodyId(e.target.value)}
-                  />
-                  <p className="text-xs leading-7 text-muted-foreground">
-                    الگوی تأییدشده با یک پارامتر کد ورود شش‌رقمی.
-                  </p>
-                </div>
+                {data.provider === "melipayamak_otp" ? (
+                  <div className="space-y-2 tablet:col-span-2">
+                    <Label htmlFor="sms-api-key">
+                      کلید یا نشانی API رمز یک‌بارمصرف
+                    </Label>
+                    <Input
+                      id="sms-api-key"
+                      type="password"
+                      dir="ltr"
+                      autoComplete="new-password"
+                      maxLength={300}
+                      value={apiKey}
+                      onChange={(e) => setApiKey(e.target.value)}
+                      placeholder={
+                        data.credentials_configured &&
+                        data.provider === savedProvider
+                          ? "برای حفظ کلید ذخیره‌شده، خالی بگذارید"
+                          : ""
+                      }
+                    />
+                    <p className="text-xs leading-7 text-muted-foreground">
+                      کلید یا نشانی کامل بخش «رمز یک‌بارمصرف» کنسول ملی‌پیامک را
+                      وارد کنید. این روش به نام کاربری، رمز وب‌سرویس یا شناسهٔ
+                      الگو نیاز ندارد.
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="sms-user">نام کاربری ملی‌پیامک</Label>
+                      <Input
+                        id="sms-user"
+                        dir="ltr"
+                        autoComplete="off"
+                        maxLength={128}
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        placeholder={
+                          data.credentials_configured ? "قبلاً ذخیره شده" : ""
+                        }
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="sms-password">
+                        رمز وب‌سرویس ملی‌پیامک
+                      </Label>
+                      <Input
+                        id="sms-password"
+                        type="password"
+                        dir="ltr"
+                        autoComplete="new-password"
+                        maxLength={256}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder={
+                          data.credentials_configured
+                            ? "برای حفظ رمز، خالی بگذارید"
+                            : ""
+                        }
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="sms-template">
+                        شناسه الگوی خدماتی (Body ID)
+                      </Label>
+                      <Input
+                        id="sms-template"
+                        dir="ltr"
+                        type="number"
+                        min={1}
+                        value={bodyId}
+                        onChange={(e) => setBodyId(e.target.value)}
+                      />
+                      <p className="text-xs leading-7 text-muted-foreground">
+                        الگوی تأییدشده با یک پارامتر کد ورود شش‌رقمی.
+                      </p>
+                    </div>
+                  </>
+                )}
               </div>
               <div className="mt-6 space-y-4 border-t border-border pt-5">
                 <label className="flex min-h-11 items-start gap-3 text-sm leading-7">
@@ -159,29 +220,36 @@ export function SmsPanel({ initial }: { initial: SmsSettings }) {
                   </label>
                 )}
                 <p className="text-xs leading-7 text-muted-foreground">
-                  اطلاعات ورود رمزگذاری می‌شوند و دوباره نمایش داده نمی‌شوند.
-                  خالی‌گذاشتن رمز، مقدار ذخیره‌شده را حفظ می‌کند.
+                  کلید و اطلاعات ورود رمزگذاری می‌شوند و دوباره نمایش داده
+                  نمی‌شوند. خالی‌گذاشتن مقدار محرمانه، مقدار ذخیره‌شده را حفظ
+                  می‌کند.
                 </p>
               </div>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <Button
                   type="submit"
-                  disabled={busy || confirmation.length !== 6}
+                  disabled={busy || !isOtpCode(confirmation)}
                 >
                   {busy ? "در حال بررسی…" : "ذخیره تنظیمات پیامک"}
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={busy || !data.credentials_configured}
+                  disabled={
+                    busy ||
+                    !data.credentials_configured ||
+                    data.provider !== savedProvider
+                  }
                   onClick={check}
                 >
                   <Cable aria-hidden="true" />
-                  بررسی اتصال
+                  {data.provider === "melipayamak_otp"
+                    ? "بررسی پیکربندی"
+                    : "بررسی اتصال"}
                 </Button>
               </div>
               <p className="mt-3 text-xs leading-7 text-muted-foreground">
-                بررسی اتصال پیامکی ارسال نمی‌کند.
+                این بررسی پیامکی ارسال نمی‌کند.
               </p>
             </AdminPanel>
             <div className="space-y-5">
@@ -204,9 +272,15 @@ export function SmsPanel({ initial }: { initial: SmsSettings }) {
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <dt>شناسه الگو</dt>
+                    <dt>
+                      {data.provider === "melipayamak_otp"
+                        ? "روش ارسال"
+                        : "شناسه الگو"}
+                    </dt>
                     <dd>
-                      {data.body_id?.toLocaleString("fa-IR") || "ثبت نشده"}
+                      {data.provider === "melipayamak_otp"
+                        ? "رمز یک‌بارمصرف کنسول"
+                        : data.body_id?.toLocaleString("fa-IR") || "ثبت نشده"}
                     </dd>
                   </div>
                 </dl>

@@ -1,9 +1,30 @@
 import re
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator
 
 from app.schemas.common import StrictSchema
+
+OTP_CODE_PATTERN = r"^[0-9]{6,10}$"
+
+
+def normalize_otp_api_key(value: str) -> str:
+    value = value.strip()
+    if "://" in value:
+        url = urlsplit(value)
+        if (
+            url.scheme != "https"
+            or url.netloc != "console.melipayamak.com"
+            or url.query
+            or url.fragment
+            or not url.path.startswith("/api/send/otp/")
+        ):
+            raise ValueError("نشانی سرویس رمز یک‌بارمصرف معتبر نیست.")
+        value = url.path.removeprefix("/api/send/otp/")
+    if not re.fullmatch(r"[0-9a-fA-F]{32}", value):
+        raise ValueError("کلید سرویس رمز یک‌بارمصرف معتبر نیست.")
+    return value
 
 
 def normalize_phone(value: str) -> str:
@@ -28,7 +49,7 @@ class OtpRequest(StrictSchema):
 
 
 class OtpVerify(OtpRequest):
-    code: str = Field(pattern=r"^[0-9]{6}$")
+    code: str = Field(pattern=OTP_CODE_PATTERN)
 
     @field_validator("code", mode="before")
     @classmethod
@@ -54,7 +75,7 @@ class LoginConfiguration(StrictSchema):
 
 
 class SmsSettingsOutput(StrictSchema):
-    provider: Literal["melipayamak"] = "melipayamak"
+    provider: Literal["melipayamak", "melipayamak_otp"] = "melipayamak"
     enabled: bool = False
     debug_mode: bool = False
     debug_allowed: bool = False
@@ -64,9 +85,16 @@ class SmsSettingsOutput(StrictSchema):
 
 
 class SmsSettingsInput(StrictSchema):
+    provider: Literal["melipayamak", "melipayamak_otp"] = "melipayamak"
     enabled: bool
     debug_mode: bool
     username: SecretStr | None = Field(default=None, min_length=1, max_length=128)
     password: SecretStr | None = Field(default=None, min_length=1, max_length=256)
     body_id: int | None = Field(default=None, ge=1, le=2147483647)
-    confirmation_code: str = Field(pattern=r"^[0-9]{6}$")
+    api_key: SecretStr | None = Field(default=None, min_length=1, max_length=300)
+    confirmation_code: str = Field(pattern=OTP_CODE_PATTERN)
+
+    @field_validator("api_key")
+    @classmethod
+    def valid_api_key(cls, value):
+        return SecretStr(normalize_otp_api_key(value.get_secret_value())) if value else value
