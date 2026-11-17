@@ -2,13 +2,17 @@
 import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
-import { ReferenceFrame } from '@/features/reference/frame';
+import { V5Scene } from '@/components/v5/scene';
+import { NotificationLink } from '@/components/navigation/notification-link';
+import { Card } from '@/components/ui/card';
+import { V4Note } from '@/components/v4/page';
+import { Button } from '@/components/ui/button';
 
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { ErrorState, LoadingSkeleton, EmptyState } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
 import { date } from '@/lib/formatting';
-import { MonitorSmartphone, ChevronLeft, ShieldCheck } from 'lucide-react';
+import { MonitorSmartphone, ChevronLeft, ShieldCheck, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { usePersonal, usePersonalApi } from './provider';
@@ -27,29 +31,38 @@ export function SecurityDevices({ id }: { id?: string }) {
     return true;
   }
   return (
-    <ReferenceFrame
+    <V5Scene
       id="MK-48"
-      title={id ? uiText.text_bcdc391af4f9 : uiText.text_36e2e9a2e4a1}
-      back={id ? '/personal/settings/devices' : '/personal/profile'}
+      title={id ? uiText.text_bcdc391af4f9 : uiText.liveFigmaAccount.devices}
+      subtitle={uiText.v6Ui.personalIdentity}
+      headerTools={<NotificationLink />}
+      back={id ? '/personal/settings/devices' : '/personal/settings'}
     >
-      <div className={uiClass('card hero')}>
-        <div className={uiClass('between')}>
-          <h3>{uiText.text_c7645d8f947c}</h3>
-          <ShieldCheck size={23} />
+      {id && (
+        <div className={uiClass('card hero')}>
+          <div className={uiClass('between')}>
+            <h3>{uiText.text_c7645d8f947c}</h3>
+            <ShieldCheck size={23} />
+          </div>
+          <p>{uiText.text_d03ca0340b3d}</p>
         </div>
-        <p>{uiText.text_d03ca0340b3d}</p>
-      </div>
+      )}
+      {notice && (
+        <p role="status" className={s.badge}>
+          {notice}
+        </p>
+      )}
       {q.isPending ? (
         <LoadingSkeleton />
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+      ) : !id ? (
+        <SessionOverview
+          rows={q.data}
+          revokeOthers={() => revoke(endpoint + '/revoke-others', 'POST')}
+        />
       ) : (
         <>
-          {notice && (
-            <p role="status" className={uiClass(s.badge)}>
-              {notice}
-            </p>
-          )}
           <div className={uiClass('list')}>
             {rows?.length ? (
               rows.map((row) => (
@@ -126,20 +139,75 @@ export function SecurityDevices({ id }: { id?: string }) {
               <EmptyState title={id ? uiText.text_f2415eaf96f4 : uiText.text_99bab8fc872f} />
             )}
           </div>
-          {!id && q.data.some((row) => !row.isCurrent) && (
-            <div className={uiClass(s.actions)}>
-              <ConfirmAction
-                destructive
-                trigger={uiText.text_a2d7c2cecc5f}
-                title={uiText.text_38e1bb39e307}
-                description={uiText.text_d555aaf8e0a0}
-                confirm={uiText.text_a0fa8bc3a1ab}
-                onConfirm={() => revoke(endpoint + '/revoke-others', 'POST')}
-              />
-            </div>
-          )}
         </>
       )}
-    </ReferenceFrame>
+    </V5Scene>
+  );
+}
+
+function SessionOverview({
+  rows,
+  revokeOthers,
+}: {
+  rows: Session[];
+  revokeOthers: () => Promise<boolean>;
+}) {
+  const current = rows.filter((row) => row.isCurrent);
+  const others = rows.filter((row) => !row.isCurrent);
+  const identity = (row: Session) => (
+    <Link
+      key={row.id}
+      className={s.sessionRow}
+      aria-label={uiText.text_f307f4a9a432 + (row.deviceName || uiText.text_f7c6ee7ceb27)}
+      href={'/personal/settings/devices/' + row.id}
+    >
+      <span className={s.sessionAvatar} aria-hidden="true">
+        {(row.deviceName || uiText.text_012b8e7bb3b3).slice(0, 1)}
+      </span>
+      <span className={s.sessionIdentity}>
+        <strong dir="auto">{row.deviceName || uiText.text_012b8e7bb3b3}</strong>
+        <small>
+          {row.isCurrent
+            ? uiText.liveFigmaAccount.currentSession
+            : uiText.text_975d46ff5255 + date(row.createdAtUtc, true)}
+        </small>
+      </span>
+      {row.isCurrent ? (
+        <span className={s.sessionCurrent}>{uiText.text_ea0c56a7535c}</span>
+      ) : (
+        <ChevronLeft size={16} aria-hidden="true" />
+      )}
+    </Link>
+  );
+  return (
+    <>
+      {!!current.length && (
+        <Card>
+          <h3>{uiText.liveFigmaAccount.thisDevice}</h3>
+          {current.map(identity)}
+        </Card>
+      )}
+      <Card>
+        <h3>{uiText.liveFigmaAccount.otherSessions}</h3>
+        {others.length ? others.map(identity) : <EmptyState title={uiText.text_99bab8fc872f} />}
+      </Card>
+      {!!others.length && (
+        <ConfirmAction
+          trigger={uiText.liveFigmaAccount.revokeOthers}
+          triggerControl={
+            <Button variant="outline" className={s.sessionRevoke}>
+              {uiText.liveFigmaAccount.revokeOthers}
+              <LogOut size={21} />
+            </Button>
+          }
+          title={uiText.text_38e1bb39e307}
+          description={uiText.text_d555aaf8e0a0}
+          confirm={uiText.text_a0fa8bc3a1ab}
+          destructive
+          onConfirm={revokeOthers}
+        />
+      )}
+      <V4Note>{uiText.liveFigmaAccount.sessionContactsHint}</V4Note>
+    </>
   );
 }

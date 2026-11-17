@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import * as uiText from '@/content/fa';
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { Clock, Files, Info, Settings, Trash2, Eraser } from 'lucide-react';
+import { Clock, Files, Info, Settings, Trash2, Eraser, ShieldCheck } from 'lucide-react';
 import { MoreHorizontal } from './messenger-icons';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -16,11 +16,21 @@ import { ApiError } from '@/lib/api/errors';
 import type { components } from '@/generated/api/schema';
 import { usePersonal } from '../provider';
 import { scheduledComposerKey } from './rich-message-model';
+import { BlockReportDialog } from './block-report';
 type Summary = components['schemas']['ConversationSummaryResult'];
 export type HistoryAction = 'clear' | 'remove';
 
-export function ConversationActions({ summary, managed }: { summary: Summary; managed: boolean }) {
+export function ConversationActions({
+  summary,
+  managed,
+  messages,
+}: {
+  summary: Summary;
+  managed: boolean;
+  messages?: components['schemas']['ConversationMessageResult'][];
+}) {
   const [action, setAction] = useState<HistoryAction | null>(null);
+  const [blockReport, setBlockReport] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const id = summary.conversationId;
   return (
@@ -37,7 +47,7 @@ export function ConversationActions({ summary, managed }: { summary: Summary; ma
             sideOffset={8}
             align="end"
             onCloseAutoFocus={(event) => {
-              if (action) event.preventDefault();
+              if (action || blockReport) event.preventDefault();
             }}
           >
             <Menu.Item asChild>
@@ -60,6 +70,12 @@ export function ConversationActions({ summary, managed }: { summary: Summary; ma
                 </Link>
               </Menu.Item>
             )}
+            {summary.type === 'Direct' && summary.otherParticipant && (
+              <Menu.Item onSelect={() => setBlockReport(true)}>
+                <ShieldCheck size={21} />
+                {uiText.liveFigmaMessaging.blockReport}
+              </Menu.Item>
+            )}
             <Menu.Item onSelect={() => setAction('clear')}>
               <Eraser size={20} />
               {uiText.messagingWorkflow.clearMessages}
@@ -71,6 +87,17 @@ export function ConversationActions({ summary, managed }: { summary: Summary; ma
           </Menu.Content>
         </Menu.Portal>
       </Menu.Root>
+      {blockReport && (
+        <BlockReportDialog
+          summary={summary}
+          messages={messages}
+          onClose={() => setBlockReport(false)}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            trigger.current?.focus();
+          }}
+        />
+      )}
       {action && (
         <ConversationHistoryAction
           summary={summary}

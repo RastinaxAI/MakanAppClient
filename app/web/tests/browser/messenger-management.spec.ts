@@ -24,7 +24,7 @@ for (const kind of ['groups', 'channels'])
     const label = kind === 'groups' ? 'گروه' : 'کانال';
     await page.getByLabel('نام ' + label, { exact: true }).fill('گفتگوی جدید آزمون');
     await page
-      .getByLabel(kind === 'groups' ? 'توضیح اختیاری' : 'شرح اختیاری', { exact: true })
+      .getByLabel(kind === 'groups' ? 'توضیح' : 'شرح اختیاری', { exact: true })
       .fill('توضیحات حفظ‌شده');
     await expect(page.getByRole('heading', { name: 'اعضای اولیه از مخاطبین' })).toHaveCount(0);
     let state = await (await request.get(fixture + '/__test__/state')).json();

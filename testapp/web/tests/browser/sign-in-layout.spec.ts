@@ -40,7 +40,7 @@ test('phone and OTP enforce exact lengths, normalize Persian digits and reject o
   await captureExactState(page, ['MK-332'], 'Incomplete phone validation; no challenge sent.');
   await phone.fill('۰۹۱۲۰۰۰۰۱۰۱');
   await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
-  const otp = page.getByRole('textbox', { name: 'کد ورود', exact: true });
+  const otp = page.getByRole('textbox', { name: 'کد شش‌رقمی', exact: true });
   await expect(otp).toBeVisible();
   await expect(otp).toHaveAttribute('maxlength', '6');
   await otp.fill('12345');
@@ -72,7 +72,7 @@ test('an invalid server OTP preserves the challenge and input until a valid expl
   await page.goto('/enter');
   await page.getByRole('textbox', { name: 'شماره همراه', exact: true }).fill('09120000101');
   await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
-  const otp = page.getByRole('textbox', { name: 'کد ورود', exact: true });
+  const otp = page.getByRole('textbox', { name: 'کد شش‌رقمی', exact: true });
   await otp.fill('000000');
   await page.getByRole('button', { name: 'تأیید و ادامه', exact: true }).click();
   await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
@@ -123,7 +123,7 @@ test('all invitation entry points converge on one inbox', async ({ page, context
   await expect(page.getByRole('region', { name: 'دعوت‌های دریافتی', exact: true })).toHaveCount(1);
 });
 
-test('V6 entry action fills mobile and stays compact at the reading edge on larger screens', async ({
+test('live Figma entry action fills mobile and stays compact and centered on larger screens', async ({
   page,
 }) => {
   await page.goto('/enter');
@@ -138,8 +138,8 @@ test('V6 entry action fills mobile and stays compact at the reading edge on larg
       expect(box.x).toBe(inset);
       expect(box.width).toBe(width - inset * 2);
     } else {
-      expect(box.width).toBeLessThan(220);
-      expect(Math.abs(box.x + box.width - (width - 24))).toBeLessThan(1);
+      expect(box.width).toBe(180);
+      expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
@@ -163,7 +163,7 @@ test('mobile phone and OTP reading columns cannot collapse through percentage si
         true,
       );
       if (otp) {
-        const input = page.getByLabel('کد ورود', { exact: true });
+        const input = page.getByLabel('کد شش‌رقمی', { exact: true });
         expect((await input.boundingBox())!.width).toBeGreaterThanOrEqual(240);
         await expect(input).toBeEditable();
       } else {
@@ -176,6 +176,6 @@ test('mobile phone and OTP reading columns cannot collapse through percentage si
   await assertColumn();
   await page.getByLabel('شماره همراه', { exact: true }).fill('09120000102');
   await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
-  await expect(page.getByLabel('کد ورود', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('کد شش‌رقمی', { exact: true })).toBeVisible();
   await assertColumn(true);
 });

@@ -44,6 +44,7 @@ Usage: bash deploy.sh [command]
   admin        Bootstrap the landing owner by phone (interactive)
   sms          Configure legacy SMS patterns (username/password/Body ID; hidden credentials)
   sms-otp      Configure console OTP (API key or HTTPS URL; hidden input, encrypted in DB)
+  landing-login Prepare landing admin phone and console OTP together; keep saved key with Enter
 
 Optional environment variables:
   MAKAN_ENV_FILE              Absolute path to a persistent credential file
@@ -58,7 +59,7 @@ HELP
 
 case "$COMMAND" in
   help|-h|--help) usage; exit 0 ;;
-  up|update|package|install|init|check|verify|status|logs|backup|clean|down|admin|sms|sms-otp) ;;
+  up|update|package|install|init|check|verify|status|logs|backup|clean|down|admin|sms|sms-otp|landing-login) ;;
   *) usage; die "Unknown command: $COMMAND" ;;
 esac
 if [[ "$COMMAND" != init && "$COMMAND" != logs && "$COMMAND" != clean && $# -gt 0 ]]; then
@@ -328,7 +329,7 @@ COMPOSE=("${DOCKER[@]}" compose --parallel 1 --project-directory "$ROOT" \
   --env-file "$ENV_FILE" -p makan-platform -f "$ROOT/compose.production.yaml")
 
 case "$COMMAND" in
-  up|install|init|backup|clean|down|admin|sms|sms-otp)
+  up|install|init|backup|clean|down|admin|sms|sms-otp|landing-login)
     mkdir -p -- "$ROOT/.deployment"
     exec 9>"$ROOT/.deployment/deploy.lock"
     flock -n 9 || die 'Another deployment/backup/operator command is already running.' ;;
@@ -367,11 +368,13 @@ case "$COMMAND" in
     quiesce_landing
     backup_data
     resume_landing ;;
-  admin|sms|sms-otp)
+  admin|sms|sms-otp|landing-login)
     cfg validate
     [[ -t 0 && -t 1 ]] || die 'This operator command needs an interactive terminal.'
     if [[ "$COMMAND" == admin ]]; then
       dc run --rm --no-deps landing-api python -m app.commands.admin bootstrap
+    elif [[ "$COMMAND" == landing-login ]]; then
+      dc run --rm --no-deps landing-api python -m app.commands.login
     elif [[ "$COMMAND" == sms-otp ]]; then
       dc run --rm --no-deps landing-api python -m app.commands.sms configure-otp
     else

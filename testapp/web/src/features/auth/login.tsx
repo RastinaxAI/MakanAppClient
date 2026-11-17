@@ -15,7 +15,7 @@ import {
   phoneInputMessage,
   otpInputMessage,
 } from '@/lib/auth-identifiers';
-import { latinDigits } from '@/lib/formatting';
+import { latinDigits, persianDigits } from '@/lib/formatting';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ClipboardEvent } from 'react';
 import { useForm } from 'react-hook-form';
@@ -28,17 +28,11 @@ import {
   safeAuthReturnPath,
 } from '@/lib/auth-return';
 import { AuthLayout } from './auth-layout';
-import { Button, buttonClass } from '@/components/ui/button';
-import {
-  ChevronRight,
-  ChevronDown,
-  Ellipsis,
-  LoaderCircle,
-  ShieldCheck,
-  ArrowLeft,
-  Check,
-} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { LoaderCircle } from 'lucide-react';
+import { FigmaIcon } from '@/components/ui/figma-icon';
 import s from './login.module.css';
+import { PageLead } from '@/components/ui/page-lead';
 import { network } from '@/config/network';
 type LoginValues = { phoneNumber: string; code: string };
 export function LoginForm({ returnPath = null }: { returnPath?: string | null } = {}) {
@@ -218,7 +212,7 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
               disabled={busy}
               aria-label={uiText.common_back}
             >
-              <ChevronRight size={22} />
+              <FigmaIcon name="chevron-right" />
             </Button>
             <div className={uiClass('grow')}>
               <div className={uiClass('rx-crumb')}>{uiText.brand_name}</div>
@@ -236,24 +230,32 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
               }}
               aria-label={uiText.text_a0f446ea0a11}
             >
-              <Ellipsis size={22} />
+              <FigmaIcon name="bell" />
             </Button>
           </header>
           <div className={uiClass('rx-content')}>
             <div className={uiClass('rx-workspace')}>
               <div className={uiClass('rx-body-grid')}>
                 <section className={s.loginCard}>
-                  <section className={s.lead}>
-                    <h2>{challenge ? uiText.v6Ui.authCodeLead : uiText.v6Ui.authPhoneLead}</h2>
-                    <p>
-                      {challenge
-                        ? uiText.v5Product.codeDestination + phone
-                        : uiText.v6Ui.authPhoneIntro}
-                    </p>
-                  </section>
+                  <PageLead
+                    title={challenge ? uiText.v6Ui.authCodeLead : uiText.v6Ui.authPhoneLead}
+                    description={
+                      challenge ? (
+                        <>
+                          {uiText.liveFigmaAuth.destinationPrefix}
+                          <bdi dir="ltr">
+                            {persianDigits(phone.slice(0, 4) + '•••••' + phone.slice(-2))}
+                          </bdi>
+                          {uiText.liveFigmaAuth.destinationSuffix}
+                        </>
+                      ) : (
+                        uiText.v6Ui.authPhoneIntro
+                      )
+                    }
+                  />
                   {!challenge && (
                     <label className={s.field}>
-                      {uiText.v6Ui.authCountry}
+                      <span className={s.fieldLabel}>{uiText.v6Ui.authCountry}</span>
                       <span className={s.countryControl}>
                         <NativeSelect
                           className={s.countrySelect}
@@ -267,18 +269,11 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
                             {uiText.v6Ui.authOtherCountry}
                           </option>
                         </NativeSelect>
-                        <ChevronDown className={s.countryArrow} size={20} aria-hidden="true" />
+                        <span className={s.countryArrow}>
+                          <FigmaIcon name="chevron-down" />
+                        </span>
                         <span className={s.countryValue} aria-hidden="true" data-country-value>
-                          <svg viewBox="0 0 30 20" width="24" height="16" aria-hidden="true">
-                            <path fill="#239f40" d="M0 0h30v7H0z" />
-                            <path fill="#fff" d="M0 7h30v6H0z" />
-                            <path fill="#da0000" d="M0 13h30v7H0z" />
-                            <path fill="#da0000" d="M14 8h2v4h-2zM12 9h6v1h-6z" />
-                          </svg>
-                          <span>{uiText.v6Ui.authIran.replace(/\s*\+.*$/u, '')}</span>
-                          <bdi dir="ltr">
-                            {latinDigits(uiText.v6Ui.authIran.match(/\+.*$/u)?.[0] ?? '')}
-                          </bdi>
+                          <span>{uiText.v6Ui.authIran}</span>
                         </span>
                       </span>
                     </label>
@@ -305,7 +300,6 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
                         maxLength={challenge ? 6 : 11}
                         minLength={challenge ? 6 : 11}
                         pattern={challenge ? '[0-9]{6}' : '09[0-9]{9}'}
-                        placeholder={challenge ? uiText.serverAlignedUi.otpPlaceholder : undefined}
                         aria-required="true"
                         autoFocus
                         key={activeField}
@@ -332,36 +326,37 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
                       </p>
                     ) : (
                       <p id="identifier-hint" className={s.hint}>
-                        {challenge ? uiText.text_c7b877a28050 : uiText.v6Ui.authPhoneExample}
+                        {challenge ? uiText.liveFigmaAuth.codeHint : uiText.v6Ui.authPhoneExample}
                       </p>
                     )}
                   </div>
                   {challenge && (
                     <>
                       <div className={uiClass(s.codeActions)}>
-                        <button
-                          type="button"
-                          className={uiClass(s.edit)}
-                          disabled={busy || now < resendAt}
-                          onClick={() => void resend()}
-                        >
-                          {now < resendAt
-                            ? Number(Math.ceil((resendAt - now) / 1000)).toLocaleString('fa-IR') +
-                              uiText.text_f0868fd5d933
-                            : uiText.text_cbe0e1ea7c4c}
-                        </button>
-                        <button
+                        <Button
+                          variant="ghost"
                           type="button"
                           className={uiClass(s.edit)}
                           disabled={busy}
                           onClick={back}
                         >
                           {uiText.text_8ec609305663}
-                        </button>
+                        </Button>
+                        {now >= resendAt && (
+                          <Button
+                            variant="ghost"
+                            type="button"
+                            className={uiClass(s.edit)}
+                            disabled={busy}
+                            onClick={() => void resend()}
+                          >
+                            {uiText.text_cbe0e1ea7c4c}
+                          </Button>
+                        )}
                       </div>
-                      <div className={uiClass('alert')}>
-                        <ShieldCheck size={22} />
-                        <div>{uiText.v5Product.codeSafety}</div>
+                      <div className={s.privacyNotice} role="status">
+                        <FigmaIcon name="info" size={18} />
+                        <span>{uiText.liveFigmaAuth.resendHint}</span>
                       </div>
                     </>
                   )}
@@ -378,7 +373,7 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
                         setHelp(true);
                       }}
                     >
-                      <ShieldCheck size={18} aria-hidden="true" />
+                      <FigmaIcon name="info" size={18} />
                       <span>{uiText.v6Ui.authPrivacy}</span>
                     </button>
                   )}
@@ -398,18 +393,13 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
             </div>
           </div>
           <footer className={uiClass('rx-bottom-actions ' + s.actions)}>
-            <Button
-              className={uiClass(buttonClass('btn'))}
-              type="submit"
-              disabled={unavailable}
-              aria-busy={busy}
-            >
+            <Button type="submit" disabled={unavailable} aria-busy={busy}>
               {busy ? (
                 <LoaderCircle className={uiClass(s.spinner)} size={18} />
               ) : challenge ? (
-                <Check size={19} />
+                <FigmaIcon name="check" />
               ) : (
-                <ArrowLeft size={19} />
+                <FigmaIcon name="arrow-left" />
               )}{' '}
               {busy
                 ? uiText.text_ee2ee0a2117a

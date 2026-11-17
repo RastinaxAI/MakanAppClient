@@ -6,6 +6,9 @@ import { V4Page, V4Hero, V4List, V4Row, V4Note } from '@/components/v4/page';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { InstallPanel } from '@/features/pwa/install';
 import { usePersonalApi } from './provider';
+import { NotificationLink } from '@/components/navigation/notification-link';
+import { PageLead } from '@/components/ui/page-lead';
+import { FigmaIcon } from '@/components/ui/figma-icon';
 import { ageCategoryLabels, ageVerificationLabels, messagingNextLabels } from './status-labels';
 import type { components } from '@/generated/api/schema';
 export type AccountHelpSection =
@@ -14,8 +17,13 @@ export type AccountHelpSection =
   | 'delete-account'
   | 'communication'
   | 'install'
-  | 'support';
+  | 'support'
+  | 'messaging';
 export function AccountHelp({ section }: { section: AccountHelpSection }) {
+  if (section === 'messaging') return <MessengerSettings />;
+  return <AccountHelpContent section={section} />;
+}
+function AccountHelpContent({ section }: { section: Exclude<AccountHelpSection, 'messaging'> }) {
   const ids = {
     help: 'MK-355',
     phone: 'MK-440',
@@ -82,6 +90,46 @@ export function AccountHelp({ section }: { section: AccountHelpSection }) {
     </V4Page>
   );
 }
+function MessengerSettings() {
+  const text = uiText.liveFigmaMessaging;
+  return (
+    <V4Page
+      id="UPD71-MSG-SETTINGS"
+      title={text.settings}
+      subtitle={text.personalMessenger}
+      back="/personal/messages?list=1"
+      kind="list"
+      headerTools={<NotificationLink />}
+    >
+      <PageLead
+        title={text.settingsLead}
+        description={text.settingsHint}
+        icon={<FigmaIcon name="settings" size={27} />}
+      />
+      <V4List>
+        <V4Row
+          title={text.notificationSettings}
+          description={text.notificationHint}
+          icon={<FigmaIcon name="bell" size={19} monochrome />}
+          href="/personal/settings/notifications/Messages"
+        />
+        <V4Row
+          title={text.privacySettings}
+          description={text.privacyHint}
+          icon={<FigmaIcon name="shield-check" size={19} monochrome />}
+          href="/personal/settings/privacy"
+        />
+        <V4Row
+          title={uiText.v6Ui.syncContacts}
+          description={text.syncHint}
+          icon={<Smartphone size={19} />}
+          href="/personal/contacts?view=sync"
+        />
+      </V4List>
+    </V4Page>
+  );
+}
+
 function CommunicationStatus() {
   const data = usePersonalApi<components['schemas']['MessagingStatusResult']>(
     '/api/v1/me/messaging-status',

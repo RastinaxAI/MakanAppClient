@@ -4,12 +4,14 @@ import * as uiText from '@/content/fa';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { ArrowLeft, Bell, BookOpen, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
+import { FigmaIcon } from '@/components/ui/figma-icon';
 import { BrandMark } from '@/components/ui/brand';
 import { Button } from '@/components/ui/button';
 import { V4List, V4Row } from '@/components/v4/page';
 import { AuthLayout } from './auth-layout';
 import s from './welcome.module.css';
+import { PageLead } from '@/components/ui/page-lead';
 const LoginHelp = dynamic(() => import('./login-help'));
 const t = uiText.v6Ui;
 export function WelcomePage() {
@@ -22,7 +24,7 @@ export function WelcomePage() {
           <header className={uiClass('rx-head ' + s.header)}>
             <BrandMark />
             <div className={uiClass('grow')}>
-              <h1>{t.authWelcomeTitle}</h1>
+              <h1 className={s.title}>{t.authWelcomeTitle}</h1>
               <p>{t.authWelcomeTitle}</p>
             </div>
             <Link
@@ -30,24 +32,22 @@ export function WelcomePage() {
               href="/personal/notifications"
               aria-label={uiText.text_9f2a436a61f3}
             >
-              <Bell size={22} />
+              <FigmaIcon name="bell" />
             </Link>
           </header>
           <div className={uiClass('rx-content ' + s.viewport)}>
             <div className={uiClass('rx-workspace')}>
               <div className={uiClass('rx-body-grid ' + s.content)}>
-                <section className={s.lead}>
-                  <span className={s.mark}>
-                    <BookOpen size={27} />
-                  </span>
-                  <h2 className={uiClass('banner-title')}>{t.authWelcomeLead}</h2>
-                  <p>{t.authWelcomeIntro}</p>
-                </section>
+                <PageLead
+                  title={t.authWelcomeLead}
+                  description={t.authWelcomeIntro}
+                  icon={<FigmaIcon name="book-open" size={27} />}
+                />
                 <section className={uiClass('card ' + s.startCard)}>
                   <p>{t.authMessenger}</p>
                   <Button asChild className={s.start}>
                     <Link href="/enter">
-                      <ArrowLeft size={19} />
+                      <FigmaIcon name="arrow-left" />
                       {t.authStart}
                     </Link>
                   </Button>

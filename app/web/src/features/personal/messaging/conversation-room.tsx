@@ -23,7 +23,7 @@ import {
 import { ArrowUpLeft, Building2, Check, CheckCheck, Clock, PanelRight } from 'lucide-react';
 import { Pin, Mic, Send, ChevronRight, X } from './messenger-icons';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { safeAuthReturnPath } from '@/lib/auth-return';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ProfileAvatar } from '../profile-photo';
@@ -147,6 +147,10 @@ function ResolvedConversationRoom({
     Number.isSafeInteger(requestedSequence) && requestedSequence > 0 ? requestedSequence : null;
   const focusId = params.get('message');
   const back = safeAuthReturnPath(params.get('from')) ?? '/personal/messages?list=1';
+  const inlineWorkspace = usePathname() === '/personal/messages';
+  const listParams = new URLSearchParams(params);
+  listParams.set('list', '1');
+  const HeaderBack = inlineWorkspace ? Link : ContextBackLink;
   const measureRegion = useCallback(
     (property: string) => (node: HTMLDivElement | HTMLElement | null) => {
       if (!node) return;
@@ -613,9 +617,13 @@ function ResolvedConversationRoom({
             data-chat-header
           >
             <Button asChild size="icon" variant="ghost">
-              <ContextBackLink href={back} aria-label={uiText.common_back}>
+              <HeaderBack
+                href={inlineWorkspace ? '/personal/messages?' + listParams : back}
+                replace
+                aria-label={uiText.common_back}
+              >
                 <ChevronRight size={20} />
-              </ContextBackLink>
+              </HeaderBack>
             </Button>
             <Link
               ref={infoLink}
@@ -664,6 +672,7 @@ function ResolvedConversationRoom({
             <ConversationActions
               summary={summary}
               managed={isManagedConversation(conversation.type)}
+              messages={messages}
             />
           </header>
         }

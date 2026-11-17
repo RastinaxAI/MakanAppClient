@@ -29,6 +29,9 @@ import { usePersonal, usePersonalApi } from '../provider';
 import { nearestUpcoming } from './calendar-model';
 import styles from './parent-workspace.module.css';
 import layout from './dashboard-layout.module.css';
+import { SchoolQuickActions } from './quick-actions';
+import { SchoolTimeline } from './timeline';
+import { SchoolContextCard, SchoolMetrics } from './dashboard-primitives';
 type S = components['schemas'];
 const t = uiText.v5Parent;
 function sessionTime(value: string) {
@@ -176,45 +179,97 @@ export function ParentDaily({
   if (!d) return <ErrorState error={new ApiError(403)} />;
   return (
     <>
-      <Link
-        href="/personal/education?view=children"
-        className={styles.child}
-        data-parent-active-child
-      >
-        <span className={styles.identity}>
-          <span className={uiClass('avatar')} aria-hidden="true">
-            {Array.from(child.displayName)[0]}
+      {program ? (
+        <Link
+          href="/personal/education?view=children"
+          className={styles.child}
+          data-parent-active-child
+        >
+          <span className={styles.identity}>
+            <span className={uiClass('avatar')} aria-hidden="true">
+              {Array.from(child.displayName)[0]}
+            </span>
+            <span className={styles.copy}>
+              <h2>{child.displayName}</h2>
+              <small>
+                {t.authorizedRelation(child.displayName)} · {child.organizationName}
+              </small>
+            </span>
           </span>
-          <span className={styles.copy}>
-            <h2>{child.displayName}</h2>
-            <small>
-              {t.authorizedRelation(child.displayName)} · {child.organizationName}
-            </small>
-          </span>
-        </span>
-        <ChevronDown size={18} aria-hidden="true" />
-      </Link>
-      <section className={layout.section}>
-        <h3>{uiText.v6Ui.childToday}</h3>
-        <div className={uiClass('kv')}>
-          <span className={uiClass('key')}>{uiText.v6Ui.childSession}</span>
-          <Link
-            href={sessionRow.href}
-            className={uiClass('val')}
-            data-parent-upcoming-session={nextSession ? '' : undefined}
-          >
-            {sessionRow.title}
-          </Link>
-        </div>
-        <div className={uiClass('kv')}>
-          <span className={uiClass('key')}>{t.attendance}</span>
-          <b className={uiClass('val')}>{attendanceDescription}</b>
-        </div>
-        <div className={uiClass('kv')}>
-          <span className={uiClass('key')}>{t.assignmentFollowUp}</span>
-          <b className={uiClass('val')}>{t.availableActivities(number(pending))}</b>
-        </div>
-      </section>
+          <ChevronDown size={18} aria-hidden="true" />
+        </Link>
+      ) : (
+        <>
+          <SchoolContextCard
+            title={child.displayName}
+            description={t.authorizedRelation(child.displayName) + ' · ' + child.organizationName}
+            href="/personal/education?view=children"
+            activeChild
+          />
+          <section className={layout.section}>
+            <h3>{uiText.schoolDashboard.parentTitle}</h3>
+            <p className={styles.privacy}>{uiText.schoolDashboard.parentHint}</p>
+          </section>
+          <SchoolQuickActions />
+          <SchoolTimeline
+            asOf={d.dataAsOfUtc}
+            subtitle={
+              child.organizationName +
+              ' · ' +
+              uiText.schoolDashboard.childTimeline(child.displayName)
+            }
+          />
+          <SchoolMetrics
+            items={[
+              {
+                label: t.attendance,
+                value: attendance
+                  ? attendance.eligibleSessionCount >= attendance.presentCount
+                    ? uiText.schoolDashboard.ratio(
+                        number(attendance.presentCount),
+                        number(attendance.eligibleSessionCount),
+                      )
+                    : number(attendance.presentCount)
+                  : '—',
+                description: child.displayName,
+              },
+              {
+                label: t.publishedResults,
+                value: released[0]
+                  ? uiText.schoolDashboard.ratio(
+                      number(released[0].score),
+                      number(released[0].maximumScore),
+                    )
+                  : '—',
+                description: released[0]?.assignmentTitle || t.noPublishedResult,
+              },
+            ]}
+          />
+        </>
+      )}
+      {program && (
+        <section className={layout.section}>
+          <h3>{uiText.v6Ui.childToday}</h3>
+          <div className={uiClass('kv')}>
+            <span className={uiClass('key')}>{uiText.v6Ui.childSession}</span>
+            <Link
+              href={sessionRow.href}
+              className={uiClass('val')}
+              data-parent-upcoming-session={nextSession ? '' : undefined}
+            >
+              {sessionRow.title}
+            </Link>
+          </div>
+          <div className={uiClass('kv')}>
+            <span className={uiClass('key')}>{t.attendance}</span>
+            <b className={uiClass('val')}>{attendanceDescription}</b>
+          </div>
+          <div className={uiClass('kv')}>
+            <span className={uiClass('key')}>{t.assignmentFollowUp}</span>
+            <b className={uiClass('val')}>{t.availableActivities(number(pending))}</b>
+          </div>
+        </section>
+      )}
       <div className={layout.grid}>
         <section className={layout.section}>
           <h3>{uiText.v6Ui.childEducation}</h3>

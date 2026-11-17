@@ -36,7 +36,7 @@
   --focus: #0d5ecc;
   --chat-canvas: #f2f5fa;
   --chat-pattern-dot: transparent;
-  --dialog-overlay: #10182466;
+  --dialog-overlay: #0b172a70;
   --surface2: #f7f9fc;
   --accent: #0d5ecc;
   --accent-text: #0d5ecc;
@@ -97,7 +97,7 @@
   --focus: #8db9ff;
   --chat-canvas: #101824;
   --chat-pattern-dot: transparent;
-  --dialog-overlay: #10182466;
+  --dialog-overlay: #0b172a70;
   --surface2: #203047;
   --accent: #8db9ff;
   --accent-text: #8db9ff;
@@ -160,7 +160,7 @@
   --focus: #8db9ff;
   --chat-canvas: #101824;
   --chat-pattern-dot: transparent;
-  --dialog-overlay: #10182466;
+  --dialog-overlay: #0b172a70;
   --accent: #8db9ff;
   --action: #8db9ff;
   --on-action: #11223b;

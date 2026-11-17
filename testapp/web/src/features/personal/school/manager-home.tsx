@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { V4List, V4Row } from '@/components/v4/page';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
+import { ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
 import { number } from '@/lib/formatting';
@@ -22,6 +22,8 @@ import { base } from './shared';
 import layout from './dashboard-layout.module.css';
 import { OfficialSpaces } from './official-spaces';
 import { SchoolQuickActions } from './quick-actions';
+import { SchoolTimeline } from './timeline';
+import { SchoolContextCard, SchoolMetrics } from './dashboard-primitives';
 type S = components['schemas'];
 const t = uiText.v6Ui;
 export function ManagerHome() {
@@ -46,23 +48,30 @@ export function ManagerHome() {
     return <ErrorState error={new ApiError(403)} />;
   return (
     <>
-      <section className={layout.welcome}>
-        <h2>{organization}</h2>
-        <p>{t.schoolManagement}</p>
-      </section>
-      <div className={layout.metrics} aria-label={uiText.text_622d10d391a9}>
-        {[
-          [uiText.text_e85db0fb2a48, d.operationalCounts.activeClassCount],
-          [uiText.v5Product.teachers, d.operationalCounts.teacherCount],
-          [uiText.text_fbd179d162db, d.operationalCounts.enrolledLearnerCount],
-        ].map(([title, count]) => (
-          <div className={layout.metric} key={title}>
-            <strong>{number(Number(count))}</strong>
-            <span>{title}</span>
-          </div>
-        ))}
-      </div>
+      <SchoolContextCard
+        title={uiText.serverAlignedUi.managerDashboard}
+        description={organization + ' · ' + label('Manager')}
+      />
+      <SchoolMetrics
+        items={[
+          {
+            label: uiText.text_e85db0fb2a48,
+            value: number(d.operationalCounts.activeClassCount),
+            description:
+              uiText.v5Product.teachers + ' · ' + number(d.operationalCounts.teacherCount),
+          },
+          {
+            label: uiText.text_fbd179d162db,
+            value: number(d.operationalCounts.enrolledLearnerCount),
+            description: organization,
+          },
+        ]}
+      />
       <SchoolQuickActions />
+      <SchoolTimeline
+        asOf={d.dataAsOfUtc}
+        subtitle={organization + ' · ' + uiText.schoolDashboard.managerTimeline}
+      />
       <div className={layout.grid}>
         <section className={layout.section}>
           <h3>{t.schoolEducation}</h3>

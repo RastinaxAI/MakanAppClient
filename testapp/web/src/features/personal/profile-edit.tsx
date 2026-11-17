@@ -5,6 +5,7 @@ import * as uiText from '@/content/fa';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check } from 'lucide-react';
+import { NotificationLink } from '@/components/navigation/notification-link';
 import { Button } from '@/components/ui/button';
 import { JalaliDateInput } from '@/components/ui/jalali-date-input';
 import { ErrorState } from '@/components/ui/states';
@@ -34,7 +35,9 @@ export function PersonalProfileEdit() {
     <V4Page
       id="MK-335"
       title={uiText.text_7f941e8233a2}
-      subtitle={`${uiText.text_d034f3bcfe7f} · ${session.user.firstName ?? session.user.displayName ?? ''}`}
+      subtitle={uiText.v6Ui.personalIdentity}
+      headerTools={<NotificationLink />}
+      contentWidth={780}
       back="/personal/profile"
       actions={
         <Button form="profile-edit" type="submit" disabled={busy || photoBusy}>

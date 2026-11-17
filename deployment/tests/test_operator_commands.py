@@ -57,7 +57,9 @@ raise SystemExit(90)
                                 DOCKER_CONTEXT="desktop-linux", COMPOSE_PROJECT_NAME="unrelated")
 
     def test_interactive_sms_commands_keep_project_credentials_and_select_the_provider(self):
-        for command, action in (("sms-otp", "configure-otp"), ("sms", "configure")):
+        for command, module, actions in (("sms-otp", "sms", ["configure-otp"]),
+                                         ("sms", "sms", ["configure"]),
+                                         ("landing-login", "login", [])):
             with self.subTest(command=command):
                 status, output = run_terminal(["bash", str(self.root / "deploy.sh"), command],
                                               env=self.environment, timeout=15)
@@ -67,19 +69,22 @@ raise SystemExit(90)
                 self.assertEqual("makan-platform", arguments[arguments.index("-p") + 1])
                 self.assertEqual(str(self.env_file), arguments[arguments.index("--env-file") + 1])
                 self.assertEqual(["run", "--rm", "--no-deps", "landing-api", "python", "-m",
-                                  "app.commands.sms", action], arguments[arguments.index("run"):])
+                                  "app.commands." + module] + actions,
+                                 arguments[arguments.index("run"):])
                 self.assertEqual(self.original_credentials, self.env_file.read_bytes())
                 for value in config.validate(self.env_file).values():
                     if len(value) == 64:
                         self.assertNotIn(value, output + self.trace.read_text())
 
     def test_console_setup_requires_a_terminal_before_running_the_provider_command(self):
-        result = subprocess.run(["bash", str(self.root / "deploy.sh"), "sms-otp"],
-                                env=self.environment, capture_output=True, text=True)
-        self.assertNotEqual(0, result.returncode)
-        self.assertIn("needs an interactive terminal", result.stderr)
-        self.assertFalse(self.trace.exists())
-        self.assertEqual(self.original_credentials, self.env_file.read_bytes())
+        for command in ("sms-otp", "landing-login"):
+            with self.subTest(command=command):
+                result = subprocess.run(["bash", str(self.root / "deploy.sh"), command],
+                                        env=self.environment, capture_output=True, text=True)
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn("needs an interactive terminal", result.stderr)
+                self.assertFalse(self.trace.exists())
+                self.assertEqual(self.original_credentials, self.env_file.read_bytes())
 
 
 if __name__ == "__main__":

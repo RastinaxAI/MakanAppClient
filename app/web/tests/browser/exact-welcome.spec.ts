@@ -34,7 +34,7 @@ test('the public introduction keeps its approved logo, all reading content and t
         const bounds = await page.locator('.rx-content').evaluate((element) => {
           element.scrollTop = 0;
           const region = element.getBoundingClientRect();
-          const first = element.querySelector('.banner-title')!.getBoundingClientRect();
+          const first = element.querySelector('h2')!.getBoundingClientRect();
           element.scrollTop = element.scrollHeight;
           const last = element.querySelector('.tagline')!.getBoundingClientRect();
           return {
@@ -55,7 +55,7 @@ test('the public introduction keeps its approved logo, all reading content and t
       await page.locator('.rx-content').evaluate((element) => {
         element.scrollTop = 0;
       });
-      await expect(page.locator('.banner-title')).toBeInViewport();
+      await expect(page.getByRole('heading', { level: 2 })).toBeInViewport();
     }
   }
 });

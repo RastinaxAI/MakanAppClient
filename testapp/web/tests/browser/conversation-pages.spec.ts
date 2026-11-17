@@ -30,7 +30,7 @@ test('conversation members and media follow server pagination and a media filter
   await expect(page).toHaveURL(/\/info[?]library=members$/);
   await page
     .getByRole('tablist', { name: fa.messengerPdf.conversationLibrary })
-    .getByRole('tab', { name: fa.messengerPdf.media, exact: true })
+    .getByRole('tab', { name: fa.liveFigmaMessaging.files, exact: true })
     .click();
   await expect(page.getByText('جزوه-50.pdf', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'نمایش بیشتر', exact: true }).click();
@@ -39,11 +39,13 @@ test('conversation members and media follow server pagination and a media filter
   const filtered = page.waitForRequest(
     (r) => r.url().includes('/media?') && r.url().includes('kind=Image'),
   );
+  await page.getByRole('tab', { name: fa.messengerPdf.media, exact: true }).click();
   await page.getByRole('button', { name: 'نوع رسانه', exact: true }).click();
   await page.getByRole('combobox', { name: 'نوع رسانه', exact: true }).selectOption('Image');
   expect((await filtered).url()).not.toContain('beforeSequence');
   await expect(page.getByText('رسانه‌ای در این بخش نیست', { exact: true })).toBeVisible();
   await page.getByRole('combobox', { name: 'نوع رسانه', exact: true }).selectOption('');
+  await page.getByRole('tab', { name: fa.liveFigmaMessaging.files, exact: true }).click();
   await expect(page.getByText('جزوه-50.pdf', { exact: true })).toBeVisible();
   await request.post(fixture + '/__test__/conversation-details', {
     data: { mediaTitle: 'فایل تازه' },
@@ -82,7 +84,8 @@ test('conversation settings retain failed selections and leave confirmation reta
   await page.getByRole('banner').getByRole('link', { name: 'بازگشت', exact: true }).click();
   await expect(page).toHaveURL(/\/edit$/);
   await page.getByRole('banner').getByRole('link', { name: 'بازگشت', exact: true }).click();
-  await expect(page).toHaveURL(/\/settings$/);
+  // Direct-entry fallback moves outward instead of cycling back to settings.
+  await expect(page).toHaveURL(/\/info$/);
   await page.goto(base + '/info');
   await page
     .getByRole('banner')
@@ -131,13 +134,21 @@ test('direct conversation info is reached from chat and archive uses confirmed u
   await page.getByRole('link', { name: 'اطلاعات گفتگو', exact: true }).click();
   await expect(page).toHaveURL(/\/info$/);
   await captureExactState(page, ['MK-180']);
-  await page.getByRole('banner').getByRole('button', { name: fa.v4_more, exact: true }).click();
-  await page.getByRole('button', { name: 'آرشیو گفتگو', exact: true }).click();
+  await page.goto('/personal/messages?list=1');
+  await page
+    .getByRole('button', { name: /^گزینه‌های گفتگو / })
+    .first()
+    .click();
+  await page.getByRole('menuitem', { name: 'آرشیو گفتگو', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'تأیید', exact: true }).click();
-  await expect(page).toHaveURL(/filter=Archived/);
-  await page.goto('/personal/messages/' + ids.chat + '/info');
-  await page.getByRole('banner').getByRole('button', { name: fa.v4_more, exact: true }).click();
-  await expect(page.getByRole('button', { name: 'بازگرداندن به گفتگوها' })).toBeVisible();
+  await page.goto('/personal/messages?filter=Archived&list=1');
+  await page
+    .getByRole('button', { name: /^گزینه‌های گفتگو / })
+    .first()
+    .click();
+  await expect(
+    page.getByRole('menuitem', { name: 'بازگرداندن به گفتگوها', exact: true }),
+  ).toBeVisible();
 });
 test('conversation detail pages preserve RTL and layout at mobile tablet and desktop', async ({
   page,
@@ -156,7 +167,7 @@ test('conversation detail pages preserve RTL and layout at mobile tablet and des
             info: 'اطلاعات گروه',
             members: fa.messengerPdf.conversationLibrary,
             settings: 'تنظیمات گروه',
-            media: fa.messengerPdf.conversationLibrary,
+            media: fa.liveFigmaConversation.conversationMedia,
           } as Record<string, string>
         )[section],
         exact: true,

@@ -4,7 +4,7 @@ import { uiClass } from '@/components/v5/classes';
 import * as uiText from '@/content/fa';
 import { dismissJalaliPickerWithin } from '@/lib/jalali-picker-state';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { X } from 'lucide-react';
+import { FigmaIcon } from './figma-icon';
 import {
   Children,
   cloneElement,
@@ -153,7 +153,7 @@ export function DialogContent({
           </div>
           <DialogPrimitive.Close asChild>
             <Button aria-label={uiText.text_313cbecb4dd3} size="icon" variant="ghost">
-              <X size={19} />
+              <FigmaIcon name="close" />
             </Button>
           </DialogPrimitive.Close>
         </div>

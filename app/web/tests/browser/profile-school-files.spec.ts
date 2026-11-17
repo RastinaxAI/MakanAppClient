@@ -1,4 +1,5 @@
 import { test, expect, login, schoolSections, fixture, ids, origin } from './test';
+import { liveFigmaMessaging as messaging } from '../../src/content/fa';
 import { mkdir } from 'node:fs/promises';
 
 test('profile exposes identity and age below spaces and moves preference menus to their own page', async ({
@@ -46,26 +47,27 @@ test('profile exposes identity and age below spaces and moves preference menus t
   ])
     await expect(page.locator('.v5-list').getByText(name, { exact: true })).toBeVisible();
   await page.goto('/personal/messages');
-  await page.getByRole('button', { name: 'ایجاد گفت‌وگو یا مخاطب' }).click();
-  const menu = page.getByRole('menu');
-  await expect(menu.getByRole('menuitem')).toHaveText([
-    'پیام جدید',
-    'ایجاد گروه',
-    'ایجاد کانال',
-    'مخاطبین',
-    'پوشه‌های من',
-    'گفتگوهای مستقیم',
+  await page.getByRole('link', { name: 'پیام جدید', exact: true }).click();
+  await expect(page).toHaveURL(/\/messages\/new[?]kind=direct/);
+  for (const name of ['گروه جدید', 'کانال جدید', 'مخاطب جدید'])
+    await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
+  await page.goto('/personal/messages');
+  const filters = page.getByRole('navigation', { name: 'نوع گفتگوها', exact: true });
+  await expect(filters.getByRole('button')).toHaveText([
+    'همه',
+    'مستقیم',
     'گروه‌ها',
     'کانال‌ها',
-    'تنظیمات پیام‌رسان',
-    'آرشیو',
-    'پیام‌های ذخیره‌شده',
-    'همهٔ گفتگوها',
     'رسمی',
     'نخوانده',
-    'اعلان‌ها',
   ]);
-  expect(await menu.getByRole('menuitem').locator('svg').count()).toBe(15);
+  await page.getByRole('button', { name: 'بیشترِ فهرست پیام‌ها', exact: true }).click();
+  const menu = page.getByRole('dialog', { name: messaging.inboxOptions, exact: true });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('button', { name: 'پیام‌های ذخیره‌شده', exact: true })).toBeVisible();
+  await expect(menu.getByRole('button', { name: 'بایگانی', exact: true })).toBeVisible();
+  await expect(menu.locator('a[href^="/personal/messages/folders"]')).toBeVisible();
+  await expect(menu.locator('a[href="/personal/settings/messaging"]')).toBeVisible();
   await page.screenshot({ path: 'test-results/profile-school-files/message-menu-mobile.png' });
   await page.keyboard.press('Escape');
   await page.goto('/personal/assistant');

@@ -285,6 +285,7 @@ test('device revocation requires confirmation, preserves failure and is bound to
   const session = await login(context);
   await page.goto('/personal/settings/devices');
   await expect(page.getByText('دستگاه آزمایشی دوم', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'جزئیات دستگاه آزمایشی دوم', exact: true }).click();
   await page.getByRole('button', { name: 'پایان این نشست', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'پایان نشست دستگاه؟', exact: true });
   await expect(dialog).toBeVisible();
@@ -331,6 +332,7 @@ test('device revocation requires confirmation, preserves failure and is bound to
   await page.getByRole('button', { name: 'پایان این نشست', exact: true }).click();
   await dialog.getByRole('button', { name: 'پایان نشست', exact: true }).click();
   await expect(page.getByText('دستگاه آزمایشی دوم', { exact: true })).toHaveCount(0);
+  await page.getByRole('banner').getByRole('link', { name: 'بازگشت', exact: true }).click();
   await expect(page.getByText('دستگاه فعلی', { exact: true })).toBeVisible();
   await mkdir(shots, { recursive: true });
   for (const [width, height] of [

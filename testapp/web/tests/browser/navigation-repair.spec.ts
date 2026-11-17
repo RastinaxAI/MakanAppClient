@@ -30,7 +30,7 @@ test('Latin contact name and handle share the right edge; phone and OTP values s
   await page.goto('/enter');
   await page.getByRole('textbox', { name: 'شماره همراه', exact: true }).fill('۰۹۱۲۰۰۰۰۱۰۱');
   await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
-  const otp = page.getByRole('textbox', { name: 'کد ورود', exact: true });
+  const otp = page.getByRole('textbox', { name: 'کد شش‌رقمی', exact: true });
   await otp.fill('۱۲۳۴۵۶');
   await expect(otp).toHaveValue('123456');
   await expect(otp).toHaveCSS('text-align', 'center');
@@ -49,7 +49,8 @@ test('Latin contact name and handle share the right edge; phone and OTP values s
   await page.goto('/personal/messages/new?kind=direct');
   const name = page.getByText('Development Teacher', { exact: true });
   await expect(name).toBeVisible();
-  await expect(name).toHaveCSS('text-align', 'right');
+  await expect(name).toHaveCSS('direction', 'rtl');
+  expect(await name.evaluate((el) => getComputedStyle(el).textAlign)).toMatch(/^(start|right)$/);
   const edges = await name.evaluate((el) => {
     const box = (node: Node) => {
       const range = document.createRange();
@@ -412,12 +413,13 @@ test('inbox menu shares the time row without covering its text; message menus fa
       await expect(options).toBeVisible();
       const bubble = (await content.boundingBox())!,
         control = (await options.boundingBox())!;
-      const room = (await page.locator('[data-message-room]').boundingBox())!;
-      if (bubble.x + bubble.width / 2 > room.x + room.width / 2)
+      if (direction === 'incoming')
         expect(control.x + control.width).toBeLessThanOrEqual(bubble.x + 1);
       else expect(control.x).toBeGreaterThanOrEqual(bubble.x + bubble.width - 1);
       await options.click();
-      await expect(page.getByRole('menu')).toBeVisible();
+      await expect(
+        page.getByRole('dialog', { name: fa.text_78ddf2493e4e, exact: true }),
+      ).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(options).toBeFocused();
     }

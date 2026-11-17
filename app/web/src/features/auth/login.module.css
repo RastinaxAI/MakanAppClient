@@ -1,4 +1,4 @@
-/* Product authentication: V6 geometry, existing form state and API handlers. */
+/* Live Figma AUT-02 / AUT-03; form state and API handlers remain native. */
 .form {
   display: flex;
   flex-direction: column;
@@ -14,17 +14,22 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 .field,
-.field label {
-  font-size: calc(12px * var(--text-scale, 1));
+.field label,
+.fieldLabel {
+  font-size: calc(13px * var(--text-scale, 1));
   font-weight: 650;
   line-height: 1.85;
 }
 .field input {
   font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+.field label {
+  min-height: calc(25px * var(--text-scale, 1));
 }
 .field .phoneValue {
   text-align: center;
@@ -40,11 +45,18 @@
   color: transparent;
   appearance: none;
   padding-inline: 44px;
+  height: auto;
+  min-height: max(49px, calc(27px * var(--text-scale, 1) + 22px));
+  background-image: none;
 }
 .countryArrow {
   position: absolute;
-  left: 12px;
-  top: calc(50% - 10px);
+  left: 13px;
+  top: calc(50% - 8px);
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
   color: var(--muted);
   pointer-events: none;
 }
@@ -58,23 +70,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
   padding: 8px 44px;
   pointer-events: none;
   color: var(--text);
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 400;
   line-height: 1.65;
   z-index: 1;
-}
-.countryValue svg {
-  flex: none;
-  border-radius: 2px;
 }
 .hint,
 .error {
   font-size: calc(12px * var(--text-scale, 1));
-  line-height: 1.8;
+  line-height: 1.85;
+  min-height: calc(23px * var(--text-scale, 1));
+  font-weight: 400;
   margin: 0;
 }
 .hint {
@@ -86,6 +97,7 @@
 .actions {
   display: flex;
   gap: 12px;
+  justify-content: center;
 }
 .actions > :global(.button) {
   flex: none;
@@ -94,25 +106,20 @@
 .codeActions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  flex-wrap: wrap;
   flex-direction: row;
   gap: 14px;
 }
 .edit {
-  border: 0;
-  background: none;
-  color: var(--primary);
-  min-height: 44px;
-  padding: 0;
-  line-height: 1.8;
-  margin-block: min(0px, calc((1lh - 44px) / 2));
-  font: inherit;
-  font-size: calc(13px * var(--text-scale, 1));
+  flex: 1;
+  min-width: 0;
 }
+
 .loginCard {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
 }
 
 .loginCard .codeActions {
@@ -152,23 +159,6 @@
   text-align: start;
 }
 
-.lead {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 12px 0 6px;
-}
-.lead h2 {
-  font-size: calc(22px * var(--text-scale, 1));
-  font-weight: 800;
-  line-height: 1.7;
-}
-.lead p {
-  color: var(--muted);
-  font-size: calc(13px * var(--text-scale, 1));
-  line-height: 1.95;
-}
 .required {
   color: var(--danger);
 }
@@ -183,18 +173,17 @@
   color: var(--text);
   font: inherit;
   font-size: calc(12px * var(--text-scale, 1));
-  line-height: 1.9;
+  line-height: 1.95;
   padding: 12px 14px;
   text-align: start;
   cursor: pointer;
 }
-.privacyNotice svg {
+.privacyNotice > :first-child {
   flex: none;
   margin-top: 3px;
-  color: var(--accent);
 }
-@container workspace (min-width: 640px) {
-  .lead h2 {
-    font-size: calc(26px * var(--text-scale, 1));
-  }
+.privacyNotice > :last-child {
+  flex: 1;
+  min-width: 0;
+  min-height: calc(24px * var(--text-scale, 1));
 }

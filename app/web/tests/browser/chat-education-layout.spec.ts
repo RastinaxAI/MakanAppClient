@@ -156,8 +156,8 @@ test('V7.1 dark inbox keeps readable previews, six filters and an accessible flo
       await page.screenshot({ path: `${output}/inbox-dark-${width}.png` });
     }
   }
-  await inbox.getByRole('textbox', { name: 'جستجوی گفتگوها', exact: true }).fill('مریم');
-  await inbox.getByRole('button', { name: 'انجام جستجوی گفتگو', exact: true }).click();
+  await inbox.getByRole('textbox', { name: 'جستجوی گفتگو', exact: true }).fill('مریم');
+  await inbox.getByRole('button', { name: 'جستجوی گفتگو', exact: true }).click();
   await expect(page).toHaveURL(/q=/);
   await page.goto('/personal/messages');
   await page.getByRole('button', { name: 'گروه‌ها', exact: true }).click();

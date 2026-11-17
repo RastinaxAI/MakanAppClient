@@ -1758,11 +1758,13 @@
 }
 :where(.scope) .v5-row-copy strong {
   display: block;
+  min-height: calc(25px * var(--text-scale, 1));
   font-size: calc(14px * var(--text-scale, 1));
   line-height: 1.75;
 }
 :where(.scope) .v5-row-copy small {
   display: block;
+  min-height: calc(23px * var(--text-scale, 1));
   font-size: calc(12px * var(--text-scale, 1));
   line-height: 1.85;
   color: var(--muted);
@@ -2095,7 +2097,7 @@
   flex: none;
   display: grid;
   place-items: center;
-  background: var(--soft);
+  background: var(--primary-soft);
   color: var(--primary);
   border-radius: 11px;
   width: 36px;

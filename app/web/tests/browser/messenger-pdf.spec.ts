@@ -74,7 +74,7 @@ async function capture(page: Page, name: string, reference: string) {
         source: 'real Next.js client with isolated contract fixtures',
         priorReference: reference,
         activeReference:
-          'Makan V7; current viewport comparisons are recorded in docs/ui-updates/v7',
+          'Live Figma 02q4lJNVyHOCJGSjjT8rJI; matched frame comparisons are recorded in docs/ui-updates/figma-live. This legacy functional capture is not a visual approval.',
         build: (await readFile('.next/BUILD_ID', 'utf8')).trim(),
       },
       null,
@@ -109,14 +109,12 @@ for (const theme of ['light', 'dark'] as const)
       await expect(search).toBeVisible();
       expect((await search.boundingBox())!.height).toBeCloseTo(48, 0);
       if (width === 375) {
-        expect(
-          Math.abs(
-            (await page
-              .locator('[data-chat-list] a[aria-current], [data-chat-list] [class*="chatItem"]')
-              .first()
-              .boundingBox())!.y - 228.4,
-          ),
-        ).toBeLessThan(4);
+        const firstRow = (await page
+          .locator('[data-chat-list] a[aria-current], [data-chat-list] [class*="chatItem"]')
+          .first()
+          .boundingBox())!;
+        const filters = (await page.locator('[data-chat-list] nav').boundingBox())!;
+        expect(firstRow.y).toBeGreaterThanOrEqual(filters.y + filters.height + 16);
       }
       await capture(
         page,
@@ -149,7 +147,7 @@ for (const theme of ['light', 'dark'] as const)
       expect(
         Math.abs(
           (await page.locator('[data-chat-header]').boundingBox())!.height -
-            (width < 768 ? 74.4 : 76),
+            (width >= 1200 ? 80 : 76),
         ),
       ).toBeLessThan(4);
       await capture(
@@ -160,13 +158,15 @@ for (const theme of ['light', 'dark'] as const)
       await input.fill('پیش‌نویس محفوظ');
       const incoming = page.locator('[data-message-direction="incoming"]').first();
       await incoming.click({ button: 'right' });
-      await expect(page.getByRole('menu')).toBeVisible();
+      await expect(
+        page.getByRole('dialog', { name: fa.text_78ddf2493e4e, exact: true }),
+      ).toBeVisible();
       await capture(
         page,
         `message-options-${theme}-${width}`,
         'Light/Dark 42; preserved forward/save/report extensions',
       );
-      await page.getByRole('menuitem', { name: fa.text_a6340bbd29bf, exact: true }).click();
+      await page.getByRole('button', { name: fa.text_a6340bbd29bf, exact: true }).click();
       await expect(input).toBeFocused();
       await expect(input).toHaveValue('پیش‌نویس محفوظ');
       await capture(page, `reply-${theme}-${width}`, 'Light/Dark 45,47');
@@ -185,7 +185,12 @@ for (const theme of ['light', 'dark'] as const)
         page.getByRole('link', { name: fa.text_563cba00d087, exact: true }),
       ).toBeVisible();
       await capture(page, `details-${theme}-${width}`, 'V7 MSG-14; independent information page');
-      await expect(page.getByRole('link', { name: copy.pins, exact: true })).toBeVisible();
+      await page.getByRole('link', { name: fa.text_563cba00d087, exact: true }).click();
+      await expect(page.getByRole('tab', { name: copy.pins, exact: true })).toBeVisible();
+      await page
+        .getByRole('banner')
+        .getByRole('link', { name: fa.common_back, exact: true })
+        .click();
       await page
         .getByRole('banner')
         .getByRole('link', { name: fa.common_back, exact: true })
@@ -209,7 +214,7 @@ test('edit, conflict, cancel, pin and explicit deletion keep the original draft 
   const own = page.locator('[data-message-direction="outgoing"]').last();
   const id = await own.getAttribute('data-message-id');
   await own.getByRole('button', { name: /گزینه‌های پیام/ }).click();
-  await page.getByRole('menuitem', { name: copy.editMessage, exact: true }).click();
+  await page.getByRole('button', { name: copy.editMessage, exact: true }).click();
   await input.fill('متن ویرایش شده');
   await request.post(fixture + '/__test__/fault', {
     data: { path: '/messages/' + id, method: 'PATCH', status: 409 },
@@ -221,21 +226,21 @@ test('edit, conflict, cancel, pin and explicit deletion keep the original draft 
   await page.getByRole('button', { name: copy.cancelEdit, exact: true }).click();
   await expect(input).toHaveValue('پیش‌نویس مستقل از ویرایش');
   await own.getByRole('button', { name: /گزینه‌های پیام/ }).click();
-  await page.getByRole('menuitem', { name: copy.editMessage, exact: true }).click();
+  await page.getByRole('button', { name: copy.editMessage, exact: true }).click();
   await input.fill('متن ویرایش معتبر');
   await page.getByRole('button', { name: fa.text_51dd685556b8, exact: true }).click();
   await expect(own).toContainText('متن ویرایش معتبر');
   await expect(input).toHaveValue('پیش‌نویس مستقل از ویرایش');
   await own.getByRole('button', { name: /گزینه‌های پیام/ }).click();
-  await page.getByRole('menuitem', { name: copy.pinMessage, exact: true }).click();
+  await page.getByRole('button', { name: copy.pinMessage, exact: true }).click();
   await expect(
     page.getByRole('link').filter({ hasText: 'متن ویرایش معتبر' }).first(),
   ).toBeVisible();
   await capture(page, 'pin-light-390', 'Light/Dark 48');
   await own.getByRole('button', { name: /گزینه‌های پیام/ }).click();
-  await page.getByRole('menuitem', { name: copy.unpinMessage, exact: true }).click();
+  await page.getByRole('button', { name: copy.unpinMessage, exact: true }).click();
   await own.getByRole('button', { name: /گزینه‌های پیام/ }).click();
-  await page.getByRole('menuitem', { name: copy.deleteMessage, exact: true }).click();
+  await page.getByRole('button', { name: copy.deleteMessage, exact: true }).click();
   const dialog = page.getByRole('dialog', { name: copy.deleteMessage, exact: true });
   await expect(dialog).toBeVisible();
   await capture(page, 'delete-confirm-light-390', 'Light/Dark 49');
@@ -390,11 +395,11 @@ for (const theme of ['light', 'dark'])
     await page.getByRole('banner').getByRole('link', { name: fa.common_back, exact: true }).click();
     await expect(page).toHaveURL(new RegExp('/messages/' + group + '/info$'));
     await page.getByRole('banner').getByRole('link', { name: fa.common_back, exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(group + '/media[?]library=links$'));
-    await expect(page.getByRole('tab', { name: copy.links, exact: true })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    // A direct-entry fallback replaces the closed page, so back cannot cycle into the library.
+    await expect(page).toHaveURL(new RegExp(group + '[?]focus=info$'));
+    await expect(
+      page.getByRole('region', { name: 'گفتگو با گفتگوی آزمایشی جزئیات', exact: true }),
+    ).toBeVisible();
 
     await page.goto('/personal/messages?filter=Group');
     const row = page.getByLabel(fa.text_1e0263ee04dd + ' گفتگوی آزمایشی جزئیات', { exact: true });
@@ -478,7 +483,7 @@ for (const theme of ['light', 'dark'])
       await page.evaluate(() => (document.documentElement.dataset.reading = 'large'));
       const field = (await page.locator('[data-ui="search"]').first().boundingBox())!;
       const input = (await page
-        .getByRole('textbox', { name: 'جستجوی گفتگوها', exact: true })
+        .getByRole('textbox', { name: 'جستجوی گفتگو', exact: true })
         .boundingBox())!;
       expect(input.height).toBeLessThanOrEqual(field.height);
       expect(input.y + input.height).toBeLessThanOrEqual(
@@ -655,12 +660,11 @@ for (const theme of ['light', 'dark'])
       'Light/Dark 15; unavailable source illustration uses a declared placeholder',
     );
     await page.getByRole('button', { name: fa.v71Ui.inboxMore, exact: true }).click();
-    await expect(page.getByRole('menuitem')).toHaveText([
-      fa.text_9f3597ff2f66,
-      fa.v71Ui.archive,
-      fa.v71Ui.folders,
-      fa.text_feab3764e510,
-    ]);
+    expect(
+      await page
+        .locator('[data-design-scenario="UPD71-MSG-INBOX-MORE"] .v5-row')
+        .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label'))),
+    ).toEqual([fa.text_9f3597ff2f66, fa.v71Ui.archive, fa.v71Ui.folders, fa.text_feab3764e510]);
     await page.keyboard.press('Escape');
     await page.getByRole('link', { name: copy.addNewMessage, exact: true }).click();
     await expect(page.getByRole('heading', { name: copy.newMessage, exact: true })).toBeVisible();
@@ -728,6 +732,7 @@ for (const theme of ['light', 'dark'])
     await upload.getByRole('button', { name: 'ارسال ۳ پیوست', exact: true }).click();
     await expect(upload).toHaveCount(0);
     await page.goto('/personal/messages/' + ids.chat + '/media');
+    await page.getByRole('tab', { name: copy.media, exact: true }).click();
     const image = page.getByRole('img', { name: 'تصویر آزمون.png', exact: true });
     await expect(image).toBeVisible();
     const tile = page.locator('[data-compact][data-visual]').first();
@@ -737,9 +742,6 @@ for (const theme of ['light', 'dark'])
     const searchBox = (await page.getByRole('search').boundingBox())!;
     expect(rect.y).toBeGreaterThan(searchBox.y + searchBox.height);
     expect(searchBox.height).toBeGreaterThanOrEqual(48);
-    const fileName = page.locator('[data-compact]').getByText('یادداشت آزمون.txt', { exact: true });
-    await expect(fileName).toBeVisible();
-    expect((await fileName.boundingBox())!.width).toBeGreaterThan(150);
     const videoTile = page.locator('[data-compact][data-visual]').nth(1);
     expect((await videoTile.boundingBox())!.height).toBeCloseTo(132, 0);
     await capture(
@@ -747,6 +749,11 @@ for (const theme of ['light', 'dark'])
       `media-library-${theme}-375`,
       'Light/Dark 35; 109x132 reference tiles, gap8, unavailable video thumbnail stays an honest playable cover',
     );
+    await page.getByRole('tab', { name: fa.liveFigmaMessaging.files, exact: true }).click();
+    const fileName = page.locator('[data-compact]').getByText('یادداشت آزمون.txt', { exact: true });
+    await expect(fileName).toBeVisible();
+    expect((await fileName.boundingBox())!.width).toBeGreaterThan(150);
+    await page.getByRole('tab', { name: copy.media, exact: true }).click();
     await image.click();
     await capture(page, `image-viewer-${theme}-375`, 'Light/Dark 67; actual fixture image');
     await page.keyboard.press('Escape');

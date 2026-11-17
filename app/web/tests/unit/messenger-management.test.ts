@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { components } from '@/generated/api/schema';
-import { flattenAccountInbox } from '@/features/personal/messaging/inbox-model';
+import {
+  flattenAccountInbox,
+  inboxPresetActive,
+  selectInboxPreset,
+} from '@/features/personal/messaging/inbox-model';
 import {
   readCreationDraft,
   creationWasRejected,
@@ -31,6 +35,33 @@ describe('server paginated account inbox', () => {
       flattenAccountInbox([page(items), page([row('a', '2026-11-02T12:00:00Z'), row('b', null)])]),
     ).toEqual([...items, row('b', null)]);
     expect(items.map((item) => item.conversationId)).toEqual(['z', 'a']);
+  });
+});
+describe('unified inbox criteria', () => {
+  it('changes origin without discarding a type or unread filter, and can clear that origin alone', () => {
+    expect(selectInboxPreset('Official', { filter: 'Group', view: 'all' })).toEqual({
+      filter: 'Group',
+      view: 'official',
+    });
+    expect(selectInboxPreset('Official', { filter: 'Unread', view: 'official' })).toEqual({
+      filter: 'Unread',
+      view: 'all',
+    });
+    expect(selectInboxPreset('Channel', { filter: 'Unread', view: 'official' })).toEqual({
+      filter: 'Channel',
+      view: 'official',
+    });
+  });
+  it('exposes both active dimensions and keeps legacy views meaningful until an explicit all reset', () => {
+    const combined = { filter: 'Group', view: 'official' } as const;
+    expect(inboxPresetActive('Group', combined)).toBe(true);
+    expect(inboxPresetActive('Official', combined)).toBe(true);
+    expect(inboxPresetActive('All', combined)).toBe(false);
+    expect(selectInboxPreset('Unread', { filter: 'Archived', view: 'personal' })).toEqual({
+      filter: 'Unread',
+      view: 'personal',
+    });
+    expect(selectInboxPreset('All', combined)).toEqual({ filter: 'All', view: 'all' });
   });
 });
 describe('creation draft recovery', () => {

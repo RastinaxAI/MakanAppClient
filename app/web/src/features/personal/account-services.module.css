@@ -177,6 +177,65 @@
   line-height: 2;
   margin: 16px 0;
 }
+.sessionRow {
+  display: flex;
+  align-items: center;
+  min-height: 72px;
+  padding: 13px 12px;
+  gap: 12px;
+  min-width: 0;
+  color: var(--text);
+}
+.sessionRow + .sessionRow {
+  border-top: 1px solid var(--line);
+}
+.sessionAvatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: calc(18px * var(--text-scale, 1));
+  font-weight: 700;
+}
+.sessionIdentity {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sessionIdentity strong {
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1.75;
+  font-weight: 700;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.sessionIdentity small {
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: 1.85;
+}
+.sessionCurrent {
+  flex: none;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-size: calc(10px * var(--text-scale, 1));
+  line-height: 1.5;
+}
+.sessionRow > svg {
+  flex: none;
+  color: var(--muted);
+}
+.sessionRevoke {
+  width: 100%;
+}
 .unread {
   border-inline-start: 3px solid var(--primary);
 }

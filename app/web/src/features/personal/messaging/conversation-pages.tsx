@@ -28,8 +28,11 @@ import {
   Search,
   Video,
   Files,
-  Pin,
+  BellOff,
+  UserPlus,
 } from 'lucide-react';
+import { NotificationLink } from '@/components/navigation/notification-link';
+import { FigmaIcon } from '@/components/ui/figma-icon';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { V4List, V4Row } from '@/components/v4/page';
@@ -55,6 +58,7 @@ import { useMessagingLive } from './live';
 import { OfficialBadge, OfficialIdentity, useOfficialConversationAccess } from './official';
 import c from './conversation-pages.module.css';
 import { ConversationInviteLinks } from './invite-links';
+import { BlockReportDialog } from './block-report';
 import { ConversationTopics } from './topics';
 import { ConversationEditorAction } from './conversation-action-slot';
 import { ConversationRichTools, RichToolLinks, type RichSection } from './rich-messages';
@@ -187,7 +191,7 @@ function ResolvedConversationPage({
       ? uiText.text_cc139334bedd
       : summary.type === 'Group'
         ? uiText.text_52d7d84bf065
-        : uiText.text_e02d12375642,
+        : uiText.liveFigmaConversation.conversationInfo,
     edit: channel ? uiText.text_692d5f61506b : uiText.text_b3fb229e6d10,
     members: channel ? uiText.v5Product.channelMembersTitle : uiText.v5Product.groupMembersTitle,
     media: channel
@@ -209,10 +213,17 @@ function ResolvedConversationPage({
       <ConversationEditorAction.Provider value={setEditorAction}>
         <V5Scene
           id={scene}
+          headerTools={
+            section === 'media' || (!isManagedConversation(summary.type) && section === 'info') ? (
+              <NotificationLink />
+            ) : undefined
+          }
           title={
-            ['members', 'media'].includes(section)
-              ? uiText.messengerPdf.conversationLibrary
-              : titles[section] || conversationTitle(summary)
+            section === 'media'
+              ? uiText.liveFigmaConversation.conversationMedia
+              : section === 'members'
+                ? uiText.messengerPdf.conversationLibrary
+                : titles[section] || conversationTitle(summary)
           }
           actions={section === 'edit' ? editorAction : undefined}
           menu={
@@ -226,11 +237,11 @@ function ResolvedConversationPage({
             ) : undefined
           }
           subtitle={
-            isManagedConversation(summary.type)
+            isManagedConversation(summary.type) && section !== 'media'
               ? member
                 ? uiText.v5Product.conversationMemberRoles[member.role]
                 : undefined
-              : conversationTitle(summary)
+              : uiText.v6Ui.personalMessenger
           }
           contextTitle={
             isManagedConversation(summary.type) ? uiText.v5Product.myConversations : undefined
@@ -247,7 +258,7 @@ function ResolvedConversationPage({
         >
           <ConversationSubscription id={id} />
           {section === 'info' && <OfficialIdentity summary={summary} />}
-          {['info', 'media'].includes(section) && !isManagedConversation(summary.type) && (
+          {section === 'info' && !isManagedConversation(summary.type) && (
             <div
               className={uiClass(
                 `${c.identityCard} ${section === 'info' ? c.profileIdentity : ''}`,
@@ -280,7 +291,7 @@ function ResolvedConversationPage({
               </div>
             </div>
           )}
-          {['media', 'members'].includes(section) && isManagedConversation(summary.type) && (
+          {section === 'members' && isManagedConversation(summary.type) && (
             <div className={c.libraryIdentity}>
               <ConversationAvatar
                 id={id}
@@ -297,7 +308,7 @@ function ResolvedConversationPage({
             <ConversationMedia
               id={id}
               managed={isManagedConversation(summary.type)}
-              initialTab={section === 'members' ? 'members' : 'media'}
+              initialTab={section === 'members' ? 'members' : 'files'}
               members={managed.data?.conversationId === id ? managed.data : undefined}
               membersError={managed.error}
               retryMembers={() => void managed.refetch()}
@@ -324,43 +335,44 @@ function ConversationSubscription({ id }: { id: string }) {
   return null;
 }
 function DirectInfo({ summary }: { summary: S['ConversationSummaryResult'] }) {
-  const { call } = usePersonal();
-  const cache = useQueryClient();
-  const router = useRouter();
   const [block, setBlock] = useState(false);
   const blockTrigger = useRef<HTMLElement | null>(null);
-  const tools = useMemo(
-    () => (
-      <div className="stack">
-        <MuteAction summary={summary} />
-        <ArchiveAction id={summary.conversationId} archived={summary.isArchived} />
-      </div>
-    ),
-    [summary],
-  );
-  useSceneMenuTools(tools);
   return (
     <>
       <V4List>
         <V4Row
           title={uiText.text_563cba00d087}
+          ariaLabel={uiText.text_563cba00d087}
+          description={uiText.liveFigmaMessaging.libraryHint}
           icon={<Files />}
           href={route(summary.conversationId) + '/media'}
         />
-        <V4Row
-          title={uiText.messengerPdf.pins}
-          icon={<Pin />}
-          href={route(summary.conversationId) + '/media?library=pins'}
+        <MuteAction
+          summary={summary}
+          renderTrigger={(activate, busy) => (
+            <V4Row
+              title={summary.isMuted ? uiText.text_db8eb8579dae : uiText.text_16be3d3db4fc}
+              description={uiText.liveFigmaMessaging.muteHint}
+              icon={<BellOff />}
+              disabled={busy}
+              onClick={activate}
+            />
+          )}
         />
         <V4Row
-          title={uiText.messengerPdf.links}
-          icon={<Link2 />}
-          href={route(summary.conversationId) + '/media?library=links'}
+          title={uiText.liveFigmaMessaging.addWithPhone}
+          description={uiText.liveFigmaMessaging.personalContact}
+          icon={<UserPlus />}
+          href={
+            '/personal/messages/new?kind=direct&view=add&' +
+            new URLSearchParams({ from: route(summary.conversationId) + '/info' })
+          }
         />
         {summary.type === 'Direct' && summary.otherParticipant && (
           <V4Row
-            title={uiText.v7Ui.blockAccount}
-            icon={<Lock />}
+            title={uiText.liveFigmaMessaging.blockReport}
+            description={uiText.liveFigmaMessaging.blockReportHint}
+            icon={<FigmaIcon name="shield-check" size={19} monochrome />}
             onClick={() => {
               blockTrigger.current = document.activeElement as HTMLElement;
               setBlock(true);
@@ -368,46 +380,15 @@ function DirectInfo({ summary }: { summary: S['ConversationSummaryResult'] }) {
           />
         )}
       </V4List>
-      {summary.otherParticipant && (
-        <ConfirmAction
-          hideTrigger
-          open={block}
-          onOpenChange={setBlock}
-          trigger={uiText.v7Ui.blockAccount}
-          title={uiText.v7Ui.blockAccount}
-          description={uiText.v7Ui.blockAccountHint}
-          confirm={uiText.v7Ui.blockAccount}
-          destructive
+      {block && summary.otherParticipant && (
+        <BlockReportDialog
+          summary={summary}
+          onClose={() => setBlock(false)}
           onCloseAutoFocus={(event) => {
             if (blockTrigger.current?.isConnected) {
               event.preventDefault();
               blockTrigger.current.focus();
             }
-          }}
-          onConfirm={async () => {
-            const targetUserId = summary.otherParticipant?.userId;
-            if (!targetUserId) throw new ApiError(403);
-            const result = await call<S['UserBlockResult']>(
-              '/api/v1/messaging/blocks/' + targetUserId,
-              { method: 'POST', scope: 'account' },
-            );
-            if (
-              result.blockedUser.userId !== targetUserId ||
-              result.status !== 'Active' ||
-              !result.blockId ||
-              !result.version.trim()
-            )
-              throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
-            router.replace('/personal/messages');
-            await cache.invalidateQueries({
-              predicate: (query) =>
-                query.queryKey.some(
-                  (value) =>
-                    typeof value === 'string' &&
-                    (value.includes('conversation') || value.includes('/messaging/blocks')),
-                ),
-            });
-            return true;
           }}
         />
       )}
@@ -899,7 +880,7 @@ function ConversationMembers({ id, value }: { id: string; value: S['ManagedConve
     </section>
   );
 }
-type LibraryTab = 'members' | 'media' | 'pins' | 'links';
+type LibraryTab = 'members' | 'media' | 'files' | 'pins' | 'links';
 function ConversationMedia({
   id,
   managed = false,
@@ -919,7 +900,7 @@ function ConversationMedia({
   const params = useSearchParams();
   const requested = params.get('library');
   const tab: LibraryTab =
-    requested === 'pins' || requested === 'links' || requested === 'media'
+    requested === 'pins' || requested === 'links' || requested === 'media' || requested === 'files'
       ? requested
       : requested === 'members' && managed
         ? 'members'
@@ -939,14 +920,15 @@ function ConversationMedia({
   }
   const { session, call } = usePersonal();
   const [kind, setKind] = useState('');
+  const mediaKind = tab === 'files' ? 'File' : kind;
   const q = useInfiniteQuery({
-    queryKey: ['personal', session.user.id, session.revision, 'conversation-media', id, kind],
-    enabled: tab === 'media' && !query,
+    queryKey: ['personal', session.user.id, session.revision, 'conversation-media', id, mediaKind],
+    enabled: (tab === 'media' || tab === 'files') && !query,
     initialPageParam: null as number | null,
     refetchInterval: 5000,
     queryFn: async ({ pageParam, signal }) => {
       const params = new URLSearchParams({ limit: '30' });
-      if (kind) params.set('kind', kind);
+      if (mediaKind) params.set('kind', mediaKind);
       if (pageParam !== null) params.set('beforeSequence', String(pageParam));
       const value = await call<S['ConversationMediaPageResult']>(
         `/api/v1/conversations/${id}/media?${params}`,
@@ -962,7 +944,7 @@ function ConversationMedia({
     },
     getNextPageParam: (last) => last.nextBeforeSequence ?? undefined,
   });
-  const items =
+  const mediaItems =
     q.data?.pages
       .flatMap((p) => p.items)
       .filter(
@@ -973,6 +955,13 @@ function ConversationMedia({
               x.attachment.fileAssetId === item.attachment.fileAssetId,
           ) === i,
       ) ?? [];
+  const items = mediaItems.filter((item) =>
+    tab === 'files'
+      ? item.attachment.kind === 'File'
+      : tab === 'media' && !kind
+        ? item.attachment.kind !== 'File'
+        : true,
+  );
   return (
     <section className={c.library}>
       <ViewTabs
@@ -983,9 +972,9 @@ function ConversationMedia({
         className={c.libraryTabs}
         items={[
           ...(managed ? [{ value: 'members' as const, label: uiText.text_102f79b3f87c }] : []),
-          ...(['media', 'pins', 'links'] as const).map((value) => ({
+          ...(['media', 'files', 'links', 'pins'] as const).map((value) => ({
             value,
-            label: uiText.messengerPdf[value],
+            label: value === 'files' ? uiText.liveFigmaMessaging.files : uiText.messengerPdf[value],
           })),
         ]}
       />
@@ -1031,6 +1020,17 @@ function ConversationMedia({
             onChange={(event) => setDraft(event.target.value)}
             maxLength={100}
           />
+          <button
+            type="button"
+            aria-label={uiText.text_35c84a68f506}
+            disabled={!draft && !query}
+            onClick={() => {
+              setDraft('');
+              update(tab, '');
+            }}
+          >
+            <FigmaIcon name="close" size={19} />
+          </button>
           {tab === 'media' && !query && (
             <details className={c.libraryFilters}>
               <summary role="button" aria-label={uiText.text_745ae2a160df}>
@@ -1052,8 +1052,13 @@ function ConversationMedia({
             </details>
           )}
         </form>
-        {tab === 'members' ? null : tab !== 'media' || !!query ? (
-          <MessengerSearchResults query={query} tab={tab} conversationId={id} />
+        {tab === 'members' ? null : (tab !== 'media' && tab !== 'files') || !!query ? (
+          <MessengerSearchResults
+            query={query}
+            tab={tab === 'files' ? 'media' : tab}
+            conversationId={id}
+            attachmentFilter={tab === 'files' ? 'files' : tab === 'media' ? 'media' : undefined}
+          />
         ) : (
           <>
             {q.isPending ? (
@@ -1062,7 +1067,7 @@ function ConversationMedia({
               <ErrorState error={q.error} onRetry={() => void q.refetch()} />
             ) : (
               <>
-                <div className={uiClass(c.mediaGrid)}>
+                <div className={uiClass(c.mediaGrid, tab === 'files' && c.fileList)}>
                   {items.length ? (
                     items.map((item) => (
                       <article
@@ -1265,30 +1270,6 @@ function ConversationSettings({ value }: { value: S['ManagedConversationResult']
       {!!error && <ErrorState error={error} />}
       {success && <p role="status">{uiText.text_b2764e825c30}</p>}
     </section>
-  );
-}
-function ArchiveAction({ id, archived }: { id: string; archived: boolean }) {
-  const { call, session } = usePersonal(),
-    router = useRouter();
-  const cache = useQueryClient();
-  return (
-    <div className={uiClass(c.actions)}>
-      <ConfirmAction
-        title={archived ? uiText.text_863dece374bf : uiText.text_5c846bae22ae}
-        trigger={archived ? uiText.text_7961f47c1630 : uiText.text_5c846bae22ae}
-        description={uiText.text_dc67b660687e}
-        onConfirm={async () => {
-          await call('/api/v1/conversations/' + id + '/archive', {
-            method: archived ? 'DELETE' : 'POST',
-          });
-          void cache.invalidateQueries({
-            queryKey: ['personal', session.user.id, session.revision],
-          });
-          router.replace('/personal/messages' + (archived ? '' : '?filter=Archived'));
-          return true;
-        }}
-      />
-    </div>
   );
 }
 

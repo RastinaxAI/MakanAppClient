@@ -131,7 +131,9 @@ test('V5.2 portrait tablet gives the useful width to content and keeps related a
     await expect(page.locator('.rx-context-panel')).toBeHidden();
   }
   await page.goto('/personal/extracurricular/requests/new?step=details');
-  const toggle = page.getByRole('banner').getByRole('button', { name: copy.v4_more, exact: true });
+  const toggle = page
+    .getByRole('banner')
+    .getByRole('button', { name: 'در همین زمینه', exact: true });
   await expect(toggle).toBeVisible();
   await toggle.click();
   await expect(page.getByRole('dialog')).toBeVisible();

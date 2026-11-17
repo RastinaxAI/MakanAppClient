@@ -285,7 +285,7 @@ export function AddConversationMember({ value }: { value: S['ManagedConversation
         <Button data-conversation-member-add>{uiText.v5Product.invitePerson}</Button>
       </DialogTrigger>
       <DialogContent
-        className={uiClass(`${t.theme} ${t.selectionSheet}`)}
+        className={t.theme}
         title={uiText.v5Product.invitePerson}
         description={uiText.text_1ac1bbc54827}
         onCloseAutoFocus={(event) => {

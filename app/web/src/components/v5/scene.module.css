@@ -1,6 +1,6 @@
 /* Page regions follow the V5 viewport, independent of the reference document frames. */
 .scene {
-  --v5-layout-gap: 18px;
+  --v5-layout-gap: 24px;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -12,7 +12,7 @@
 .scene :global(.rx-head) {
   min-height: 76px;
   padding: 14px 28px;
-  gap: 12px;
+  gap: 10px;
 }
 .scene :global(.rx-crumb) {
   display: none;
@@ -20,15 +20,17 @@
 .scene :global(.rx-head h1) {
   letter-spacing: normal;
   font-size: calc(17px * var(--text-scale, 1));
-  font-weight: 720;
+  font-weight: 700;
   line-height: 1.65;
   margin: 0;
   overflow-wrap: anywhere;
+  min-height: calc(29px * var(--text-scale, 1));
 }
 .scene :global(.rx-head p) {
   font-size: calc(11px * var(--text-scale, 1));
   line-height: 1.85;
   margin-top: 1px;
+  min-height: calc(21px * var(--text-scale, 1));
 }
 .brandMark {
   flex: none;
@@ -66,7 +68,10 @@
   max-width: var(--content-max-width, 1184px);
 }
 .scene :global(.rx-content) {
-  padding: 28px 32px;
+  padding: 32px 32px 40px;
+}
+.scene :global(.rx-body-grid) {
+  gap: var(--v5-layout-gap);
 }
 .scene :global(.rx-body-grid > *) {
   min-width: 0;
@@ -96,6 +101,7 @@
   border-top: 1px solid var(--line);
   background: var(--surface);
   flex: none;
+  justify-content: center;
 }
 .scene :global(.rx-bottom-actions > .button) {
   flex: 1;
@@ -136,7 +142,7 @@
     padding: 12px 24px;
   }
   .scene :global(.rx-content) {
-    padding: 24px;
+    padding: 32px 24px 40px;
   }
   .scene :global(.rx-workspace[data-with-context]) {
     display: block;
@@ -154,20 +160,17 @@
   }
 }
 @media (max-width: 767px) {
-  .scene {
-    --v5-layout-gap: 18px;
-  }
   .scene :global(.rx-head) {
     min-height: 72px;
     padding: 12px 16px;
-    gap: 12px;
+    gap: 10px;
   }
   .scene :global(.rx-content) {
-    padding: 18px 16px 24px;
+    padding: 24px 16px 32px;
   }
   .scene :global(.rx-head h1) {
     font-size: calc(17px * var(--text-scale, 1));
-    font-weight: 720;
+    font-weight: 700;
     line-height: 1.65;
   }
   .scene :global(.rx-bottom-actions) {
@@ -216,13 +219,13 @@
 @media (max-width: 359px) {
   .scene :global(.rx-head) {
     padding-inline: 12px;
-    gap: 12px;
+    gap: 10px;
     padding: 12px;
     min-height: 72px;
   }
   .scene :global(.rx-content) {
     padding-inline: 12px;
-    padding: 18px 12px 24px;
+    padding: 24px 12px 32px;
   }
 }
 @container content (min-width: 640px) {

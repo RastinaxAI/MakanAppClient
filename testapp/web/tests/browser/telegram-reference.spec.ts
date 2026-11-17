@@ -68,7 +68,10 @@ for (const theme of ['light', 'dark']) {
       await page.setViewportSize({ width: 390, height: 844 });
       await first.getByRole('button', { name: 'گزینه‌های پیام 1', exact: true }).focus();
       await page.keyboard.press('Enter');
-      await page.getByRole('menuitem', { name: 'پاسخ به پیام', exact: true }).click();
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: 'پاسخ به پیام', exact: true })
+        .click();
       await expect(field).toBeFocused();
       await field.fill('پیش‌نویس پاسخ به پیام گروه');
       await page.setViewportSize({ width: 834, height: 1000 });

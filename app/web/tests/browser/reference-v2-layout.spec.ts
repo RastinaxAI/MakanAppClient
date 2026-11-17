@@ -20,7 +20,7 @@ test('V6 desktop entry keeps phone and code in the same centered reading column'
     expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(2);
     await phone.fill('09120000199');
     await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
-    await expect(page.getByLabel('کد ورود', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('کد شش‌رقمی', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: /ویرایش شماره/ }).click();
     await expect(phone).toHaveValue('09120000199');
   }

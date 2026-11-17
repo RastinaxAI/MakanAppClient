@@ -1,8 +1,8 @@
 import { reviewPath } from './review-output';
 import { test, expect, login, ids, fixture } from './test';
 import { mkdir } from 'node:fs/promises';
-import { choosePrivacyAudience } from './privacy-controls';
-import { privacySettings as privacy, v4_more } from '../../src/content/fa';
+import { choosePrivacyAudience, openPrivacyAdvanced } from './privacy-controls';
+import { privacySettings as privacy } from '../../src/content/fa';
 
 const shots = reviewPath('output/review/assessment-settings');
 test('assignment answer sheet has context, stages and in-flow actions at all supported widths', async ({
@@ -157,13 +157,13 @@ test('privacy submit stays bound to its form, retains failed edits and uses retu
   });
   await save.click();
   await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
-  await expect(select).toContainText(privacy.audiences.Nobody);
+  await expect(select).toHaveValue('Nobody');
   await expect(page.getByText('تنظیمات در سرور ثبت شد.', { exact: true })).toHaveCount(0);
   page.once('dialog', (dialog) => dialog.dismiss());
-  await page.getByRole('banner').getByRole('button', { name: v4_more, exact: true }).click();
+  await openPrivacyAdvanced(page);
   await page.getByRole('button', { name: 'دریافت نسخهٔ تازه', exact: true }).click();
   await page.keyboard.press('Escape');
-  await expect(select).toContainText(privacy.audiences.Nobody);
+  await expect(select).toHaveValue('Nobody');
   await request.post(fixture + '/__test__/fault', {
     data: { path: '/messaging/privacy', method: 'PUT', delay: 350 },
   });

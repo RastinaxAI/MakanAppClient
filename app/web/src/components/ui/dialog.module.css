@@ -3,6 +3,7 @@
   position: fixed;
   inset: 0;
   background: var(--dialog-overlay);
+  backdrop-filter: blur(2px);
   z-index: 60;
 }
 .dialog-content {
@@ -170,8 +171,9 @@
 }
 @media (max-width: 767px) {
   .dialog-content {
-    inset: auto 12px max(12px, calc(100dvh - var(--app-visual-height, 100dvh) + 12px));
-    transform: none;
+    top: calc(var(--app-visual-offset-top, 0px) + var(--app-visual-height, 100dvh) / 2);
+    left: 50%;
+    transform: translate(-50%, -50%);
     width: calc(100% - 24px);
     max-width: 560px;
     height: auto;

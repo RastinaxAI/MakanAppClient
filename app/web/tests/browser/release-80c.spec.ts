@@ -391,7 +391,7 @@ test('new connected views keep mobile tablet desktop bounds and actual theme', a
             .getByRole('heading', {
               name:
                 name === 'requests'
-                  ? t.requests
+                  ? 'فوق‌برنامه'
                   : name === 'members'
                     ? copy.v5Product.classMembersAndRoles
                     : t.learning,
@@ -400,6 +400,13 @@ test('new connected views keep mobile tablet desktop bounds and actual theme', a
             .first(),
         ).toBeVisible();
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        if (name === 'requests') {
+          await expect(page).toHaveURL('/personal/extracurricular?tab=requests');
+          await expect(page.getByRole('tab', { name: 'درخواست‌ها', exact: true })).toHaveAttribute(
+            'aria-selected',
+            'true',
+          );
+        }
         if (name === 'members') {
           await expect(page.locator('[data-testid^="membership-"]')).toHaveCount(1);
           await expect(page.getByLabel(t.grants, { exact: true })).toHaveCount(0);

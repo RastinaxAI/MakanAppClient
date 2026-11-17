@@ -149,6 +149,16 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
         with self.assertRaisesRegex(ValueError, "integrity"):
             upgrade.read_bundle(bundle, checksum)
 
+    def test_component_specs_stay_local_and_cannot_enter_an_upgrade(self):
+        for extension in (".cy.ts", ".cy.tsx"):
+            name = "app/web/src/components/unused" + extension
+            (self.source / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.source / name).write_text("describe('local component test', () => {})")
+            self.assertNotIn(name, dict(upgrade.input_files(self.source)))
+            bundle, checksum = self.mutated_archive(extra=name)
+            with self.assertRaisesRegex(ValueError, "component tests"):
+                upgrade.read_bundle(bundle, checksum)
+
     def test_private_and_traversal_paths_cannot_enter_the_installed_tree(self):
         for name in ("../outside", "/etc/passwd", ".env.production", "app/web/src/.env.local", "app/web/public/private.key"):
             with self.subTest(name=name):

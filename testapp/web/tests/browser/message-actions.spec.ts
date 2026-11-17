@@ -19,7 +19,7 @@ test('save to self retries one frozen forward operation and receives the real fi
   await login(context, 'Student', false);
   const bubble = await message(page);
   await bubble.getByRole('button', { name: /گزینه‌های پیام/ }).click();
-  await page.getByRole('menuitem', { name: 'ذخیره برای خودم', exact: true }).click();
+  await page.getByRole('button', { name: 'ذخیره برای خودم', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('button', { name: 'ذخیره پیام', exact: true })).toBeEnabled();
   await request.post(fixture + '/__test__/fault', {
@@ -42,7 +42,7 @@ test('report preserves reason and description after failure and retries the same
   await login(context, 'Student', false);
   const bubble = await message(page);
   await bubble.getByRole('button', { name: /گزینه‌های پیام/ }).click();
-  await page.getByRole('menuitem', { name: 'گزارش پیام', exact: true }).click();
+  await page.getByRole('button', { name: 'گزارش پیام', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await page.getByLabel('دلیل گزارش', { exact: true }).selectOption('Spam');
   await page.getByLabel('توضیح گزارش', { exact: true }).fill('توضیح نگهداری‌شده در خطا');

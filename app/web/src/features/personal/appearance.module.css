@@ -1,7 +1,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
   min-width: 0;
 }
 .page :global(.policy) {
@@ -52,7 +52,16 @@
 .size {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: calc(12px * var(--text-scale, 1));
+  gap: 8px;
+  font-size: calc(13px * var(--text-scale, 1));
   line-height: 1.85;
+}
+.readingLink {
+  position: relative;
+  color: inherit;
+}
+.readingLink::before {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
 }

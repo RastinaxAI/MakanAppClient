@@ -1,7 +1,38 @@
 .form {
   display: grid;
-  gap: var(--v5-layout-gap, 18px);
+  gap: 24px;
   min-width: 0;
+}
+.visibility {
+  min-width: 0;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 650;
+  line-height: 1.85;
+}
+.field > span {
+  min-height: calc(25px * var(--text-scale, 1));
+}
+.connections {
+  min-width: 0;
+}
+.advanced {
+  min-width: 0;
+}
+.advanced > summary {
+  min-height: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+  color: var(--primary);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.advanced > div + div {
+  margin-top: 16px;
 }
 .success {
   display: flex;

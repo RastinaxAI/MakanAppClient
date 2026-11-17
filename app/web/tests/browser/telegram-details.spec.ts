@@ -208,9 +208,8 @@ test('reference group and channel surfaces keep RTL, focus and touch targets in 
             kind === 'Channel'
               ? fa.v5Product.channelSettingsTitle
               : fa.v5Product.groupSettingsTitle,
-          members:
-            kind === 'Channel' ? fa.v5Product.channelMembersTitle : fa.v5Product.groupMembersTitle,
-          media: kind === 'Channel' ? fa.v5Product.channelMediaTitle : fa.v5Product.groupMediaTitle,
+          members: fa.messengerPdf.conversationLibrary,
+          media: fa.liveFigmaConversation.conversationMedia,
           invites: fa.v5Product.inviteLinksTitle,
           topics: fa.text_0de00f83cacf,
         }[section];
@@ -249,16 +248,9 @@ test('reference group and channel surfaces keep RTL, focus and touch targets in 
           });
         }
         if (section === 'edit') {
-          if (kind === 'Group') {
-            await page
-              .getByRole('banner')
-              .getByRole('button', { name: fa.v4_more, exact: true })
-              .click();
-            await page
-              .getByRole('dialog')
-              .getByRole('button', { name: /عکس گروه/ })
-              .click();
-          } else await page.getByRole('button', { name: /عکس کانال/ }).click();
+          await page
+            .getByRole('button', { name: kind === 'Group' ? /عکس گروه/ : /عکس کانال/ })
+            .click();
           const action = page.getByLabel('انتخاب تصویر جدید', { exact: true });
           await action.focus();
           await expect(action).toBeFocused();

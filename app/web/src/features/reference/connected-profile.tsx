@@ -1,7 +1,8 @@
 'use client';
 import * as text from '@/content/fa';
 import { useState } from 'react';
-import { ArrowLeftRight, Bell, CreditCard, ContactRound, KeyRound, Settings } from 'lucide-react';
+import { ArrowLeftRight, CreditCard, ContactRound, KeyRound, Settings } from 'lucide-react';
+import { NotificationLink } from '@/components/navigation/notification-link';
 import Link from 'next/link';
 import { V5Scene } from '@/components/v5/scene';
 import { V4List, V4Row } from '@/components/v4/page';
@@ -57,13 +58,8 @@ export function ReferenceProfile({
         back="/personal"
         kind="list"
         deep={false}
-        headerTools={
-          <Button asChild size="icon" variant="ghost">
-            <Link href="/personal/notifications" aria-label={text.text_9f2a436a61f3}>
-              <Bell size={21} />
-            </Link>
-          </Button>
-        }
+        headerClassName={s.profileHeader}
+        headerTools={<NotificationLink />}
       >
         <div className={s.profile} data-v6-profile>
           <Link

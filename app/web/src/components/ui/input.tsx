@@ -15,7 +15,7 @@ export function Input({ className, type, ...props }: ComponentProps<'input'>) {
   );
 }
 export function Select({ className, ...props }: ComponentProps<'select'>) {
-  return <select {...props} className={uiClass(s.control, className)} />;
+  return <select {...props} className={uiClass(s.control, s.select, className)} />;
 }
 export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
   return <textarea {...props} className={uiClass(s.control, s.multiline, className)} />;

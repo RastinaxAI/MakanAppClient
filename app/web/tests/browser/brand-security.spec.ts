@@ -9,7 +9,7 @@ test('phone and code reject typed letters and normalize Persian and Arabic numer
   await input.fill('۰۹۱۲۰۰۰۰۱۹۹');
   await expect(input).toHaveValue('09120000199');
   await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
-  input = page.getByLabel('کد ورود', { exact: true });
+  input = page.getByLabel('کد شش‌رقمی', { exact: true });
   await expect(input).toBeVisible();
   await input.pressSequentially('abسلام');
   await expect(input).toHaveValue('');
@@ -17,7 +17,7 @@ test('phone and code reject typed letters and normalize Persian and Arabic numer
   await expect(input).toHaveValue('123456');
   await page.getByRole('button', { name: 'ویرایش شماره', exact: true }).click();
   await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
-  await expect(page.getByLabel('کد ورود', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('کد شش‌رقمی', { exact: true })).toBeVisible();
 });
 test('V6 keeps back navigation in both login steps and reserves a safe action footer', async ({
   page,
@@ -39,7 +39,7 @@ test('V6 keeps back navigation in both login steps and reserves a safe action fo
     );
     await page.getByLabel('شماره همراه', { exact: true }).fill('09120000199');
     await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
-    await expect(page.getByLabel('کد ورود', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('کد شش‌رقمی', { exact: true })).toBeVisible();
     await expect(form.getByRole('button', { name: 'بازگشت', exact: true })).toBeVisible();
   }
 });

@@ -89,10 +89,6 @@
 }
 .dialog:global(.dialog-content) {
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-dialog);
-  width: min(520px, calc(100% - 32px));
-  max-height: calc(var(--app-visual-height, 100dvh) - 32px);
 }
 .durationList {
   display: grid;
@@ -143,7 +139,7 @@
 }
 .presenceLabel {
   display: block;
-  min-height: 20px;
+  min-height: calc(21px * var(--text-scale, 1));
   color: var(--muted);
   font-size: calc(11px * var(--text-scale, 1));
   line-height: 1.85;
@@ -191,14 +187,5 @@
     padding: 16px 12px max(16px, env(safe-area-inset-bottom));
     box-shadow: none;
     z-index: 1101;
-  }
-  .selectionSheet:global(.dialog-content) {
-    inset: auto 0 0;
-    width: 100%;
-    max-width: none;
-    min-height: 60dvh;
-    max-height: calc(var(--app-visual-height, 100dvh) - 24px);
-    transform: none;
-    border-radius: 19px 19px 0 0;
   }
 }

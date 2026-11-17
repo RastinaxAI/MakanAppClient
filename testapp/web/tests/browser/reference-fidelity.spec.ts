@@ -176,7 +176,7 @@ test('Parent sees only the selected child dashboard and Manager uses the referen
   await page.goto('/personal/education');
   await expect(page.getByRole('heading', { name: 'مدیریت آموزشگاه', exact: true })).toBeVisible();
   const sections = await schoolSections(page);
-  await expect(sections.getByRole('link', { name: 'اعضا', exact: true })).toBeVisible();
+  await expect(sections.locator('a[href="/personal/education/members"]')).toBeVisible();
   await page.keyboard.press('Escape');
   for (const [width, height] of [
     [390, 844],
@@ -262,12 +262,14 @@ test('desktop inbox restores only a previously opened, currently filtered conver
   await page.getByRole('banner').getByRole('link', { name: 'بازگشت', exact: true }).click();
   await expect(page).toHaveURL(/list=1/);
   await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'ایجاد گفت‌وگو یا مخاطب', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'گروه‌ها', exact: true }).click();
+  await page
+    .getByRole('navigation', { name: 'نوع گفتگوها', exact: true })
+    .getByRole('button', { name: 'گروه‌ها', exact: true })
+    .click();
   await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toHaveCount(0);
   await page
     .getByRole('navigation', { name: 'نوع گفتگوها' })
-    .getByRole('button', { name: 'شخصی', exact: true })
+    .getByRole('button', { name: 'مستقیم', exact: true })
     .click();
   await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toBeVisible();
   for (const [width, height] of [

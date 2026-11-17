@@ -60,8 +60,8 @@ test('conversation information is a real page without a hidden inbox and blockin
   expect(
     before.requests.filter((r: { path: string }) => r.path === '/api/v1/conversations/account'),
   ).toHaveLength(0);
-  await page.getByRole('button', { name: t.blockAccount, exact: true }).click();
-  await page.getByRole('dialog').getByRole('button', { name: t.blockAccount, exact: true }).click();
+  await page.getByRole('button', { name: /^مسدود و گزارش/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'ثبت تصمیم', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   const state = await (await request.get(fixture + '/__test__/state')).json();
   expect(

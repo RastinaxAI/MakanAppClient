@@ -2,7 +2,7 @@
 import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Bell, BellOff, ChevronLeft, type LucideIcon } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -65,10 +65,12 @@ export function MuteAction({
   summary,
   pickerOnly = false,
   onClose,
+  renderTrigger,
 }: {
   summary: S['ConversationSummaryResult'];
   pickerOnly?: boolean;
   onClose?: () => void;
+  renderTrigger?: (activate: () => void, busy: boolean) => ReactNode;
 }) {
   const { session, call } = usePersonal(),
     cache = useQueryClient();
@@ -139,24 +141,28 @@ export function MuteAction({
       setBusy(false);
     }
   }
+  const Wrapper = renderTrigger ? Fragment : 'div';
   return (
-    <div>
-      {!pickerOnly && (
-        <button
-          disabled={busy}
-          className={uiClass(c.quickButton)}
-          onClick={() => (summary.isMuted ? void apply(null) : setOpen(true))}
-        >
-          {summary.isMuted ? <BellOff size={23} /> : <Bell size={23} />}
-          <span>
-            {busy
-              ? uiText.text_b5ef00b1806f
-              : summary.isMuted
-                ? uiText.text_db8eb8579dae
-                : uiText.text_16be3d3db4fc}
-          </span>
-        </button>
-      )}
+    <Wrapper>
+      {!pickerOnly &&
+        (renderTrigger ? (
+          renderTrigger(() => (summary.isMuted ? void apply(null) : setOpen(true)), busy)
+        ) : (
+          <button
+            disabled={busy}
+            className={uiClass(c.quickButton)}
+            onClick={() => (summary.isMuted ? void apply(null) : setOpen(true))}
+          >
+            {summary.isMuted ? <BellOff size={23} /> : <Bell size={23} />}
+            <span>
+              {busy
+                ? uiText.text_b5ef00b1806f
+                : summary.isMuted
+                  ? uiText.text_db8eb8579dae
+                  : uiText.text_16be3d3db4fc}
+            </span>
+          </button>
+        ))}
       {!!error && !open && <ErrorState error={error} />}
       <Dialog
         open={open}
@@ -167,7 +173,7 @@ export function MuteAction({
           }
         }}
       >
-        <DialogContent className={t.selectionSheet} title={uiText.messengerPdf.muteTitle}>
+        <DialogContent title={uiText.messengerPdf.muteTitle}>
           <div className={t.durationList}>
             {(
               [
@@ -187,7 +193,7 @@ export function MuteAction({
           {!!error && <ErrorState error={error} />}
         </DialogContent>
       </Dialog>
-    </div>
+    </Wrapper>
   );
 }
 

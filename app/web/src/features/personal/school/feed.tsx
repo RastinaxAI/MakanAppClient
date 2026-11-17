@@ -10,20 +10,19 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { V4List, V4Row } from '@/components/v4/page';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { ConnectionNotice } from '@/components/ui/connection-notice';
+import { PageLead } from '@/components/ui/page-lead';
+import { label } from '@/components/ui/states';
 import { ApiError } from '@/lib/api/errors';
 import { date, number } from '@/lib/formatting';
 import type { components } from '@/generated/api/schema';
 import { usePersonal, usePersonalApi } from '../provider';
 import { useWorkspaceSnapshot } from '../workspaces';
-import {
-  nearestUpcoming,
-  currentSchoolWeek,
-  schoolWeekRange,
-  localCalendarDay,
-} from './calendar-model';
+import { nearestUpcoming } from './calendar-model';
 import { base } from './shared';
 import layout from './dashboard-layout.module.css';
 import { SchoolQuickActions } from './quick-actions';
+import { SchoolTimeline } from './timeline';
+import { SchoolContextCard, SchoolMetrics } from './dashboard-primitives';
 type S = components['schemas'];
 type Dashboard = S['ManagerDashboardDto'] | S['TeacherDashboardDto'] | S['StudentDashboardDto'];
 const t = uiText.v6Ui;
@@ -66,7 +65,7 @@ export function SchoolFeed() {
   const nextExam = nearestUpcoming(exams, (item) => item.availableFromUtc);
   const name = session.user.firstName || session.user.displayName || uiText.text_2018071defea;
   const grading = 'assignmentGradingQueue' in d ? d.assignmentGradingQueue.totalPendingCount : 0;
-  const today = localCalendarDay(d.dataAsOfUtc);
+  const pending = 'pendingAssignmentCount' in d ? d.pendingAssignmentCount : 0;
   return (
     <>
       <ConnectionNotice
@@ -74,32 +73,61 @@ export function SchoolFeed() {
         error={dashboard.isError}
         onRetry={() => void dashboard.refetch()}
       />
-      <section className={layout.welcome}>
-        <h2>{uiText.serverAlignedUi.schoolGreeting(name)}</h2>
-        <p>
-          {organization} · {student ? t.schoolProgram : t.schoolTeaching}
-        </p>
-      </section>
-      <SchoolQuickActions />
-      {student && (
-        <nav className={layout.week} aria-label={uiText.v5Product.weekNavigation}>
-          {schoolWeekRange(currentSchoolWeek(new Date(d.dataAsOfUtc))).days.map((day) => (
-            <Link
-              key={day.date}
-              href={base + '/schedule?day=' + day.date}
-              aria-label={day.label}
-              aria-current={day.date === today ? 'date' : undefined}
-            >
-              <span aria-hidden="true">{Array.from(day.weekday)[0]}</span>
-              <b>
-                {new Intl.DateTimeFormat('fa-IR', { day: 'numeric', timeZone: 'UTC' }).format(
-                  new Date(day.date + 'T12:00:00Z'),
-                )}
-              </b>
-            </Link>
-          ))}
-        </nav>
+      {student ? (
+        <>
+          <section className={layout.welcome} data-school-welcome>
+            <small>
+              {organization} · {label(role ?? '')}
+            </small>
+            <h2>{uiText.schoolDashboard.greeting(name)}</h2>
+            <p>{uiText.schoolDashboard.greetingHint}</p>
+          </section>
+          <SchoolMetrics
+            items={[
+              {
+                label: uiText.schoolDashboard.remainingTasks,
+                value: number(pending),
+                description: nextAssignment ? nextAssignment.title : uiText.text_d0c8b7c92026,
+              },
+              {
+                label: t.schoolNextSession,
+                value: number(nextSession ? 1 : 0),
+                description: nextSession
+                  ? uiText.schoolDashboard.nextTime(
+                      new Intl.DateTimeFormat('fa-IR', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hourCycle: 'h23',
+                      }).format(new Date(nextSession.startUtc)),
+                    )
+                  : uiText.v5Product.noUpcomingSession,
+              },
+            ]}
+          />
+        </>
+      ) : (
+        <>
+          <SchoolContextCard
+            title={organization}
+            description={label(role ?? '') + ' · ' + t.schoolTeaching}
+          />
+          <PageLead
+            title={uiText.schoolDashboard.teachingTitle}
+            description={uiText.schoolDashboard.teachingHint}
+          />
+        </>
       )}
+      <SchoolQuickActions />
+      <SchoolTimeline
+        asOf={d.dataAsOfUtc}
+        subtitle={
+          organization +
+          ' · ' +
+          (student
+            ? uiText.schoolDashboard.studentTimeline
+            : uiText.schoolDashboard.teacherTimeline)
+        }
+      />
       <section className={nextSession ? layout.sessionHero : layout.sessionEmpty}>
         <h3>{student ? t.schoolNextSession : t.schoolSoonSession}</h3>
         {nextSession ? (
@@ -128,26 +156,6 @@ export function SchoolFeed() {
           </>
         )}
       </section>
-      {student && (
-        <div className={layout.metrics}>
-          {[
-            [
-              uiText.serverAlignedUi.activeClasses,
-              classes.data ? classes.data.filter((c) => c.status === 'Active').length : null,
-            ],
-            [t.schoolPending, 'pendingAssignmentCount' in d ? d.pendingAssignmentCount : null],
-            [
-              t.schoolTodaySessions,
-              scheduled.filter((item) => localCalendarDay(item.startUtc) === today).length,
-            ],
-          ].map(([label, value]) => (
-            <div className={layout.metric} key={label}>
-              <strong>{value === null ? '—' : number(Number(value))}</strong>
-              <span>{label}</span>
-            </div>
-          ))}
-        </div>
-      )}
       <div className={layout.grid}>
         <section className={layout.section}>
           <h3>{student ? t.schoolForToday : t.schoolFollowUp}</h3>

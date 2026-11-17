@@ -42,7 +42,7 @@ test('expanded workflow and account pages preserve RTL, visible controls and res
       if (field) await expect(page.getByLabel(field, { exact: true })).toBeVisible();
       else if (name === 'devices')
         await expect(
-          page.getByRole('banner').getByRole('heading', { name: 'امنیت حساب', exact: true }),
+          page.getByRole('banner').getByRole('heading', { name: 'دستگاه‌ها و امنیت', exact: true }),
         ).toBeVisible();
       else await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
       await page.evaluate(() => document.fonts.ready);

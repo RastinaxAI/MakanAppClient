@@ -13,7 +13,8 @@ import { readCreationDraft, creationWasRejected } from './creation-draft';
 import { startPersonalConversation } from './directory';
 import { ProfileAvatar } from '../profile-photo';
 import { V5Scene } from '@/components/v5/scene';
-import { V4Field, V4List, V4Row } from '@/components/v4/page';
+import { V4Field, V4List, V4Note, V4Row } from '@/components/v4/page';
+import { PageLead } from '@/components/ui/page-lead';
 import d from './directory.module.css';
 import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
@@ -32,7 +33,8 @@ const ContactPhoneForm = dynamic(() =>
   import('./contact-form').then((module) => module.ContactPhoneForm),
 );
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { NotificationLink } from '@/components/navigation/notification-link';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import s from '../personal.module.css';
 import { usePersonal, usePersonalApi } from '../provider';
 import { messagingNextLabels } from '../status-labels';
@@ -199,14 +201,16 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
       title={
         members
           ? group
-            ? uiText.messengerPdf.newGroup
+            ? uiText.liveFigmaConversation.selectGroupMembers
             : uiText.text_b462d2f2ea47
           : group
-            ? uiText.v5Product.createGroup
+            ? uiText.liveFigmaConversation.createPersonalGroup
             : uiText.v5Product.createChannel
       }
       back={members ? stepUrl : pickerUrl}
       kind={members ? 'list' : 'form'}
+      contentWidth={group ? (members ? 1184 : 780) : undefined}
+      subtitle={uiText.v6Ui.personalMessenger}
       onSubmit={(event) => {
         event.preventDefault();
         if (!allowed || !storageReady) return;
@@ -288,7 +292,16 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
       ) : (
         <>
           {!members && (
-            <fieldset className={uiClass(d.creationFields)}>
+            <fieldset
+              className={uiClass(d.creationFields)}
+              data-personal-group={group || undefined}
+            >
+              {group && (
+                <PageLead
+                  title={uiText.liveFigmaConversation.groupLead}
+                  description={uiText.liveFigmaConversation.groupLeadHint}
+                />
+              )}
               <V4Field label={group ? uiText.text_0e1567f71aa6 : uiText.text_e282736ca3cc}>
                 <NativeInput
                   required
@@ -299,7 +312,9 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
               </V4Field>
               <V4Field
                 label={
-                  group ? uiText.v5Product.groupDescription : uiText.v5Product.creationDescription
+                  group
+                    ? uiText.liveFigmaConversation.groupDescription
+                    : uiText.v5Product.creationDescription
                 }
               >
                 <NativeTextarea
@@ -309,10 +324,16 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
                   onChange={(e) => setDescription(e.target.value)}
                 />
               </V4Field>
-              <V4Field label={uiText.v5Product.creationContext}>
-                <NativeInput readOnly value={uiText.v5Product.personalContext} />
-              </V4Field>
-              <V4Field label={uiText.v5Product.visibility}>
+              {!group && (
+                <V4Field label={uiText.v5Product.creationContext}>
+                  <NativeInput readOnly value={uiText.v5Product.personalContext} />
+                </V4Field>
+              )}
+              <V4Field
+                label={
+                  group ? uiText.liveFigmaConversation.groupPrivacy : uiText.v5Product.visibility
+                }
+              >
                 <NativeSelect
                   required
                   value={chosenVisibility}
@@ -326,6 +347,7 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
                   <option value="Public">{uiText.text_526e310df41f}</option>
                 </NativeSelect>
               </V4Field>
+              {group && <V4Note>{uiText.liveFigmaConversation.groupCreationHint}</V4Note>}
               {privateOnly && <p className={uiClass(s.muted)}>{uiText.text_20acc600bc80}</p>}
             </fieldset>
           )}
@@ -359,32 +381,67 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
                   </Button>
                 </div>
               )}
-              <div className={uiClass(d.contactSearch)}>
-                <Search size={18} />
-                <NativeInput
+              {group ? (
+                <SearchField
                   aria-label={uiText.text_78c43fe4c4d4}
-                  placeholder={uiText.text_671a1dcda1c2}
+                  placeholder={uiText.v71Ui.searchContacts}
                   value={queryDraft}
-                  onChange={(ev) => setQueryDraft(ev.target.value)}
-                  onKeyDown={(ev) => {
-                    if (ev.key === 'Enter') {
-                      ev.preventDefault();
+                  onChange={(event) => setQueryDraft(event.target.value)}
+                  onClear={() => {
+                    setQueryDraft('');
+                    setContactQuery('');
+                    setPage(1);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
                       setContactQuery(queryDraft.trim());
                       setPage(1);
                     }
                   }}
+                  action={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={uiText.text_3fb47eb71ac7}
+                      onClick={() => {
+                        setContactQuery(queryDraft.trim());
+                        setPage(1);
+                      }}
+                    >
+                      <Search size={19} />
+                    </Button>
+                  }
                 />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => {
-                    setContactQuery(queryDraft.trim());
-                    setPage(1);
-                  }}
-                >
-                  {uiText.text_2a93eb7f06ce}
-                </Button>
-              </div>
+              ) : (
+                <div className={uiClass(d.contactSearch)}>
+                  <Search size={18} />
+                  <NativeInput
+                    aria-label={uiText.text_78c43fe4c4d4}
+                    placeholder={uiText.text_671a1dcda1c2}
+                    value={queryDraft}
+                    onChange={(ev) => setQueryDraft(ev.target.value)}
+                    onKeyDown={(ev) => {
+                      if (ev.key === 'Enter') {
+                        ev.preventDefault();
+                        setContactQuery(queryDraft.trim());
+                        setPage(1);
+                      }
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => {
+                      setContactQuery(queryDraft.trim());
+                      setPage(1);
+                    }}
+                  >
+                    {uiText.text_2a93eb7f06ce}
+                  </Button>
+                </div>
+              )}
               {!group && (
                 <p className={uiClass(s.muted)}>
                   {number(selected.size)}
@@ -401,7 +458,7 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
                   description={uiText.text_93792447ba47}
                 />
               ) : (
-                <div className={uiClass(s.spaceList)}>
+                <div className={group ? d.groupMemberRows : uiClass(s.spaceList)}>
                   {contacts.data.items
                     .filter((item) => item.contactUserId !== session.user.id)
                     .map((contact) => (
@@ -419,11 +476,13 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
                             })
                           }
                         />
-                        <ProfileAvatar
-                          name={contact.savedName || contact.profile.displayName}
-                          photo={contact.profile.profilePhoto}
-                          className={d.recipientAvatar}
-                        />
+                        {!group && (
+                          <ProfileAvatar
+                            name={contact.savedName || contact.profile.displayName}
+                            photo={contact.profile.profilePhoto}
+                            className={d.recipientAvatar}
+                          />
+                        )}
                         <span>
                           {contact.savedName || contact.profile.displayName}
                           <small>
@@ -437,6 +496,7 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
                     ))}
                 </div>
               )}
+              {group && <V4Note>{uiText.liveFigmaConversation.groupInviteHint}</V4Note>}
               {(page > 1 || contacts.data?.hasMore) && (
                 <div className={uiClass(s.actions)}>
                   <Button
@@ -558,10 +618,11 @@ function NewMessage() {
     <V5Scene
       id="MSG-03"
       title={uiText.v71Ui.newMessage}
+      subtitle={uiText.liveFigmaConversation.accountContacts}
       back={returnPath}
       kind="list"
       deep
-      headerTools={<></>}
+      headerTools={<NotificationLink />}
     >
       <section className={d.recipientPicker} data-recipient-picker>
         <form
@@ -597,16 +658,22 @@ function NewMessage() {
           <V4List>
             <V4Row
               title={uiText.v71Ui.newGroup}
+              ariaLabel={uiText.v71Ui.newGroup}
+              description={uiText.liveFigmaConversation.newGroupHint}
               icon={<Users />}
               href={'/personal/messages/new?kind=groups&' + from}
             />
             <V4Row
               title={uiText.v71Ui.newChannel}
+              ariaLabel={uiText.v71Ui.newChannel}
+              description={uiText.liveFigmaConversation.newChannelHint}
               icon={<Megaphone />}
               href={'/personal/messages/new?kind=channels&' + from}
             />
             <V4Row
               title={uiText.v71Ui.newContact}
+              ariaLabel={uiText.v71Ui.newContact}
+              description={uiText.liveFigmaConversation.newContactHint}
               icon={<UserPlus />}
               href={pickerUrl + '&view=add'}
             />
@@ -634,34 +701,30 @@ function NewMessage() {
             </Button>
           </>
         ) : (
-          <div>
+          <V4List>
             {rows.map((row, index) => (
-              <div key={row.profile.userId}>
+              <Fragment key={row.profile.userId}>
                 {(index === 0 ||
                   rows[index - 1].name.trim().charAt(0) !== row.name.trim().charAt(0)) && (
-                  <h3 className={d.letter}>{row.name.trim().charAt(0)}</h3>
+                  <h3 className="sr-only">{row.name.trim().charAt(0)}</h3>
                 )}
-                <button
-                  type="button"
-                  className={d.recipient}
+                <V4Row
+                  title={row.name}
+                  description={<bdi dir="ltr">@{row.profile.username}</bdi>}
+                  iconClassName={d.recipientAvatar}
+                  icon={
+                    <ProfileAvatar
+                      name={row.name}
+                      photo={row.profile.profilePhoto}
+                      className={d.recipientAvatar}
+                    />
+                  }
                   disabled={busy || !canStart || !row.profile.canStartDirect}
                   onClick={() => void start(row.profile)}
-                >
-                  <ProfileAvatar
-                    name={row.name}
-                    photo={row.profile.profilePhoto}
-                    className={d.recipientAvatar}
-                  />
-                  <span>
-                    <strong dir="auto">{row.name}</strong>
-                    <small>
-                      <bdi dir="ltr">@{row.profile.username}</bdi>
-                    </small>
-                  </span>
-                </button>
-              </div>
+                />
+              </Fragment>
             ))}
-          </div>
+          </V4List>
         )}
         <div className={d.recipientPaging}>
           {page > 1 && (

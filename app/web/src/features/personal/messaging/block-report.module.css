@@ -1,0 +1,104 @@
+.dialog :global(.dialog-body) {
+  gap: 12px;
+}
+.dialog :global(.dialog-description) {
+  color: var(--text);
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: 1.95;
+  min-height: calc(30px * var(--text-scale, 1));
+}
+.dialog :global(.dialog-heading h2) {
+  font-weight: 700;
+}
+.option {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding-block: 8px;
+  cursor: pointer;
+}
+.option > input {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: 44px;
+  height: 44px;
+  max-width: 44px;
+  margin: 0;
+  opacity: 0;
+  z-index: 1;
+  cursor: inherit;
+}
+.checkbox {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #767676;
+  border-radius: 2px;
+  /* The live unchecked control remains white in both reference themes. */
+  background: #fff;
+  flex: none;
+  margin-top: 2px;
+}
+.option:has(input:checked) .checkbox {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.option:has(input:focus-visible) .checkbox {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.optionText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.optionText strong {
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 600;
+  line-height: 1.9;
+  min-height: calc(27px * var(--text-scale, 1));
+}
+.optionText small {
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: 1.85;
+  min-height: calc(23px * var(--text-scale, 1));
+}
+.reason {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 650;
+  line-height: 1.85;
+}
+.reason > span {
+  min-height: calc(25px * var(--text-scale, 1));
+}
+.reason > select {
+  font-weight: 400;
+}
+.dialog :global(.dialog-body) > button {
+  width: 100%;
+}
+.selection {
+  padding: 12px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+}
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+}

@@ -7,8 +7,7 @@ import { usePersonal } from '@/features/personal/provider';
 import { ProductContext, V5Scene } from '@/components/v5/scene';
 import * as uiText from '@/content/fa';
 import { label } from '@/components/ui/states';
-import Link from 'next/link';
-import { Search } from 'lucide-react';
+import { NotificationLink } from '@/components/navigation/notification-link';
 export function ReferenceSchoolFrame({
   children,
   context,
@@ -49,15 +48,7 @@ export function ReferenceSchoolFrame({
       deep={false}
       kind="list"
       context={context}
-      headerTools={
-        <Link
-          href="/personal/education/search"
-          className={uiClass('rx-icon-button')}
-          aria-label={uiText.text_8e87c1832a1e}
-        >
-          <Search size={22} />
-        </Link>
-      }
+      headerTools={<NotificationLink />}
       onBack={() => window.dispatchEvent(new Event('makan:workspace-picker'))}
     >
       <div className={uiClass('v5-school ' + appearance.school)} data-mk-view={id}>

@@ -73,7 +73,7 @@ for (const [width, height] of [
         inViewport('[data-composer-trigger]', 44);
         cy.get('[data-app-navigation]:visible a').should('have.length', 5);
         button('بیشترِ فهرست پیام‌ها').click();
-        cy.get('[role="menuitem"]').should('have.length', 4);
+        cy.get('[data-design-scenario="UPD71-MSG-INBOX-MORE"] .v5-row').should('have.length', 4);
         cy.get('body').type('{esc}');
         button('بیشترِ فهرست پیام‌ها').should('be.focused');
         cy.get('[data-composer-trigger]').click();
@@ -138,7 +138,7 @@ describe('Mobile recovery and resizing', () => {
       .within(() => {
         cy.get('button[aria-label]').last().click();
       });
-    cy.contains('[role="menuitem"]', 'پاسخ به پیام').click();
+    cy.get('[data-design-scenario="MSG-07"] button[aria-label="پاسخ به پیام"]').click();
     cy.get(composer).should('be.focused').type('پاسخ جدید به پیام', { delay: 0 });
     button('لغو پاسخ').should('be.visible');
     cy.viewport(390, 420);
@@ -151,7 +151,7 @@ describe('Mobile recovery and resizing', () => {
       .closest('[data-message-id]')
       .as('sentMessage');
     cy.get('@sentMessage').find('button[aria-label]').last().click();
-    cy.contains('[role="menuitem"]', 'ویرایش پیام').click();
+    cy.get('[data-design-scenario="MSG-07"]').find('button[aria-label="ویرایش پیام"]').click();
     cy.get(composer).clear().type('متن ویرایش‌شده', { delay: 0 });
     cy.get('form[data-ui="composer"] button[type="submit"]').click();
     cy.get('@sentMessage').should('contain.text', 'متن ویرایش‌شده');
@@ -286,7 +286,9 @@ describe('Mobile recovery and resizing', () => {
     cy.get('[data-inbox-header] a[aria-label="بازگشت"]').click();
     cy.location('search').should('eq', '?filter=Direct&list=1');
     cy.contains('button[aria-pressed]', 'مستقیم').should('have.attr', 'aria-pressed', 'true');
-    cy.get('[data-chat-list] input').should('not.exist');
+    cy.get('[data-chat-list] input[aria-label="جستجوی گفتگو"]')
+      .should('have.length', 1)
+      .and('have.value', '');
     cy.get('[data-chat-list]').contains('مریم رضایی').should('be.visible');
     noOverflow();
     cy.screenshot('search-return-direct', { capture: 'viewport' });

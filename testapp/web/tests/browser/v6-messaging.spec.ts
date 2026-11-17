@@ -52,8 +52,10 @@ test('main messenger search discovers permitted usernames and starts the same pe
   await request.post(fixture + '/__test__/design');
   const before = await login(context);
   await page.goto('/personal/messages');
-  await page.getByRole('textbox', { name: 'جستجوی گفتگوها', exact: true }).fill('@maryam');
-  await page.getByRole('button', { name: 'انجام جستجوی گفتگو', exact: true }).click();
+  await page.getByRole('link', { name: 'انجام جستجوی گفتگو', exact: true }).click();
+  const lookup = page.getByRole('textbox', { name: 'جستجوی گفتگوها', exact: true });
+  await lookup.fill('@maryam');
+  await lookup.press('Enter');
   const results = page.locator('[data-main-people-results]');
   await results.getByRole('link', { name: t.showContact('مریم رضایی'), exact: true }).click();
   const dialog = page.locator('[data-v5-scene="MSG-03"]');

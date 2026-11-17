@@ -26,8 +26,7 @@ test('U71-01 country group and phone are centered and isolated at 320 with 200% 
   await expect(phone).toHaveAttribute('autocomplete', 'tel');
   const country = page.getByRole('combobox', { name: v6Ui.authCountry, exact: true });
   await expect(country).toHaveValue('IR');
-  await expect(page.locator('[data-country-value] bdi')).toHaveText('+98');
-  await expect(page.locator('[data-country-value] bdi')).toHaveAttribute('dir', 'ltr');
+  await expect(page.locator('[data-country-value]')).toHaveText(v6Ui.authIran);
   await page.evaluate(() => (document.documentElement.dataset.reading = 'large'));
   await noOverflow(page);
   const geometry = await page.locator('[data-country-value]').evaluate((el) => {
@@ -46,7 +45,7 @@ test('U71-01 country group and phone are centered and isolated at 320 with 200% 
   await country.focus();
   await expect(country).toBeFocused();
   await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
-  await expect(page.getByRole('textbox', { name: 'کد ورود', exact: true })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'کد شش‌رقمی', exact: true })).toBeVisible();
 });
 
 test('U71-02/05/10 floating pencil belongs to list, respects actual navigation and opens contacts directly', async ({
@@ -82,12 +81,11 @@ test('U71-02/05/10 floating pencil belongs to list, respects actual navigation a
     await noOverflow(page);
   }
   await page.getByRole('button', { name: t.inboxMore, exact: true }).click();
-  await expect(page.getByRole('menuitem')).toHaveText([
-    'پیام‌های ذخیره‌شده',
-    t.archive,
-    t.folders,
-    'تنظیمات پیام‌رسان',
-  ]);
+  expect(
+    await page
+      .locator('[data-design-scenario="UPD71-MSG-INBOX-MORE"] .v5-row')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label'))),
+  ).toEqual(['پیام‌های ذخیره‌شده', t.archive, t.folders, 'تنظیمات پیام‌رسان']);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: t.inboxMore, exact: true })).toBeFocused();
   await page.getByRole('link', { name: t.newMessage, exact: true }).click();
@@ -193,7 +191,7 @@ test('U71-04 all three actions use existing flows and contact save refreshes the
   ).toHaveLength(0);
 });
 
-test('U71-06 six single-selection presets use documented filters and preserve official cursor traversal', async ({
+test('U71-06 the unified presets use documented filters and preserve official cursor traversal', async ({
   page,
   context,
   request,
@@ -204,11 +202,11 @@ test('U71-06 six single-selection presets use documented filters and preserve of
   const nav = page.getByRole('navigation', { name: 'نوع گفتگوها', exact: true });
   await expect(nav.getByRole('button')).toHaveText([
     'همه',
+    'نخوانده',
+    'رسمی',
     'مستقیم',
     'گروه‌ها',
     'کانال‌ها',
-    'رسمی',
-    'نخوانده',
   ]);
   for (const [label, filter] of [
     ['مستقیم', 'Direct'],
@@ -420,9 +418,9 @@ for (const theme of ['light', 'dark'])
           (await nav.boundingBox())!.y - 16,
         );
       await page.getByRole('button', { name: t.inboxMore, exact: true }).click();
-      await expect(
-        page.getByRole('menuitem', { name: 'تنظیمات پیام‌رسان', exact: true }),
-      ).toBeInViewport();
+      const preferences = page.getByRole('link', { name: 'تنظیمات پیام‌رسان', exact: true });
+      await preferences.scrollIntoViewIfNeeded();
+      await expect(preferences).toBeInViewport();
       await page.keyboard.press('Escape');
       await expect(page.getByRole('button', { name: t.inboxMore, exact: true })).toBeFocused();
       await fab.click();
@@ -542,14 +540,19 @@ test('foreground use renews a persistent 30-day cookie; passive and cross-origin
   await expect(peer.getByRole('heading', { name: 'پیام‌ها', exact: true })).toBeVisible();
 });
 
-test('inbox search is owned by the header and the new-message header has no More menu', async ({
+test('live inbox conversation filtering and header public search stay distinct; new-message header has no More menu', async ({
   page,
   context,
 }) => {
   await login(context, 'Student', false);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/personal/messages?list=1');
-  await expect(page.locator('[data-chat-list] input')).toHaveCount(0);
+  const conversationSearch = page.getByRole('textbox', { name: 'جستجوی گفتگو', exact: true });
+  await expect(conversationSearch).toBeVisible();
+  await conversationSearch.fill('مریم');
+  await conversationSearch.press('Enter');
+  await expect(page).toHaveURL(/filter=All&q=/);
+  await expect(conversationSearch).toHaveValue('مریم');
   await page
     .locator('[data-inbox-header]')
     .getByRole('link', { name: 'انجام جستجوی گفتگو', exact: true })
@@ -607,6 +610,7 @@ for (const type of ['Group', 'Channel']) {
     await page.goto(base);
     const tabs = page.getByRole('tablist', { name: 'بخش‌های گفتگو', exact: true });
     await expect(tabs).toBeVisible();
+    await tabs.getByRole('tab', { name: 'رسانه', exact: true }).click();
     await page.getByRole('banner').evaluate((element) => {
       element.dataset.testInstance = 'same-library-header';
     });

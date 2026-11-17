@@ -1,12 +1,12 @@
 # Remove build-only package managers before creating the final filesystem layer.
 # COPY from scratch keeps their bytes out of the published image, rather than
 # hiding them in an upper layer while retaining the original base layers.
-FROM node:22-bookworm-slim AS runtime-filesystem
+FROM node:24.21.0-trixie-slim@sha256:173f125896c3b47ddf056734c7ea789d04595a6a08769a8f78e0df642781fb66 AS runtime-filesystem
 RUN rm -rf /usr/local/lib/node_modules /opt/yarn* \
     /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
     /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
-FROM node:22-bookworm-slim AS dependencies
+FROM node:24.21.0-trixie-slim@sha256:173f125896c3b47ddf056734c7ea789d04595a6a08769a8f78e0df642781fb66 AS dependencies
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1 \
     CYPRESS_INSTALL_BINARY=0

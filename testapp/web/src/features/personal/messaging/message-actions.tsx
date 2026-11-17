@@ -22,15 +22,16 @@ import { flattenAccountInbox } from './inbox-model';
 import { validForwardReceipt, validReportReceipt } from './message-action-policy';
 type S = components['schemas'];
 export type MessageActionMode = 'forward' | 'save' | 'report';
-const reasons: Record<S['AbuseReportReason'], string> = {
+export const reportReasons: Record<S['AbuseReportReason'], string> = {
   Harassment: uiText.text_9280b653c7c3,
-  Spam: uiText.text_288545a91a27,
+  Spam: uiText.liveFigmaMessaging.spam,
   Threat: uiText.text_e1f0ba14c9c6,
   InappropriateContent: uiText.text_837fdf021d1d,
   Impersonation: uiText.text_b83773f3ef15,
   Other: uiText.text_b30be26c1372,
   ChildSafetyConcern: uiText.text_cd7b36e86428,
 };
+const reasons = reportReasons;
 /** Normal conversation APIs only. Linked/official/file forwarding is not inferred from read access. */
 export function MessageActions({
   mode,

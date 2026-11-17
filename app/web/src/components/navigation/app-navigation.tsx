@@ -4,25 +4,19 @@ import { uiClass } from '@/components/v5/classes';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, type CSSProperties } from 'react';
-import {
-  School,
-  UsersRound,
-  BotMessageSquare,
-  MessagesSquare,
-  CircleUserRound,
-} from 'lucide-react';
+import { FigmaIcon } from '@/components/ui/figma-icon';
 import { activeNavigation, navigation } from '@/config/navigation';
 import * as uiText from '@/content/fa';
 import s from './app-navigation.module.css';
 import tokens from '../../../design/tokens.json';
 
 const icons = {
-  education: School,
-  extracurricular: UsersRound,
-  assistant: BotMessageSquare,
-  messages: MessagesSquare,
-  profile: CircleUserRound,
-};
+  education: 'school',
+  extracurricular: 'users-round',
+  assistant: 'sparkles',
+  messages: 'message-circle',
+  profile: 'circle-user-round',
+} as const;
 
 /** One set of destinations, glyphs and selected states for every application surface. */
 export function AppNavigation({
@@ -58,7 +52,7 @@ export function AppNavigation({
       style={{ '--navigation-icon-size': `${tokens.layout.navIcon}px` } as CSSProperties}
     >
       {navigation.map((item) => {
-        const Icon = icons[item.icon];
+        const icon = icons[item.icon];
         const href = item.href;
         return (
           <Link
@@ -72,7 +66,7 @@ export function AppNavigation({
             data-navigation-target={href}
           >
             <span className={uiClass(s.glyph)} aria-hidden="true">
-              <Icon size={tokens.layout.navIcon} strokeWidth={1.8} />
+              <FigmaIcon name={icon} size={21} monochrome />
             </span>
             <span className={uiClass(s.label)}>{item.name}</span>
           </Link>

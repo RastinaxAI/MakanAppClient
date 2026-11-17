@@ -26,7 +26,9 @@ test('V6 assistant home leads into the real chat, preserves its draft and keeps 
   await login(context, 'Teacher');
   await page.goto('/personal/assistant');
   await expect(page.locator('[data-ui="composer"]')).toHaveCount(0);
-  const choose = page.getByRole('button', { name: t.assistantSelectContext, exact: true });
+  const choose = page
+    .getByRole('banner')
+    .getByRole('button', { name: /^(انتخاب سهمیه|سهمیه عادی|سهمیه آموزشگاه)$/ });
   await choose.click();
   await page.keyboard.press('Escape');
   await expect(choose).toBeFocused();

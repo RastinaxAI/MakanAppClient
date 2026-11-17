@@ -284,6 +284,7 @@ export function ExtracurricularHome() {
   return (
     <StaticConnectedFrame
       id={id}
+      primary
       title={uiText.navigation_extracurricular}
       subtitle={uiText.text_d034f3bcfe7f}
       back="/personal/education"

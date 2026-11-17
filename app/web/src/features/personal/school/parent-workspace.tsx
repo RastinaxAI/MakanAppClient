@@ -20,6 +20,7 @@ import { ChildSelector } from './child-selector';
 import { useAuthorizedChildren } from './use-authorized-children';
 import { ParentDaily } from './parent-daily';
 import { SchoolQuickActions } from './quick-actions';
+import { NotificationLink } from '@/components/navigation/notification-link';
 import { Pager } from './shared';
 type S = components['schemas'];
 type Report = S['ParentAssignmentReportItem'] | S['ParentExamReportItem'];
@@ -33,6 +34,7 @@ export function ParentWorkspace({ reports }: { reports?: 'assignments' | 'exams'
   const childrenView =
     params.get('view') === 'children' || (selection.children.isSuccess && !selection.active);
   const program = params.get('view') === 'program';
+  const dashboard = !childrenView && !reports && !program;
   const relationChanged =
     selection.children.isSuccess &&
     !!session.context.subjectOrganizationPersonId &&
@@ -56,7 +58,7 @@ export function ParentWorkspace({ reports }: { reports?: 'assignments' | 'exams'
       ? t.results + ' ' + name
       : program
         ? t.program + ' ' + name
-        : uiText.serverAlignedUi.childDashboard;
+        : uiText.schoolDashboard.parentHeader;
   function dismissRelation() {
     dismissed.current = relationKey;
     setChangedOpen(false);
@@ -91,23 +93,28 @@ export function ParentWorkspace({ reports }: { reports?: 'assignments' | 'exams'
             : []
           : undefined
       }
-      back={root}
+      back={dashboard ? '/personal' : root}
+      deep={!dashboard}
       onBack={
         !reports && !program && (!childrenView || !selection.active)
           ? () => window.dispatchEvent(new Event('makan:workspace-picker'))
           : undefined
       }
       headerTools={
-        <Link
-          href="/personal/education/search"
-          className={uiClass('rx-icon-button')}
-          aria-label={uiText.text_8e87c1832a1e}
-        >
-          <Search size={22} />
-        </Link>
+        dashboard ? (
+          <NotificationLink />
+        ) : (
+          <Link
+            href="/personal/education/search"
+            className={uiClass('rx-icon-button')}
+            aria-label={uiText.text_8e87c1832a1e}
+          >
+            <Search size={22} />
+          </Link>
+        )
       }
     >
-      <SchoolQuickActions />
+      {!dashboard && <SchoolQuickActions />}
       {childrenView ? (
         <ChildSelector
           variant="list"

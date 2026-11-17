@@ -5,14 +5,14 @@ import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
 import appearance from './appearance.module.css';
-import { buttonClass } from '@/components/ui/button';
 import { Bell, MonitorSmartphone, ContactRound, Phone, Download, UserRoundX } from 'lucide-react';
 import { Palette, ShieldCheck, Headphones } from 'lucide-react';
 import Link from 'next/link';
 import { V5Scene } from '@/components/v5/scene';
-import { V4List, V4Row } from '@/components/v4/page';
+import { V4List, V4Note, V4Row } from '@/components/v4/page';
 import { useThemePreference } from './theme';
 import { applyReadingPreference } from '@/lib/reading-preference';
+import { NotificationLink } from '@/components/navigation/notification-link';
 import { useState, useEffect } from 'react';
 export function ProfilePreferences() {
   return <PersonalSettings />;
@@ -23,30 +23,12 @@ export function PersonalSettings() {
   return (
     <V5Scene
       id="MK-338"
+      headerTools={<NotificationLink />}
       title={uiText.navigation_settings}
       back="/personal/profile"
       kind="list"
       subtitle={uiText.v6Ui.personalIdentity}
       deep={false}
-      menu={
-        <div className={uiClass('stack')}>
-          <Link
-            className={uiClass(buttonClass('button button-outline'))}
-            href="/personal/settings/reading"
-          >
-            {uiText.v4Text.reading}
-          </Link>
-          <Link className={uiClass(buttonClass('button button-outline'))} href="/personal/profile">
-            {uiText.navigation_profile}
-          </Link>
-          <Link
-            className={uiClass(buttonClass('button button-outline'))}
-            href="/personal/settings/help"
-          >
-            {uiText.v4Text.support}
-          </Link>
-        </div>
-      }
     >
       <V4List>
         {[
@@ -132,18 +114,12 @@ export function AppearanceSettings() {
   return (
     <V5Scene
       id="MK-339"
+      headerTools={<NotificationLink />}
+      subtitle={uiText.v6Ui.personalIdentity}
       title={t.appearance}
       back="/personal/settings"
       kind="form"
       deep
-      menu={
-        <Link
-          href="/personal/settings/reading"
-          className={uiClass(buttonClass('button button-outline'))}
-        >
-          {uiText.v4Text.reading}
-        </Link>
-      }
     >
       <div className={appearance.page}>
         <section className={uiClass('card')}>
@@ -176,10 +152,14 @@ export function AppearanceSettings() {
               </label>
             ))}
           </fieldset>
-          <p className={uiClass('policy')}>{t.appearancePolicy}</p>
+          <p className="sr-only">{t.appearancePolicy}</p>
         </section>
         <section className={uiClass('card')}>
-          <h3>{uiText.v4Text.reading}</h3>
+          <h3>
+            <Link href="/personal/settings/reading" className={appearance.readingLink}>
+              {uiText.v4Text.reading}
+            </Link>
+          </h3>
           <label className={appearance.size}>
             {uiText.v6Ui.textSize}
             <NativeSelect
@@ -208,7 +188,7 @@ export function AppearanceSettings() {
             </span>
           </label>
         </section>
-        <p className={uiClass('policy')}>{uiText.v6Ui.preferenceKeepsDraft}</p>
+        <V4Note>{uiText.v6Ui.preferenceKeepsDraft}</V4Note>
         {readingError && (
           <p role="alert" className={uiClass('field-error')}>
             {readingError}

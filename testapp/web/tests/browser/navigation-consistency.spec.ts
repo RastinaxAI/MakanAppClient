@@ -16,7 +16,9 @@ for (const theme of ['light', 'dark']) {
       const baseline = await nav.evaluate((el) => ({
         rect: el.getBoundingClientRect().toJSON(),
         background: getComputedStyle(el).backgroundColor,
-        icons: [...el.querySelectorAll('svg')].map((svg) => svg.innerHTML),
+        icons: [...el.querySelectorAll('svg,[style*="mask-image"]')].map(
+          (glyph) => glyph.outerHTML,
+        ),
       }));
       await nav.getByRole('link', { name: 'دستیار', exact: true }).click();
       await expect(page).toHaveURL(/\/personal\/assistant$/);
@@ -25,7 +27,9 @@ for (const theme of ['light', 'dark']) {
       const assistant = await nav.evaluate((el) => ({
         rect: el.getBoundingClientRect().toJSON(),
         background: getComputedStyle(el).backgroundColor,
-        icons: [...el.querySelectorAll('svg')].map((svg) => svg.innerHTML),
+        icons: [...el.querySelectorAll('svg,[style*="mask-image"]')].map(
+          (glyph) => glyph.outerHTML,
+        ),
       }));
       expect(assistant.icons).toEqual(baseline.icons);
       // V7 uses the same five-destination shell across the account areas.
@@ -39,9 +43,9 @@ for (const theme of ['light', 'dark']) {
         expect(box.width).toBeGreaterThanOrEqual(44);
         expect(box.height).toBeGreaterThanOrEqual(44);
         await expect(link).toBeInViewport();
-        const glyph = await link.locator('svg').boundingBox();
-        expect(glyph?.width).toBe(width < 768 ? 22 : 21);
-        expect(glyph?.height).toBe(width < 768 ? 22 : 21);
+        const glyph = await link.locator('svg,[style*="mask-image"]').boundingBox();
+        expect(glyph?.width).toBe(21);
+        expect(glyph?.height).toBe(21);
       }
       await nav.getByRole('link', { name: 'پیام‌ها', exact: true }).click();
       await expect(page).toHaveURL(/\/personal\/messages$/);
@@ -90,7 +94,7 @@ test('bottom navigation stays readable with enlarged text, a safe area and a sho
       const input = page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true });
       await input.focus();
       const box = (await input.boundingBox())!;
-      await expect(nav).toHaveCount(0);
+      await expect(nav).toBeVisible();
       expect(box.y + box.height).toBeLessThanOrEqual(500);
     }
   }

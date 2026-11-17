@@ -410,7 +410,8 @@ for (const type of ['Group', 'Channel'])
     await expect(dialog.getByRole('button', { name: 'حذف عکس گفتگو', exact: true })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: new RegExp('^' + title) })).toBeFocused();
-    await page.goto(`/personal/messages/${group}/media`);
+    // The reference library omits the identity block; verify the actual photo on Info.
+    await page.goto(`/personal/messages/${group}/info`);
     const image = page.locator('img[src^="blob:"]');
     await expect(image).toBeVisible();
     expect(

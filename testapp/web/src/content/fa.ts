@@ -1,5 +1,32 @@
 // Canonical Persian interface copy. Named exports keep unused text out of route bundles.
 // Edit values here; keep identifiers stable. Parameters are inserted as text, never HTML.
+export const schoolDashboard = {
+  timeline: 'جدول زمانی',
+  selectDay: 'انتخاب روز برنامه',
+  emptyDay: 'برای این روز برنامه‌ای ثبت نشده است',
+  chooseAnotherDay: 'روز دیگری را انتخاب کنید.',
+  online: 'آنلاین',
+  validContext: 'زمینه معتبر',
+  greeting: (name: string) => `سلام ${name}، روزت روشن`,
+  greetingHint: 'جلسه بعدی و کارهای ضروری را از همین‌جا دنبال کن.',
+  teachingTitle: 'فضای تدریس من',
+  teachingHint: 'ثبت حضور، ارزیابی و برنامه کلاس‌های تخصیص‌یافته',
+  parentTitle: 'همراهی آموزشی فرزند',
+  parentHeader: 'همراهی فرزند',
+  parentHint: 'فقط وضعیت آموزشیِ مجاز و نتایج منتشرشده در این نما دیده می‌شوند.',
+  studentTimeline: 'برنامهٔ کلاس‌های من',
+  teacherTimeline: 'کلاس‌های تخصیص‌یافته به من',
+  managerTimeline: 'برنامهٔ کلاس‌های آموزشگاه',
+  childTimeline: (name: string) => `برنامهٔ مجاز ${name}`,
+  remainingTasks: 'کار باقی‌مانده',
+  nextTime: (time: string) => `ساعت ${time}`,
+  grades: 'نمره‌ها',
+  questions: 'پرسش‌ها',
+  results: 'نتایج',
+  search: 'جستجوی آموزشگاه',
+  ratio: (value: string, total: string) => `${value} از ${total}`,
+};
+
 export const v6Ui = {
   assistantIntro: 'پرسش شما با منابع انتخاب‌شده پاسخ داده می‌شود.',
   assistantContext: 'زمینه گفتگو',
@@ -380,6 +407,39 @@ export const v5Sessions = {
   myAttendance: 'حضور من',
 };
 export const v4_more: string = 'گزینه‌های بیشتر';
+export const liveFigmaAccount = {
+  visibility: 'دیده‌شدن',
+  phoneVisibility: 'چه کسی شماره مرا ببیند؟',
+  phoneDiscovery: 'یافتن من با شماره',
+  startConversation: 'آغاز گفتگو با من',
+  connections: 'ارتباط',
+  messageRequests: 'درخواست‌های پیام',
+  messageRequestsHint: 'دعوت‌های دریافت‌شده برای گفتگو',
+  discoveryHint: 'یافتن حساب با شماره با اجازهٔ دیدن شماره یکی نیست.',
+  morePrivacy: 'سایر تنظیمات حریم خصوصی',
+  devices: 'دستگاه‌ها و امنیت',
+  thisDevice: 'این دستگاه',
+  otherSessions: 'نشست‌های دیگر',
+  currentSession: 'فعال اکنون · نشست شما',
+  revokeOthers: 'خروج از نشست‌های دیگر',
+  sessionContactsHint: 'خروج از دستگاه، مخاطبین ابری حساب را خودکار حذف نمی‌کند.',
+};
+export const liveFigmaConversation = {
+  accountContacts: 'مخاطبین حساب شما',
+  newGroupHint: 'انتخاب اعضا و ساخت گروه',
+  newChannelHint: 'اطلاع‌رسانی و انتشار پیام',
+  newContactHint: 'افزودن با نام و شماره',
+  conversationInfo: 'اطلاعات گفتگو',
+  conversationMedia: 'رسانه‌ها و فایل‌های گفتگو',
+  createPersonalGroup: 'ساخت گروه شخصی',
+  selectGroupMembers: 'انتخاب اعضای گروه',
+  groupLead: 'یک گروه شخصی بسازید',
+  groupLeadHint: 'این گروه نشان رسمی آموزشی ندارد.',
+  groupDescription: 'توضیح',
+  groupPrivacy: 'حریم گروه',
+  groupCreationHint: 'ساخت گروه شخصی با ساخت خودکار گروه رسمی کلاس متفاوت است.',
+  groupInviteHint: 'دعوت به گروه تابع حریم و محدودیت ارتباط هر حساب است.',
+};
 export const v4Text = {
   weeklyRule: 'قاعده تکرار هفتگی',
   weeklyNew: 'برنامه هفتگی تازه',
@@ -883,13 +943,63 @@ export const text_7f02906d0bda: string = 'تأیید کد ورود';
 export const text_a307da4d1ec4: string = 'ورود با شماره همراه';
 export const common_back: string = 'بازگشت';
 export const text_a0f446ea0a11: string = 'راهنمای ورود';
-export const auth_codeTitle: string = 'کد تأیید را وارد کنید';
+export const liveFigmaAuth = {
+  destinationPrefix: 'کد به شماره ',
+  destinationSuffix: ' فرستاده شد.',
+  codeHint: 'کد پس از پایان اعتبار قابل استفاده نیست.',
+  resendHint: 'ارسال دوباره پس از پایان شمارش معکوس فعال می‌شود.',
+};
+export const liveFigmaMessaging = {
+  inboxOptions: 'گزینه‌های پیام‌رسان',
+  files: 'فایل',
+  libraryHint: 'اطلاعات همین گفتگو',
+  muteHint: 'مدت یا تا اطلاع بعدی',
+  addWithPhone: 'افزودن با شماره',
+  personalContact: 'مخاطب با نام شخصی',
+  blockReportHint: 'مدیریت ارتباط',
+  accountConversations: 'گفتگوهای حساب شما',
+  conversationSearch: 'جستجوی گفتگو',
+  savedHint: 'یادداشت‌ها و فایل‌های شخصی',
+  archiveHint: 'گفتگوهای بایگانی‌شده',
+  foldersHint: 'انتخاب و مدیریت پوشه‌ها',
+  preferencesHint: 'حریم خصوصی و ترجیح اعلان‌ها',
+  replyHint: 'ارتباط با پیام مشخص',
+  editHint: 'فقط پیام خود و در بازه مجاز',
+  copyHint: 'بدون تغییر پیام',
+  forwardHint: 'پس از کنترل اجازه مقصد',
+  pinHint: 'طبق اختیار گفتگو',
+  deleteHint: 'انتخاب دامنه حذف',
+  settings: 'تنظیمات پیام‌رسان',
+  personalMessenger: 'پیام‌رسان شخصی شما',
+  settingsLead: 'ارتباط به روش شما',
+  settingsHint: 'تنظیمات مرتبط، بدون شلوغ‌کردن شروع گفتگو',
+  notificationSettings: 'اعلان‌های پیام‌رسان',
+  notificationHint: 'ترجیح دریافت و پیش‌نمایش پیام',
+  privacySettings: 'حریم خصوصی و درخواست پیام',
+  privacyHint: 'قواعد کشف، ارتباط و مسدودی',
+  syncHint: 'رضایت و مدیریت دفترچهٔ حساب',
+  blockReport: 'مسدود و گزارش',
+  decisionHint: 'برای ارتباط با این حساب چه اقدامی می‌خواهید؟',
+  block: 'مسدود کردن',
+  blockHint: 'دریافت پیام تازه از این حساب متوقف شود.',
+  report: 'ارسال گزارش',
+  reportHint: 'فقط پیام‌های انتخاب‌شده برای رسیدگی ارسال شود.',
+  reason: 'علت گزارش',
+  spam: 'پیام ناخواسته',
+  submit: 'ثبت تصمیم',
+  chooseMessages: 'انتخاب پیام‌ها برای گزارش',
+  moreMessages: 'پیام‌های پیشین',
+  noMessages: 'پیامی از این حساب برای گزارش در دسترس نیست.',
+  attachment: 'پیام پیوست‌دار',
+  partial: 'گزارش پیام‌های تأییدشده ثبت شده است. با تلاش دوباره، ادامهٔ درخواست انجام می‌شود.',
+};
+export const auth_codeTitle: string = 'کد تأیید';
 export const auth_phoneTitle: string = 'شماره همراه شما';
 export const text_43de2faf100b: string = 'کد تأیید به شمارهٔ ';
 export const text_bdb15bbda1e3: string = ' ارسال شد.';
 export const text_5d9c3b2dee3e: string = 'برای ادامه، کد تأیید را به این شماره می‌فرستیم.';
 export const text_8ec609305663: string = 'ویرایش شماره';
-export const auth_codeLabel: string = 'کد ورود';
+export const auth_codeLabel: string = 'کد شش‌رقمی';
 export const text_c7b877a28050: string = 'کد ۶ رقمی پیامک‌شده را وارد کنید.';
 export const text_0ec3b647b2d7: string = 'شماره همراه خودتان را وارد کنید.';
 export const text_ee2ee0a2117a: string = 'لطفاً صبر کنید…';

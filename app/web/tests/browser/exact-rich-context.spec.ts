@@ -1,11 +1,11 @@
 import { test, expect, fixture, login } from './test';
 import { captureExactState } from './exact-state-capture';
-import { v5Product, v4_more } from '../../src/content/fa';
+import { v5Product, v4_more, v6Ui } from '../../src/content/fa';
 
 const id = '00000000-0000-4000-8000-000000000950';
 const base = '/personal/messages/' + id;
 
-test('member media displays the returned local role, keeps authorized media available after a failed optional metadata read, and exposes no management form', async ({
+test('personal library keeps authorized media available after a failed optional role read and exposes no management form', async ({
   page,
   context,
   request,
@@ -16,7 +16,7 @@ test('member media displays the returned local role, keeps authorized media avai
   await login(context, 'Student', false);
   await page.goto(base + '/media');
   const caption = page.getByRole('banner').locator('.grow > p');
-  await expect(caption).toHaveText(v5Product.conversationMemberRoles.Member);
+  await expect(caption).toHaveText(v6Ui.personalMessenger);
   const file = page.getByRole('button', { name: /جزوه-50\.pdf/ });
   await expect(file).toBeVisible();
   await captureExactState(
@@ -32,6 +32,7 @@ test('member media displays the returned local role, keeps authorized media avai
   await expect(
     page.getByRole('banner').getByText(v5Product.conversationMemberRoles.Member, { exact: true }),
   ).toHaveCount(0);
+  await expect(caption).toHaveText(v6Ui.personalMessenger);
   await expect(
     page.getByRole('button', { name: v5Product.saveGroupInfo, exact: true }),
   ).toHaveCount(0);

@@ -1,11 +1,11 @@
 import { reviewPath } from './review-output';
 import { test, expect, login, fixture, origin } from './test';
 import type { BrowserContext, Page } from '@playwright/test';
+import { openPrivacyAdvanced } from './privacy-controls';
 import {
   messagingInvitations as t,
   messagingPrivacyDefaults as privacyText,
   privacySettings as privacy,
-  v4_more,
 } from '@/content/fa';
 const teacher = '00000000-0000-4000-8000-000000000102';
 async function createThroughApi(context: BrowserContext, kind = 'groups') {
@@ -219,9 +219,9 @@ test('non-explicit privacy offers Everyone but only saves the policy after an ex
   await login(context, 'Teacher', false);
   await page.goto('/personal/settings/privacy');
   const form = page.locator('[data-privacy-form]');
-  await expect(form.locator('.v5-row')).toHaveCount(5);
-  for (const row of await form.locator('.v5-row').all())
-    await expect(row).toContainText(privacy.audiences.Everyone);
+  await expect(form.getByRole('combobox')).toHaveCount(3);
+  for (const row of await form.getByRole('combobox').all())
+    await expect(row).toHaveValue('Everyone');
   await expect(form.getByText(privacyText.unsaved, { exact: true })).toBeVisible();
   let state = await (await request.get(fixture + '/__test__/state')).json();
   expect(
@@ -267,12 +267,10 @@ test('saved privacy choices remain intact until the user chooses and saves Every
   await expect(page.getByTestId('privacy-groupInvitesAudience')).toContainText(
     privacy.audiences.Contacts,
   );
-  await expect(page.getByTestId('privacy-phoneNumberVisibilityAudience')).toContainText(
-    privacy.audiences.Nobody,
-  );
+  await expect(page.getByTestId('privacy-phoneNumberVisibilityAudience')).toHaveValue('Nobody');
   const save = page.getByRole('button', { name: privacy.save, exact: true });
   await expect(save).toBeDisabled();
-  await page.getByRole('banner').getByRole('button', { name: v4_more, exact: true }).click();
+  await openPrivacyAdvanced(page);
   await page.getByRole('button', { name: privacyText.everyone, exact: true }).click();
   await expect(page.getByTestId('privacy-groupInvitesAudience')).toContainText(
     privacy.audiences.Everyone,

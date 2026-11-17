@@ -64,9 +64,11 @@ test('V2 navigation stays labeled and clear at mobile, tablet, intermediate and 
       for (const link of await nav.getByRole('link').all()) {
         const r = await link.boundingBox();
         expect(r!.height).toBeGreaterThanOrEqual(44);
-        expect(await link.locator('svg').evaluate((el) => el.getBoundingClientRect().width)).toBe(
-          22,
-        );
+        expect(
+          await link
+            .locator('svg,[style*="mask-image"]')
+            .evaluate((el) => el.getBoundingClientRect().width),
+        ).toBe(21);
       }
     } else {
       const box = await nav.boundingBox();

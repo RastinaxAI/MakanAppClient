@@ -10,7 +10,20 @@
   background: var(--surface);
   color: var(--text);
   font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 400;
   line-height: 1.65;
+}
+.select {
+  appearance: none;
+  min-height: max(49px, calc(27px * var(--text-scale, 1) + 22px));
+  padding-inline: 12px 40px;
+  background-image: url('/icons/figma-live/chevron-down-light.svg');
+  background-repeat: no-repeat;
+  background-position: left 16px center;
+  background-size: 10px 6px;
+}
+:global(:root[data-theme='dark']) .select {
+  background-image: url('/icons/figma-live/chevron-down-dark.svg');
 }
 .multiline {
   resize: vertical;
@@ -41,7 +54,7 @@
 .group {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: 24px 16px;
   min-width: 0;
 }
 @container content (min-width: 640px) {
@@ -110,7 +123,7 @@
 .scope :global(.v5-field) {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
 }
 .scope :global(.field > label),
@@ -119,15 +132,17 @@
   color: var(--text);
   font-weight: 650;
   display: block;
+  line-height: 1.85;
+  min-height: calc(25px * var(--text-scale, 1));
 }
-.scope :global(.input:not([type='checkbox']):not([type='radio'])),
+.scope :global(.input:not([type='checkbox']):not([type='radio'])):not(.control),
 .scope
   :global(
     .v5-field
       :is(input:not([type='checkbox']):not([type='radio']), select, textarea):not(
         [data-v5-number-value]
       )
-  ) {
+  ):not(.control) {
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -166,6 +181,7 @@
   color: var(--muted);
   line-height: 1.85;
   font-weight: 400;
+  min-height: calc(23px * var(--text-scale, 1));
 }
 .scope :global(.field :is(.err, .field-error)) {
   font-size: calc(12px * var(--text-scale, 1));

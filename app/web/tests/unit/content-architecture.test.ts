@@ -37,7 +37,7 @@ describe('editable content and endpoint architecture', () => {
   });
   it('provides stable, shared login and navigation addresses', () => {
     expect(copy.auth_phoneLabel).toBe('شماره همراه');
-    expect(copy.auth_codeLabel).toBe('کد ورود');
+    expect(copy.auth_codeLabel).toBe('کد شش‌رقمی');
     expect(copy.navigation_extracurricular).toBe('فوق‌برنامه');
   });
   it('loads the editable endpoint settings from one JSON file', () => {

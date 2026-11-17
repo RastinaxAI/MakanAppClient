@@ -42,6 +42,8 @@ test('V4 class row opens the class and lesson direct entry has one contextual ba
     await expect(
       page.getByRole('banner').getByRole('link', { name: 'بازگشت', exact: true }),
     ).toHaveAttribute('href', '/personal/education/classes');
+    await page.getByRole('banner').getByRole('link', { name: 'بازگشت', exact: true }).click();
+    await expect(page).toHaveURL(/\/personal\/education\/classes$/);
   }
 });
 test('the header arrow respects unsaved edits and each settings page keeps its own parent destination', async ({
@@ -69,7 +71,7 @@ test('the header arrow respects unsaved edits and each settings page keeps its o
     0,
   );
   await page.getByRole('banner').locator(':is(a,button)[aria-label="بازگشت"]:visible').click();
-  await expect(page).toHaveURL(/\/personal\/profile$/);
+  await expect(page).toHaveURL(/\/personal\/settings$/);
   await page.goto('/personal/settings/notifications/Messages');
   await expect(page.getByLabel('اعلان دستگاه', { exact: true })).toBeVisible();
   await expect(

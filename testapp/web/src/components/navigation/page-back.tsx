@@ -197,10 +197,13 @@ export function ContextBackLink({
 }: Omit<ComponentProps<typeof Link>, 'href'> & { href: string }) {
   const target = usePageBackTarget(href),
     registry = useContext(Context);
+  // A direct-entry fallback is a backward step too. Pushing it would make
+  // the just-closed page become its parent and create a back-link cycle.
   return (
     <Link
       {...props}
       href={target}
+      replace={props.replace ?? true}
       onClick={(event) => {
         onClick?.(event);
         if (

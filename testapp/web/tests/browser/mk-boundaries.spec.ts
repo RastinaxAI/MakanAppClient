@@ -17,7 +17,10 @@ test('unavailable linked class space cannot render a sample conversation in conn
   ).toBeVisible();
   await expect(page.locator('.bubble,.composer')).toHaveCount(0);
 });
-test('catalog preserves the query and scroll position after Back', async ({ page, context }) => {
+test('catalog preserves the query and scroll position after leaving and reopening', async ({
+  page,
+  context,
+}) => {
   await login(context, 'Student', false);
   await page.setViewportSize({ width: 390, height: 300 });
   await page.goto('/personal/resources');
@@ -32,7 +35,8 @@ test('catalog preserves the query and scroll position after Back', async ({ page
   await page.waitForTimeout(100);
   await page.getByRole('banner').getByRole('link', { name: 'بازگشت', exact: true }).click();
   await expect(page).toHaveURL(/\/personal\/profile$/);
-  await page.goBack();
+  // Direct entry uses a replacing fallback, avoiding a Back loop; reopening retains view state.
+  await page.goto('/personal/resources');
   await expect(page.getByLabel('جستجوی منابع', { exact: true })).toHaveValue('آزمایشی');
   await expect
     .poll(() => pane.evaluate((node) => node.scrollTop))

@@ -13,6 +13,7 @@ import {
   type ReactNode,
   type Ref,
   type FormEventHandler,
+  type CSSProperties,
 } from 'react';
 import Link from 'next/link';
 import { currentLayouts, currentDeepViews } from '@/design/v5-layouts';
@@ -67,6 +68,8 @@ export function V5Scene({
   contextual = false,
   footerSlot = false,
   desktopActionPlacement = 'footer',
+  contentWidth,
+  suppressDefaultMenu = false,
 }: {
   id: string;
   title: string;
@@ -98,6 +101,9 @@ export function V5Scene({
   contextual?: boolean;
   footerSlot?: boolean;
   desktopActionPlacement?: 'header' | 'footer';
+  contentWidth?: number;
+  /** Keep a plain header while still exposing registered, working page commands. */
+  suppressDefaultMenu?: boolean;
 }) {
   const sceneKind = overlayActive ? 'modal' : kind || currentLayouts[id] || 'form';
   const [formAction, setFormAction] = useState<ReactNode>();
@@ -242,7 +248,7 @@ export function V5Scene({
               </button>
             )}
             {tools}
-            {!tools && (pageMenu || onMore) && (
+            {!tools && (!suppressDefaultMenu || menuTools) && (pageMenu || onMore) && (
               <button
                 ref={moreButtonRef}
                 type="button"
@@ -279,6 +285,11 @@ export function V5Scene({
               <SceneFooter.Provider value={workspaceFooter}>
                 {onSubmit ? (
                   <form
+                    style={
+                      contentWidth
+                        ? ({ '--content-max-width': `${contentWidth}px` } as CSSProperties)
+                        : undefined
+                    }
                     className={uiClass(
                       frameStyles.frame +
                         ' ' +
@@ -301,6 +312,11 @@ export function V5Scene({
                   </form>
                 ) : (
                   <section
+                    style={
+                      contentWidth
+                        ? ({ '--content-max-width': `${contentWidth}px` } as CSSProperties)
+                        : undefined
+                    }
                     className={uiClass(
                       frameStyles.frame +
                         ' ' +

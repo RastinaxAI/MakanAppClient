@@ -16,6 +16,11 @@
 // Import commands.js using ES2015 syntax:
 import './commands';
 
+// Cypress's capture-time timer pausing can reenter React 19's scheduler (#177).
+// Capture with native scheduling; application exceptions and console checks stay enabled.
+// https://docs.cypress.io/api/commands/screenshot#Arguments
+Cypress.Screenshot.defaults({ disableTimersAndAnimations: false });
+
 // These tests may send messages and consume AI quota only on the loopback fixture.
 // Do not hide uncaught exceptions: Cypress should fail on application errors.
 let consoleErrors: string[] = [];

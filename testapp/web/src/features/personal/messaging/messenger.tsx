@@ -5,13 +5,16 @@ import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
 import { Button } from '@/components/ui/button';
+import { BrandMark } from '@/components/ui/brand';
 import { ContextBackLink } from '@/components/navigation/page-back';
 import { useMediaQuery } from '@/components/hooks/use-media-query';
+import { revealScrollRailItem, useScrollRail } from '@/components/hooks/use-scroll-rail';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
 import { number } from '@/lib/formatting';
 import { ApiError } from '@/lib/api/errors';
-import * as Menu from '@radix-ui/react-dropdown-menu';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { V4List, V4Row } from '@/components/v4/page';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Building2,
@@ -21,20 +24,24 @@ import {
   Bookmark,
   FolderOpen,
   ChevronRight,
+  Pencil,
 } from 'lucide-react';
-import { MessagesSquare, SquarePen, MoreHorizontal, BellOff, Pin, Search } from './messenger-icons';
+import { MessagesSquare, MoreHorizontal, BellOff, Pin, Search } from './messenger-icons';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ProfileAvatar } from '../profile-photo';
 import { ConversationAvatar } from './conversation-photo';
-import { usePersonal } from '../provider';
+import { usePersonal, usePersonalApi } from '../provider';
 import {
   flattenAccountInbox,
   filterAccountInbox,
   messagingReturnPath,
+  inboxPresetActive,
+  selectInboxPreset,
   type InboxView,
+  type InboxPreset,
 } from './inbox-model';
 import { officialMetadataMatches } from './official-model';
 import { ConversationItem } from './conversation-item';
@@ -124,8 +131,14 @@ function ContextMessenger({
     ? (search.get('searchIn') as MessageSearchTab)
     : 'people';
   const showConversations = !searchMode;
+  const folders = usePersonalApi<components['schemas']['ChatFolderResult'][]>(
+    '/api/v1/messaging/folders',
+    { scope: 'account', enabled: showConversations },
+  );
+  const folderRail = useScrollRail({ horizontalOnly: true });
   const cache = useQueryClient();
   const [requestedPages, setRequestedPages] = useState(1);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   useEffect(() => setRequestedPages(1), [filter, q]);
   const [draft, setDraft] = useState(q),
     [hidden, setHidden] = useState<Set<string>>(() => new Set());
@@ -195,10 +208,13 @@ function ContextMessenger({
       }),
     [],
   );
-  function update(nextFilter: typeof filter, nextQuery = q) {
-    const next = new URLSearchParams({ filter: nextFilter });
-    if (nextFilter === filter && nextFilter === 'All' && view !== 'all') next.set('view', view);
+  function update(nextFilter: typeof filter, nextQuery = q, nextView = view) {
+    const next = new URLSearchParams(search);
+    next.set('filter', nextFilter);
+    if (nextView !== 'all') next.set('view', nextView);
+    else next.delete('view');
     if (nextQuery) next.set('q', nextQuery);
+    else next.delete('q');
     if (searchMode) {
       next.set('search', '1');
       next.set('searchIn', searchTarget);
@@ -221,11 +237,21 @@ function ContextMessenger({
   const keepCachedInbox =
     !!inbox.data &&
     !(inbox.error instanceof ApiError && [401, 403, 404].includes(inbox.error.status));
+  const [inlineSelection, setInlineSelection] = useState<{ account: string; id: string }>();
+  const remembered = wide && rows.some((row) => row.conversationId === last) ? last : undefined;
+  const listOnly = search.get('list') === '1';
+  useEffect(() => {
+    if (listOnly) setInlineSelection(undefined);
+    else if (!sidebarOnly && !conversationId && remembered)
+      setInlineSelection({ account: session.user.id, id: remembered });
+  }, [listOnly, sidebarOnly, conversationId, remembered, session.user.id]);
   const displayId = sidebarOnly
     ? undefined
     : (conversationId ??
-      (wide && search.get('list') !== '1' && rows?.some((row) => row.conversationId === last)
-        ? last
+      (!listOnly
+        ? inlineSelection?.account === session.user.id
+          ? inlineSelection.id
+          : remembered
         : undefined));
   const compactSidebar = sidebarOnly || !!displayId;
   const selected = allRows.find((row) => row.conversationId === displayId);
@@ -254,11 +280,17 @@ function ContextMessenger({
     };
   }, [compactSidebar, searchMode]);
   const filterRow = useRef<HTMLElement>(null);
+  const lastPreset = useRef<string | undefined>(undefined);
   useEffect(() => {
-    filterRow.current
-      ?.querySelector('[aria-pressed="true"]')
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [filter, view, searchMode, compactSidebar]);
+    const rail = filterRow.current;
+    if (!rail) return;
+    const key =
+      lastPreset.current ?? (filter === 'All' && view === 'official' ? 'Official' : filter);
+    const selected =
+      rail.querySelector<HTMLElement>(`[data-filter-key="${key}"][aria-pressed="true"]`) ??
+      rail.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (selected) revealScrollRailItem(rail, selected);
+  }, [filter, view, searchMode, searchTarget, compactSidebar]);
   const returnPath = pathname + (search.size ? '?' + search : '');
   const from = new URLSearchParams({ from: returnPath });
   const newMessageHref = '/personal/messages/new?kind=direct&' + from;
@@ -273,46 +305,59 @@ function ContextMessenger({
         <Search size={22} aria-hidden="true" />
       </Link>
       <MessagingInvitationsLink returnPath={returnPath} className={inboxStyle.tool} />
-      <Menu.Root dir="rtl">
-        <Menu.Trigger asChild>
+      <Dialog open={optionsOpen} onOpenChange={setOptionsOpen}>
+        <DialogTrigger asChild>
           <button
             type="button"
             className={inboxStyle.tool}
             aria-label={uiText.v71Ui.inboxMore}
             title={uiText.v71Ui.inboxMore}
           >
-            <MoreHorizontal size={22} aria-hidden="true" />
+            <MoreHorizontal size={21} aria-hidden="true" />
           </button>
-        </Menu.Trigger>
-        <Menu.Portal>
-          <Menu.Content
-            className={uiClass(`dropdown ${t.theme} ${t.menu}`)}
-            align="end"
-            sideOffset={8}
-          >
-            <Menu.Item onSelect={() => update('Saved')}>
-              <Bookmark size={18} />
-              {uiText.text_9f3597ff2f66}
-            </Menu.Item>
-            <Menu.Item onSelect={() => update('Archived')}>
-              <Archive size={18} />
-              {uiText.v71Ui.archive}
-            </Menu.Item>
-            <Menu.Item asChild>
-              <Link href={'/personal/messages/folders?' + from}>
-                <FolderOpen size={18} />
-                {uiText.v71Ui.folders}
-              </Link>
-            </Menu.Item>
-            <Menu.Item asChild>
-              <Link href="/personal/settings">
-                <Settings size={18} />
-                {uiText.text_feab3764e510}
-              </Link>
-            </Menu.Item>
-          </Menu.Content>
-        </Menu.Portal>
-      </Menu.Root>
+        </DialogTrigger>
+        <DialogContent
+          title={uiText.liveFigmaMessaging.inboxOptions}
+          scenario="UPD71-MSG-INBOX-MORE"
+        >
+          <V4List>
+            <V4Row
+              title={uiText.text_9f3597ff2f66}
+              ariaLabel={uiText.text_9f3597ff2f66}
+              description={uiText.liveFigmaMessaging.savedHint}
+              icon={<Bookmark size={19} />}
+              onClick={() => {
+                setOptionsOpen(false);
+                update('Saved');
+              }}
+            />
+            <V4Row
+              title={uiText.v71Ui.archive}
+              ariaLabel={uiText.v71Ui.archive}
+              description={uiText.liveFigmaMessaging.archiveHint}
+              icon={<Archive size={19} />}
+              onClick={() => {
+                setOptionsOpen(false);
+                update('Archived');
+              }}
+            />
+            <V4Row
+              title={uiText.v71Ui.folders}
+              ariaLabel={uiText.v71Ui.folders}
+              description={uiText.liveFigmaMessaging.foldersHint}
+              icon={<FolderOpen size={19} />}
+              href={'/personal/messages/folders?' + from}
+            />
+            <V4Row
+              title={uiText.text_feab3764e510}
+              ariaLabel={uiText.text_feab3764e510}
+              description={uiText.liveFigmaMessaging.preferencesHint}
+              icon={<Settings size={19} />}
+              href="/personal/settings/messaging"
+            />
+          </V4List>
+        </DialogContent>
+      </Dialog>
     </div>
   );
   const compose = !searchMode && (
@@ -323,17 +368,23 @@ function ContextMessenger({
       title={uiText.v71Ui.newMessage}
       data-composer-trigger
     >
-      <SquarePen size={24} aria-hidden="true" />
+      <Pencil size={24} strokeWidth={1.7} aria-hidden="true" />
     </Link>
   );
-  const presets = [
-    { filter: 'All', view: 'all', label: filterLabels.All },
-    { filter: 'Direct', view: 'all', label: filterLabels.Direct },
-    { filter: 'Group', view: 'all', label: filterLabels.Group },
-    { filter: 'Channel', view: 'all', label: filterLabels.Channel },
-    { filter: 'All', view: 'official', label: uiText.v6Ui.officialFilter },
-    { filter: 'Unread', view: 'all', label: filterLabels.Unread },
-  ] as const;
+  const presets: { key: InboxPreset; label: string }[] = [
+    { key: 'All', label: filterLabels.All },
+    { key: 'Unread', label: filterLabels.Unread },
+    { key: 'Official', label: uiText.v6Ui.officialFilter },
+    { key: 'Direct', label: filterLabels.Direct },
+    { key: 'Group', label: filterLabels.Group },
+    { key: 'Channel', label: filterLabels.Channel },
+    ...(['Archived', 'Saved'].includes(filter)
+      ? [{ key: filter, label: filterLabels[filter] }]
+      : []),
+    ...(view === 'personal'
+      ? [{ key: 'Personal' as const, label: uiText.v6Ui.personalFilter }]
+      : []),
+  ];
   const inboxControls = (
     <>
       <div className={inboxStyle.scroll} ref={listScroll} data-inbox-scroll>
@@ -383,22 +434,73 @@ function ContextMessenger({
           ) : (
             <>
               {compactSidebar ? (
-                <h2>{uiText.navigation_messages}</h2>
+                <h2 className={inboxStyle.compactHeading}>{uiText.navigation_messages}</h2>
               ) : (
-                <h1>{uiText.navigation_messages}</h1>
+                <>
+                  <span className={inboxStyle.brand}>
+                    <BrandMark />
+                  </span>
+                  <div className={inboxStyle.heading}>
+                    <h1>{uiText.navigation_messages}</h1>
+                    <p>{uiText.liveFigmaMessaging.accountConversations}</p>
+                  </div>
+                </>
               )}
-              {listTools}
+              {compactSidebar ? (
+                <MessagingInvitationsLink returnPath={returnPath} className={inboxStyle.tool} />
+              ) : (
+                listTools
+              )}
             </>
           )}
         </header>
         <div
-          className={`${inboxStyle.top} ${compactSidebar ? inboxStyle.embeddedTop : searchMode ? inboxStyle.searchTop : ''}`}
+          className={`${inboxStyle.top} ${searchMode ? inboxStyle.searchTop : inboxStyle.folderTop}`}
+          data-inbox-controls
         >
+          {!searchMode && (
+            <form
+              className={listStyle.search}
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                update(filter, draft.trim());
+              }}
+            >
+              <SearchField
+                aria-label={uiText.liveFigmaMessaging.conversationSearch}
+                placeholder={
+                  compactSidebar
+                    ? uiText.liveFigmaMessaging.conversationSearch
+                    : uiText.v6Ui.mainSearch
+                }
+                value={draft}
+                maxLength={100}
+                showEmptyClear
+                onChange={(event) => setDraft(event.target.value)}
+                onClear={() => {
+                  setDraft('');
+                  update(filter, '');
+                }}
+                action={
+                  <button
+                    type="submit"
+                    className={listStyle.searchSubmit}
+                    aria-label={uiText.liveFigmaMessaging.conversationSearch}
+                  >
+                    <Search size={19} />
+                  </button>
+                }
+              />
+            </form>
+          )}
           {
             <nav
               ref={filterRow}
-              className={uiClass(listStyle.filter)}
+              className={uiClass(searchMode ? listStyle.filter : listStyle.folders)}
               aria-label={uiText.text_6f9bc91900c3}
+              data-conversation-folders={!searchMode || undefined}
+              {...(!searchMode ? folderRail : {})}
             >
               {searchMode ? (
                 <>
@@ -434,34 +536,42 @@ function ContextMessenger({
               ) : (
                 presets.map((preset) => (
                   <button
-                    key={preset.filter + preset.view}
+                    key={preset.key}
+                    type="button"
+                    data-filter-key={preset.key}
                     onClick={() => {
-                      const params = new URLSearchParams({ filter: preset.filter });
-                      if (preset.view !== 'all') params.set('view', preset.view);
-                      if (q) params.set('q', q);
-                      router.push(pathname + '?' + params, { scroll: false });
+                      const next = selectInboxPreset(preset.key, { filter, view });
+                      lastPreset.current = preset.key;
+                      update(next.filter, q, next.view);
                     }}
-                    onFocus={(event) =>
-                      event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-                    }
-                    aria-pressed={filter === preset.filter && view === preset.view}
+                    aria-pressed={inboxPresetActive(preset.key, { filter, view })}
                   >
                     {preset.label}
                   </button>
                 ))
               )}
+              {!searchMode &&
+                [...(folders.data ?? [])]
+                  .sort((a, b) => a.sortOrder - b.sortOrder)
+                  .map((folder) => (
+                    <Link
+                      key={folder.id}
+                      href={
+                        '/personal/messages/folders?' +
+                        new URLSearchParams({ folder: folder.id, from: returnPath })
+                      }
+                      data-folder-id={folder.id}
+                    >
+                      {folder.name}
+                    </Link>
+                  ))}
             </nav>
           }
-          {(['Archived', 'Saved'].includes(filter) || view === 'personal') && (
-            <div className={uiClass(listStyle.filterTitle)}>
-              <strong>
-                {view === 'official' ? uiText.v6Ui.officialFilter : filterLabels[filter]}
-              </strong>
-              <button onClick={() => update('All')}>{uiText.text_eaadb95c2b86}</button>
-            </div>
-          )}
         </div>
         <div className={uiClass(listStyle.list)}>
+          {showConversations && folders.isError && (
+            <ErrorState error={folders.error} onRetry={() => void folders.refetch()} />
+          )}
           {searchMode && <MessengerSearchResults query={q} tab={searchTarget} />}
           {showConversations && inbox.isError && keepCachedInbox && (
             <ErrorState error={inbox.error} onRetry={retryInbox} />
@@ -686,11 +796,7 @@ function ContextMessenger({
       deep
     >
       <div className={uiClass(`${t.theme} ${s.messenger} ${s.activeChat}`)} data-messenger>
-        <section
-          className={`${s.sidebar} ${inboxStyle.sidebar}`}
-          data-chat-list
-          aria-label={uiText.text_bf3af9311de4}
-        >
+        <section className={s.sidebar} data-chat-list aria-label={uiText.text_bf3af9311de4}>
           {inboxControls}
         </section>
         <ConversationRoom

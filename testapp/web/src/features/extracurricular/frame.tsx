@@ -70,6 +70,7 @@ export function StaticConnectedFrame({
   kind,
   mobileFooter,
   headerTools,
+  primary = false,
 }: {
   id: string;
   back?: string;
@@ -82,6 +83,7 @@ export function StaticConnectedFrame({
   kind?: 'form' | 'list' | 'article' | 'dashboard' | 'status';
   mobileFooter?: ReactNode;
   headerTools?: ReactNode;
+  primary?: boolean;
 }) {
   return (
     <V5Scene
@@ -93,7 +95,8 @@ export function StaticConnectedFrame({
       kind={kind}
       footerSlot={!!mobileFooter}
       actions={actions}
-      headerTools={headerTools ?? <></>}
+      headerTools={headerTools}
+      suppressDefaultMenu={primary && !menu}
       menu={
         menu ?? (
           <nav className={uiClass('stack')}>
@@ -111,7 +114,7 @@ export function StaticConnectedFrame({
       }
     >
       <div className={uiClass('app-body ' + s.body)}>{children}</div>
-      {menu && (
+      {menu && headerTools && (
         <div className={uiClass('stack')} data-page-actions>
           {menu}
         </div>

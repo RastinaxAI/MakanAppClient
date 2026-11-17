@@ -1,7 +1,7 @@
 .profile {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
   width: 100%;
   min-width: 0;
 }
@@ -25,11 +25,13 @@
   font-weight: 760;
   line-height: 1.65;
   overflow-wrap: anywhere;
+  min-height: calc(37px * var(--text-scale, 1));
 }
 .summary p {
   font-size: calc(13px * var(--text-scale, 1));
   line-height: 1.85;
   color: var(--muted);
+  min-height: calc(26px * var(--text-scale, 1));
 }
 .summary .badge {
   margin-top: 4px;
@@ -130,6 +132,9 @@
 .choose {
   width: 100%;
   margin-top: 12px;
+}
+.profileHeader h1 {
+  text-align: center;
 }
 .noSchool {
   font-size: calc(13px * var(--text-scale, 1));

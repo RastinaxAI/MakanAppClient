@@ -1,6 +1,7 @@
 import { test, expect, login, fixture } from './test';
 import { captureExactState } from './exact-state-capture';
 import { privacySettings as t, text_b0806e32d30f } from '../../src/content/fa';
+import { openPrivacyAdvanced } from './privacy-controls';
 
 test('privacy audience selection cancels without a write, preserves all six fields after failure, and saves only with the current version', async ({
   page,
@@ -14,13 +15,15 @@ test('privacy audience selection cancels without a write, preserves all six fiel
   await page.goto('/personal/settings/privacy');
   await expect(page.getByRole('heading', { name: t.title, exact: true })).toBeVisible();
   const form = page.locator('[data-privacy-form]');
-  await expect(form.locator('.v5-row')).toHaveCount(5);
-  const direct = form.getByRole('button', { name: /^پیام مستقیم/ });
+  await expect(form.getByRole('combobox')).toHaveCount(3);
+  const direct = page.getByTestId('privacy-directMessagesAudience');
   const save = page.getByRole('button', { name: t.save, exact: true });
   await expect(save).toBeDisabled();
-  await direct.focus();
+  await openPrivacyAdvanced(page);
+  const invites = page.getByTestId('privacy-groupInvitesAudience');
+  await invites.focus();
   await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog', { name: t.directDialog, exact: true });
+  const dialog = page.getByRole('dialog', { name: t.groupInvites, exact: true });
   await expect(
     dialog.getByRole('radio', { name: t.audiences.Contacts, exact: true }),
   ).toBeChecked();
@@ -33,7 +36,7 @@ test('privacy audience selection cancels without a write, preserves all six fiel
       prepareViewport: async (current) => {
         if ((current.viewportSize()?.width ?? 0) >= 768) return;
         const primary = await dialog
-          .getByRole('button', { name: t.applyDirect, exact: true })
+          .getByRole('button', { name: t.apply, exact: true })
           .boundingBox();
         const cancel = await dialog
           .getByRole('button', { name: 'انصراف', exact: true })
@@ -47,8 +50,9 @@ test('privacy audience selection cancels without a write, preserves all six fiel
     },
   );
   await page.keyboard.press('Escape');
-  await expect(direct).toBeFocused();
-  await expect(direct).toContainText(t.audiences.Contacts);
+  await expect(invites).toBeFocused();
+  await expect(invites).toContainText(t.audiences.Contacts);
+  await expect(direct).toHaveValue('Contacts');
   await expect(save).toBeDisabled();
   let calls = (await (await request.get(fixture + '/__test__/state')).json()).requests;
   expect(
@@ -56,10 +60,8 @@ test('privacy audience selection cancels without a write, preserves all six fiel
       (r: { method: string; path: string }) => r.method === 'PUT' && r.path.endsWith('/privacy'),
     ),
   ).toHaveLength(0);
-  await direct.click();
-  await dialog.getByRole('radio', { name: t.audiences.Nobody, exact: true }).check();
-  await dialog.getByRole('button', { name: t.applyDirect, exact: true }).click();
-  await expect(direct).toContainText(t.audiences.Nobody);
+  await direct.selectOption('Nobody');
+  await expect(direct).toHaveValue('Nobody');
   await request.post(fixture + '/__test__/fault', {
     data: { path: '/messaging/privacy', method: 'PUT', status: 503 },
   });
@@ -68,12 +70,12 @@ test('privacy audience selection cancels without a write, preserves all six fiel
     page.getByRole('alert').and(page.locator(':not(#__next-route-announcer__)')),
   ).toBeVisible();
   await expect(page.getByText(text_b0806e32d30f, { exact: true })).toHaveCount(0);
-  await expect(direct).toContainText(t.audiences.Nobody);
+  await expect(direct).toHaveValue('Nobody');
   await save.click();
   await expect(page.getByRole('status')).toContainText(text_b0806e32d30f);
   await expect(save).toBeDisabled();
   await page.reload();
-  await expect(direct).toContainText(t.audiences.Nobody);
+  await expect(direct).toHaveValue('Nobody');
   calls = (await (await request.get(fixture + '/__test__/state')).json()).requests;
   const writes = calls.filter(
     (r: { method: string; path: string }) => r.method === 'PUT' && r.path.endsWith('/privacy'),

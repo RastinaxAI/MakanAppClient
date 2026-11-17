@@ -1,17 +1,19 @@
 'use client';
-import { Input as NativeInput } from '@/components/ui/input';
+import { Input as NativeInput, Select } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
 import { ReferenceFrame } from '@/features/reference/frame';
+import { V5Scene } from '@/components/v5/scene';
+import { NotificationLink } from '@/components/navigation/notification-link';
+import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { V4List, V4Row } from '@/components/v4/page';
+import { V4List, V4Note, V4Row } from '@/components/v4/page';
 import {
   SceneMenuClose,
   useSceneFormAction,
-  useSceneMenuTools,
   useSceneContextSummary,
 } from '@/components/v5/form-actions';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
@@ -25,6 +27,7 @@ import {
   Search,
   Users,
   Clock,
+  Inbox,
 } from 'lucide-react';
 import { useContext, useId, useMemo, useRef, useState } from 'react';
 import { useUnsavedChanges } from '@/components/hooks/use-unsaved-changes';
@@ -51,7 +54,13 @@ type PrivacyKey = (typeof privacyFields)[number][0];
 export function MessagingPrivacyPage() {
   const privacy = usePersonalApi<Privacy>('/api/v1/messaging/privacy');
   return (
-    <ReferenceFrame id="MK-341" title={t.title} back="/personal/settings">
+    <V5Scene
+      id="MK-341"
+      title={t.title}
+      subtitle={uiText.v6Ui.personalIdentity}
+      headerTools={<NotificationLink />}
+      back="/personal/settings"
+    >
       {privacy.isPending ? (
         <LoadingSkeleton />
       ) : privacy.isError && !privacy.data ? (
@@ -66,7 +75,7 @@ export function MessagingPrivacyPage() {
           }}
         />
       )}
-    </ReferenceFrame>
+    </V5Scene>
   );
 }
 function PrivacyForm({
@@ -190,7 +199,6 @@ function PrivacyForm({
     ),
     [busy, values, dirty, reload, closeMenu],
   );
-  const inMenu = useSceneMenuTools(tools);
   const direct = editing?.[0] === 'directMessagesAudience';
   return (
     <>
@@ -238,23 +246,88 @@ function PrivacyForm({
           }
         }}
       >
-        <V4List>
-          {rows.map(({ title, value, Icon, keys }) => (
-            <V4Row
-              key={keys[0]}
-              title={title}
-              description={value}
-              testId={'privacy-' + keys[0]}
-              icon={<Icon />}
-              disabled={busy}
-              onClick={() => {
-                if (busy) return;
-                setSelection(values);
-                setEditing(keys);
-              }}
-            />
-          ))}
-        </V4List>
+        <Card>
+          <h3>{uiText.liveFigmaAccount.visibility}</h3>
+          <div className={f.visibility}>
+            {(
+              [
+                ['phoneNumberVisibilityAudience', uiText.liveFigmaAccount.phoneVisibility],
+                ['phoneNumberDiscoveryAudience', uiText.liveFigmaAccount.phoneDiscovery],
+                ['directMessagesAudience', uiText.liveFigmaAccount.startConversation],
+              ] as const
+            ).map(([key, title]) => (
+              <label className={f.field} key={key}>
+                <span>{title}</span>
+                <Select
+                  value={values[key]}
+                  data-testid={'privacy-' + key}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setValues((previous) => ({
+                      ...previous,
+                      [key]: event.target.value as Audience,
+                    }));
+                    setSaved(false);
+                  }}
+                >
+                  {(Object.keys(t.audiences) as Audience[]).map((audience) => (
+                    <option value={audience} key={audience}>
+                      {t.audiences[audience]}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+            ))}
+          </div>
+        </Card>
+        <Card>
+          <h3>{uiText.liveFigmaAccount.connections}</h3>
+          <div className={f.connections}>
+            <V4List>
+              <V4Row
+                title={uiText.text_3393e0c3cb74}
+                description={uiText.text_a636c65f53a1}
+                icon={<Ban />}
+                href="/personal/settings/blocked"
+              />
+              <V4Row
+                title={uiText.liveFigmaAccount.messageRequests}
+                description={uiText.liveFigmaAccount.messageRequestsHint}
+                icon={<Inbox />}
+                href="/personal/messages/invitations"
+              />
+            </V4List>
+          </div>
+        </Card>
+        <V4Note>{uiText.liveFigmaAccount.discoveryHint}</V4Note>
+        <details className={f.advanced}>
+          <summary>{uiText.liveFigmaAccount.morePrivacy}</summary>
+          <V4List>
+            {rows
+              .filter(
+                ({ keys }) =>
+                  keys[0] === 'groupInvitesAudience' ||
+                  keys[0] === 'onlineAudience' ||
+                  keys[0] === 'lastSeenAudience',
+              )
+              .map(({ title, value, Icon, keys }) => (
+                <V4Row
+                  key={keys[0]}
+                  title={title}
+                  description={value}
+                  testId={'privacy-' + keys[0]}
+                  icon={<Icon />}
+                  disabled={busy}
+                  onClick={() => {
+                    if (busy) return;
+                    setSelection(values);
+                    setEditing(keys);
+                  }}
+                />
+              ))}
+          </V4List>
+          {tools}
+        </details>
         {!baseline.isExplicit && dirty && (
           <p className={uiClass('policy')}>{uiText.messagingPrivacyDefaults.unsaved}</p>
         )}
@@ -267,7 +340,6 @@ function PrivacyForm({
           </p>
         )}
         {!lifted && action}
-        {!inMenu && tools}
       </form>
       <Dialog
         open={editing !== null}

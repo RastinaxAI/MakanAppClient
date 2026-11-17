@@ -6,52 +6,24 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 16px;
 }
 .welcome h2 {
   font-size: calc(24px * var(--text-scale, 1));
-  font-weight: 800;
+  font-weight: 760;
   line-height: 1.7;
+  letter-spacing: -0.3px;
+  overflow-wrap: anywhere;
 }
 .welcome p {
   color: var(--muted);
-  font-size: calc(13px * var(--text-scale, 1));
+  font-size: calc(14px * var(--text-scale, 1));
   line-height: 1.95;
 }
-.week {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
-}
-.week a {
-  min-height: 58px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  padding: 5px 0;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--surface);
-}
-.week span {
+.welcome small {
   color: var(--muted);
-  font-size: calc(10px * var(--text-scale, 1));
+  font-size: calc(11px * var(--text-scale, 1));
   line-height: 1.85;
-}
-.week b {
-  font-size: calc(14px * var(--text-scale, 1));
-  line-height: 1.85;
-}
-.week a[aria-current='date'] {
-  background: var(--action);
-  border-color: var(--action);
-  color: var(--on-action);
-}
-.week a[aria-current='date'] span {
-  color: inherit;
 }
 .sessionHero,
 .sessionEmpty,
@@ -150,26 +122,54 @@
 }
 .quickSection {
   min-width: 0;
+  display: grid;
+  gap: 12px;
 }
-.quickSection h3 {
-  font-size: calc(15px * var(--text-scale, 1));
+.quickSection h3,
+.timeline h3 {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: calc(17px * var(--text-scale, 1));
   font-weight: 720;
   line-height: 1.9;
-  margin-bottom: 12px;
+  margin: 0;
+}
+.scrollRail {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+.scrollRail::-webkit-scrollbar {
+  display: none;
+}
+.scrollRail[data-dragging] {
+  cursor: grabbing;
 }
 .quickGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
+  max-width: 828px;
+  justify-self: start;
+}
+.quickGrid[data-primary-count='3'] {
+  max-width: 408px;
 }
 .quickGrid > a,
 .quickGrid > button {
+  flex: 0 0 128px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-width: 0;
+  min-width: 128px;
   min-height: 100px;
   padding: 15px 8px;
   border: 1px solid var(--line);
@@ -188,6 +188,201 @@
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
+.quickGrid > a:focus-visible,
+.quickGrid > button:focus-visible,
+.dayButton:focus-visible {
+  outline-offset: -4px;
+}
+.timeline {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+.timelineSubtitle {
+  font-size: calc(11px * var(--text-scale, 1));
+  line-height: 1.85;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.dayRail {
+  gap: 8px;
+}
+.dayButton {
+  flex: 0 0 calc(72px * var(--text-scale, 1));
+  min-width: calc(72px * var(--text-scale, 1));
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+}
+.dayButton span {
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 700;
+  line-height: 1.8;
+}
+.dayButton b {
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 700;
+  line-height: 1.75;
+}
+.dayButton[aria-pressed='true'] {
+  background: var(--primary-soft);
+  border-color: var(--action);
+  box-shadow: inset 0 0 0 1px var(--action);
+}
+.dayLabel {
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1.75;
+  font-weight: 700;
+}
+.dayEvents {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.dayEvent {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 88px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.eventTime {
+  flex: none;
+  border-inline-end: 2px solid var(--action);
+  padding-inline-end: 12px;
+  color: var(--action);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.85;
+}
+.eventCopy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.eventCopy b {
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1.75;
+  font-weight: 700;
+}
+.eventCopy small {
+  font-size: calc(11px * var(--text-scale, 1));
+  line-height: 1.85;
+  color: var(--muted);
+}
+.eventBadge,
+.contextBadge {
+  flex: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--primary-soft);
+  color: var(--action);
+  font-size: calc(11px * var(--text-scale, 1));
+  line-height: 1.7;
+  font-weight: 650;
+}
+.eventBadge[data-online] {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.dayEmpty {
+  min-height: 88px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.dayEmpty b {
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1.75;
+}
+.dayEmpty p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.85;
+}
+.contextCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.contextCopy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.contextCopy b {
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1.9;
+}
+.contextCopy small {
+  font-size: calc(11px * var(--text-scale, 1));
+  line-height: 1.9;
+  color: var(--muted);
+}
+.dashboardMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.dashboardMetric {
+  min-width: 0;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.dashboardMetric strong {
+  color: var(--action);
+  font-size: calc(26px * var(--text-scale, 1));
+  font-weight: 700;
+  line-height: 1.5;
+}
+.dashboardMetric b {
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 650;
+  line-height: 1.85;
+}
+.dashboardMetric small {
+  color: var(--muted);
+  font-size: calc(11px * var(--text-scale, 1));
+  line-height: 1.8;
+}
 @container content (min-width: 640px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -197,9 +392,6 @@
   }
   .welcome {
     padding: 28px;
-  }
-  .quickGrid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
   .metrics {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -214,14 +406,38 @@
     font-size: calc(12px * var(--text-scale, 1));
   }
 }
+@media (min-width: 768px) {
+  .dayButton {
+    flex-basis: calc(84px * var(--text-scale, 1));
+    min-width: calc(84px * var(--text-scale, 1));
+  }
+  .dashboardMetrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .dayButton {
+    flex-basis: calc(104px * var(--text-scale, 1));
+    min-width: calc(104px * var(--text-scale, 1));
+  }
+}
 @media (max-width: 767px) {
   :global(html[data-reading='large']) .metrics {
     grid-template-columns: minmax(0, 1fr);
   }
-  :global(html[data-reading='large']) .week {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  :global(html[data-reading='large']) .dashboardMetrics {
+    grid-template-columns: minmax(0, 1fr);
   }
-  :global(html[data-reading='large']) .quickGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  :global(html[data-reading='large']) .contextCard {
+    flex-wrap: wrap;
+  }
+  :global(html[data-reading='large']) .contextCopy {
+    flex-basis: calc(100% - 36px);
+  }
+  :global(html[data-reading='large']) .dayEvent {
+    flex-wrap: wrap;
+  }
+  :global(html[data-reading='large']) .eventCopy {
+    flex-basis: calc(100% - 95px);
   }
 }

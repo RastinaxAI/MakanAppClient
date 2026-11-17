@@ -1,7 +1,7 @@
 import { test, expect, fixture, login } from './test';
 import { captureExactState } from './exact-state-capture';
 import { openParentChildren, selectParentChild, parentChildButton } from './parent-controls';
-import { v4_more, v5Parent as t } from '../../src/content/fa';
+import { v5Parent as t } from '../../src/content/fa';
 const root = '/personal/education';
 const first = '00000000-0000-4000-8000-000000000501';
 const second = '00000000-0000-4000-8000-000000000502';
@@ -204,7 +204,9 @@ for (const mismatch of ['organization', 'learner'])
       await selectParentChild(page, first);
       await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
       await expect(page.getByText('برنامه خصوصی فرزند دیگر', { exact: true })).toHaveCount(0);
-      await page.getByRole('banner').getByRole('button', { name: v4_more, exact: true }).click();
-      await expect(page.getByRole('dialog')).not.toContainText('برنامه خصوصی فرزند دیگر');
+      await openParentChildren(page);
+      await expect(page.locator('[data-parent-children]')).not.toContainText(
+        'برنامه خصوصی فرزند دیگر',
+      );
     },
   );

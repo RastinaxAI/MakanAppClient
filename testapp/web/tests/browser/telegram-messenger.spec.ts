@@ -28,7 +28,7 @@ for (const theme of ['light', 'dark']) {
       expect(await badge.evaluate((el) => getComputedStyle(el).color)).not.toBe('rgba(0, 0, 0, 0)');
       const more = page.getByRole('button', { name: 'بیشترِ فهرست پیام‌ها', exact: true });
       await more.click();
-      await expect(page.getByRole('menuitem')).toHaveText([
+      await expect(page.getByRole('dialog').locator('.v5-list strong')).toHaveText([
         'پیام‌های ذخیره‌شده',
         'بایگانی',
         'پوشه‌ها',
@@ -88,6 +88,9 @@ for (const theme of ['light', 'dark']) {
       await page.keyboard.press('Escape');
       await page.getByRole('button', { name: 'افزودن پیوست', exact: true }).click();
       await expect(page.getByRole('menuitem')).toHaveText([
+        'نظرسنجی تازه',
+        'پرسش کوتاه',
+        'چک‌لیست تازه',
         'فایل از دستگاه',
         'دوربین',
         'ضبط پیام صوتی',
@@ -171,14 +174,16 @@ test('message context menu replies to the selected message and returns focus to 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/personal/messages/' + ids.chat);
   await page.locator('[data-message-direction="incoming"]').first().click({ button: 'right' });
-  await expect(page.getByRole('menuitem', { name: 'کپی متن', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('dialog').getByRole('button', { name: 'کپی متن', exact: true }),
+  ).toBeVisible();
   await captureExactState(
     page,
     ['MK-37', 'RX-020'],
     'Actual pointer menu; the same trigger is also exercised with touch below.',
     {
       prepareViewport: async (view) => {
-        if (!(await view.getByRole('menu').isVisible()))
+        if (!(await view.getByRole('dialog', { name: 'گزینه‌های پیام', exact: true }).isVisible()))
           await view
             .locator('[data-message-direction="incoming"]')
             .first()
@@ -186,7 +191,7 @@ test('message context menu replies to the selected message and returns focus to 
       },
     },
   );
-  await page.getByRole('menuitem', { name: 'پاسخ به پیام', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'پاسخ به پیام', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toBeFocused();
   await expect(page.getByRole('button', { name: 'لغو پاسخ', exact: true })).toBeVisible();
   await captureExactState(page, ['MK-227']);
@@ -194,7 +199,9 @@ test('message context menu replies to the selected message and returns focus to 
   await expect(page.getByRole('button', { name: 'لغو پاسخ', exact: true })).toHaveCount(0);
   const bubble = page.locator('[data-message-direction="incoming"]').first();
   await bubble.dispatchEvent('pointerdown', { pointerType: 'touch', clientX: 100, clientY: 150 });
-  await expect(page.getByRole('menuitem', { name: 'پاسخ به پیام', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('dialog').getByRole('button', { name: 'پاسخ به پیام', exact: true }),
+  ).toBeVisible();
   await bubble.dispatchEvent('pointerup', { pointerType: 'touch' });
   await page.keyboard.press('Escape');
 });
@@ -214,7 +221,7 @@ test('messenger directory, creation and settings pages remain usable above navig
     }, theme);
     for (const [path, name] of [
       ['/personal/contacts', 'مخاطبین'],
-      ['/personal/messages/new?kind=groups', 'ساخت گروه'],
+      ['/personal/messages/new?kind=groups', 'ساخت گروه شخصی'],
       ['/personal/messages/new?kind=channels', 'ساخت کانال'],
       ['/personal/settings/privacy', 'حریم خصوصی'],
       ['/personal/settings/blocked', 'افراد مسدودشده'],
@@ -290,7 +297,7 @@ test('photo video and file reach the other fixture account and download with ide
       },
     ]);
     const dialog = page.getByRole('dialog', { name: 'ارسال پیوست', exact: true });
-    await expect(dialog.locator('img')).toBeVisible();
+    await expect(dialog.getByRole('img', { name: 'photo.png', exact: true })).toBeVisible();
     await expect(dialog.locator('video')).toBeVisible();
     await dialog.getByRole('button', { name: 'ارسال ۳ پیوست', exact: true }).click();
     await expect(dialog).toHaveCount(0);

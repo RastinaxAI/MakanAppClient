@@ -62,6 +62,7 @@ OPTIONAL_FILES = tuple(folder + "/next-env.d.ts" for folder in CLIENTS + PANELS 
 SKIP_NAMES = {"node_modules", "__pycache__", ".next", ".git", ".venv", ".makan-sessions"}
 PRIVATE_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".env", ".sqlite", ".sqlite3", ".db"}
 FONT_ORIGINALS = {"Vazirmatn.ttf", "Vazirmatn-Regular.ttf", "Vazirmatn-Bold.ttf"}
+TEST_SUFFIXES = (".cy.ts", ".cy.tsx")
 
 
 def safe_name(name):
@@ -73,6 +74,8 @@ def safe_name(name):
         or path.suffix in PRIVATE_SUFFIXES
     ):
         raise ValueError("Private or generated path is forbidden: " + name)
+    if name.endswith(TEST_SUFFIXES):
+        raise ValueError("Browser component tests are not deployment inputs: " + name)
     if name not in FILES + OPTIONAL_FILES and not any(name.startswith(tree + "/") for tree in TREES):
         raise ValueError("Path is outside deployment inputs: " + name)
     return path
@@ -94,7 +97,7 @@ def input_files(root):
                     directories.remove(child)
             for filename in filenames:
                 font_original = tree in tuple(folder + "/public" for folder in CLIENTS) and filename in FONT_ORIGINALS
-                if filename.endswith((".pyc", ".pyo")) or font_original:
+                if filename.endswith((".pyc", ".pyo") + TEST_SUFFIXES) or font_original:
                     continue
                 names.add((Path(parent) / filename).relative_to(root).as_posix())
     for name in sorted(names):

@@ -22,15 +22,24 @@ export function MessengerSearchResults({
   query,
   tab,
   conversationId,
+  attachmentFilter,
 }: {
   query: string;
   tab: MessageSearchTab;
   conversationId?: string;
+  attachmentFilter?: 'files' | 'media';
 }) {
   if (tab === 'people') return <People query={query} />;
   if (tab === 'groups') return <Groups query={query} />;
   if (tab === 'pins') return <Pins query={query} conversationId={conversationId} />;
-  return <MessageResults query={query} tab={tab} conversationId={conversationId} />;
+  return (
+    <MessageResults
+      query={query}
+      tab={tab}
+      conversationId={conversationId}
+      attachmentFilter={attachmentFilter}
+    />
+  );
 }
 function People({ query }: { query: string }) {
   const { call, session } = usePersonal();
@@ -195,10 +204,12 @@ function MessageResults({
   query,
   tab,
   conversationId,
+  attachmentFilter,
 }: {
   query: string;
   tab: 'messages' | 'media' | 'links';
   conversationId?: string;
+  attachmentFilter?: 'files' | 'media';
 }) {
   const { call, session } = usePersonal();
   const rows = useInfiniteQuery({
@@ -210,6 +221,7 @@ function MessageResults({
       query,
       tab,
       conversationId,
+      attachmentFilter ?? 'all',
     ],
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam, signal }) => {
@@ -236,6 +248,17 @@ function MessageResults({
       rows.data?.pages.flatMap((page) => page.items).map((row) => [row.messageId, row]),
     ).values(),
   ];
+  const attachments = messages.flatMap((message) =>
+    message.attachments
+      .filter((asset) =>
+        attachmentFilter === 'files'
+          ? asset.kind === 'File'
+          : attachmentFilter === 'media'
+            ? asset.kind !== 'File'
+            : true,
+      )
+      .map((asset) => ({ message, asset })),
+  );
   return (
     <section className={s.searchResults} data-message-search-results>
       {rows.isPending ? (
@@ -245,18 +268,26 @@ function MessageResults({
       ) : !messages.length ? (
         <EmptyState title={fa.text_c8acf4fa9c84} />
       ) : tab === 'media' ? (
-        <div className={s.mediaGrid}>
-          {messages.flatMap((message) =>
-            message.attachments.map((asset) => (
+        !attachments.length ? (
+          rows.hasNextPage ? (
+            <p>{fa.v6Ui.moreFiltered}</p>
+          ) : (
+            <EmptyState title={fa.text_c8acf4fa9c84} />
+          )
+        ) : (
+          <div
+            className={attachmentFilter === 'files' ? `${s.mediaGrid} ${s.fileList}` : s.mediaGrid}
+          >
+            {attachments.map(({ message, asset }) => (
               <MessageAttachment
                 key={message.messageId + asset.fileAssetId}
                 conversationId={message.conversationId}
                 asset={asset}
                 compact
               />
-            )),
-          )}
-        </div>
+            ))}
+          </div>
+        )
       ) : tab === 'links' ? (
         <div className={s.linkGrid}>
           {messages.flatMap((message) => {
