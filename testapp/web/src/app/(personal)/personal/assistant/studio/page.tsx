@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { AssistantBusinessStudio } from '@/features/personal/assistant/business-tools';
 export default function Page() {
-  redirect('/personal/assistant');
+  return <AssistantBusinessStudio />;
 }

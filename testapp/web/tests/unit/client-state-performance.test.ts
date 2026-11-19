@@ -24,6 +24,7 @@ const user: components['schemas']['CurrentUserResult'] = {
   displayName: 'آزمایشی',
   username: null,
   dateOfBirth: null,
+  bio: null,
 };
 const context: components['schemas']['AccessContext'] = {
   actorId: userId,

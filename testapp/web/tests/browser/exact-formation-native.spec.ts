@@ -73,7 +73,7 @@ test('V5.1 three-step request validates the registered fields, preserves its dra
   await page.getByRole('button', { name: t.requestNext, exact: true }).click();
   await page.evaluate(() => localStorage.setItem('makan-reading', 'large'));
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-reading', 'large');
+  await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
   for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 500 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

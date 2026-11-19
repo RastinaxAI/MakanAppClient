@@ -14,7 +14,7 @@ import {
 
 /** Requests may consume quota. Persist the exact intent before a single send;
  * a lost response never causes an automatic retry or a different payer. */
-export function useAssistantRequest(slot: string) {
+export function useAssistantRequest(slot: string, assistantContextVersion?: string) {
   const { call, session } = usePersonal(),
     cache = useQueryClient();
   const key = `makan:draft:ai-request:${session.user.id}:account:${slot}`;
@@ -22,6 +22,8 @@ export function useAssistantRequest(slot: string) {
   const initialContext = useRef(contextSignature(session.context));
   const currentContext = useRef(initialContext.current);
   currentContext.current = contextSignature(session.context);
+  const assistantVersion = useRef(assistantContextVersion);
+  assistantVersion.current = assistantContextVersion;
   const [pending, setPending, restored] = useViewState<AssistantIntent | null>(
     key,
     null,
@@ -64,13 +66,25 @@ export function useAssistantRequest(slot: string) {
       const begunContext = currentContext.current;
       const prepared = pending ?? (await prepare(controller.current.signal));
       if (!isAssistantIntent(prepared)) throw new ApiError(400, { code: 'VALIDATION_ERROR' });
+      const contextOwner =
+        prepared.contextOwner ??
+        (!pending && assistantVersion.current !== undefined ? ('assistant' as const) : undefined);
       const intent = {
         ...prepared,
-        contextKey: prepared.contextKey ?? (pending ? initialContext.current : begunContext),
+        ...(contextOwner ? { contextOwner } : {}),
+        contextKey:
+          prepared.contextKey ??
+          (contextOwner === 'assistant'
+            ? assistantVersion.current
+            : pending
+              ? initialContext.current
+              : begunContext),
       };
+      const boundContext = () =>
+        intent.contextOwner === 'assistant' ? assistantVersion.current : currentContext.current;
       if (
-        assistantRequestScope(intent) === 'context' &&
-        intent.contextKey !== currentContext.current
+        (intent.contextOwner === 'assistant' || assistantRequestScope(intent) === 'context') &&
+        intent.contextKey !== boundContext()
       )
         throw new ApiError(409, { code: 'AI_CONTEXT_RESELECT_REQUIRED' });
       sessionStorage.setItem(key, JSON.stringify(intent));
@@ -88,6 +102,8 @@ export function useAssistantRequest(slot: string) {
         ...(intent.body ? { body: JSON.stringify(intent.body) } : {}),
       });
       controller.current.signal.throwIfAborted();
+      if (intent.contextOwner === 'assistant' && intent.contextKey !== boundContext())
+        throw new ApiError(409, { code: 'AI_CONTEXT_RESELECT_REQUIRED' });
       const accepted = acceptAssistantResult(intent, value);
       sessionStorage.removeItem(key);
       sessionStorage.removeItem(legacy.current);

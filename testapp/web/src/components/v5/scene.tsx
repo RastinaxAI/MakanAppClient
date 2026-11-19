@@ -70,6 +70,7 @@ export function V5Scene({
   desktopActionPlacement = 'footer',
   contentWidth,
   suppressDefaultMenu = false,
+  scrollHeaderOnCompactHeight = false,
 }: {
   id: string;
   title: string;
@@ -104,6 +105,8 @@ export function V5Scene({
   contentWidth?: number;
   /** Keep a plain header while still exposing registered, working page commands. */
   suppressDefaultMenu?: boolean;
+  /** Let a dense workspace share the existing short-height page scroller. */
+  scrollHeaderOnCompactHeight?: boolean;
 }) {
   const sceneKind = overlayActive ? 'modal' : kind || currentLayouts[id] || 'form';
   const [formAction, setFormAction] = useState<ReactNode>();
@@ -287,7 +290,7 @@ export function V5Scene({
                   <form
                     style={
                       contentWidth
-                        ? ({ '--content-max-width': `${contentWidth}px` } as CSSProperties)
+                        ? ({ '--scene-content-max-width': `${contentWidth}px` } as CSSProperties)
                         : undefined
                     }
                     className={uiClass(
@@ -300,6 +303,7 @@ export function V5Scene({
                         layout,
                     )}
                     data-v5-scene={id}
+                    data-v5-compact-scroll={scrollHeaderOnCompactHeight || undefined}
                     data-desktop-action-placement={desktopActionPlacement}
                     data-overlay-active={overlayActive || undefined}
                     data-back-within-page={backWithinPage || undefined}
@@ -314,7 +318,7 @@ export function V5Scene({
                   <section
                     style={
                       contentWidth
-                        ? ({ '--content-max-width': `${contentWidth}px` } as CSSProperties)
+                        ? ({ '--scene-content-max-width': `${contentWidth}px` } as CSSProperties)
                         : undefined
                     }
                     className={uiClass(
@@ -327,6 +331,7 @@ export function V5Scene({
                         layout,
                     )}
                     data-v5-scene={id}
+                    data-v5-compact-scroll={scrollHeaderOnCompactHeight || undefined}
                     data-desktop-action-placement={desktopActionPlacement}
                     data-overlay-active={overlayActive || undefined}
                     data-back-within-page={backWithinPage || undefined}

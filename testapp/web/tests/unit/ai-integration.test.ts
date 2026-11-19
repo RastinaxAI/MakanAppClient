@@ -37,6 +37,23 @@ const intent: AssistantIntent = {
   body: { clientOperationId: id, query: 'پرسش', sources: versions, payer: 'Individual' },
 };
 describe('authorized, version-pinned assistant answers', () => {
+  it('rejects a blank acknowledged chat answer without rejecting a real no-file response', () => {
+    const chat: AssistantIntent = { path: '/api/v1/ai/chat', operationId: id, payer: 'Individual' };
+    const result = {
+      requestId: 'chat-ack',
+      correlationId: null,
+      conversationId: null,
+      answer: { text: 'پاسخ بدون فایل', language: 'fa' },
+      insights: [],
+      risks: [],
+      recommendations: [],
+      sources: [],
+    };
+    expect(acceptAssistantResult(chat, result).answer).toEqual(result.answer);
+    expect(() =>
+      acceptAssistantResult(chat, { ...result, answer: { text: ' \n ', language: 'fa' } }),
+    ).toThrow();
+  });
   it('keeps personal chat account-owned while binding school payers, sources and role tools to their context', () => {
     const chat = { ...intent, path: '/api/v1/ai/chat', sources: undefined };
     expect(assistantRequestScope(chat)).toBe('account');

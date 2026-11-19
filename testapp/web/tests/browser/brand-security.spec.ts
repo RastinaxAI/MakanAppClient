@@ -7,7 +7,7 @@ test('phone and code reject typed letters and normalize Persian and Arabic numer
   await input.pressSequentially('abcسلام');
   await expect(input).toHaveValue('');
   await input.fill('۰۹۱۲۰۰۰۰۱۹۹');
-  await expect(input).toHaveValue('09120000199');
+  await expect(input).toHaveValue('9120000199');
   await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
   input = page.getByLabel('کد شش‌رقمی', { exact: true });
   await expect(input).toBeVisible();

@@ -16,15 +16,19 @@ export function profilePatch(values: {
   displayName: string;
   username: string;
   dateOfBirth: string;
+  bio?: string;
 }) {
   if (values.dateOfBirth && !validDateOnly(values.dateOfBirth))
     throw new Error(uiText.text_531e18f7acb8);
+  if (values.bio !== undefined && values.bio.length > 500)
+    throw new Error(uiText.v101Ui.bioTooLong);
   return {
     firstName: values.firstName.trim(),
     lastName: values.lastName.trim(),
     displayName: values.displayName.trim() || null,
     username: values.username.trim(),
     ...(values.dateOfBirth ? { dateOfBirth: values.dateOfBirth } : {}),
+    ...(values.bio !== undefined ? { bio: values.bio.trim() || null } : {}),
   };
 }
 export function localToday() {

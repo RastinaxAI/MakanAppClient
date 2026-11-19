@@ -34,6 +34,7 @@ type WorkspaceDestination =
   | '/personal/education'
   | '/personal/profile'
   | '/personal/contacts'
+  | '/personal/notifications'
   | '/personal/messages'
   | '/personal/messages?view=organization'
   | `/personal/messages/${string}`;

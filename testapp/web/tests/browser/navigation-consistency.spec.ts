@@ -15,6 +15,7 @@ for (const theme of ['light', 'dark']) {
       await expect(nav.getByRole('link')).toHaveCount(5);
       const baseline = await nav.evaluate((el) => ({
         rect: el.getBoundingClientRect().toJSON(),
+        railWidth: el.closest('aside')?.getBoundingClientRect().width,
         background: getComputedStyle(el).backgroundColor,
         icons: [...el.querySelectorAll('svg,[style*="mask-image"]')].map(
           (glyph) => glyph.outerHTML,
@@ -26,14 +27,19 @@ for (const theme of ['light', 'dark']) {
       await expect(nav.locator('[aria-current="page"]')).toHaveAccessibleName('دستیار');
       const assistant = await nav.evaluate((el) => ({
         rect: el.getBoundingClientRect().toJSON(),
+        railWidth: el.closest('aside')?.getBoundingClientRect().width,
         background: getComputedStyle(el).backgroundColor,
         icons: [...el.querySelectorAll('svg,[style*="mask-image"]')].map(
           (glyph) => glyph.outerHTML,
         ),
       }));
       expect(assistant.icons).toEqual(baseline.icons);
-      // V7 uses the same five-destination shell across the account areas.
+      // V10.2 removes the route-driven desktop messenger exception.
       expect(assistant.rect).toEqual(baseline.rect);
+      if (width >= 1200) {
+        expect(baseline.railWidth).toBe(224);
+        expect(assistant.railWidth).toBe(224);
+      }
       if (width < 768) {
         expect(baseline.rect.width).toBe(width);
         expect(baseline.rect.height).toBeGreaterThanOrEqual(66);
@@ -90,12 +96,12 @@ test('bottom navigation stays readable with enlarged text, a safe area and a sho
       true,
     );
     if (path.endsWith('assistant')) {
-      await page.getByRole('button', { name: /^مرور درس/ }).click();
       const input = page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true });
       await input.focus();
       const box = (await input.boundingBox())!;
+      // V10.3 keeps the primary dock below the assistant workspace.
       await expect(nav).toBeVisible();
-      expect(box.y + box.height).toBeLessThanOrEqual(500);
+      expect(box.y + box.height).toBeLessThanOrEqual(500 - 34);
     }
   }
   await cdp.detach();

@@ -7,8 +7,9 @@ import { roleLabels } from '@/config/navigation';
 import { ApiError } from '@/lib/api/errors';
 import { date } from '@/lib/formatting';
 import { AlertCircle, Inbox, LockKeyhole, RefreshCw, WifiOff } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type ComponentProps } from 'react';
 import { Button } from './button';
+import { FigmaIcon } from './figma-icon';
 import s from './states.module.css';
 export function LoadingSkeleton({ variant }: { variant?: 'cards' } = {}) {
   if (variant === 'cards')
@@ -63,6 +64,21 @@ export function EmptyState({
       <p>{description}</p>
       {action}
     </div>
+  );
+}
+/** A successfully loaded empty conversation folder; never used for errors or loading. */
+export function EmptyFolderState({ className, ...props }: ComponentProps<'section'>) {
+  return (
+    <section
+      role="status"
+      aria-label={uiText.v102Ui.emptyFolder}
+      {...props}
+      className={uiClass(s.emptyFolder, className)}
+      data-empty-folder
+    >
+      <FigmaIcon name="empty-folder" size={56} />
+      <span className={uiClass('sr-only')}>{uiText.v102Ui.emptyFolder}</span>
+    </section>
   );
 }
 export function ErrorState({

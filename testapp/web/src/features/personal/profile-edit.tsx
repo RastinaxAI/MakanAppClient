@@ -1,5 +1,5 @@
 'use client';
-import { FieldGroup, Input as NativeInput } from '@/components/ui/input';
+import { FieldGroup, Input as NativeInput, Textarea } from '@/components/ui/input';
 
 import * as uiText from '@/content/fa';
 import { useState } from 'react';
@@ -23,6 +23,7 @@ export function PersonalProfileEdit() {
     displayName: session.user.displayName ?? '',
     username: session.user.username ?? '',
     dateOfBirth: session.user.dateOfBirth ?? '',
+    bio: session.user.bio ?? '',
   });
   const [busy, setBusy] = useState(false),
     [photoBusy, setPhotoBusy] = useState(false),
@@ -117,6 +118,14 @@ export function PersonalProfileEdit() {
             max={localToday()}
             disabled={busy || photoBusy}
             onValueChange={(dateOfBirth) => setValues((v) => ({ ...v, dateOfBirth }))}
+          />
+        </V4Field>
+        <V4Field label={uiText.v101Ui.bio} hint={uiText.v101Ui.bioHint}>
+          <Textarea
+            maxLength={500}
+            disabled={busy || photoBusy}
+            value={values.bio}
+            onChange={(event) => setValues((old) => ({ ...old, bio: event.target.value }))}
           />
         </V4Field>
         {!!error && <ErrorState error={error} />}

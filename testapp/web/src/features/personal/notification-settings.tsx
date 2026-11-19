@@ -46,6 +46,7 @@ export const notificationLabels: Record<S['NotificationPreferenceCategory'], str
   Reports: uiText.text_5dc634b07b21,
   Invitations: uiText.text_016c18389868,
   AccountSecurity: uiText.text_36e2e9a2e4a1,
+  ServiceUpdates: uiText.v101Ui.serviceUpdates,
 };
 const categoryIcons = {
   Messages: MessageSquare,
@@ -55,6 +56,7 @@ const categoryIcons = {
   Reports: BarChart3,
   Invitations: Mail,
   AccountSecurity: ShieldCheck,
+  ServiceUpdates: Bell,
 };
 export function NotificationSettings({ category }: { category?: string }) {
   const { session } = usePersonal(),

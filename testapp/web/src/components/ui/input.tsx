@@ -17,6 +17,29 @@ export function Input({ className, type, ...props }: ComponentProps<'input'>) {
 export function Select({ className, ...props }: ComponentProps<'select'>) {
   return <select {...props} className={uiClass(s.control, s.select, className)} />;
 }
+/** Inline country prefix; the editable national number keeps native form semantics. */
+export function PhoneField({
+  className,
+  prefix = '+98',
+  ...props
+}: ComponentProps<'input'> & { prefix?: string }) {
+  return (
+    <span className={s.phoneField} dir="ltr" data-ui="phone-field">
+      <span className={s.phonePrefix} aria-hidden="true">
+        {prefix}
+      </span>
+      <span className={s.phoneDivider} aria-hidden="true" />
+      <Input
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel-national"
+        {...props}
+        dir="ltr"
+        className={uiClass(s.phoneNumber, className)}
+      />
+    </span>
+  );
+}
 export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
   return <textarea {...props} className={uiClass(s.control, s.multiline, className)} />;
 }

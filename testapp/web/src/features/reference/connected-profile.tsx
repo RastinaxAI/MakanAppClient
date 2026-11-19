@@ -1,7 +1,7 @@
 'use client';
 import * as text from '@/content/fa';
 import { useState } from 'react';
-import { ArrowLeftRight, CreditCard, ContactRound, KeyRound, Settings } from 'lucide-react';
+import { FigmaIcon } from '@/components/ui/figma-icon';
 import { NotificationLink } from '@/components/navigation/notification-link';
 import Link from 'next/link';
 import { V5Scene } from '@/components/v5/scene';
@@ -62,99 +62,126 @@ export function ReferenceProfile({
         headerTools={<NotificationLink />}
       >
         <div className={s.profile} data-v6-profile>
-          <Link
-            className={s.summary}
-            href="/personal/profile/edit"
-            aria-label={text.text_7f941e8233a2}
-          >
-            <ProfileAvatar photo={user.profilePhoto} name={name} className={s.avatar} />
-            <div>
-              <h2>{name}</h2>
-              <p>{t.profileHint}</p>
-              <span className={s.badge}>{t.personalIdentity}</span>
-            </div>
-          </Link>
-          <section className={s.card} aria-label={t.myDetails}>
-            <h3>{t.myDetails}</h3>
-            <div className={s.detail}>
-              <span>{t.phone}</span>
-              <bdi dir="ltr">{user.phoneNumber}</bdi>
-            </div>
-            <div className={s.detail}>
-              <span>{t.username}</span>
-              <bdi dir="ltr">{user.username ? '@' + user.username : text.text_becb77371bdf}</bdi>
-            </div>
-          </section>
-          <section className={s.card} aria-label={t.schoolContext}>
-            <h3>{t.schoolContext}</h3>
-            {spaces.isPending ? (
-              <LoadingSkeleton />
-            ) : spaces.isError ? (
-              <ErrorState error={spaces.error} onRetry={() => void spaces.refetch()} />
-            ) : (
-              <>
-                {school ? (
-                  <div className={s.school}>
-                    <span className={s.schoolAvatar} aria-hidden="true">
-                      {school.organizationName?.charAt(0)}
-                    </span>
-                    <div>
-                      <strong>{school.organizationName}</strong>
-                      <small>
-                        {label(school.role ?? '')} · {t.verifiedMembership}
-                      </small>
+          <div className={s.identityColumn}>
+            <Link
+              className={s.summary}
+              href="/personal/profile/edit"
+              aria-label={text.text_7f941e8233a2}
+            >
+              <ProfileAvatar photo={user.profilePhoto} name={name} className={s.avatar} />
+              <div>
+                <h2>{name}</h2>
+                <p>{user.bio || t.profileHint}</p>
+                <span className={s.badge}>{t.personalIdentity}</span>
+              </div>
+            </Link>
+            <section className={s.card + ' ' + s.schoolCard} aria-label={t.schoolContext}>
+              <h3>{t.schoolContext}</h3>
+              {spaces.isPending ? (
+                <LoadingSkeleton />
+              ) : spaces.isError ? (
+                <ErrorState error={spaces.error} onRetry={() => void spaces.refetch()} />
+              ) : (
+                <>
+                  {school ? (
+                    <div className={s.school}>
+                      <span className={s.schoolAvatar} aria-hidden="true">
+                        {school.organizationName?.charAt(0)}
+                      </span>
+                      <div>
+                        <strong>{school.organizationName}</strong>
+                        <small>
+                          {label(school.role ?? '')} · {t.verifiedMembership}
+                        </small>
+                      </div>
+                      <span className={s.schoolStatus}>{t.active}</span>
                     </div>
-                    <span className={s.badge}>{t.active}</span>
-                  </div>
-                ) : (
-                  <p className={s.noSchool}>{t.noSchool}</p>
-                )}
-                <Button className={s.choose} variant="outline" onClick={() => setChooser(true)}>
-                  <ArrowLeftRight size={20} />
-                  {t.chooseSchool}
-                </Button>
-              </>
+                  ) : (
+                    <p className={s.noSchool}>{t.noSchool}</p>
+                  )}
+                  <Button className={s.choose} variant="outline" onClick={() => setChooser(true)}>
+                    <FigmaIcon name="arrow-left-right" />
+                    {t.chooseSchool}
+                  </Button>
+                </>
+              )}
+            </section>
+          </div>
+          <div className={s.mainColumn}>
+            <section className={s.card + ' ' + s.detailsCard} aria-label={t.myDetails}>
+              <h3>{t.myDetails}</h3>
+              <div className={s.detail}>
+                <span>{t.phone}</span>
+                <bdi dir="ltr">{user.phoneNumber}</bdi>
+              </div>
+              <div className={s.detail}>
+                <span>{t.username}</span>
+                <bdi dir="ltr">{user.username ? '@' + user.username : text.text_becb77371bdf}</bdi>
+              </div>
+            </section>
+            <div className={s.actions}>
+              <V4List>
+                <V4Row
+                  title={t.myAccess}
+                  description={t.accessHint}
+                  icon={<FigmaIcon name="key-round" size={24} />}
+                  iconClassName={s.actionIcon}
+                  showChevron={false}
+                  onClick={() => setAccess(true)}
+                />
+                <V4Row
+                  title={t.plansPayments}
+                  description={
+                    validSummary
+                      ? (current.planDisplayName ?? subscriptionLabels[current.state])
+                      : t.plansHint
+                  }
+                  icon={<FigmaIcon name="credit-card" size={24} />}
+                  iconClassName={s.actionIcon}
+                  showChevron={false}
+                  href="/personal/subscription"
+                />
+                <V4Row
+                  title={text.text_759044ca1d2d}
+                  description={text.v6Ui.contactsHint}
+                  icon={<FigmaIcon name="profile-circle-user-round" size={24} />}
+                  iconClassName={s.actionIcon}
+                  showChevron={false}
+                  href="/personal/contacts"
+                />
+                <V4Row
+                  title={text.v5Product.settings}
+                  description={text.v101Ui.profileSettingsHint}
+                  icon={<FigmaIcon name="profile-circle-user-round" size={24} />}
+                  iconClassName={s.actionIcon}
+                  showChevron={false}
+                  href="/personal/settings"
+                />
+                <V4Row
+                  title={text.text_9f2a436a61f3}
+                  description={text.v101Ui.notificationCenterHint}
+                  icon={<FigmaIcon name="profile-circle-user-round" size={24} />}
+                  iconClassName={s.actionIcon}
+                  showChevron={false}
+                  href="/personal/notifications"
+                />
+              </V4List>
+            </div>
+            {subscription.isError && (
+              <ErrorState error={subscription.error} onRetry={() => void subscription.refetch()} />
             )}
-          </section>
-          <V4List>
-            <V4Row
-              title={t.myAccess}
-              description={t.accessHint}
-              icon={<KeyRound />}
-              onClick={() => setAccess(true)}
+            <ConfirmAction
+              trigger={text.account_logout}
+              title={text.text_2ddbb4f12b8f}
+              description={text.text_f40112f83ec9}
+              confirm={text.account_logout}
+              destructive
+              onConfirm={async () => {
+                await logout();
+                return true;
+              }}
             />
-            <V4Row
-              title={t.plansPayments}
-              description={
-                validSummary
-                  ? (current.planDisplayName ?? subscriptionLabels[current.state])
-                  : t.plansHint
-              }
-              icon={<CreditCard />}
-              href="/personal/subscription"
-            />
-            <V4Row
-              title={text.text_759044ca1d2d}
-              description={text.v6Ui.contactsHint}
-              icon={<ContactRound />}
-              href="/personal/contacts"
-            />
-            <V4Row title={text.v5Product.settings} icon={<Settings />} href="/personal/settings" />
-          </V4List>
-          {subscription.isError && (
-            <ErrorState error={subscription.error} onRetry={() => void subscription.refetch()} />
-          )}
-          <ConfirmAction
-            trigger={text.account_logout}
-            title={text.text_2ddbb4f12b8f}
-            description={text.text_f40112f83ec9}
-            confirm={text.account_logout}
-            destructive
-            onConfirm={async () => {
-              await logout();
-              return true;
-            }}
-          />
+          </div>
         </div>
       </V5Scene>
       <Dialog open={chooser} onOpenChange={setChooser}>

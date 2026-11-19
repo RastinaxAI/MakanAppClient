@@ -3,14 +3,156 @@ import { Select as NativeSelect } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import { aiIntegration as t } from '@/content/fa';
+import { aiIntegration as t, v101Ui } from '@/content/fa';
+import { useEffect, useState } from 'react';
+import type { components } from '@/generated/api/schema';
 import { usePersonal } from '../provider';
 import type { AiPayer } from './model';
 import { useQuery } from '@tanstack/react-query';
-import { readAssistantQuota } from './preflight';
+import { readAssistantQuota, readAssistantPolicy } from './preflight';
 import { ApiError } from '@/lib/api/errors';
 import { Button } from '@/components/ui/button';
 import { number } from '@/lib/formatting';
+import { ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
+import { useWorkspaceSnapshot } from '../workspaces';
+import { visibleWorkspaces, canEnterWorkspace } from '../workspace-model';
+import { useResourceCommand } from '../use-resource-command';
+
+export function useAssistantPolicy() {
+  const { session, call } = usePersonal();
+  const query = useQuery({
+    queryKey: ['personal', session.user.id, 'account', 'assistant-usage-policy'],
+    queryFn: ({ signal }) =>
+      readAssistantPolicy(
+        (path, init) => call(path, { ...init, scope: 'account' }),
+        session.user.id,
+        signal,
+      ),
+    staleTime: 60000,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  return { ...query, unmetered: query.data?.usageMode === 'Unmetered' };
+}
+
+export function useAssistantContext(enabled: boolean) {
+  const { session, call } = usePersonal();
+  return useQuery({
+    queryKey: ['personal', session.user.id, 'account', '/api/v1/ai/assistant-context'],
+    queryFn: async ({ signal }) =>
+      (await call<components['schemas']['AssistantContextResult'] | undefined>(
+        '/api/v1/ai/assistant-context',
+        { signal, scope: 'account' },
+      )) ?? null,
+    enabled,
+    retry: false,
+  });
+}
+
+/** This changes only the server's assistant context, never the school workspace. */
+export function AssistantContextPicker({
+  disabled = false,
+  onSelected,
+}: {
+  disabled?: boolean;
+  onSelected?: () => void;
+}) {
+  const context = useAssistantContext(true),
+    spaces = useWorkspaceSnapshot();
+  const command = useResourceCommand('assistant-context', 'account');
+  const [selection, setSelection] = useState('');
+  const choices = spaces.data
+    ? visibleWorkspaces(spaces.data).filter(
+        (row) =>
+          row.workspaceType === 'Organization' &&
+          canEnterWorkspace(row) &&
+          row.membershipId &&
+          row.role,
+      )
+    : [];
+  const active =
+    context.data?.kind === 'Personal'
+      ? 'personal'
+      : choices.find(
+          (row) =>
+            row.membershipId === context.data?.membershipId && row.role === context.data?.role,
+        );
+  const current =
+    typeof active === 'string' ? active : active ? active.membershipId + ':' + active.role : '';
+  const value = selection || current;
+  return (
+    <div className={uiClass('stack')} data-assistant-context>
+      <p>{v101Ui.assistantContextHint}</p>
+      {context.isPending || spaces.isPending ? (
+        <LoadingSkeleton />
+      ) : context.isError ? (
+        <ErrorState error={context.error} onRetry={() => void context.refetch()} />
+      ) : spaces.isError ? (
+        <ErrorState error={spaces.error} onRetry={() => void spaces.refetch()} />
+      ) : (
+        <>
+          <label className={uiClass('field')}>
+            {v101Ui.assistantContext}
+            <NativeSelect
+              value={value}
+              disabled={disabled || command.busy}
+              onChange={(e) => setSelection(e.target.value)}
+            >
+              <option value="" disabled>
+                {v101Ui.assistantContext}
+              </option>
+              <option value="personal">{v101Ui.personalAssistant}</option>
+              {choices.map((row) => (
+                <option
+                  key={row.membershipId + ':' + row.role}
+                  value={row.membershipId + ':' + row.role}
+                >
+                  {row.organizationName} · {label(row.role ?? '')}
+                </option>
+              ))}
+            </NativeSelect>
+          </label>
+          {context.data?.upstreamContextSupported === false && (
+            <p role="status">{v101Ui.contextUnavailable}</p>
+          )}
+          <Button
+            disabled={disabled || command.busy || !value || value === current}
+            onClick={async () => {
+              const row = choices.find((item) => item.membershipId + ':' + item.role === value);
+              if (value !== 'personal' && !row) return;
+              const result = await command.run<components['schemas']['AssistantContextResult']>(
+                '/api/v1/ai/assistant-context',
+                {
+                  kind: value === 'personal' ? 'Personal' : 'Organization',
+                  membershipId: row?.membershipId ?? null,
+                  role: row?.role ?? null,
+                  expectedVersion: context.data?.version ?? null,
+                },
+                {
+                  method: 'PUT',
+                  idempotent: true,
+                  expectedStatus: 200,
+                  acceptResult: (result) =>
+                    value === 'personal'
+                      ? result.kind === 'Personal'
+                      : result.membershipId === row?.membershipId && result.role === row?.role,
+                },
+              );
+              if (result) {
+                setSelection('');
+                await context.refetch();
+                onSelected?.();
+              }
+            }}
+          >
+            {v101Ui.save}
+          </Button>
+        </>
+      )}
+      {command.feedback}
+    </div>
+  );
+}
 export function AssistantPayer({
   value,
   onChange,
@@ -23,6 +165,16 @@ export function AssistantPayer({
   checkQuota?: boolean;
 }) {
   const { session } = usePersonal();
+  const policy = useAssistantPolicy();
+  useEffect(() => {
+    if (policy.unmetered && !disabled && value !== 'Individual') onChange('Individual');
+  }, [policy.unmetered, disabled, value, onChange]);
+  if (policy.unmetered)
+    return (
+      <p className={uiClass('policy')} role="status" data-assistant-unmetered>
+        {v101Ui.unmetered}
+      </p>
+    );
   return (
     <div className={uiClass('stack')}>
       <label className={uiClass('field')}>
@@ -75,9 +227,11 @@ function AssistantQuotaNotice({ payer }: { payer: AiPayer }) {
             ? t.creditCheckFailed
             : denied
               ? message
-              : quota.data.remaining === null
-                ? t.creditAvailable
-                : `${t.creditRemaining} ${number(quota.data.remaining)}`}
+              : quota.data.usageMode === 'Unmetered'
+                ? v101Ui.unmetered
+                : quota.data.remaining === null
+                  ? t.creditAvailable
+                  : `${t.creditRemaining} ${number(quota.data.remaining)}`}
       </p>
       {(quota.isError || denied) && (
         <Button variant="outline" disabled={quota.isFetching} onClick={() => void quota.refetch()}>

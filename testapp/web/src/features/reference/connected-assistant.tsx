@@ -1,245 +1,386 @@
 'use client';
-import { Textarea as NativeTextarea, Select as NativeSelect } from '@/components/ui/input';
-
-import { uiClass } from '@/components/v5/classes';
-
-import * as uiText from '@/content/fa';
-import appearance from './assistant.module.css';
-import Link from 'next/link';
+import type { CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type MutableRefObject } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { contextSignature } from '@/lib/client-surface';
-import { V4List, V4Row } from '@/components/v4/page';
-import { useEffect, useState, useRef } from 'react';
-import {
-  BookOpen,
-  FolderOpen,
-  Files,
-  ArrowUp,
-  RotateCcw,
-  LoaderCircle,
-  Wallet,
-  CalendarDays,
-  Plus,
-  ChevronDown,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { LoaderCircle } from 'lucide-react';
+import { Textarea } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogStyleContext } from '@/components/ui/dialog';
 import { ConfirmAction } from '@/components/ui/confirm-action';
-import type { components } from '@/generated/api/schema';
-import { ApiError } from '@/lib/api/errors';
-import { aiIntegration as t } from '@/content/fa';
-import { AssistantPayer } from '@/features/personal/assistant/payer';
+import { LoadingSkeleton } from '@/components/ui/states';
+import { FigmaIcon } from '@/components/ui/figma-icon';
+import { useViewState } from '@/components/hooks/use-view-state';
+import { useSidebarLayout } from '@/components/navigation/sidebar-layout';
+import { DesktopSidebarToggle } from '@/components/navigation/sidebar-toggle';
+import { uiClass } from '@/components/v5/classes';
+import { V5Scene } from '@/components/v5/scene';
+import { usePersonal } from '@/features/personal/provider';
+import { useWorkspaceSnapshot } from '@/features/personal/workspaces';
+import {
+  AssistantContextPanel,
+  AssistantContextDrawer,
+} from '@/features/personal/assistant/context-panel';
+import {
+  useAssistantSources,
+  type AssistantSourceChoice,
+} from '@/features/personal/sources/assistant-connection';
+import type { SourceCreateTarget } from '@/features/personal/sources/catalog';
+import {
+  AssistantPayer,
+  AssistantContextPicker,
+  useAssistantPolicy,
+  useAssistantContext,
+} from '@/features/personal/assistant/payer';
 import { AssistantResult } from '@/features/personal/assistant/result';
-import type { AssistantToolStatus } from '@/features/personal/assistant/business-tools';
 import { useAssistantRequest } from '@/features/personal/assistant/use-assistant-request';
 import { checkAssistantQuota } from '@/features/personal/assistant/preflight';
 import { sourceVersions, validGuid, type AiPayer } from '@/features/personal/assistant/model';
-import { usePersonal } from '@/features/personal/provider';
-import { useWorkspaceSnapshot } from '@/features/personal/workspaces';
-import { useViewState } from '@/components/hooks/use-view-state';
-import { useScrollMemory } from '@/components/navigation/scroll-memory';
-import { V5Scene } from '@/components/v5/scene';
-import { SceneFooterPortal } from '@/components/v5/form-actions';
-import dynamic from 'next/dynamic';
-import { ViewTabs } from '@/components/ui/tabs';
-import { LoadingSkeleton } from '@/components/ui/states';
-const AssistantBusinessTools = dynamic(
-  () =>
-    import('@/features/personal/assistant/business-tools').then(
-      (module) => module.AssistantBusinessTools,
-    ),
+import type { components } from '@/generated/api/schema';
+import { ApiError } from '@/lib/api/errors';
+import { contextSignature } from '@/lib/client-surface';
+import * as uiText from '@/content/fa';
+import { v103Ui as t, aiIntegration as ai, assistantPreparedPrompts } from '@/content/fa';
+import appearance from './assistant.module.css';
+
+const SourceCatalog = dynamic(
+  () => import('@/features/personal/sources/catalog').then((module) => module.SourceCatalog),
   { loading: () => <LoadingSkeleton /> },
 );
-const AssistantSourceConnection = dynamic(() =>
-  import('@/features/personal/sources/assistant-connection').then(
-    (module) => module.AssistantSourceConnection,
-  ),
+const SourceUpload = dynamic(
+  () =>
+    import('@/features/personal/sources/catalog').then((module) => module.AssistantSourceUpload),
+  { loading: () => <LoadingSkeleton /> },
 );
+type Prompt = (typeof assistantPreparedPrompts)[number];
+type Turn = {
+  question: string;
+  result: Record<string, unknown>;
+  receivedAt: string;
+  operationId: string;
+};
 
 export function ReferenceAssistant() {
+  const { session } = usePersonal();
   const params = useSearchParams();
-  const chatOpen = params.get('view') === 'chat';
-  const activeTab =
-    params.get('tab') === 'sources'
-      ? 'sources'
-      : params.get('tab') === 'outputs'
-        ? 'outputs'
-        : 'chat';
-  const changeTab = (tab: 'sources' | 'chat' | 'outputs') => {
-    const next = new URLSearchParams(params);
-    next.set('tab', tab);
-    if (tab === 'chat') next.set('view', 'chat');
-    window.history.replaceState(null, '', '/personal/assistant?' + next);
-  };
-  const openChat = () => changeTab('chat');
-  const { session, call } = usePersonal(),
-    [toolsVisited, setToolsVisited] = useState(activeTab === 'outputs'),
-    [toolStatus, setToolStatus] = useState<AssistantToolStatus>({
-      busy: false,
-      pendingPayer: null,
-    }),
-    [options, setOptions] = useState(false),
-    [waitingQuestion, setWaitingQuestion] = useState<string | null>(null),
-    [stage, setStage] = useState<'home' | 'answer' | 'error'>('home'),
-    [answeredQuestion, setAnsweredQuestion] = useState(''),
-    [mode, setMode] = useState<'answer' | 'retrieve'>('answer'),
-    [conversationId, setConversation] = useState<string | null>(null);
-  const request = useAssistantRequest('conversation');
+  const rawId = params.get('conversationId') ?? params.get('conversation');
+  const localAck = useRef<{ id: string; owner: string; initialId: string | null } | null>(null);
+  const [draftSession, setDraftSession, restored] = useViewState(
+    'makan:draft:view:' + session.user.id + ':account:assistant:v103:new-session',
+    0,
+    (value): value is number => Number.isSafeInteger(value) && Number(value) >= 0,
+  );
+  const entry = useRef<(() => void) | null>(null);
+  const [focusFresh, setFocusFresh] = useState(false);
+  const [entryChecked, setEntryChecked] = useState(false);
+  useEffect(() => {
+    if (!restored) return;
+    try {
+      if (sessionStorage.getItem('makan:assistant:fresh-entry') === 'true') {
+        sessionStorage.removeItem('makan:assistant:fresh-entry');
+        localAck.current = null;
+        setFocusFresh(true);
+        window.history.replaceState(null, '', '/personal/assistant');
+        setDraftSession((value) => value + 1);
+      }
+    } catch {}
+    setEntryChecked(true);
+  }, [restored, setDraftSession]);
+  useEffect(() => {
+    const fresh = (event: Event) => {
+      event.preventDefault();
+      entry.current?.();
+    };
+    window.addEventListener('makan:assistant-entry', fresh);
+    return () => window.removeEventListener('makan:assistant-entry', fresh);
+  }, []);
+  function newWorkspace() {
+    localAck.current = null;
+    setFocusFresh(true);
+    window.history.replaceState(null, '', '/personal/assistant');
+    setDraftSession((value) => value + 1);
+  }
+  if (!restored || !entryChecked) return <LoadingSkeleton />;
+  // This integer owns a local draft only. It is never sent as a conversation ID
+  // or listed as a server history record. Only actual GUIDs can enter the DTO.
+  const acknowledged = rawId && localAck.current?.id === rawId ? localAck.current : null;
+  const owner = acknowledged?.owner ?? (rawId ? 'server:' + rawId : 'new:' + draftSession);
+  const initialId = acknowledged ? acknowledged.initialId : rawId;
+  return (
+    <AssistantWorkspace
+      key={session.user.id + ':' + owner}
+      owner={owner}
+      initialId={initialId}
+      entry={entry}
+      onNew={newWorkspace}
+      autoFocus={focusFresh}
+      onAcknowledged={(id) => {
+        localAck.current = { id, owner, initialId };
+        const next = new URLSearchParams(params);
+        next.set('conversationId', id);
+        window.history.replaceState(null, '', '/personal/assistant?' + next);
+      }}
+    />
+  );
+}
 
+function AssistantWorkspace({
+  owner,
+  initialId,
+  entry,
+  onNew,
+  autoFocus,
+  onAcknowledged,
+}: {
+  owner: string;
+  initialId: string | null;
+  entry: MutableRefObject<(() => void) | null>;
+  onNew: () => void;
+  autoFocus: boolean;
+  onAcknowledged: (id: string) => void;
+}) {
+  const { session, call } = usePersonal();
+  const params = useSearchParams();
+  const promptsOpen = params.get('view') === 'prompts' || params.get('tab') === 'outputs';
+  const policy = useAssistantPolicy();
+  const assistantContext = useAssistantContext(policy.unmetered);
   const spaces = useWorkspaceSnapshot();
-  const currentContextKey = contextSignature(session.context);
-  const currentContextName =
-    session.context.workspaceType === 'Organization'
-      ? spaces.data?.workspaces.find(
-          (space) =>
-            space.organizationId === session.context.organizationId &&
-            space.membershipId === session.context.membershipId &&
-            space.role === session.context.activeRole,
-        )?.organizationName || uiText.navigation_education
-      : uiText.v6Ui.assistantPersonal;
-  const quotaRefused =
-    request.error instanceof ApiError &&
-    ['AI_QUOTA_NOT_AVAILABLE', 'SUBSCRIPTION_INACTIVE', 'QUOTA_EXCEEDED'].includes(
-      request.error.problem.code ?? '',
-    );
-  const toolBlocked = toolStatus.busy || !!toolStatus.pendingPayer;
-  const blocked = request.busy || !!request.pending || toolBlocked;
-  const scroll = useRef<HTMLDivElement | null>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const payerButton = useRef<HTMLButtonElement>(null);
-  const previousStage = useRef(stage);
-  useEffect(() => {
-    if (previousStage.current !== stage) heading.current?.focus({ preventScroll: true });
-    previousStage.current = stage;
-  }, [stage]);
-  useScrollMemory(scroll, 'MK-38:' + activeTab);
-  const revealedAnswer = useRef<unknown>(null);
-  useEffect(() => {
-    if (
-      activeTab !== 'chat' ||
-      stage !== 'answer' ||
-      !request.result ||
-      revealedAnswer.current === request.result
-    )
-      return;
-    const result = request.result;
-    const frame = requestAnimationFrame(() => {
-      const answer = scroll.current?.querySelector<HTMLElement>('[data-assistant-result]');
-      if (!answer) return;
-      // Reveal each accepted response once; theme, resize and tab revisits keep
-      // the reader's position. A response received in another tab waits for Chat.
-      answer.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      revealedAnswer.current = result;
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [activeTab, stage, request.result]);
-  const memory = 'makan:draft:view:' + session.user.id + ':account:assistant:';
+  const contextKey = contextSignature(session.context);
+  const memory = 'makan:draft:view:' + session.user.id + ':account:assistant:v103:' + owner + ':';
+  const [draft, setDraft] = useViewState(
+    memory + 'question',
+    '',
+    (value): value is string => typeof value === 'string' && value.length <= 20000,
+    owner === 'new:0'
+      ? 'makan:draft:view:' + session.user.id + ':account:assistant:question'
+      : undefined,
+  );
+  const [sources, setSources] = useState<AssistantSourceChoice[]>([]);
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [conversationContext, setConversationContext] = useState('');
+  const request = useAssistantRequest(
+    owner === 'new:0' ? 'conversation' : 'conversation:' + owner,
+    policy.unmetered ? (assistantContext.data?.version ?? 'personal') : undefined,
+  );
+  const blocked = request.busy || !!request.pending;
+  const discoveryPending = policy.isPending || (policy.unmetered && assistantContext.isPending);
+  const [notice, setNotice] = useState('');
+  const library = useAssistantSources(
+    sources,
+    setSources,
+    () => setNotice(t.sourceRemoved),
+    blocked,
+  );
+  const [drawerOpen, setDrawerOpen] = useState(
+    params.get('view') === 'history' || params.get('tab') === 'sources',
+  );
+  const [browseOpen, setBrowseOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [addKind, setAddKind] = useState<'file' | 'text' | null>(null);
+  const [addTarget, setAddTarget] = useState<SourceCreateTarget>({
+    scope: 'Personal',
+    classId: null,
+  });
+  const [uploadDirty, setUploadDirty] = useState(false);
+  const [uploadBusy, setUploadBusy] = useState(false);
+  const [discardUpload, setDiscardUpload] = useState(false);
+  const [pendingPrompt, setPendingPrompt] = useState<Prompt | null>(null);
+  const promptOrigin = useRef<HTMLElement | null>(null);
+  const promptApplied = useRef(false);
+  const uploadOrigin = useRef<HTMLElement | null>(null);
+  const [newConfirm, setNewConfirm] = useState(false);
+  const [options, setOptions] = useState(false);
+  const [waitingQuestion, setWaitingQuestion] = useState<string | null>(null);
   const [payer, setPayer] = useViewState<AiPayer | ''>(
-    // A school/role/child change requires a new explicit billing choice.
-    memory + 'payer:' + currentContextKey,
+    'makan:draft:view:' + session.user.id + ':account:assistant:payer:' + contextKey,
     '',
     (value): value is AiPayer | '' =>
       ['', 'Individual', 'Organization', 'FreeTrial'].includes(String(value)),
   );
-  const selectedPayer = request.pending?.payer ?? toolStatus.pendingPayer ?? payer;
-  const quotaLabel =
-    selectedPayer === 'Organization'
-      ? t.schoolQuota
-      : selectedPayer
-        ? t.normalQuota
-        : t.chooseQuota;
-  useEffect(() => {
-    if (activeTab === 'outputs') setToolsVisited(true);
-  }, [activeTab]);
-  const legacyMemory = useRef(
-    'makan:draft:view:' + session.user.id + ':' + session.revision + ':assistant:',
-  );
-  const [sources, setSources] = useViewState<{ id: string; title: string }[]>(
-    memory + 'sources',
-    [],
-    (v): v is { id: string; title: string }[] =>
-      Array.isArray(v) &&
-      v.every(
-        (x) =>
-          x &&
-          typeof x.id === 'string' &&
-          typeof x.title === 'string' &&
-          /^[0-9a-f-]{36}$/i.test(x.id),
-      ),
-    legacyMemory.current + 'sources',
-  );
-  const [draft, setDraft] = useViewState(
-      memory + 'question',
-      '',
-      (v): v is string => typeof v === 'string' && v.length <= 20000,
-      legacyMemory.current + 'question',
-    ),
-    [notice, setNotice] = useState('');
-  const [selectedContext, setSelectedContext] = useViewState<{ key: string; name: string } | null>(
-    memory + 'context',
+  const [selectedContext, setSelectedContext] = useViewState<string | null>(
+    memory + 'source-context',
     null,
-    (value): value is { key: string; name: string } | null =>
+    (value): value is string | null => value === null || typeof value === 'string',
+  );
+  const selectedPayer = request.pending?.payer ?? (policy.unmetered ? 'Individual' : payer);
+  const contextVersion = policy.unmetered
+    ? (assistantContext.data?.version ?? 'personal')
+    : contextKey;
+  const [remembered, setRemembered, handleRestored] = useViewState<{
+    id: string;
+    contextKey: string;
+  } | null>(
+    'makan:draft:view:' + session.user.id + ':account:assistant:server-conversation',
+    null,
+    (value): value is { id: string; contextKey: string } | null =>
       value === null ||
       (!!value &&
         typeof value === 'object' &&
-        typeof (value as { key: unknown }).key === 'string' &&
-        typeof (value as { name: unknown }).name === 'string'),
+        validGuid((value as { id?: unknown }).id) &&
+        typeof (value as { contextKey?: unknown }).contextKey === 'string'),
   );
-  const pinCurrentContext = () =>
-    setSelectedContext({ key: currentContextKey, name: currentContextName });
-  const contextName = selectedContext?.name ?? uiText.v6Ui.assistantPersonal;
   const contextMismatch =
+    !policy.unmetered &&
     !!selectedContext &&
-    selectedContext.key !== currentContextKey &&
+    selectedContext !== contextKey &&
     (selectedPayer === 'Organization' || sources.length > 0);
-  const chooseSources = (next: { id: string; title: string }[]) => {
-    setSources(next);
-    if (next.length || selectedPayer === 'Organization') pinCurrentContext();
-    else setSelectedContext(null);
-  };
-  const choosePayer = (value: AiPayer | '') => {
-    setPayer(value);
-    if (value === 'Organization' || sources.length) pinCurrentContext();
-    else setSelectedContext(null);
-  };
-  const editQuestion = () => {
-    request.reset();
-    setStage('home');
-    openChat();
-  };
-  const editAction = request.pending ? (
-    <ConfirmAction
-      title={t.newRequest}
-      trigger={t.editQuestion}
-      description={t.changeRequest}
-      onConfirm={async () => {
-        editQuestion();
-        return true;
-      }}
-    />
-  ) : (
-    <Button variant="outline" onClick={editQuestion}>
-      {t.editQuestion}
-    </Button>
-  );
-  async function send(question = draft) {
-    if (toolBlocked) return;
-    if (!request.pending && !question.trim()) {
-      setNotice(uiText.text_1a92b2d7cdb7);
+  const deepLinkUnavailable = initialId !== null;
+  const deepLinkBlocked =
+    deepLinkUnavailable &&
+    (!handleRestored || remembered?.id !== initialId || remembered.contextKey !== contextVersion);
+  useEffect(() => {
+    if (!conversationId) return;
+    try {
+      sessionStorage.setItem(
+        'makan:draft:view:' +
+          session.user.id +
+          ':account:assistant:v103:server:' +
+          conversationId +
+          ':question',
+        JSON.stringify(draft),
+      );
+    } catch {}
+  }, [conversationId, draft, session.user.id]);
+  const container = useRef<HTMLDivElement>(null);
+  const scroll = useRef<HTMLDivElement>(null);
+  const compose = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (autoFocus && request.restored) compose.current?.focus({ preventScroll: true });
+  }, [autoFocus, request.restored]);
+  const contextTrigger = useRef<HTMLButtonElement>(null);
+  const contextTitle = useRef<HTMLButtonElement>(null);
+  const followResponse = useRef(true);
+  const lastReveal = useRef('');
+  const readPosition = useRef(0);
+  const [bounds, setBounds] = useState({ top: 64, left: 0, width: 0, height: 0 });
+  const { preferences, toggle, isDesktop } = useSidebarLayout();
+  const contextPaneId = useId();
+  const canInline = bounds.width >= 720;
+  const inlinePanel = canInline && (!isDesktop || preferences.assistantContextExpanded);
+  useEffect(() => {
+    const node = container.current;
+    if (!node) return;
+    const measure = () => {
+      const r = node.getBoundingClientRect();
+      setBounds({ top: r.top, left: r.left, width: r.width, height: r.height });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    window.addEventListener('resize', measure);
+    window.visualViewport?.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+      window.visualViewport?.removeEventListener('resize', measure);
+    };
+  }, []);
+  useEffect(() => {
+    if (canInline) setDrawerOpen(false);
+  }, [canInline]);
+  useEffect(() => {
+    const last = turns[turns.length - 1];
+    if (promptsOpen || !last || lastReveal.current === last.operationId) return;
+    if (!followResponse.current) {
+      lastReveal.current = last.operationId;
       return;
     }
-    if (!request.pending) setDraft(question);
-    if (!request.pending && !payer) {
+    const frame = requestAnimationFrame(() => {
+      if (!scroll.current) return;
+      if (turns.length === 1) scroll.current.scrollTop = 0;
+      else
+        scroll.current
+          .querySelector<HTMLElement>('[data-assistant-turn]:last-of-type')
+          ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      lastReveal.current = last.operationId;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [promptsOpen, turns]);
+  useEffect(() => {
+    if (!promptsOpen && scroll.current) scroll.current.scrollTop = readPosition.current;
+  }, [promptsOpen]);
+  const chooseSources = (items: AssistantSourceChoice[]) => {
+    setSources(items);
+    if (items.length || selectedPayer === 'Organization') setSelectedContext(contextKey);
+    else setSelectedContext(null);
+  };
+  const switchView = (prompts: boolean) => {
+    if (scroll.current && !promptsOpen) readPosition.current = scroll.current.scrollTop;
+    const next = new URLSearchParams(params);
+    next.delete('tab');
+    next.set('view', prompts ? 'prompts' : 'chat');
+    window.history.replaceState(null, '', '/personal/assistant?' + next);
+  };
+  function startNew() {
+    if (blocked) {
+      setNotice(t.requestBusy);
+      return;
+    }
+    if (draft.trim()) setNewConfirm(true);
+    else onNew();
+  }
+  entry.current = startNew;
+  function applyPrompt(prompt: Prompt) {
+    promptOrigin.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    promptApplied.current = false;
+    if (draft.trim() && draft !== prompt.text) {
+      setPendingPrompt(prompt);
+      return;
+    }
+    fillPrompt(prompt);
+  }
+  function fillPrompt(prompt: Prompt) {
+    promptApplied.current = true;
+    setDraft(prompt.text);
+    setPendingPrompt(null);
+    switchView(false);
+    requestAnimationFrame(() => compose.current?.focus({ preventScroll: true }));
+  }
+  const openAdd = (target: SourceCreateTarget = { scope: 'Personal', classId: null }) => {
+    uploadOrigin.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setAddTarget(target);
+    setAddKind(null);
+    setUploadDirty(false);
+    setUploadBusy(false);
+    setAddOpen(true);
+  };
+  const closeAdd = () => {
+    if (uploadBusy) return;
+    if (uploadDirty) setDiscardUpload(true);
+    else setAddOpen(false);
+  };
+  async function send() {
+    if (deepLinkBlocked || discoveryPending || !request.restored || request.busy || request.waiting)
+      return;
+    const frozen = request.pending?.body;
+    const question =
+      typeof frozen?.message === 'string'
+        ? frozen.message
+        : typeof frozen?.query === 'string'
+          ? frozen.query
+          : draft.trim();
+    if (!request.pending && !question) return;
+    const billing = policy.unmetered ? 'Individual' : payer;
+    if (!request.pending && !billing) {
       setWaitingQuestion(question);
       setOptions(true);
       return;
     }
-    const result = await request.run(async (signal) => {
-      if (!payer) throw new ApiError(400, { code: 'AI_PAYER_SELECTION_REQUIRED' });
+    if (scroll.current)
+      followResponse.current =
+        !turns.length ||
+        scroll.current.scrollHeight - scroll.current.scrollTop - scroll.current.clientHeight < 96;
+    let operationId = request.pending?.operationId ?? '';
+    const value = await request.run(async (signal) => {
+      if (!billing) throw new ApiError(400, { code: 'AI_PAYER_SELECTION_REQUIRED' });
       if (contextMismatch) throw new ApiError(409, { code: 'AI_CONTEXT_RESELECT_REQUIRED' });
       if (sources.length) {
+        await library.validateSelection(signal);
         const preflight = await call<components['schemas']['AiSourcePreflightResult']>(
           '/api/v1/ai/sources/preflight',
           {
@@ -248,448 +389,600 @@ export function ReferenceAssistant() {
             expectedStatus: 200,
             body: JSON.stringify({
               operation: 'Chat',
-              selectedSourceIds: sources.map((source) => source.id),
+              selectedSourceIds: sources.map((item) => item.id),
             }),
           },
         );
         const versions = sourceVersions(
           preflight,
-          sources.map((source) => source.id),
+          sources.map((item) => item.id),
         );
-        if (mode === 'answer') await checkAssistantQuota(call, session, payer, signal);
-        const operationId = crypto.randomUUID();
+        await checkAssistantQuota(call, session, billing, signal);
+        operationId = crypto.randomUUID();
         return {
-          path:
-            mode === 'answer' ? '/api/v1/ai/knowledge/rag/answer' : '/api/v1/ai/knowledge/retrieve',
+          path: '/api/v1/ai/knowledge/rag/answer',
           operationId,
-          payer,
+          payer: billing,
           sources: versions,
           body: {
             clientOperationId: operationId,
-            query: question.trim(),
+            query: question,
             sources: versions,
             maxResults: 8,
             includeQuotePreview: true,
             language: 'fa',
-            payer,
+            payer: billing,
           },
         };
       }
-      await checkAssistantQuota(call, session, payer, signal);
-      const operationId = crypto.randomUUID();
+      await checkAssistantQuota(call, session, billing, signal);
+      operationId = crypto.randomUUID();
       return {
         path: '/api/v1/ai/chat',
         operationId,
-        payer,
-        body: { message: question.trim(), conversationId, operationId },
+        payer: billing,
+        body: {
+          message: question,
+          conversationId:
+            conversationContext === contextVersion
+              ? conversationId
+              : !deepLinkBlocked && validGuid(initialId)
+                ? initialId
+                : null,
+          selectedSourceIds: [],
+          operationId,
+        },
       };
     });
-    if (result) {
-      setAnsweredQuestion(question.trim());
-      setStage('answer');
-      setDraft('');
-      if ('conversationId' in result)
-        setConversation(validGuid(result.conversationId) ? result.conversationId : null);
-    } else setStage('error');
+    if (value) {
+      setTurns((previous) =>
+        previous.some((turn) => turn.operationId === operationId)
+          ? previous
+          : [
+              ...previous,
+              { question, result: value, operationId, receivedAt: new Date().toISOString() },
+            ],
+      );
+      setDraft((current) => (current.trim() === question.trim() ? '' : current));
+      if ('conversationId' in value) {
+        setConversationId(validGuid(value.conversationId) ? value.conversationId : null);
+        setConversationContext(contextVersion);
+        if (validGuid(value.conversationId)) {
+          setRemembered({ id: value.conversationId, contextKey: contextVersion });
+          onAcknowledged(value.conversationId);
+        }
+      }
+    }
   }
-  const body = (
-    <div
-      className={uiClass('v5-assistant-body ' + appearance.body)}
-      ref={scroll}
-      data-assistant-workspace
-    >
-      {!chatOpen && stage === 'home' && (
-        <section className={appearance.hero}>
-          <small>{contextName}</small>
-          <h2>{uiText.v7Ui.assistantWelcome}</h2>
-          <p>{uiText.v6Ui.assistantIntro}</p>
-        </section>
-      )}
-      {!chatOpen && stage === 'home' && (
-        <Button onClick={openChat}>
-          <Sparkles size={20} />
-          {uiText.v6Ui.assistantChat}
+  const contextProps = {
+    library,
+    selected: sources,
+    onChange: chooseSources,
+    disabled: blocked,
+    onNew: startNew,
+    onAdd: () => openAdd(),
+    onBrowse: () => setBrowseOpen(true),
+  };
+  const quotaRefused =
+    request.error instanceof ApiError &&
+    ['AI_QUOTA_NOT_AVAILABLE', 'SUBSCRIPTION_INACTIVE', 'QUOTA_EXCEEDED'].includes(
+      request.error.problem.code ?? '',
+    );
+  const contextName =
+    policy.unmetered && assistantContext.data?.kind !== 'Personal'
+      ? (spaces.data?.workspaces.find(
+          (space) =>
+            space.membershipId === assistantContext.data?.membershipId &&
+            space.role === assistantContext.data?.role,
+        )?.organizationName ?? uiText.v101Ui.schoolAssistant)
+      : uiText.v101Ui.personalAssistant;
+  const canSend =
+    !blocked &&
+    !deepLinkBlocked &&
+    !!draft.trim() &&
+    request.restored &&
+    !request.waiting &&
+    !discoveryPending;
+  const header = (
+    <header className={appearance.header} role="banner">
+      <DesktopSidebarToggle
+        pane="assistant"
+        controls={contextPaneId}
+        expanded={preferences.assistantContextExpanded}
+        label={preferences.assistantContextExpanded ? t.collapseContext : t.expandContext}
+        onToggle={() => toggle('assistantContextExpanded')}
+      />
+      {!canInline && (
+        <Button
+          ref={contextTrigger}
+          variant="ghost"
+          size="icon"
+          className={appearance.contextTrigger}
+          aria-label={t.openContext}
+          aria-expanded={drawerOpen}
+          onClick={() => setDrawerOpen(true)}
+        >
+          <FigmaIcon name="v103-context" size={22} />
         </Button>
       )}
-      {!chatOpen && stage === 'home' ? (
-        <section className={uiClass('card') + ' ' + appearance.sourcePanel}>
-          <h3>{uiText.v6Ui.assistantContext}</h3>
-          <div className={uiClass('kv')}>
-            <span className={uiClass('key')}>{uiText.v6Ui.assistantMode}</span>
-            <b className={uiClass('val')}>{contextName}</b>
-          </div>
-          <div className={uiClass('kv')}>
-            <span className={uiClass('key')}>{uiText.v6Ui.assistantSource}</span>
-            <b className={uiClass('val')}>
-              {sources.length
-                ? sources.map((source) => source.title).join(uiText.v5Product.listSeparator)
-                : uiText.v6Ui.noSelectedSource}
-            </b>
-          </div>
-          {contextMismatch && <p role="status">{uiText.v6Ui.assistantSchoolContext}</p>}
-          <Button
-            variant="outline"
-            className={appearance.sourceAction}
-            disabled={request.busy}
-            onClick={() => {
-              setWaitingQuestion(null);
-              setOptions(true);
-            }}
-          >
-            <Files size={20} />
-            {quotaLabel}
-          </Button>
-        </section>
-      ) : (
-        <>
-          <div className={appearance.chatContext}>
-            <Files size={18} />
-            <span>
-              {uiText.v7Ui.sourceCount(sources.length)}
-              <small>{contextName}</small>
-            </span>
-            <Button variant="ghost" disabled={blocked} onClick={() => changeTab('sources')}>
-              {uiText.v7Ui.changeSources}
-            </Button>
-          </div>
-          {contextMismatch && (
-            <p className={uiClass('alert warn')} role="status">
-              {uiText.v6Ui.assistantSchoolContext}
-            </p>
-          )}
-        </>
-      )}
-      {stage === 'answer' && request.result && (
-        <>
-          <div className={uiClass('bubble mine')}>
-            <p className={uiClass('message')} dir="auto">
-              {answeredQuestion}
-            </p>
-          </div>
-          <AssistantResult value={request.result} question={answeredQuestion} conversation />
-        </>
-      )}
-      {!chatOpen && stage === 'home' && (
-        <V4List>
-          <V4Row
-            title={uiText.v6Ui.assistantReview}
-            description={uiText.v6Ui.assistantReviewHint}
-            icon={<BookOpen size={19} />}
-            onClick={openChat}
-          />
-          <V4Row
-            title={uiText.v6Ui.assistantPlan}
-            description={uiText.v6Ui.assistantPlanHint}
-            icon={<CalendarDays size={19} />}
-            onClick={() => changeTab('outputs')}
-          />
-          <V4Row
-            title={uiText.v6Ui.assistantResources}
-            description={uiText.v6Ui.assistantResourcesHint}
-            icon={<FolderOpen size={19} />}
-            onClick={() => changeTab('sources')}
-          />
-        </V4List>
-      )}
-      {request.busy && (
-        <>
-          <p role="status">{t.sending}</p>
-          <Button variant="outline" onClick={request.cancelLocal}>
-            {uiText.v7Ui.stopReceiving}
-          </Button>
-        </>
-      )}
-      {request.waiting && <p role="status">{t.wait}</p>}
-      {request.pending && !request.busy && (
-        <>
-          <p role="status">{t.uncertain}</p>
-          <Button disabled={request.waiting} onClick={() => void send()}>
-            {t.retry}
-          </Button>
-          {editAction}
-        </>
-      )}
-      {chatOpen && (
-        <SceneFooterPortal>
-          <div className={appearance.composeLabel}>
-            <ShieldCheck size={14} />
-            <span>{sources.length ? uiText.v7Ui.sourceQuestion : uiText.v7Ui.generalQuestion}</span>
-          </div>
-          <form
-            className={appearance.composer}
-            data-ui="composer"
-            aria-busy={request.busy}
-            onSubmit={(event) => {
-              event.preventDefault();
-              void send();
-            }}
-          >
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              aria-label={uiText.serverAlignedUi.addSource}
-              disabled={blocked}
-              onClick={() => changeTab('sources')}
-            >
-              <Plus size={22} />
-            </Button>
-            <NativeTextarea
-              rows={1}
-              className={appearance.composeInput}
-              aria-label={uiText.text_c3fd8e948061}
-              value={draft}
-              disabled={blocked || !request.restored}
-              maxLength={sources.length ? 4000 : 20000}
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-                  event.preventDefault();
-                  if (!blocked && request.restored && !request.waiting)
-                    event.currentTarget.form?.requestSubmit();
-                }
-              }}
-              placeholder={uiText.text_70c689cb669f}
-            />
-            <Button
-              size="icon"
-              variant="default"
-              className={appearance.send}
-              type="submit"
-              disabled={blocked || !request.restored || request.waiting}
-              aria-busy={request.busy}
-              aria-label={uiText.text_a3dd80a69e93}
-            >
-              {request.busy ? (
-                <LoaderCircle size={22} className={uiClass('spinner')} />
-              ) : (
-                <ArrowUp size={22} />
-              )}
-            </Button>
-          </form>
-        </SceneFooterPortal>
-      )}
-      {chatOpen && <p className={uiClass('tagline')}>{uiText.text_26c05e2e974e}</p>}
-    </div>
+      <h1 aria-label={t.title}>
+        <button
+          ref={contextTitle}
+          type="button"
+          onClick={() => setOptions(true)}
+          aria-label={policy.unmetered ? uiText.v101Ui.assistantContext : ai.chooseQuota}
+          title={contextName}
+        >
+          {t.title}
+        </button>
+      </h1>
+      <Button
+        variant="secondary"
+        className={appearance.promptAction}
+        onClick={() => switchView(!promptsOpen)}
+      >
+        <span>{promptsOpen ? t.backToChat : t.prompts}</span>
+        <FigmaIcon name="v103-sparkles" size={20} />
+      </Button>
+    </header>
   );
   return (
-    <>
+    <DialogStyleContext.Provider value={{ content: 'scope', overlay: '' }}>
       <V5Scene
-        headerClassName={appearance.assistantHeader}
-        headingRef={heading}
-        id={
-          stage === 'answer'
-            ? 'MK-374'
-            : stage === 'error'
-              ? quotaRefused
-                ? 'MK-375'
-                : 'MK-376'
-              : 'MK-38'
-        }
-        title={uiText.navigation_assistant}
-        subtitle={uiText.v6Ui.assistantSubtitle}
-        back={
-          activeTab === 'chat' && stage !== 'home' ? '/personal/assistant?view=chat' : '/personal'
-        }
-        onBack={activeTab === 'chat' && stage !== 'home' ? () => setStage('home') : undefined}
-        backWithinPage={activeTab === 'chat' && stage !== 'home'}
-        actions={
-          activeTab === 'chat' && stage === 'error' ? (
-            <Button disabled={request.busy || request.waiting} onClick={() => void send()}>
-              {t.retry}
-            </Button>
-          ) : undefined
-        }
-        kind="list"
+        id={promptsOpen ? 'AST-24' : turns.length ? 'AST-02' : 'AST-01'}
+        title={t.title}
+        back="/personal"
+        header={header}
         deep={false}
-        layout="standard"
-        footerSlot={activeTab === 'chat' && chatOpen && stage !== 'error'}
-        headerTools={
-          <Button
-            ref={payerButton}
-            variant="ghost"
-            className={appearance.quotaButton}
-            onClick={() => {
-              setWaitingQuestion(null);
-              setOptions(true);
-            }}
-            aria-haspopup="dialog"
-          >
-            {quotaLabel}
-            <ChevronDown size={16} aria-hidden="true" />
-          </Button>
-        }
-        summary={[
-          { label: uiText.text_bdf39bdb81b6, value: uiText.text_e9c385cbd890 },
-          { label: uiText.text_2cd3e89872c5, value: uiText.text_f8031fc55c47 },
-          { label: uiText.text_f601ed0900bc, value: uiText.text_a9598b86b1bf },
-        ]}
+        layout="messenger"
+        suppressDefaultMenu
       >
-        <ViewTabs
-          value={activeTab}
-          onChange={changeTab}
-          prefix="assistant"
-          label={uiText.v7Ui.assistantSections}
-          className={appearance.studyNavigation}
-          items={[
-            { value: 'sources', label: uiText.v7Ui.sources },
-            { value: 'chat', label: uiText.v7Ui.chat },
-            { value: 'outputs', label: uiText.v7Ui.outputs },
-          ]}
-        />
-        {activeTab !== 'outputs' && (
-          <section
-            role="tabpanel"
-            id={`assistant-panel-${activeTab}`}
-            aria-labelledby={`assistant-tab-${activeTab}`}
-            className={appearance.tabPanel}
+        <div
+          className={appearance.workspace}
+          ref={container}
+          data-assistant-workspace-root
+          data-inline-context={inlinePanel || undefined}
+        >
+          <aside
+            id={contextPaneId}
+            className={appearance.contextPane}
+            aria-label={t.context}
+            aria-hidden={!inlinePanel || undefined}
+            inert={!inlinePanel}
+            data-assistant-context-pane
+            data-expanded={inlinePanel || undefined}
           >
-            {activeTab === 'sources' ? (
-              <>
-                <AssistantSourceConnection
-                  initialSelected={sources.map((source) => source.id)}
-                  initialItems={sources}
-                  onSelectionChange={chooseSources}
-                  disabled={blocked}
-                />
-                {!!sources.length && (
-                  <label className={uiClass('field')}>
-                    {t.mode}
-                    <NativeSelect
-                      aria-label={t.mode}
-                      disabled={blocked}
-                      value={mode}
-                      onChange={(event) => setMode(event.target.value as 'answer' | 'retrieve')}
-                    >
-                      <option value="answer">{t.answer}</option>
-                      <option value="retrieve">{t.retrieval}</option>
-                    </NativeSelect>
-                  </label>
-                )}
-              </>
-            ) : stage === 'error' ? (
-              <div className={uiClass('v5-native-form')}>
-                {request.cancelled && (
-                  <p className={uiClass('alert warn')} role="status">
-                    {uiText.v7Ui.locallyStopped}
-                  </p>
-                )}
-                {!!request.error && (
-                  <div className={uiClass('alert warn')} role="alert">
-                    {quotaRefused ? <Wallet size={22} /> : <RotateCcw size={22} />}
-                    <div>
-                      {request.error instanceof Error
-                        ? request.error.message
-                        : t.serviceUnavailable}
-                    </div>
+            {canInline && <AssistantContextPanel {...contextProps} />}
+          </aside>
+          <div className={appearance.chatPane}>
+            <div
+              ref={scroll}
+              className={appearance.body}
+              data-assistant-workspace
+              onScroll={(event) => {
+                if (!promptsOpen) {
+                  const node = event.currentTarget;
+                  readPosition.current = node.scrollTop;
+                  followResponse.current =
+                    node.scrollHeight - node.scrollTop - node.clientHeight < 96;
+                }
+              }}
+            >
+              {policy.unmetered && (
+                <p className={uiClass('sr-only')} role="status" data-assistant-unmetered>
+                  {uiText.v101Ui.unmetered}
+                </p>
+              )}
+              {!!turns.length && (
+                <p className={uiClass('sr-only')} role="status" data-assistant-response-status>
+                  {t.answerReady(turns.length)}
+                </p>
+              )}
+              {promptsOpen ? (
+                <section className={appearance.prepared} data-assistant-prompts>
+                  <h2>{t.prompts}</h2>
+                  <p>{t.promptsHint}</p>
+                  <div className={appearance.promptGrid}>
+                    {assistantPreparedPrompts.map((prompt) => (
+                      <button
+                        className={appearance.promptCard}
+                        key={prompt.id}
+                        type="button"
+                        onClick={() => applyPrompt(prompt)}
+                      >
+                        <span>
+                          <strong>{prompt.title}</strong>
+                          <FigmaIcon name="v103-sparkles" size={20} />
+                        </span>
+                        <small>{prompt.description}</small>
+                      </button>
+                    ))}
                   </div>
-                )}
-                {quotaRefused && (
-                  <div className={uiClass('card v4-meta')}>
-                    <div className={uiClass('kv')}>
-                      <span className={uiClass('key')}>{t.payer}</span>
-                      <span className={uiClass('val')}>
-                        {selectedPayer ? t.payers[selectedPayer] : t.choosePayer}
-                      </span>
+                </section>
+              ) : (
+                <>
+                  {deepLinkUnavailable && (
+                    <div role="status" data-history-unavailable className={appearance.notice}>
+                      <p>{t.deepLinkUnavailable}</p>
+                      <Button onClick={startNew}>{t.newConversation}</Button>
                     </div>
-                    <div className={uiClass('kv')}>
-                      <span className={uiClass('key')}>{t.question}</span>
-                      <span className={uiClass('val')}>{t.savedQuestion}</span>
-                    </div>
-                  </div>
-                )}
-                {request.pending && <p className={uiClass('policy')}>{t.uncertain}</p>}
-                {request.waiting && <p role="status">{t.wait}</p>}
-                {editAction}
-                {quotaRefused &&
-                  (selectedPayer !== 'Organization' ||
-                    session.context.activeRole === 'Manager') && (
-                    <Link
-                      className={uiClass('text-action')}
-                      href={
-                        selectedPayer === 'Organization'
-                          ? '/personal/subscription?scope=organization'
-                          : '/personal/subscription'
-                      }
-                    >
-                      {t.credit}
-                    </Link>
                   )}
-              </div>
-            ) : (
-              body
+                  {policy.isError && <p role="status">{ai.creditCheckFailed}</p>}
+                  {contextMismatch && <p role="status">{uiText.v6Ui.assistantSchoolContext}</p>}
+                  {turns.map((turn) => (
+                    <div className={appearance.turn} key={turn.operationId} data-assistant-turn>
+                      <div className="bubble mine">
+                        <b className={appearance.you}>{uiText.v102Ui.you}</b>
+                        <p className="message" dir="auto">
+                          {turn.question}
+                        </p>
+                        <time
+                          className={appearance.answerTime}
+                          dateTime={turn.receivedAt}
+                          title={uiText.v102Ui.responseReceivedAt}
+                        >
+                          {new Intl.DateTimeFormat('fa-IR', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            timeZone: 'Asia/Tehran',
+                          }).format(new Date(turn.receivedAt))}
+                        </time>
+                      </div>
+                      <AssistantResult value={turn.result} question={turn.question} conversation />
+                    </div>
+                  ))}
+                  {request.busy && (
+                    <div role="status" className={appearance.notice}>
+                      <p>{ai.sending}</p>
+                      <Button variant="outline" onClick={request.cancelLocal}>
+                        {uiText.v7Ui.stopReceiving}
+                      </Button>
+                    </div>
+                  )}
+                  {!!request.error && (
+                    <div role="alert" className={appearance.notice}>
+                      <p>
+                        {request.error instanceof Error
+                          ? request.error.message
+                          : ai.serviceUnavailable}
+                      </p>
+                    </div>
+                  )}
+                  {request.cancelled && <p role="status">{uiText.v7Ui.locallyStopped}</p>}
+                  {(request.pending || request.error) && !request.busy && (
+                    <div className={appearance.recovery}>
+                      {request.pending && (
+                        <>
+                          <p>{t.previousRequest}</p>
+                          <p dir="auto">
+                            {String(
+                              request.pending.body?.message ?? request.pending.body?.query ?? '',
+                            )}
+                          </p>
+                        </>
+                      )}
+                      <Button
+                        disabled={request.waiting || discoveryPending || deepLinkBlocked}
+                        onClick={() => void send()}
+                      >
+                        {ai.retry}
+                      </Button>
+                      {request.pending ? (
+                        <ConfirmAction
+                          title={ai.newRequest}
+                          trigger={ai.editQuestion}
+                          description={ai.changeRequest}
+                          disabled={!request.restored}
+                          onConfirm={async () => {
+                            request.reset();
+                            return true;
+                          }}
+                        />
+                      ) : (
+                        <Button variant="outline" onClick={request.reset}>
+                          {ai.editQuestion}
+                        </Button>
+                      )}
+                      {quotaRefused &&
+                        (selectedPayer !== 'Organization' ||
+                          session.context.activeRole === 'Manager') && (
+                          <a
+                            href={
+                              selectedPayer === 'Organization'
+                                ? '/personal/subscription?scope=organization'
+                                : '/personal/subscription'
+                            }
+                          >
+                            {ai.credit}
+                          </a>
+                        )}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+            {!!notice && (
+              <p className={appearance.toast} role="status">
+                <span>{notice}</span>
+                <button
+                  type="button"
+                  aria-label={uiText.text_313cbecb4dd3}
+                  onClick={() => setNotice('')}
+                >
+                  <FigmaIcon name="close" size={21} />
+                </button>
+              </p>
             )}
-          </section>
-        )}
-        {toolsVisited && (
-          <section
-            role="tabpanel"
-            id="assistant-panel-outputs"
-            aria-labelledby="assistant-tab-outputs"
-            className={appearance.outputsPanel}
-            hidden={activeTab !== 'outputs'}
-          >
-            <h2>{uiText.v7Ui.outputs}</h2>
-            <h3>{t.tools}</h3>
-            <AssistantBusinessTools
-              payer={selectedPayer}
-              disabled={request.busy || !!request.pending}
-              onStatus={setToolStatus}
-              navigationClassName={appearance.toolNavigation}
-            />
-          </section>
-        )}
+            <div className={appearance.composeDock}>
+              <form
+                className={appearance.composer}
+                data-ui="composer"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void send();
+                }}
+                aria-busy={request.busy}
+              >
+                <Textarea
+                  ref={compose}
+                  rows={1}
+                  className={appearance.composeInput}
+                  value={draft}
+                  maxLength={sources.length ? 4000 : 20000}
+                  disabled={deepLinkBlocked || !request.restored}
+                  aria-label={uiText.text_c3fd8e948061}
+                  placeholder={t.placeholder}
+                  onChange={(event) => setDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (
+                      event.key === 'Enter' &&
+                      !event.shiftKey &&
+                      !event.nativeEvent.isComposing
+                    ) {
+                      event.preventDefault();
+                      if (!blocked && !discoveryPending && !request.waiting)
+                        event.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                />
+                <div className={appearance.composeControls}>
+                  <p>{t.optionalSources}</p>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    aria-label={t.addSource}
+                    onClick={() => openAdd()}
+                  >
+                    <FigmaIcon name="v103-plus" size={22} />
+                  </Button>
+                  <Button
+                    type="submit"
+                    size="icon"
+                    className={appearance.send}
+                    aria-label={uiText.text_a3dd80a69e93}
+                    disabled={!canSend}
+                  >
+                    {request.busy ? (
+                      <LoaderCircle size={22} className="spinner" />
+                    ) : (
+                      <FigmaIcon name="v103-send" size={22} monochrome={canSend} />
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
       </V5Scene>
-      <Dialog open={options} onOpenChange={setOptions}>
-        <DialogContent
-          title={t.chooseQuota}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            payerButton.current?.focus();
+      {!canInline && (
+        <AssistantContextDrawer
+          open={drawerOpen}
+          onOpenChange={setDrawerOpen}
+          bounds={bounds}
+          returnFocus={() => contextTrigger.current?.focus()}
+        >
+          <AssistantContextPanel
+            {...contextProps}
+            close={
+              <DialogPrimitive.Close asChild>
+                <Button variant="ghost" size="icon" aria-label={t.closeContext}>
+                  <FigmaIcon name="v103-close" size={22} />
+                </Button>
+              </DialogPrimitive.Close>
+            }
+          />
+        </AssistantContextDrawer>
+      )}
+      <Dialog open={browseOpen} onOpenChange={setBrowseOpen}>
+        <DialogContent title={t.browseSources} className={appearance.catalogDialog}>
+          <SourceCatalog
+            embedded
+            selection={{ items: sources, onChange: chooseSources, disabled: blocked }}
+            onCreate={(target) => {
+              setBrowseOpen(false);
+              openAdd(target);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+      <DialogStyleContext.Provider
+        value={{
+          content: 'scope',
+          overlay: appearance.sourceOverlay,
+          style: {
+            '--assistant-overlay-top': bounds.top + 'px',
+            '--assistant-overlay-left': bounds.left + 'px',
+            '--assistant-overlay-width': bounds.width + 'px',
+            '--assistant-overlay-height': bounds.height + 'px',
+          } as CSSProperties,
+        }}
+      >
+        <Dialog
+          open={addOpen}
+          onOpenChange={(open) => {
+            if (!open) closeAdd();
           }}
         >
-          <div className={uiClass('v5-native-form')}>
-            {waitingQuestion !== null && <p role="alert">{t.payerRequired}</p>}
-            <AssistantPayer
-              value={selectedPayer}
-              onChange={choosePayer}
-              disabled={blocked}
-              checkQuota={!request.pending && (mode === 'answer' || !sources.length)}
-            />
-            {contextMismatch && <p role="status">{uiText.v6Ui.assistantSchoolContext}</p>}
-            {contextMismatch && !blocked && (
-              <Button variant="outline" onClick={pinCurrentContext}>
+          <DialogContent
+            title={t.addSource}
+            description={!addKind ? t.addSourceHint : undefined}
+            className={appearance.addDialog}
+            closeIcon={<FigmaIcon name="v103-close" size={22} />}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              if (uploadOrigin.current?.isConnected)
+                uploadOrigin.current.focus({ preventScroll: true });
+              else compose.current?.focus({ preventScroll: true });
+            }}
+          >
+            {!addKind ? (
+              <div className={appearance.addChoices}>
+                <button type="button" onClick={() => setAddKind('file')}>
+                  <FigmaIcon name="v103-picker-pdf" size={24} />
+                  <span>
+                    <b>{t.pdf}</b>
+                    <small>{t.pdfHint}</small>
+                  </span>
+                  <FigmaIcon name="v103-chevron-left" size={18} />
+                </button>
+                <button type="button" onClick={() => setAddKind('text')}>
+                  <FigmaIcon name="v103-picker-text" size={24} />
+                  <span>
+                    <b>{t.text}</b>
+                    <small>{t.textHint}</small>
+                  </span>
+                  <FigmaIcon name="v103-chevron-left" size={18} />
+                </button>
+              </div>
+            ) : (
+              <SourceUpload
+                target={addTarget}
+                kind={addKind}
+                onDirtyChange={(dirty, busy) => {
+                  setUploadDirty(dirty);
+                  setUploadBusy(busy);
+                }}
+                onSaved={async () => {
+                  await library.refetch();
+                  setUploadDirty(false);
+                  setUploadBusy(false);
+                  setAddOpen(false);
+                  setNotice(t.addedSource);
+                }}
+              />
+            )}
+          </DialogContent>
+        </Dialog>
+      </DialogStyleContext.Provider>
+      <ConfirmAction
+        title={t.leaveUpload}
+        description={t.leaveUploadHint}
+        trigger={t.leaveUpload}
+        hideTrigger
+        open={discardUpload}
+        onOpenChange={setDiscardUpload}
+        onConfirm={async () => {
+          setDiscardUpload(false);
+          setUploadDirty(false);
+          setAddOpen(false);
+          return true;
+        }}
+      />
+      <ConfirmAction
+        title={t.replaceDraft}
+        description={t.replaceDraftHint}
+        trigger={t.replaceDraft}
+        confirm={t.replaceDraft}
+        hideTrigger
+        open={!!pendingPrompt}
+        onOpenChange={(open) => {
+          if (!open) setPendingPrompt(null);
+        }}
+        onConfirm={async () => {
+          if (pendingPrompt) fillPrompt(pendingPrompt);
+          return true;
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          if (promptApplied.current || !promptOrigin.current?.isConnected)
+            compose.current?.focus({ preventScroll: true });
+          else promptOrigin.current.focus({ preventScroll: true });
+        }}
+      />
+      <ConfirmAction
+        title={t.newConfirm}
+        description={t.newConfirmHint}
+        trigger={t.newConversation}
+        hideTrigger
+        open={newConfirm}
+        onOpenChange={setNewConfirm}
+        onConfirm={async () => {
+          setNewConfirm(false);
+          onNew();
+          return true;
+        }}
+      />
+      <Dialog
+        open={options}
+        onOpenChange={(open) => {
+          setOptions(open);
+          if (!open) setWaitingQuestion(null);
+        }}
+      >
+        <DialogContent
+          title={policy.unmetered ? uiText.v101Ui.assistantContext : ai.chooseQuota}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            contextTitle.current?.focus({ preventScroll: true });
+          }}
+        >
+          <div className="v5-native-form">
+            {policy.unmetered ? (
+              <AssistantContextPicker
+                disabled={blocked}
+                onSelected={() => {
+                  setConversationId(null);
+                  setSelectedContext(null);
+                }}
+              />
+            ) : (
+              <AssistantPayer
+                value={selectedPayer}
+                onChange={(value) => {
+                  setPayer(value);
+                  if (value === 'Organization' || sources.length) setSelectedContext(contextKey);
+                }}
+                disabled={blocked}
+                checkQuota={!request.pending}
+              />
+            )}
+            {contextMismatch && (
+              <Button
+                variant="outline"
+                disabled={blocked}
+                onClick={() => setSelectedContext(contextKey)}
+              >
                 {uiText.v6Ui.assistantUseCurrent}
               </Button>
             )}
-            <p className={uiClass('policy')}>{t.privacy}</p>
+            {waitingQuestion !== null && <p role="alert">{ai.payerRequired}</p>}
+            <p>{ai.privacy}</p>
+            <Link href="/personal/assistant/studio">{t.legacyTools}</Link>
             <Button
-              disabled={request.busy || (!!waitingQuestion && !payer)}
+              disabled={request.busy || (waitingQuestion !== null && !selectedPayer)}
               onClick={() => {
-                const question = waitingQuestion;
+                const waiting = waitingQuestion;
                 setWaitingQuestion(null);
                 setOptions(false);
-                if (question !== null) void send(question);
+                if (waiting !== null) void send();
               }}
             >
-              {waitingQuestion !== null ? t.send : t.done}
+              {waitingQuestion !== null ? ai.send : ai.done}
             </Button>
           </div>
         </DialogContent>
       </Dialog>
-      <Dialog
-        open={!!notice}
-        onOpenChange={(open) => {
-          if (!open) setNotice('');
-        }}
-      >
-        <DialogContent title={uiText.text_a6d0f49fd8fe}>
-          <p>{notice}</p>
-          <div className={uiClass('confirm-actions')}>
-            <Button onClick={() => setNotice('')}>{uiText.text_b90ffe172b6d}</Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </>
+    </DialogStyleContext.Provider>
   );
 }

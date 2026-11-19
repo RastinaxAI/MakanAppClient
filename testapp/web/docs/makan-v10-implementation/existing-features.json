@@ -1,0 +1,566 @@
+{
+  "schemaVersion": 1,
+  "designVersion": "V10",
+  "createdAt": "2026-11-18T04:30:12.437689+00:00",
+  "features": [
+    {
+      "key": "auth",
+      "description": "OTP and normalized phone;30-day server-bounded sliding session;BFF",
+      "componentPaths": [
+        "src/features/auth/login.tsx",
+        "src/lib/server/session.ts",
+        "src/app/api/client/auth/[action]/route.ts"
+      ],
+      "sceneIds": [
+        "AUT-01",
+        "AUT-02",
+        "AUT-03",
+        "AUT-04",
+        "AUT-05"
+      ],
+      "existingTestPaths": [
+        "tests/browser/sign-in-layout.spec.ts"
+      ],
+      "baselineEvidence": [
+        "test-results/makan-v10/before/manifest.json",
+        "test-results/makan-v10/v10_1/before/manifest.json"
+      ],
+      "status": "fixture_regression_checked_scope_limited",
+      "realBackendVerification": "Four roles challenge202/verify200; final actual Student GUI login passed. No90-day client-only promise; server-bounded30-day behavior preserved.",
+      "regressionEvidence": [
+        "test-results/makan-v10/checks/fixed-scale-full-browser-results.json",
+        "test-results/makan-v10/checks/final-related-browser-results.json",
+        "test-results/makan-v10/checks/cypress-final-wave.log",
+        "test-results/makan-v10/v10_2/checks/browser-handoff.log"
+      ],
+      "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
+      "designRevision": "V10.1"
+    },
+    {
+      "key": "school-context",
+      "description": "acknowledged workspace/role; school only changes, account messaging remains separate",
+      "componentPaths": [
+        "src/features/personal/provider.tsx",
+        "src/features/personal/workspaces.tsx",
+        "src/lib/client-surface.ts"
+      ],
+      "sceneIds": [
+        "PRO-01",
+        "PRO-02",
+        "PRO-03",
+        "PRO-04",
+        "PRO-05",
+        "PRO-06",
+        "PRO-07",
+        "PRO-08",
+        "PRO-09",
+        "PRO-10",
+        "PRO-11",
+        "PRO-12",
+        "ORG-01",
+        "ORG-02",
+        "ORG-03",
+        "ORG-04",
+        "ORG-05",
+        "ORG-06",
+        "ORG-07",
+        "ORG-08",
+        "ORG-09",
+        "ORG-19",
+        "ORG-20",
+        "ORG-22",
+        "ORG-23",
+        "ORG-24",
+        "ORG-25",
+        "ORG-26",
+        "ORG-10",
+        "ORG-11",
+        "ORG-12",
+        "ORG-13",
+        "ORG-14",
+        "ORG-15",
+        "ORG-16",
+        "ORG-17",
+        "ORG-18",
+        "ORG-21",
+        "ORG-27",
+        "ORG-28",
+        "ORG-29",
+        "ORG-30",
+        "ORG-31",
+        "ORG-32",
+        "ORG-33",
+        "ORG-34",
+        "ORG-35",
+        "ORG-36",
+        "ORG-37",
+        "ORG-38",
+        "ORG-39",
+        "ORG-40",
+        "ORG-41",
+        "ORG-42",
+        "ORG-43",
+        "ORG-44",
+        "ORG-45",
+        "ORG-46",
+        "ORG-47",
+        "ORG-48",
+        "ORG-49",
+        "ORG-50",
+        "ORG-51",
+        "ORG-52",
+        "ORG-53"
+      ],
+      "existingTestPaths": [
+        "tests/browser/messaging-workspace.spec.ts",
+        "tests/browser/profile.spec.ts"
+      ],
+      "baselineEvidence": [
+        "test-results/makan-v10/before/manifest.json",
+        "test-results/makan-v10/v10_1/before/manifest.json"
+      ],
+      "status": "fixture_regression_checked_scope_limited",
+      "realBackendVerification": "Four roles selection/dashboard200; Parent generic classes403ACADEMIC_READ_NOT_ALLOWED respected; inbox counts unchanged after School selection.",
+      "regressionEvidence": [
+        "test-results/makan-v10/checks/fixed-scale-full-browser-results.json",
+        "test-results/makan-v10/checks/final-related-browser-results.json",
+        "test-results/makan-v10/checks/cypress-final-wave.log",
+        "test-results/makan-v10/v10_2/checks/browser-handoff.log"
+      ],
+      "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
+      "designRevision": "V10.1"
+    },
+    {
+      "key": "school-timeline",
+      "description": "day selection loads same-day entries inline; role-aware routes; stale response isolation",
+      "componentPaths": [
+        "src/features/personal/school/timeline.tsx",
+        "src/features/personal/school/calendar-model.ts"
+      ],
+      "sceneIds": [
+        "ORG-01",
+        "ORG-02",
+        "ORG-03",
+        "ORG-04",
+        "ORG-05",
+        "ORG-06",
+        "ORG-07",
+        "ORG-08",
+        "ORG-09",
+        "ORG-19",
+        "ORG-20",
+        "ORG-22",
+        "ORG-23",
+        "ORG-24",
+        "ORG-25",
+        "ORG-26",
+        "ORG-10",
+        "ORG-11",
+        "ORG-12",
+        "ORG-13",
+        "ORG-14",
+        "ORG-15",
+        "ORG-16",
+        "ORG-17",
+        "ORG-18",
+        "ORG-21",
+        "ORG-27",
+        "ORG-28",
+        "ORG-29",
+        "ORG-30",
+        "ORG-31",
+        "ORG-32",
+        "ORG-33",
+        "ORG-34",
+        "ORG-35",
+        "ORG-36",
+        "ORG-37",
+        "ORG-38",
+        "ORG-39",
+        "ORG-40",
+        "ORG-41",
+        "ORG-42",
+        "ORG-43",
+        "ORG-44",
+        "ORG-45",
+        "ORG-46",
+        "ORG-47",
+        "ORG-48",
+        "ORG-49",
+        "ORG-50",
+        "ORG-51",
+        "ORG-52",
+        "ORG-53"
+      ],
+      "existingTestPaths": [
+        "tests/browser/school-timeline.spec.ts"
+      ],
+      "baselineEvidence": [
+        "test-results/makan-v10/before/manifest.json",
+        "test-results/makan-v10/v10_1/before/manifest.json"
+      ],
+      "status": "fixture_regression_checked_scope_limited",
+      "realBackendVerification": "Four roles dashboard200; not every timeline mutation exercised live.",
+      "regressionEvidence": [
+        "test-results/makan-v10/checks/fixed-scale-full-browser-results.json",
+        "test-results/makan-v10/checks/final-related-browser-results.json",
+        "test-results/makan-v10/checks/cypress-final-wave.log",
+        "test-results/makan-v10/v10_2/checks/browser-handoff.log"
+      ],
+      "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
+      "designRevision": "V10.1"
+    },
+    {
+      "key": "independent-classes",
+      "description": "account-scoped independent membership, invitations and requests; no organizational permission inheritance",
+      "componentPaths": [
+        "src/features/extracurricular/connected.tsx",
+        "src/features/extracurricular/model.ts",
+        "src/features/extracurricular/learning.tsx"
+      ],
+      "sceneIds": [
+        "EXC-01",
+        "EXC-02",
+        "EXC-03",
+        "EXC-04",
+        "EXC-05",
+        "EXC-06",
+        "EXC-07",
+        "EXC-08",
+        "EXC-09",
+        "EXC-10",
+        "EXC-11",
+        "EXC-12",
+        "EXC-13",
+        "EXC-14",
+        "EXC-15",
+        "EXC-16",
+        "EXC-17",
+        "EXC-18",
+        "EXC-19",
+        "EXC-20"
+      ],
+      "existingTestPaths": [
+        "tests/unit/request-scope.test.ts"
+      ],
+      "baselineEvidence": [
+        "test-results/makan-v10/before/manifest.json",
+        "test-results/makan-v10/v10_1/before/manifest.json"
+      ],
+      "status": "fixture_regression_checked_scope_limited",
+      "realBackendVerification": "Existing account scope/gates preserved; related fixture regressions only, no real class creation.",
+      "regressionEvidence": [
+        "test-results/makan-v10/checks/fixed-scale-full-browser-results.json",
+        "test-results/makan-v10/checks/final-related-browser-results.json",
+        "test-results/makan-v10/checks/cypress-final-wave.log",
+        "test-results/makan-v10/v10_2/checks/browser-handoff.log"
+      ],
+      "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
+      "designRevision": "V10.1"
+    },
+    {
+      "key": "messenger",
+      "description": "server filters/cursors, account origins, history/reply/drafts, realtime and send reconciliation",
+      "componentPaths": [
+        "src/features/personal/messaging/messenger.tsx",
+        "src/features/personal/messaging/conversation-room.tsx",
+        "src/features/personal/messaging/live.tsx"
+      ],
+      "sceneIds": [
+        "MSG-01",
+        "MSG-02",
+        "MSG-03",
+        "MSG-04",
+        "MSG-05",
+        "MSG-06",
+        "MSG-07",
+        "MSG-08",
+        "MSG-09",
+        "MSG-10",
+        "MSG-11",
+        "MSG-12",
+        "MSG-13",
+        "MSG-14",
+        "MSG-15",
+        "MSG-16",
+        "MSG-17",
+        "MSG-18",
+        "MSG-19",
+        "MSG-20",
+        "MSG-21",
+        "MSG-22",
+        "MSG-23",
+        "MSG-24",
+        "MSG-25",
+        "MSG-26",
+        "MSG-27",
+        "MSG-28",
+        "MSG-29",
+        "MSG-30",
+        "MSG-31"
+      ],
+      "existingTestPaths": [
+        "tests/browser/messenger-folders.spec.ts",
+        "tests/browser/messaging-workspace.spec.ts"
+      ],
+      "baselineEvidence": [
+        "test-results/makan-v10/before/manifest.json",
+        "test-results/makan-v10/v10_1/before/manifest.json"
+      ],
+      "status": "fixture_regression_checked_scope_limited",
+      "realBackendVerification": "Actual inbox4roles200, Student/Teacher history200, final Student GUI and BFF SignalR negotiate200LongPolling. No real messages/invitations sent.",
+      "regressionEvidence": [
+        "test-results/makan-v10/checks/fixed-scale-full-browser-results.json",
+        "test-results/makan-v10/checks/final-related-browser-results.json",
+        "test-results/makan-v10/checks/cypress-final-wave.log",
+        "test-results/makan-v10/v10_2/checks/browser-handoff.log"
+      ],
+      "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
+      "designRevision": "V10.1"
+    },
+    {
+      "key": "contacts",
+      "description": "account contact CRUD, directory search and pagination",
+      "componentPaths": [
+        "src/features/personal/messaging/contacts.tsx",
+        "src/features/personal/messaging/create.tsx"
+      ],
+      "sceneIds": [
+        "MSG-01",
+        "MSG-02",
+        "MSG-03",
+        "MSG-04",
+        "MSG-05",
+        "MSG-06",
+        "MSG-07",
+        "MSG-08",
+        "MSG-09",
+        "MSG-10",
+        "MSG-11",
+        "MSG-12",
+        "MSG-13",
+        "MSG-14",
+        "MSG-15",
+        "MSG-16",
+        "MSG-17",
+        "MSG-18",
+        "MSG-19",
+        "MSG-20",
+        "MSG-21",
+        "MSG-22",
+        "MSG-23",
+        "MSG-24",
+        "MSG-25",
+        "MSG-26",
+        "MSG-27",
+        "MSG-28",
+        "MSG-29",
+        "MSG-30",
+        "MSG-31",
+        "CON-01",
+        "CON-02",
+        "CON-03",
+        "CON-04",
+        "CON-05",
+        "CON-06",
+        "CON-07",
+        "CON-08",
+        "CON-09",
+        "CON-10",
+        "CON-11",
+        "CON-12",
+        "CON-13",
+        "CON-14"
+      ],
+      "existingTestPaths": [
+        "tests/browser/v71-auth-messenger.spec.ts"
+      ],
+      "baselineEvidence": [
+        "test-results/makan-v10/before/manifest.json",
+        "test-results/makan-v10/v10_1/before/manifest.json"
+      ],
+      "status": "fixture_regression_checked_scope_limited",
+      "realBackendVerification": "Existing phone resolve/save/search fixture regressions incl full-E164 foreign contacts; no real address-book upload.",
+      "regressionEvidence": [
+        "test-results/makan-v10/checks/fixed-scale-full-browser-results.json",
+        "test-results/makan-v10/checks/final-related-browser-results.json",
+        "test-results/makan-v10/checks/cypress-final-wave.log",
+        "test-results/makan-v10/v10_2/checks/browser-handoff.log"
+      ],
+      "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
+      "designRevision": "V10.1"
+    },
+    {
+      "key": "assistant",
+      "description": "V10.3 workspace, configured editable prompts, independently selected authorized sources; existing billing/context/recovery and role-specific business/retrieval operations preserved.",
+      "componentPaths": [
+        "src/features/reference/connected-assistant.tsx",
+        "src/features/personal/assistant/model.ts",
+        "src/features/personal/assistant/use-assistant-request.ts",
+        "src/features/personal/assistant/context-panel.tsx",
+        "src/features/personal/assistant/business-tools.tsx",
+        "src/features/personal/sources/assistant-connection.tsx"
+      ],
+      "sceneIds": [
+        "AST-01",
+        "AST-02",
+        "AST-05",
+        "AST-19",
+        "AST-20",
+        "AST-21",
+        "AST-29",
+        "AST-30",
+        "AST-34",
+        "AST-35",
+        "AST-36",
+        "AST-37",
+        "AST-38",
+        "AST-39",
+        "AST-03",
+        "AST-04",
+        "AST-06",
+        "AST-07",
+        "AST-08",
+        "AST-09",
+        "AST-10",
+        "AST-11",
+        "AST-12",
+        "AST-13",
+        "AST-14",
+        "AST-15",
+        "AST-16",
+        "AST-17",
+        "AST-18",
+        "AST-22",
+        "AST-23",
+        "AST-24",
+        "AST-25",
+        "AST-26",
+        "AST-27",
+        "AST-28",
+        "AST-31",
+        "AST-32",
+        "AST-33",
+        "AST-40"
+      ],
+      "existingTestPaths": [
+        "tests/browser/assistant-recovery.spec.ts",
+        "tests/browser/assistant-theme.spec.ts",
+        "tests/browser/v103-assistant.spec.ts",
+        "tests/browser/ai-integration.spec.ts"
+      ],
+      "baselineEvidence": [
+        "test-results/makan-v10/before/manifest.json",
+        "test-results/makan-v10/v10_1/before/manifest.json"
+      ],
+      "status": "fixture_regression_checked_scope_limited",
+      "realBackendVerification": "One newly authorized Student question on V10.3 build8NW-tQFtS9TIaA4vQ3lUZ, before the final desktop-width-only CSS change:200, actual answer visible in6device/theme combinations, selectedSourceIds=[]; null conversationId and no answer after reload. No further question, source mutation or owner operation.",
+      "regressionEvidence": [
+        "test-results/makan-v10/checks/fixed-scale-full-browser-results.json",
+        "test-results/makan-v10/checks/final-related-browser-results.json",
+        "test-results/makan-v10/checks/cypress-final-wave.log",
+        "test-results/makan-v10/v10_2/checks/browser-handoff.log",
+        "test-results/makan-v10/v10_3/checks/browser-delivery.log",
+        "test-results/makan-v10/v10_3/checks/cypress-delivery.log"
+      ],
+      "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
+      "designRevision": "V10.1",
+      "v102Limit": "Two approved live answers displayed; six size/theme combinations retained2turns/draft. Live conversationId null and provider context/history incomplete. No fake room/history; fixture retries and later failures covered.",
+      "v103Limit": "History/read/search/reopen and actual text/plain ingestion remain separately documented backend/unverified dependencies."
+    },
+    {
+      "key": "profile",
+      "description": "actual user/workspace/subscription, persisted appearance and explicit logout",
+      "componentPaths": [
+        "src/features/reference/connected-profile.tsx",
+        "src/features/personal/profile-edit.tsx"
+      ],
+      "sceneIds": [
+        "PRO-01",
+        "PRO-02",
+        "PRO-03",
+        "PRO-04",
+        "PRO-05",
+        "PRO-06",
+        "PRO-07",
+        "PRO-08",
+        "PRO-09",
+        "PRO-10",
+        "PRO-11",
+        "PRO-12"
+      ],
+      "existingTestPaths": [
+        "tests/browser/profile.spec.ts"
+      ],
+      "baselineEvidence": [
+        "test-results/makan-v10/before/manifest.json",
+        "test-results/makan-v10/v10_1/before/manifest.json"
+      ],
+      "status": "fixture_regression_checked_scope_limited",
+      "realBackendVerification": "Actual me4roles200 and Student GUI both themes/three sizes; bio/phonechange/support mutation fixture tests. Real photo503 remains a server dependency.",
+      "regressionEvidence": [
+        "test-results/makan-v10/checks/fixed-scale-full-browser-results.json",
+        "test-results/makan-v10/checks/final-related-browser-results.json",
+        "test-results/makan-v10/checks/cypress-final-wave.log",
+        "test-results/makan-v10/v10_2/checks/browser-handoff.log"
+      ],
+      "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
+      "designRevision": "V10.1"
+    },
+    {
+      "key": "commerce",
+      "description": "existing order/payment/subscription flow and genuine errors; no live purchase in QA",
+      "componentPaths": [
+        "src/features/personal/commerce.tsx"
+      ],
+      "sceneIds": [
+        "FIN-01",
+        "FIN-02",
+        "FIN-03",
+        "FIN-04",
+        "FIN-05",
+        "FIN-06",
+        "FIN-07",
+        "FIN-08",
+        "FIN-09",
+        "FIN-10",
+        "FIN-11",
+        "FIN-12",
+        "FIN-13",
+        "FIN-14",
+        "FIN-15"
+      ],
+      "existingTestPaths": [],
+      "baselineEvidence": [
+        "test-results/makan-v10/before/manifest.json",
+        "test-results/makan-v10/v10_1/before/manifest.json"
+      ],
+      "status": "fixture_regression_checked_scope_limited",
+      "realBackendVerification": "Payments and realPush Deferred; no purchases or fake active subscriptions. Existing purchase-availability guards retained.",
+      "regressionEvidence": [
+        "test-results/makan-v10/checks/fixed-scale-full-browser-results.json",
+        "test-results/makan-v10/checks/final-related-browser-results.json",
+        "test-results/makan-v10/checks/cypress-final-wave.log",
+        "test-results/makan-v10/v10_2/checks/browser-handoff.log"
+      ],
+      "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
+      "designRevision": "V10.1"
+    },
+    {
+      "key": "desktop-sidebar-layout",
+      "description": "Three independent account-scoped desktop pane preferences. Collapsing never resets domain state or remounts the desktop assistant context / messenger list. Low-height navigation control stays visible.",
+      "componentPaths": [
+        "src/components/navigation/sidebar-layout.tsx",
+        "src/components/navigation/sidebar-toggle.tsx",
+        "src/components/navigation/sidebar-toggle.module.css",
+        "src/features/personal/shell.tsx",
+        "src/features/reference/connected-assistant.tsx",
+        "src/features/personal/messaging/messenger.tsx"
+      ],
+      "verification": "57 final-build related Playwright tests; visual controls/pane geometry only, not whole-product acceptance.",
+      "evidence": "test-results/makan-v10/v10_4/checks/playwright-final.log"
+    }
+  ],
+  "updatedAt": "2026-11-19T01:39:33.947063+00:00",
+  "designRevision": "V10.4"
+}

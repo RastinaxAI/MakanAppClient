@@ -64,7 +64,7 @@ export function workflowRoute({ state, url, body, auth, req, send }) {
     Object.assign(row, body, { rowVersion: String(Number(row.rowVersion) + 1), isExplicit: true });
     return send(row);
   }
-  if (p === '/api/v1/notifications' || /^\/api\/v1\/notifications\/[^/]+\/read$/.test(p)) {
+  if (p === '/api/v1/notifications' || /^\/api\/v1\/notifications\/[^/]+\/(read|target)$/.test(p)) {
     if (!w.notifications.has(user))
       w.notifications.set(user, [
         make('NotificationItem', {
@@ -80,6 +80,18 @@ export function workflowRoute({ state, url, body, auth, req, send }) {
         }),
       ]);
     const rows = w.notifications.get(user);
+    if (p.endsWith('/target')) {
+      const row = rows.find((r) => r.id === p.split('/')[4]);
+      if (!row) return send({ code: 'NOT_FOUND' }, 404);
+      return send(
+        make('NotificationTargetResult', {
+          kind: row.resourceType,
+          resourceId: row.resourceId,
+          apiRoute: '/api/v1/academic/assignments/' + row.resourceId,
+          requiredOrganizationId: row.organizationId,
+        }),
+      );
+    }
     if (req.method === 'GET')
       return send(
         paged(

@@ -114,7 +114,9 @@ export function seedRichMessaging(state, body = {}) {
 }
 export function richMessagingRoute({ state, auth, url, req, body, send }) {
   const r = state.richMessaging;
-  if (!r) return false;
+  // An authenticated account starts with no custom folders unless explicitly seeded.
+  if (!r)
+    return url.pathname === '/api/v1/messaging/folders' && req.method === 'GET' ? send([]) : false;
   const p = url.pathname,
     group = state.conversationDetail.conversationId;
   if (p === '/api/v1/messaging/folders') return send(r.folders);

@@ -1,85 +1,113 @@
 .profile {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  --profile-avatar: #6e62af;
+  --school-avatar: #267763;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--v5-layout-gap, 24px);
   width: 100%;
+  min-width: 0;
+}
+.identityColumn,
+.mainColumn {
+  display: contents;
+}
+.summary {
+  grid-row: 1;
+}
+.detailsCard {
+  grid-row: 2;
+}
+.schoolCard {
+  grid-row: 3;
+}
+.actions {
+  grid-row: 4;
   min-width: 0;
 }
 .summary {
   display: flex;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  gap: 16px;
-  padding: 12px 4px;
-  text-align: start;
+  gap: 12px;
+  padding: 24px 20px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  text-align: center;
 }
 .summary > div {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 4px;
   min-width: 0;
+  width: 100%;
 }
 .summary h2 {
-  font-size: calc(22px * var(--text-scale, 1));
-  font-weight: 760;
-  line-height: 1.65;
+  font-size: calc(20px * var(--text-scale, 1));
+  font-weight: 700;
+  line-height: 1.6;
   overflow-wrap: anywhere;
-  min-height: calc(37px * var(--text-scale, 1));
 }
 .summary p {
-  font-size: calc(13px * var(--text-scale, 1));
-  line-height: 1.85;
-  color: var(--muted);
-  min-height: calc(26px * var(--text-scale, 1));
+  font-size: calc(16px * var(--text-scale, 1));
+  line-height: 1.625;
+  color: var(--text);
 }
 .summary .badge {
   margin-top: 4px;
 }
 .avatar {
-  width: 72px;
-  height: 72px;
+  width: 88px;
+  height: 88px;
   flex: none;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--avatar-bg);
-  color: var(--avatar-text);
+  background: var(--profile-avatar);
+  color: var(--on-action);
   font-size: calc(28px * var(--text-scale, 1));
   font-weight: 700;
   overflow: clip;
 }
 .card {
-  padding: 18px;
-  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 0;
   border-radius: var(--radius-card);
   background: var(--surface);
   min-width: 0;
 }
 .card h3 {
-  margin-bottom: 12px;
-  font-size: calc(15px * var(--text-scale, 1));
-  font-weight: 720;
-  line-height: 1.9;
+  margin-bottom: 0;
+  font-size: calc(20px * var(--text-scale, 1));
+  font-weight: 700;
+  line-height: 1.6;
 }
 .detail {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 18px;
-  font-size: calc(13px * var(--text-scale, 1));
+  font-size: calc(16px * var(--text-scale, 1));
+  line-height: 1.625;
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
+}
+.card h3 + .detail {
+  margin-top: 12px;
 }
 .detail:last-child {
   border-bottom: 0;
 }
 .detail > span {
-  color: var(--muted);
+  color: var(--text);
   min-width: 80px;
 }
 .detail > bdi {
-  font-weight: 600;
+  font-weight: 400;
   overflow-wrap: anywhere;
   text-align: end;
 }
@@ -87,9 +115,9 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 13px 12px;
-  min-height: 72px;
-  border-bottom: 1px solid var(--line);
+  padding: 12px 16px;
+  min-height: 76px;
+  margin-top: 12px;
 }
 .school > div {
   flex: 1;
@@ -97,15 +125,16 @@
 }
 .school strong {
   display: block;
-  font-size: calc(14px * var(--text-scale, 1));
-  line-height: 1.75;
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: 1.625;
   overflow-wrap: anywhere;
 }
 .school small {
   display: block;
   color: var(--muted);
-  font-size: calc(12px * var(--text-scale, 1));
-  line-height: 1.85;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.6923;
 }
 .schoolAvatar {
   display: grid;
@@ -113,10 +142,24 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--primary-soft);
-  color: var(--primary);
+  background: var(--school-avatar);
+  color: var(--on-action);
   flex: none;
-  font-size: calc(18px * var(--text-scale, 1));
+  font-size: calc(20px * var(--text-scale, 1));
+  font-weight: 700;
+}
+.schoolStatus {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 22px;
+  flex: none;
+}
+.actionIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
 }
 .badge {
   display: inline-flex;
@@ -124,21 +167,75 @@
   border-radius: 6px;
   background: var(--primary-soft);
   color: var(--primary);
-  font-size: calc(11px * var(--text-scale, 1));
-  font-weight: 650;
-  line-height: 1.7;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 400;
+  min-height: 28px;
+  line-height: 1.6923;
+  white-space: nowrap;
   flex: none;
 }
 .choose {
   width: 100%;
-  margin-top: 12px;
+  min-height: 46px;
+  height: 46px;
+  padding: 9px 18px;
+  color: var(--text);
+  font-weight: 400;
 }
 .profileHeader h1 {
-  text-align: center;
+  text-align: start;
 }
 .noSchool {
   font-size: calc(13px * var(--text-scale, 1));
   color: var(--muted);
+}
+@container content (min-width: 664px) {
+  .profile {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .identityColumn,
+  .mainColumn {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+  .identityColumn > *,
+  .mainColumn > * {
+    width: 100%;
+  }
+}
+@media (min-width: 1200px) {
+  .profile {
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+  .actions :global(.list) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    border: 0;
+    background: transparent;
+  }
+  .actions :global(.row) {
+    border: 0;
+    background: var(--surface);
+  }
+  .actions :global(.row:last-child) {
+    grid-column: 1 / -1;
+  }
+  .actions :global(.row:nth-child(1)) {
+    grid-area: 1 / 2;
+  }
+  .actions :global(.row:nth-child(2)) {
+    grid-area: 1 / 1;
+  }
+  .actions :global(.row:nth-child(3)) {
+    grid-area: 2 / 2;
+  }
+  .actions :global(.row:nth-child(4)) {
+    grid-area: 2 / 1;
+  }
 }
 @container device (max-width: 340px) {
   .card {

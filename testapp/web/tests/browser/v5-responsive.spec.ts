@@ -45,7 +45,7 @@ test('V5 profile keeps its draft across the full responsive range and short heig
     JSON.stringify(evidence, null, 2),
   );
 });
-test('V5 tablet rail and desktop sidebar use the reference widths', async ({ page, context }) => {
+test('V10 tablet rail and desktop sidebar use the reference widths', async ({ page, context }) => {
   await login(context, 'Student', false);
   await page.goto('/personal/settings');
   for (const width of [768, 834, 1024, 1194, 1280, 1440, 1920]) {
@@ -54,7 +54,7 @@ test('V5 tablet rail and desktop sidebar use the reference widths', async ({ pag
       .getByRole('complementary')
       .filter({ has: page.getByRole('navigation', { name: 'ناوبری حساب شخصی', exact: true }) });
     await expect(rail).toBeVisible();
-    expect((await rail.boundingBox())!.width).toBe(width < 1200 ? 72 : 208);
+    expect((await rail.boundingBox())!.width).toBe(width < 1200 ? 72 : 224);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
@@ -177,7 +177,7 @@ test('V5.2 assistant composer stays in the visible viewport without losing a dra
     .toBe(844);
 });
 
-test('V5.2 dashboard week links open the real schedule in the requested week', async ({
+test('V10 dashboard day selection reads that day inline without navigating to the weekly schedule', async ({
   page,
   context,
   request,
@@ -185,13 +185,14 @@ test('V5.2 dashboard week links open the real schedule in the requested week', a
   await request.post(fixture + '/__test__/design', { data: {} });
   await login(context, 'Student', true);
   await page.goto('/personal/education');
-  const week = page.getByRole('navigation', { name: copy.v5Product.weekNavigation, exact: true });
-  await expect(week.getByRole('link')).toHaveCount(7);
-  const target = week.getByRole('link').last(),
-    href = (await target.getAttribute('href'))!;
-  const day = new URL(href, 'http://127.0.0.1:3132').searchParams.get('day')!;
+  const week = page.getByRole('navigation', { name: copy.schoolDashboard.selectDay, exact: true });
+  await expect(week.getByRole('button')).toHaveCount(7);
+  const target = week.getByRole('button').last();
+  const day = (await target.getAttribute('data-date'))!;
   await target.click();
-  await expect(page).toHaveURL(new RegExp('/schedule\\?day=' + day + '$'));
+  await expect(page).toHaveURL(/\/personal\/education$/);
+  await expect(target).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-school-events]')).toHaveAttribute('data-selected-date', day);
   await expect
     .poll(async () => {
       const state = await (await request.get(fixture + '/__test__/state')).json();

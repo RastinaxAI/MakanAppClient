@@ -18,7 +18,7 @@ test.beforeEach(async ({ request }) => {
   await request.post(fixture + '/__test__/ai-integration', { data: { lostAck: true } });
   await request.post(fixture + '/__test__/v6-contexts', { data: {} });
 });
-test('V6 assistant home leads into the real chat, preserves its draft and keeps the composer reachable at 200 percent', async ({
+test('assistant home leads into the real chat, preserves its draft and keeps the fixed-100% composer reachable', async ({
   page,
   context,
   request,
@@ -41,9 +41,8 @@ test('V6 assistant home leads into the real chat, preserves its draft and keeps 
       await page.setViewportSize({ width, height: 540 });
       await page.evaluate((value) => {
         document.documentElement.dataset.theme = value;
-        document.documentElement.dataset.reading = 'large';
-        document.documentElement.style.setProperty('--text-scale', '2');
       }, theme);
+      await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
       await expect(field).toHaveValue('پیش‌نویس فارسی و Latin بدون ارسال');
       await expect(field).toBeInViewport();
       const bounds = (await page.locator('[data-ui="composer"]').boundingBox())!;

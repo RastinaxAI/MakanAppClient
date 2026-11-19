@@ -10,6 +10,10 @@ import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states'
 import type { components } from '@/generated/api/schema';
 import { date } from '@/lib/formatting';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { SchoolContextPicker } from './workspaces';
+import { notificationPath } from '@/lib/notification-target';
 import { useContext, useState } from 'react';
 import { ClipboardList, MessageSquare, Bell, ChevronLeft, CheckCheck } from 'lucide-react';
 import { usePersonal, usePersonalApi } from './provider';
@@ -23,6 +27,35 @@ export function NotificationsPage() {
     [unread, setUnread] = useState(false),
     [busy, setBusy] = useState<string>(),
     [error, setError] = useState<unknown>();
+  const router = useRouter();
+  const [requiredOrganization, setRequiredOrganization] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
+  async function openNotification(id: string) {
+    if (busy) return;
+    setBusy(id);
+    setError(undefined);
+    setUnavailable(false);
+    try {
+      const target = await call<S['NotificationTargetResult']>(
+        `/api/v1/notifications/${id}/target`,
+        { expectedStatus: 200, scope: 'account' },
+      );
+      if (
+        target.requiredOrganizationId &&
+        target.requiredOrganizationId !== session.context.organizationId
+      ) {
+        setRequiredOrganization(target.requiredOrganizationId);
+        return;
+      }
+      const path = notificationPath(target);
+      if (path) router.push(path);
+      else setUnavailable(true);
+    } catch (error) {
+      setError(error);
+    } finally {
+      setBusy(undefined);
+    }
+  }
   const q = usePersonalApi<S['NotificationPage']>(
     '/api/v1/notifications?' +
       new URLSearchParams({ Page: String(page), PageSize: '20', UnreadOnly: String(unread) }),
@@ -76,14 +109,6 @@ export function NotificationsPage() {
               q.data.items.map((item) => {
                 const sameContext =
                   !item.organizationId || item.organizationId === session.context.organizationId;
-                const target =
-                  item.resourceType === 'Conversation'
-                    ? '/personal/messages/' + item.resourceId
-                    : item.resourceType === 'Assignment'
-                      ? '/personal/education/assignments/' + item.resourceId
-                      : item.resourceType === 'Exam'
-                        ? '/personal/education/exams/' + item.resourceId
-                        : null;
                 return (
                   <article
                     key={item.id}
@@ -113,15 +138,16 @@ export function NotificationsPage() {
                       )}
                     </div>
                     <div className={uiClass(centerStyle.actions)}>
-                      {target && sameContext && (
-                        <Button asChild variant="ghost" size="icon">
-                          <Link
-                            href={target}
-                            aria-label={uiText.text_515ee981f4a0}
-                            title={uiText.text_515ee981f4a0}
-                          >
-                            <ChevronLeft size={18} />
-                          </Link>
+                      {item.resourceId && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          disabled={!!busy}
+                          onClick={() => void openNotification(item.id)}
+                          aria-label={uiText.text_515ee981f4a0}
+                          title={uiText.text_515ee981f4a0}
+                        >
+                          <ChevronLeft size={18} />
                         </Button>
                       )}
                       {!item.readAtUtc && (
@@ -169,6 +195,23 @@ export function NotificationsPage() {
         </>
       )}
       {!!error && <ErrorState error={error} />}
+      {unavailable && <p role="status">{uiText.v101Ui.notificationUnavailable}</p>}
+      <Dialog
+        open={!!requiredOrganization}
+        onOpenChange={(open) => {
+          if (!open) setRequiredOrganization(null);
+        }}
+      >
+        <DialogContent title={uiText.v6Ui.chooseSchool}>
+          {requiredOrganization && (
+            <SchoolContextPicker
+              organizationId={requiredOrganization}
+              destination="/personal/notifications"
+              onSelected={() => setRequiredOrganization(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </V5Scene>
   );
 }

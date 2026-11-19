@@ -1,12 +1,10 @@
 /** Apply saved preferences without importing authenticated page components. */
 export function applyReadingPreference() {
+  document.documentElement.dataset.reading = 'standard';
   try {
-    document.documentElement.dataset.reading =
-      localStorage.getItem('makan-reading') === 'large'
-        ? 'large'
-        : localStorage.getItem('makan-reading') === 'comfortable'
-          ? 'comfortable'
-          : 'standard';
+    localStorage.removeItem('makan-reading');
+  } catch {}
+  try {
     document.documentElement.dataset.motion =
       localStorage.getItem('makan-motion') === 'reduce' ? 'reduce' : 'system';
   } catch {}

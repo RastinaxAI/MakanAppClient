@@ -6,7 +6,7 @@ const destinations = [
   ['/personal/education', 'آموزشگاه'],
   ['/personal/extracurricular', 'فوق‌برنامه'],
   ['/personal/assistant', 'دستیار'],
-  ['/personal/messages', 'پیام‌ها'],
+  ['/personal/messages', 'گفتگوها'],
   ['/personal/profile', 'پروفایل'],
 ] as const;
 
@@ -59,7 +59,7 @@ for (const width of [320, 390, 430])
         });
         expect(layout.overflow, route).toBe(false);
         expect(layout.badSegments, route).toEqual([]);
-        if (reading === 'large') expect(layout.reading).toBe('large');
+        expect(layout.reading).toBe('standard');
         const image = reviewPath(
           `output/review/assistant-repair-20261110/${route.split('/').pop()}-${width}-${reading}.png`,
         );

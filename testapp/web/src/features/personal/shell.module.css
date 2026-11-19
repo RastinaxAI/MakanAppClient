@@ -2,7 +2,7 @@
 .shell {
   height: 100%;
   min-height: 0;
-  --personal-nav: 208px;
+  --personal-nav: 224px;
   --personal-header: 76px;
   --personal-bottom: 0px;
   background: var(--bg);
@@ -13,14 +13,21 @@
   inset-block: 0;
   inset-inline-start: 0;
   width: var(--personal-nav);
-  padding: 24px 16px;
+  padding: 24px 12px 20px;
   background: var(--surface);
   border-inline-end: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
   z-index: 20;
   overflow-y: auto;
+}
+.brandRow {
+  display: flex;
+  align-items: center;
+  flex: none;
+  justify-content: space-between;
+  min-width: 0;
 }
 .brand {
   display: flex;
@@ -29,7 +36,6 @@
   padding: 0;
   margin-inline: 12px;
   min-height: 36px;
-  align-self: flex-start;
   border: 0;
   background: none;
   color: var(--text);
@@ -41,6 +47,45 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
+}
+@media (min-width: 1200px) {
+  .brandRow {
+    height: 44px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+  }
+  .brandRow .brand {
+    margin-inline: 0;
+  }
+  .shell[data-main-collapsed] {
+    --personal-nav: 72px;
+  }
+  .shell[data-main-collapsed] .brand {
+    display: none;
+  }
+  .shell[data-main-collapsed] .brandRow {
+    justify-content: center;
+  }
+  .shell[data-main-collapsed] .account {
+    justify-content: center;
+  }
+  .shell[data-main-collapsed] .account span {
+    display: none;
+  }
+  .sidebar {
+    transition: width 180ms ease;
+  }
+  .workspace {
+    transition: margin-inline-start 180ms ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .workspace {
+    transition: none;
+  }
 }
 .contentScope {
   display: contents;

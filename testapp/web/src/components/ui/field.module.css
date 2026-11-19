@@ -3,19 +3,71 @@
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  min-height: 48px;
-  border: 1px solid var(--control-border);
+  min-height: 50px;
+  border: 1px solid transparent;
   border-radius: var(--radius-input, 10px);
-  padding: 10px 12px;
-  background: var(--surface);
+  padding: 11px 16px;
+  background: var(--soft);
   color: var(--text);
   font-size: calc(16px * var(--text-scale, 1));
   font-weight: 400;
-  line-height: 1.65;
+  line-height: 1.625;
+}
+.phoneField {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  flex: none;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input, 10px);
+  background: var(--soft);
+  color: var(--text);
+  unicode-bidi: isolate;
+}
+.phonePrefix {
+  flex: none;
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: 26px;
+  white-space: nowrap;
+}
+.phoneDivider {
+  flex: none;
+  width: 1px;
+  height: 22px;
+  background: var(--line);
+}
+.phoneField > .control.phoneNumber {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+.phoneField:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.phoneField > .phoneNumber:focus-visible {
+  outline: 0;
+}
+.phoneField:has(input[aria-invalid='true']) {
+  border-color: var(--danger);
+  background: var(--danger-soft);
 }
 .select {
   appearance: none;
-  min-height: max(49px, calc(27px * var(--text-scale, 1) + 22px));
+  min-height: max(50px, calc(26px * var(--text-scale, 1) + 24px));
   padding-inline: 12px 40px;
   background-image: url('/icons/figma-live/chevron-down-light.svg');
   background-repeat: no-repeat;
@@ -31,6 +83,10 @@
 }
 .control::placeholder {
   color: var(--muted);
+}
+.control[data-ui='otp-input'] {
+  text-align: center;
+  unicode-bidi: isolate;
 }
 .control:focus {
   border-color: var(--primary);
@@ -57,7 +113,7 @@
   gap: 24px 16px;
   min-width: 0;
 }
-@container content (min-width: 640px) {
+@container content (min-width: 664px) {
   .group {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -99,7 +155,7 @@
   border-radius: 8px;
   background: transparent;
   font-size: calc(16px * var(--text-scale, 1));
-  line-height: 1.65;
+  line-height: 1.625;
 }
 .searchInput:focus-visible {
   outline: 0;
@@ -128,12 +184,12 @@
 }
 .scope :global(.field > label),
 .scope :global(.v5-field > label) {
-  font-size: calc(13px * var(--text-scale, 1));
-  color: var(--text);
-  font-weight: 650;
+  font-size: calc(14px * var(--text-scale, 1));
+  color: var(--primary);
+  font-weight: 500;
   display: block;
-  line-height: 1.85;
-  min-height: calc(25px * var(--text-scale, 1));
+  line-height: 1.7143;
+  min-height: calc(24px * var(--text-scale, 1));
 }
 .scope :global(.input:not([type='checkbox']):not([type='radio'])):not(.control),
 .scope
@@ -146,13 +202,13 @@
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  min-height: 48px;
+  min-height: 50px;
   display: block;
-  padding: 10px 12px;
-  border: 1px solid var(--control-border);
+  padding: 11px 16px;
+  border: 1px solid transparent;
   border-radius: var(--radius-input, 10px);
-  line-height: 1.65;
-  background: var(--surface);
+  line-height: 1.625;
+  background: var(--soft);
   color: var(--text);
   font-size: calc(16px * var(--text-scale, 1));
   white-space: normal;
@@ -208,7 +264,7 @@
   align-items: flex-start;
   gap: 12px;
   padding: 12px 0;
-  min-height: 48px;
+  min-height: 50px;
   font-size: calc(14px * var(--text-scale, 1));
   line-height: 1.9;
   font-weight: 400;
@@ -220,7 +276,7 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  border: 1px solid var(--control-border);
+  border: 1px solid transparent;
   border-radius: 6px;
   margin-top: 2px;
   background: var(--surface);

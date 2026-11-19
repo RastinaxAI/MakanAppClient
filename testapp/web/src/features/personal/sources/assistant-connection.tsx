@@ -1,88 +1,107 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import * as uiText from '@/content/fa';
-import { Button } from '@/components/ui/button';
-import { ErrorState } from '@/components/ui/states';
+import { useEffect, useRef } from 'react';
+import { useInfiniteQuery, useQueries } from '@tanstack/react-query';
 import type { components } from '@/generated/api/schema';
+import { ApiError } from '@/lib/api/errors';
 import { usePersonal } from '../provider';
-import { preflightMessage } from './model';
-import { SourceCatalog } from './catalog';
-type Selected = { id: string; title: string };
-/** The sources tab owns selection; the chat consumes the same server-authorized catalog. */
-export function AssistantSourceConnection({
-  initialSelected = [],
-  initialItems = [],
-  onSelectionChange,
-  disabled = false,
-}: {
-  initialSelected?: string[];
-  initialItems?: Selected[];
-  onSelectionChange?: (items: Selected[]) => void;
-  disabled?: boolean;
-} = {}) {
-  const { call } = usePersonal();
-  const [selected, setSelected] = useState<Selected[]>(() =>
-    initialSelected.map(
-      (id) =>
-        initialItems.find((item) => item.id === id) ?? { id, title: uiText.text_2a1922f9e184 },
-    ),
-  );
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState<unknown>(),
-    [result, setResult] = useState<components['schemas']['AiSourcePreflightResult']>();
-  const lock = useRef(false),
-    callback = useRef(onSelectionChange);
-  callback.current = onSelectionChange;
-  useEffect(() => callback.current?.(selected), [selected]);
-  async function check() {
-    if (disabled || lock.current || !selected.length) return;
-    lock.current = true;
-    setBusy(true);
-    setError(undefined);
-    setResult(undefined);
-    try {
-      setResult(
-        await call<components['schemas']['AiSourcePreflightResult']>(
-          '/api/v1/ai/sources/preflight',
-          {
-            method: 'POST',
-            body: JSON.stringify({
-              operation: 'Chat',
-              selectedSourceIds: selected.map((item) => item.id),
-            }),
-          },
-        ),
+import { sourceAiSelectable } from './model';
+
+type S = components['schemas'];
+export type AssistantSourceChoice = { id: string; title: string };
+
+/** Catalog membership never implies selection; the server supplies authorized records. */
+export function useAssistantSources(
+  selected: AssistantSourceChoice[],
+  onChange: (items: AssistantSourceChoice[]) => void,
+  onInvalidated: () => void,
+  disabled: boolean,
+) {
+  const { call, session, changing } = usePersonal();
+  const callbacks = useRef({ onChange, onInvalidated });
+  callbacks.current = { onChange, onInvalidated };
+  const query = useInfiniteQuery({
+    queryKey: ['personal', session.user.id, session.revision, 'assistant-source-library'],
+    initialPageParam: 1,
+    queryFn: async ({ pageParam, signal }) => {
+      const value = await call<S['SourcePage']>(
+        '/api/v1/sources?' + new URLSearchParams({ Page: String(pageParam), PageSize: '20' }),
+        { signal },
       );
-    } catch (cause) {
-      setError(cause);
-    } finally {
-      lock.current = false;
-      setBusy(false);
+      if (value.page !== pageParam || value.pageSize < 1 || value.totalCount < 0)
+        throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+      return value;
+    },
+    getNextPageParam: (last) =>
+      last.page * last.pageSize < last.totalCount ? last.page + 1 : undefined,
+    enabled: !changing,
+    refetchOnReconnect: 'always',
+    refetchInterval: (current) =>
+      current.state.data?.pages.some((page) =>
+        page.items.some((row) =>
+          ['Pending', 'Queued', 'Processing'].includes(row.processingStatus),
+        ),
+      )
+        ? 5000
+        : false,
+  });
+  const details = useQueries({
+    queries: selected.map((source) => ({
+      queryKey: ['personal', session.user.id, session.revision, '/api/v1/sources/' + source.id],
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        call<S['EducationalSourceResult']>('/api/v1/sources/' + source.id, { signal }),
+      enabled: !changing,
+    })),
+  });
+  const observed = useRef({ details, selected });
+  observed.current = { details, selected };
+  const stamp = details.map((item) => item.dataUpdatedAt + ':' + item.errorUpdatedAt).join('|');
+  const selectedKey = selected.map((item) => item.id).join('|');
+  useEffect(() => {
+    if (disabled) return;
+    const { details, selected } = observed.current;
+    const invalid = new Set<string>();
+    for (const row of query.data?.pages.flatMap((page) => page.items) ?? [])
+      if (!sourceAiSelectable(row)) invalid.add(row.sourceId);
+    details.forEach((item, index) => {
+      if (
+        (item.data && !sourceAiSelectable(item.data)) ||
+        (item.isError && item.error instanceof ApiError && [403, 404].includes(item.error.status))
+      )
+        invalid.add(selected[index].id);
+    });
+    if (selected.some((item) => invalid.has(item.id))) {
+      callbacks.current.onChange(selected.filter((item) => !invalid.has(item.id)));
+      callbacks.current.onInvalidated();
+    }
+  }, [query.data, stamp, selectedKey, disabled]);
+  const items = [
+    ...new Map(
+      [
+        ...(query.data?.pages.flatMap((page) => page.items) ?? []),
+        ...details.flatMap((item) => (item.data && !item.isError ? [item.data] : [])),
+      ].map((item) => [item.sourceId, item]),
+    ).values(),
+  ];
+  async function validateSelection(signal: AbortSignal) {
+    const invalid = new Set<string>();
+    for (const item of selected) {
+      try {
+        const source = await call<S['EducationalSourceResult']>('/api/v1/sources/' + item.id, {
+          signal,
+        });
+        if (source.sourceId !== item.id) throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+        if (!sourceAiSelectable(source)) invalid.add(item.id);
+      } catch (error) {
+        if (error instanceof ApiError && [403, 404].includes(error.status)) invalid.add(item.id);
+        else throw error;
+      }
+    }
+    if (invalid.size) {
+      callbacks.current.onChange(selected.filter((item) => !invalid.has(item.id)));
+      callbacks.current.onInvalidated();
+      // A rejected source never silently turns this into an ungrounded question.
+      throw new ApiError(403, { code: 'SOURCE_ACCESS_DENIED' });
     }
   }
-  return (
-    <section
-      className="stack"
-      aria-label={uiText.text_a5a599a4d5ad}
-      data-assistant-source-selection
-    >
-      <SourceCatalog
-        embedded
-        selection={{
-          items: selected,
-          disabled: disabled || busy,
-          onChange: (next) => {
-            setSelected(next);
-            setResult(undefined);
-          },
-        }}
-      />
-      <p aria-live="polite">{uiText.v7Ui.sourceCount(selected.length)}</p>
-      <Button disabled={disabled || busy || !selected.length} onClick={() => void check()}>
-        {busy ? uiText.text_25384e522776 : uiText.text_5cb53aa67331}
-      </Button>
-      {result && <p role="status">{preflightMessage(result)}</p>}
-      {!!error && <ErrorState error={error} />}
-    </section>
-  );
+  return { ...query, items, validateSelection };
 }

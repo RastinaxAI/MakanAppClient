@@ -83,7 +83,7 @@
   min-height: 0;
   min-width: 0;
   overflow: auto;
-  padding: 26px;
+  padding: 24px 32px 32px;
   scrollbar-width: thin;
   scrollbar-color: var(--control-border) transparent;
   overscroll-behavior: contain;
@@ -91,7 +91,7 @@
   container: workspace / inline-size;
 }
 :where(.frame) :global(.rx-workspace) {
-  max-width: var(--content-max-width, 1184px);
+  max-width: var(--scene-content-max-width, none);
   width: 100%;
   min-width: 0;
   margin-inline: auto;
@@ -332,10 +332,11 @@
   }
 }
 /* The heading joins content scrolling at 200% text and keyboard-like heights. */
-@media (max-width: 767px) and (max-height: 600px) {
+@media (max-width: 767px) and (max-height: 640px) {
   :global(html[data-reading='large'])
-    .frame:has(> :global(.rx-page-scroll-region)):not(:global(.layout-messenger)):not(
-      :global(.kind-chat)
+    .frame:has(> :global(.rx-page-scroll-region)):is(
+      [data-v5-compact-scroll],
+      :not(:global(.layout-messenger)):not(:global(.kind-chat))
     )
     :global(.rx-page-scroll-region) {
     display: flex;
@@ -346,11 +347,17 @@
     overscroll-behavior: contain;
   }
   :global(html[data-reading='large'])
-    .frame:has(> :global(.rx-page-scroll-region)):not(:global(.layout-messenger)):not(
-      :global(.kind-chat)
+    .frame:has(> :global(.rx-page-scroll-region)):is(
+      [data-v5-compact-scroll],
+      :not(:global(.layout-messenger)):not(:global(.kind-chat))
     )
     :global(.rx-content) {
     flex: none;
     overflow: visible;
+  }
+  :global(html[data-reading='large']) .frame[data-v5-compact-scroll] :global(.rx-content),
+  :global(html[data-reading='large']) .frame[data-v5-compact-scroll] :global(.rx-workspace),
+  :global(html[data-reading='large']) .frame[data-v5-compact-scroll] :global(.rx-body-grid) {
+    display: block;
   }
 }

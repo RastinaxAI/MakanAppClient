@@ -43,6 +43,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button, buttonClass } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
+import { useDialogFormAction } from '@/components/ui/dialog';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { useUnsavedChanges } from '@/components/hooks/use-unsaved-changes';
 import { useViewState } from '@/components/hooks/use-view-state';
@@ -58,6 +59,7 @@ import s from '../service-layout.module.css';
 import catalogStyle from './source-catalog.module.css';
 type S = components['schemas'];
 type Scope = S['EducationalSourceScope'];
+export type SourceCreateTarget = { scope: Exclude<Scope, 'Library'>; classId: string | null };
 const base = '/personal/resources';
 function useSourceHeading(view: string) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -85,12 +87,14 @@ export function SourceCatalog({
   initialClassId = '',
   embedded = false,
   selection,
+  onCreate,
 }: {
   upload?: boolean;
   chooseType?: boolean;
   initialScope?: Scope;
   initialClassId?: string;
   embedded?: boolean;
+  onCreate?: (target: SourceCreateTarget) => void;
   selection?: {
     items: { id: string; title: string }[];
     onChange: (items: { id: string; title: string }[]) => void;
@@ -185,7 +189,11 @@ export function SourceCatalog({
   const createAction = create && (scope !== 'Class' || !!classId) && (
     <Button
       className={catalogStyle.create}
-      onClick={() =>
+      onClick={() => {
+        if (onCreate) {
+          onCreate({ scope, classId: scope === 'Class' ? classId : null });
+          return;
+        }
         router.push(
           base +
             '?' +
@@ -194,8 +202,8 @@ export function SourceCatalog({
               scope,
               ...(scope === 'Class' ? { classId } : {}),
             }),
-        )
-      }
+        );
+      }}
     >
       <Plus size={20} />
       {uiText.text_1d488a965baa}
@@ -614,11 +622,17 @@ function SourceUpload({
   classId,
   source,
   onSaved,
+  embedded = false,
+  kind = 'file',
+  onDirtyChange,
 }: {
   scope: Exclude<Scope, 'Library'>;
   classId: string | null;
   source?: S['EducationalSourceResult'];
   onSaved?: (value: S['EducationalSourceResult']) => void | Promise<void>;
+  embedded?: boolean;
+  kind?: 'file' | 'text';
+  onDirtyChange?: (dirty: boolean, busy: boolean) => void;
 }) {
   const formId = useId();
   const { session, call, transfer } = usePersonal(),
@@ -636,8 +650,19 @@ function SourceUpload({
     [error, setError] = useState<unknown>();
   const lock = useRef(false),
     controller = useRef<AbortController | null>(null);
-  const key = `makan:draft:source-create:${session.user.id}:${session.revision}:${scope}:${classId ?? ''}`;
-  useUnsavedChanges(!!file || !!frozen);
+  const key = `makan:draft:source-create:${session.user.id}:${session.revision}:${scope}:${classId ?? ''}${kind === 'text' ? ':text' : ''}`;
+  const [text, setText] = useViewState(
+    key + ':content',
+    '',
+    (value): value is string => typeof value === 'string' && value.length <= 200000,
+  );
+  const dirtyCallback = useRef(onDirtyChange);
+  dirtyCallback.current = onDirtyChange;
+  useEffect(
+    () => dirtyCallback.current?.(!!file || !!frozen || !!text, busy),
+    [file, frozen, text, busy],
+  );
+  useUnsavedChanges(!!file || !!frozen || !!text);
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => {
     if (source) {
@@ -673,12 +698,16 @@ function SourceUpload({
     try {
       let command = frozen;
       if (!command) {
-        if (!file || !title.trim() || !reason.trim()) return;
+        if ((kind === 'file' ? !file : !text.trim()) || !title.trim() || !reason.trim()) return;
         let uploaded = asset;
         const suffix = new URLSearchParams({ scope, ...(classId ? { classId } : {}) });
         if (!uploaded) {
           const body = new FormData();
-          body.append('File', file);
+          // The existing file-based source contract accepts a file asset. Text
+          // is a UTF-8 file, never a guessed inline-content endpoint or DTO.
+          const payload =
+            kind === 'text' ? new File([text], 'source-note.txt', { type: 'text/plain' }) : file!;
+          body.append('File', payload);
           uploaded = await transfer<S['FileAssetResult']>('/api/client/source-files?' + suffix, {
             method: 'POST',
             body,
@@ -739,10 +768,14 @@ function SourceUpload({
         throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
       if (onSaved) await onSaved(value);
       setFile(undefined);
+      setText('');
       setAsset(undefined);
       setFrozen(undefined);
       setVersionExpected(undefined);
-      if (!source) sessionStorage.removeItem(key);
+      if (!source) {
+        sessionStorage.removeItem(key);
+        sessionStorage.removeItem(key + ':content');
+      }
       if (!onSaved) router.push(base + '/' + value.sourceId);
     } catch (e) {
       setError(e);
@@ -773,7 +806,10 @@ function SourceUpload({
         : source
           ? uiText.text_6037c81e20c1
           : uiText.text_914c38333ec6;
-  const unavailable = busy || !restored || (!frozen && (!file || !title.trim() || !reason.trim()));
+  const unavailable =
+    busy ||
+    !restored ||
+    (!frozen && ((kind === 'file' ? !file : !text.trim()) || !title.trim() || !reason.trim()));
   const action = useMemo(
     () => (
       <Button form={formId} type="submit" disabled={unavailable} aria-busy={busy}>
@@ -782,7 +818,8 @@ function SourceUpload({
     ),
     [formId, unavailable, busy, actionTitle],
   );
-  const actionPresented = useSceneFormAction(action, !source);
+  const actionPresented = useSceneFormAction(action, !source && !embedded);
+  const dialogActionPresented = useDialogFormAction(action, embedded);
   return (
     <section
       className={uiClass(source ? 'card ' + catalogStyle.panel : catalogStyle.upload)}
@@ -814,16 +851,31 @@ function SourceUpload({
               onChange={(e) => setDescription(e.target.value)}
             />
           </label>
-          <label className={uiClass(s.field)}>
-            {uiText.text_a69eb3885a5b}
-            <NativeInput
-              type="file"
-              onChange={(e) => {
-                setFile(e.target.files?.[0]);
-                setAsset(undefined);
-              }}
-            />
-          </label>
+          {kind === 'text' ? (
+            <label className={uiClass(s.field)}>
+              {uiText.v103Ui.textContent}
+              <NativeTextarea
+                value={text}
+                rows={6}
+                maxLength={200000}
+                onChange={(event) => {
+                  setText(event.target.value);
+                  setAsset(undefined);
+                }}
+              />
+            </label>
+          ) : (
+            <label className={uiClass(s.field)}>
+              {uiText.text_a69eb3885a5b}
+              <NativeInput
+                type="file"
+                onChange={(e) => {
+                  setFile(e.target.files?.[0]);
+                  setAsset(undefined);
+                }}
+              />
+            </label>
+          )}
           <label className={uiClass(s.field)}>
             {uiText.text_dc267e54e1df}
             <NativeInput
@@ -861,9 +913,42 @@ function SourceUpload({
           />
         </>
       )}
-      {!actionPresented && action}
+      {!actionPresented && !dialogActionPresented && action}
       {!!error && <ErrorState error={error} />}
     </section>
+  );
+}
+/** Reuse the existing upload/receipt/permission flow inside the assistant dialog. */
+export function AssistantSourceUpload({
+  target,
+  kind,
+  onSaved,
+  onDirtyChange,
+}: {
+  target: SourceCreateTarget;
+  kind: 'file' | 'text';
+  onSaved: (source: S['EducationalSourceResult']) => void | Promise<void>;
+  onDirtyChange: (dirty: boolean, busy: boolean) => void;
+}) {
+  const { session } = usePersonal();
+  const role = session.context.activeRole;
+  const allowed =
+    target.scope === 'Personal' ||
+    (session.context.workspaceType === 'Organization' &&
+      ((target.scope === 'Organization' && role === 'Manager') ||
+        (target.scope === 'Class' &&
+          !!target.classId &&
+          ['Teacher', 'Manager'].includes(role ?? ''))));
+  if (!allowed) return <ErrorState error={new ApiError(403)} />;
+  return (
+    <SourceUpload
+      scope={target.scope}
+      classId={target.classId}
+      kind={kind}
+      embedded
+      onSaved={onSaved}
+      onDirtyChange={onDirtyChange}
+    />
   );
 }
 export function SourceDetail({ id }: { id: string }) {

@@ -1,5 +1,5 @@
 'use client';
-import { Input as NativeInput, Select as NativeSelect } from '@/components/ui/input';
+import { Input as NativeInput, PhoneField } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
@@ -10,12 +10,14 @@ import { ApiError } from '@/lib/api/errors';
 import { loginFailureMessage } from '@/lib/auth-feedback';
 import {
   normalizeAuthDigits,
+  iranPhoneInput,
+  iranPhoneForAuth,
   validLoginPhone,
   validLoginOtp,
   phoneInputMessage,
   otpInputMessage,
 } from '@/lib/auth-identifiers';
-import { latinDigits, persianDigits } from '@/lib/formatting';
+import { persianDigits } from '@/lib/formatting';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ClipboardEvent } from 'react';
 import { useForm } from 'react-hook-form';
@@ -29,6 +31,7 @@ import {
 } from '@/lib/auth-return';
 import { AuthLayout } from './auth-layout';
 import { Button } from '@/components/ui/button';
+import { BrandMark } from '@/components/ui/brand';
 import { LoaderCircle } from 'lucide-react';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import s from './login.module.css';
@@ -71,10 +74,11 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
   ) {
     const input = event.currentTarget;
     const pasted = normalizeAuthDigits(event.clipboardData.getData('text')).replace(/[^0-9]/g, '');
-    const candidate =
+    const combined =
       input.value.slice(0, input.selectionStart ?? 0) +
       pasted +
       input.value.slice(input.selectionEnd ?? input.value.length);
+    const candidate = field === 'phoneNumber' ? iranPhoneInput(combined) : combined;
     event.preventDefault();
     if (candidate.length > limit) {
       form.setError(field, { message: field === 'code' ? otpInputMessage : phoneInputMessage });
@@ -88,7 +92,7 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
   }
   async function submit(values: LoginValues) {
     if (operation.current) return;
-    const phoneNumber = normalizeAuthDigits(values.phoneNumber);
+    const phoneNumber = iranPhoneForAuth(values.phoneNumber);
     if (!validLoginPhone(phoneNumber)) {
       form.setError('phoneNumber', { message: phoneInputMessage });
       return;
@@ -148,7 +152,7 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
         await request(`${authBase}/challenge`, {
           method: 'POST',
           body: JSON.stringify({
-            phoneNumber: latinDigits(form.getValues('phoneNumber')).replace(/[\s-]/g, ''),
+            phoneNumber: iranPhoneForAuth(form.getValues('phoneNumber')),
           }),
         }),
       );
@@ -166,7 +170,7 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
     code = form.watch('code');
   const activeField = challenge ? 'code' : 'phoneNumber';
   const phoneRegistration = form.register('phoneNumber', {
-    validate: (value) => validLoginPhone(value) || phoneInputMessage,
+    validate: (value) => validLoginPhone(iranPhoneForAuth(value)) || phoneInputMessage,
   });
   const codeRegistration = form.register('code', {
     validate: (value) => !challenge || validLoginOtp(value) || otpInputMessage,
@@ -186,13 +190,18 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
     } else router.push('/welcome');
   }
   function identifierInput(value: string) {
-    const digits = normalizeAuthDigits(value).replace(/[^0-9]/g, '');
+    const digits =
+      activeField === 'phoneNumber'
+        ? iranPhoneInput(value)
+        : normalizeAuthDigits(value).replace(/[^0-9]/g, '');
     form.setValue(activeField, digits, {
       shouldDirty: true,
       shouldValidate: activeField !== 'code' || digits.length === 6,
     });
     if (activeField === 'code' && digits.length < 6) form.clearErrors(activeField);
   }
+  const IdentifierInput = challenge ? NativeInput : PhoneField;
+  const canonicalPhone = iranPhoneForAuth(phone);
   return (
     <>
       <AuthLayout>
@@ -219,195 +228,173 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
               <h1>{challenge ? uiText.auth_codeTitle : uiText.v6Ui.authPhoneTitle}</h1>
               <p>{uiText.v6Ui.authWelcomeTitle}</p>
             </div>
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className={uiClass('rx-icon-button')}
-              onClick={(event) => {
-                helpTrigger.current = event.currentTarget;
-                setHelp(true);
-              }}
-              aria-label={uiText.text_a0f446ea0a11}
-            >
-              <FigmaIcon name="bell" />
-            </Button>
           </header>
           <div className={uiClass('rx-content')}>
             <div className={uiClass('rx-workspace')}>
               <div className={uiClass('rx-body-grid')}>
-                <section className={s.loginCard}>
-                  <PageLead
-                    title={challenge ? uiText.v6Ui.authCodeLead : uiText.v6Ui.authPhoneLead}
-                    description={
-                      challenge ? (
-                        <>
-                          {uiText.liveFigmaAuth.destinationPrefix}
-                          <bdi dir="ltr">
-                            {persianDigits(phone.slice(0, 4) + '•••••' + phone.slice(-2))}
-                          </bdi>
-                          {uiText.liveFigmaAuth.destinationSuffix}
-                        </>
-                      ) : (
-                        uiText.v6Ui.authPhoneIntro
-                      )
-                    }
-                  />
-                  {!challenge && (
-                    <label className={s.field}>
-                      <span className={s.fieldLabel}>{uiText.v6Ui.authCountry}</span>
-                      <span className={s.countryControl}>
-                        <NativeSelect
-                          className={s.countrySelect}
-                          aria-label={uiText.v6Ui.authCountry}
-                          value="IR"
-                          onChange={() => {}}
-                          disabled={busy}
-                        >
-                          <option value="IR">{uiText.v6Ui.authIran}</option>
-                          <option value="other" disabled>
-                            {uiText.v6Ui.authOtherCountry}
-                          </option>
-                        </NativeSelect>
-                        <span className={s.countryArrow}>
-                          <FigmaIcon name="chevron-down" />
-                        </span>
-                        <span className={s.countryValue} aria-hidden="true" data-country-value>
-                          <span>{uiText.v6Ui.authIran}</span>
-                        </span>
-                      </span>
-                    </label>
-                  )}
-                  <div className={uiClass(s.field)}>
-                    <label htmlFor={challenge ? 'otp-code' : 'phone-number'}>
-                      {challenge ? uiText.auth_codeLabel : uiText.auth_phoneLabel}
-                      <span aria-hidden="true" className={s.required}>
-                        {' '}
-                        *
-                      </span>
-                    </label>
-                    <div>
-                      <NativeInput
-                        {...registration}
-                        id={challenge ? 'otp-code' : 'phone-number'}
-                        aria-label={challenge ? uiText.auth_codeLabel : uiText.auth_phoneLabel}
-                        type={challenge ? 'text' : 'tel'}
-                        className={s.phoneValue}
-                        dir="ltr"
-                        inputMode="numeric"
-                        autoComplete={challenge ? 'one-time-code' : 'tel'}
-                        value={challenge ? code : phone}
-                        maxLength={challenge ? 6 : 11}
-                        minLength={challenge ? 6 : 11}
-                        pattern={challenge ? '[0-9]{6}' : '09[0-9]{9}'}
-                        aria-required="true"
-                        autoFocus
-                        key={activeField}
-                        disabled={busy}
-                        aria-invalid={!!issue}
-                        aria-describedby={issue ? 'identifier-error' : 'identifier-hint'}
-                        onKeyDown={(event) => {
-                          if (
-                            event.key.length === 1 &&
-                            !event.ctrlKey &&
-                            !event.metaKey &&
-                            !event.altKey &&
-                            !/^[0-9۰-۹٠-٩]$/.test(event.key)
-                          )
-                            event.preventDefault();
-                        }}
-                        onChange={(event) => identifierInput(event.target.value)}
-                        onPaste={(event) => pasteIdentifier(event, activeField, challenge ? 6 : 11)}
-                      />
+                <div className={s.column}>
+                  <div className={s.identity}>
+                    <div className={s.authMark} data-auth-mark>
+                      <BrandMark size={80} />
                     </div>
-                    {issue ? (
-                      <p id="identifier-error" role="alert" className={uiClass(s.error)}>
-                        {issue}
-                      </p>
-                    ) : (
-                      <p id="identifier-hint" className={s.hint}>
-                        {challenge ? uiText.liveFigmaAuth.codeHint : uiText.v6Ui.authPhoneExample}
-                      </p>
-                    )}
+                    <PageLead
+                      align="center"
+                      title={challenge ? uiText.v6Ui.authCodeLead : uiText.v6Ui.authPhoneLead}
+                      description={
+                        challenge ? (
+                          <>
+                            {uiText.liveFigmaAuth.destinationPrefix}
+                            <bdi dir="ltr">
+                              {persianDigits(
+                                canonicalPhone.slice(0, 4) + '•••••' + canonicalPhone.slice(-2),
+                              )}
+                            </bdi>
+                            {uiText.liveFigmaAuth.destinationSuffix}
+                          </>
+                        ) : (
+                          uiText.v6Ui.authPhoneIntro
+                        )
+                      }
+                    />
                   </div>
-                  {challenge && (
-                    <>
-                      <div className={uiClass(s.codeActions)}>
-                        <Button
-                          variant="ghost"
-                          type="button"
-                          className={uiClass(s.edit)}
-                          disabled={busy}
-                          onClick={back}
-                        >
-                          {uiText.text_8ec609305663}
-                        </Button>
-                        {now >= resendAt && (
-                          <Button
-                            variant="ghost"
-                            type="button"
-                            className={uiClass(s.edit)}
+                  <div className={s.controls}>
+                    <section className={s.loginCard}>
+                      <div className={uiClass(s.field)}>
+                        <label htmlFor={challenge ? 'otp-code' : 'phone-number'}>
+                          {challenge ? uiText.auth_codeLabel : uiText.auth_phoneLabel}
+                          <span aria-hidden="true" className={s.required}>
+                            {' '}
+                            *
+                          </span>
+                        </label>
+                        <div>
+                          <IdentifierInput
+                            {...registration}
+                            id={challenge ? 'otp-code' : 'phone-number'}
+                            data-ui={challenge ? 'otp-input' : undefined}
+                            aria-label={challenge ? uiText.auth_codeLabel : uiText.auth_phoneLabel}
+                            type={challenge ? 'text' : 'tel'}
+                            className={challenge ? s.codeValue : undefined}
+                            dir="ltr"
+                            inputMode="numeric"
+                            autoComplete={challenge ? 'one-time-code' : 'tel-national'}
+                            value={challenge ? code : phone}
+                            maxLength={challenge ? 6 : 11}
+                            minLength={challenge ? 6 : 10}
+                            pattern={challenge ? '[0-9]{6}' : '9[0-9]{9}'}
+                            placeholder={challenge ? undefined : uiText.v101Ui.phonePlaceholder}
+                            aria-required="true"
+                            autoFocus
+                            key={activeField}
                             disabled={busy}
-                            onClick={() => void resend()}
-                          >
-                            {uiText.text_cbe0e1ea7c4c}
-                          </Button>
+                            aria-invalid={!!issue}
+                            aria-describedby={issue ? 'identifier-error' : 'identifier-hint'}
+                            onKeyDown={(event) => {
+                              if (
+                                event.key.length === 1 &&
+                                !event.ctrlKey &&
+                                !event.metaKey &&
+                                !event.altKey &&
+                                !/^[0-9۰-۹٠-٩]$/.test(event.key)
+                              )
+                                event.preventDefault();
+                            }}
+                            onChange={(event) => identifierInput(event.target.value)}
+                            onPaste={(event) =>
+                              pasteIdentifier(event, activeField, challenge ? 6 : 10)
+                            }
+                          />
+                        </div>
+                        {issue ? (
+                          <p id="identifier-error" role="alert" className={uiClass(s.error)}>
+                            {issue}
+                          </p>
+                        ) : (
+                          <p id="identifier-hint" className={s.hint}>
+                            {challenge ? uiText.liveFigmaAuth.codeHint : uiText.v101Ui.phoneExample}
+                          </p>
                         )}
                       </div>
-                      <div className={s.privacyNotice} role="status">
-                        <FigmaIcon name="info" size={18} />
-                        <span>{uiText.liveFigmaAuth.resendHint}</span>
-                      </div>
-                    </>
-                  )}
-                  {!challenge && (
-                    <button
-                      ref={helpTrigger}
-                      type="button"
-                      data-auth-policy
-                      aria-haspopup="dialog"
-                      aria-label={uiText.text_7982e7b03d4c}
-                      className={s.privacyNotice}
-                      onClick={(event) => {
-                        helpTrigger.current = event.currentTarget;
-                        setHelp(true);
-                      }}
-                    >
-                      <FigmaIcon name="info" size={18} />
-                      <span>{uiText.v6Ui.authPrivacy}</span>
-                    </button>
-                  )}
-                  {error && (
-                    <div className={uiClass('mk-auth-error')} role="alert">
-                      {loginFailureMessage(error, !!challenge)}
-                      {error.problem.traceId && (
-                        <small>
-                          {uiText.text_324357b2beef}
-                          <bdi dir="ltr">{error.problem.traceId}</bdi>
-                        </small>
+                      {challenge && (
+                        <>
+                          <div className={uiClass(s.codeActions)}>
+                            <Button
+                              variant="ghost"
+                              type="button"
+                              className={uiClass(s.edit)}
+                              disabled={busy}
+                              onClick={back}
+                            >
+                              {uiText.text_8ec609305663}
+                            </Button>
+                            {now >= resendAt && (
+                              <Button
+                                variant="ghost"
+                                type="button"
+                                className={uiClass(s.edit)}
+                                disabled={busy}
+                                onClick={() => void resend()}
+                              >
+                                {uiText.text_cbe0e1ea7c4c}
+                              </Button>
+                            )}
+                          </div>
+                          <div className={s.privacyNotice} role="status">
+                            <FigmaIcon name="info" size={18} />
+                            <span>{uiText.liveFigmaAuth.resendHint}</span>
+                          </div>
+                        </>
                       )}
-                    </div>
-                  )}
-                </section>
+                      {!challenge && (
+                        <button
+                          ref={helpTrigger}
+                          type="button"
+                          data-auth-policy
+                          aria-haspopup="dialog"
+                          aria-label={uiText.text_7982e7b03d4c}
+                          className={s.privacyNotice}
+                          onClick={(event) => {
+                            helpTrigger.current = event.currentTarget;
+                            setHelp(true);
+                          }}
+                        >
+                          <FigmaIcon name="info" size={18} />
+                          <span>{uiText.v6Ui.authPrivacy}</span>
+                        </button>
+                      )}
+                      {error && (
+                        <div className={uiClass('mk-auth-error')} role="alert">
+                          {loginFailureMessage(error, !!challenge)}
+                          {error.problem.traceId && (
+                            <small>
+                              {uiText.text_324357b2beef}
+                              <bdi dir="ltr">{error.problem.traceId}</bdi>
+                            </small>
+                          )}
+                        </div>
+                      )}
+                    </section>
+                    <footer className={uiClass('rx-bottom-actions ' + s.actions)}>
+                      <Button type="submit" disabled={unavailable} aria-busy={busy}>
+                        {busy ? (
+                          <LoaderCircle className={uiClass(s.spinner)} size={18} />
+                        ) : challenge ? (
+                          <FigmaIcon name="check" />
+                        ) : (
+                          <FigmaIcon name="arrow-left" />
+                        )}{' '}
+                        {busy
+                          ? uiText.text_ee2ee0a2117a
+                          : challenge
+                            ? uiText.auth_verify
+                            : uiText.auth_requestCode}
+                      </Button>
+                    </footer>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-          <footer className={uiClass('rx-bottom-actions ' + s.actions)}>
-            <Button type="submit" disabled={unavailable} aria-busy={busy}>
-              {busy ? (
-                <LoaderCircle className={uiClass(s.spinner)} size={18} />
-              ) : challenge ? (
-                <FigmaIcon name="check" />
-              ) : (
-                <FigmaIcon name="arrow-left" />
-              )}{' '}
-              {busy
-                ? uiText.text_ee2ee0a2117a
-                : challenge
-                  ? uiText.auth_verify
-                  : uiText.auth_requestCode}
-            </Button>
-          </footer>
         </form>
       </AuthLayout>
       {help && <LoginHelp onClose={() => setHelp(false)} returnFocus={helpTrigger} />}

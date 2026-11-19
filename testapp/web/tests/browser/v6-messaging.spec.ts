@@ -173,8 +173,7 @@ test('country-specific phone normalization never invents a member for an undisco
   await page.goto('/personal/contacts');
   await page.getByRole('button', { name: 'مخاطب جدید', exact: true }).click();
   await page.getByLabel(t.contactName, { exact: true }).fill('شمارهٔ خارجی');
-  await page.getByLabel(t.country, { exact: true }).selectOption('GB');
-  await page.getByLabel(t.contactPhone, { exact: true }).fill('۰۲۰ ۷۹۴۶ ۰۰۱۸');
+  await page.getByLabel(t.contactPhone, { exact: true }).fill('+۴۴۲۰ ۷۹۴۶ ۰۰۱۸');
   await page.getByRole('button', { name: t.saveContact, exact: true }).click();
   await expect(page.getByRole('alert').filter({ hasText: t.contactNotFound })).toBeVisible();
   const state = await (await request.get(fixture + '/__test__/state')).json();

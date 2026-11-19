@@ -55,11 +55,11 @@ test('profile exposes identity and age below spaces and moves preference menus t
   const filters = page.getByRole('navigation', { name: 'نوع گفتگوها', exact: true });
   await expect(filters.getByRole('button')).toHaveText([
     'همه',
+    'نخوانده',
+    'رسمی',
     'مستقیم',
     'گروه‌ها',
     'کانال‌ها',
-    'رسمی',
-    'نخوانده',
   ]);
   await page.getByRole('button', { name: 'بیشترِ فهرست پیام‌ها', exact: true }).click();
   const menu = page.getByRole('dialog', { name: messaging.inboxOptions, exact: true });

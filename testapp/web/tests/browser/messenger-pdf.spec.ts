@@ -89,7 +89,7 @@ for (const theme of ['light', 'dark'] as const)
     [834, 1112],
     [1440, 1000],
   ]) {
-    test(`V7 messenger ${theme} ${width}: native list, composer, choices and sheets`, async ({
+    test(`V10 messenger ${theme} ${width}: native list, composer, choices and sheets`, async ({
       page,
       context,
       request,
@@ -145,10 +145,7 @@ for (const theme of ['light', 'dark'] as const)
       await expect(input).toBeVisible();
       await expect(page.locator('[data-message-id]')).toHaveCount(4);
       expect(
-        Math.abs(
-          (await page.locator('[data-chat-header]').boundingBox())!.height -
-            (width >= 1200 ? 80 : 76),
-        ),
+        Math.abs((await page.locator('[data-chat-header]').boundingBox())!.height - 64),
       ).toBeLessThan(4);
       await capture(
         page,

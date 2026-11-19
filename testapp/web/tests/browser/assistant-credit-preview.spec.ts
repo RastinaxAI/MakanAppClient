@@ -21,7 +21,7 @@ test('exhausted real credit code is visible before sending and never triggers AI
     'پرسش حفظ‌شده برای بررسی سهمیه',
   );
   await page.getByRole('button', { name: 'ارسال سؤال', exact: true }).click();
-  await expect(page.locator('[data-v5-scene="MK-375"]')).toBeVisible();
+  await expect(page.locator('[data-assistant-workspace-root]')).toBeVisible();
   await expect(page.getByRole('main').getByRole('alert')).toContainText(t.quotaExceeded);
   await expect(page.getByRole('heading', { name: t.unavailableTitle, exact: true })).toHaveCount(0);
   await returnToAssistantQuestion(page);
@@ -36,9 +36,21 @@ test('exhausted real credit code is visible before sending and never triggers AI
     (r: { path: string }) => r.path === '/api/v1/commerce/ai/simple-text/preflight',
   );
   expect(preflights.length).toBeGreaterThan(0);
-  expect(preflights.every((r: { body: { payer: string } }) => r.body.payer === 'FreeTrial')).toBe(
-    true,
+  const policyReads = preflights.filter(
+    (r: { body: { contextType: string } }) => r.body.contextType === 'Personal',
   );
+  expect(policyReads.length).toBeGreaterThan(0);
+  expect(
+    policyReads.every(
+      (r: { body: { payer: string; contextId: string | null } }) =>
+        r.body.payer === 'Individual' && r.body.contextId === null,
+    ),
+  ).toBe(true);
+  expect(
+    preflights
+      .filter((r: { body: { contextType: string } }) => r.body.contextType !== 'Personal')
+      .every((r: { body: { payer: string } }) => r.body.payer === 'FreeTrial'),
+  ).toBe(true);
 });
 
 test('refreshing availability after server activation does not send the saved question automatically', async ({

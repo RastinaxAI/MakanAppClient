@@ -87,6 +87,11 @@ export function ConversationRoom({
     queryKey: ['personal', session.user.id, 'account', 'conversation-summary', id],
     queryFn: ({ signal }) =>
       findConversationSummary(id, (path) => call<Summary>(path, { signal }), signal),
+    // Seed the account-scoped lookup with the summary already received from the
+    // inbox. Changing its filter must not unmount the room and lose a reply.
+    // The lookup still revalidates when the row disappears; message access is
+    // independently enforced by the existing history and mutation requests.
+    initialData: summary,
     enabled: !summary,
     retry: false,
   });

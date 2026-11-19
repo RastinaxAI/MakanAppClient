@@ -141,7 +141,9 @@ export function inViewport(selector: string, minimumHeight = 0) {
 export function choosePayer(value: 'Individual' | 'Organization') {
   cy.get('[role="banner"] button')
     .filter((_, element) =>
-      /^(انتخاب سهمیه|سهمیه عادی|سهمیه آموزشگاه)$/.test(element.innerText.trim()),
+      /^(انتخاب سهمیه|سهمیه عادی|سهمیه آموزشگاه)$/.test(
+        (element.getAttribute('aria-label') ?? element.innerText).trim(),
+      ),
     )
     .click();
   cy.get('[role="dialog"]')

@@ -25,8 +25,10 @@ export type AssistantIntent = {
   sources?: SourceVersion[];
   /** Client-side intent binding; never sent as an API field or permission. */
   contextKey?: string;
+  contextOwner?: 'assistant';
 };
 export function assistantRequestScope(intent: AssistantIntent) {
+  if (intent.contextOwner === 'assistant') return 'account';
   return intent.path === '/api/v1/ai/chat' && intent.payer !== 'Organization' && !intent.sources
     ? 'account'
     : 'context';
@@ -56,7 +58,8 @@ export function isAssistantIntent(value: unknown): value is AssistantIntent {
     typeof value.path !== 'string' ||
     !validGuid(value.operationId) ||
     !['Individual', 'Organization', 'FreeTrial'].includes(String(value.payer)) ||
-    (value.contextKey !== undefined && typeof value.contextKey !== 'string')
+    (value.contextKey !== undefined && typeof value.contextKey !== 'string') ||
+    (value.contextOwner !== undefined && value.contextOwner !== 'assistant')
   )
     return false;
   const operation = clientOperationFor('POST', value.path);
@@ -115,6 +118,13 @@ export function acceptAssistantResult(intent: AssistantIntent, value: unknown) {
     !isRecord(parsed.data) ||
     typeof parsed.data.requestId !== 'string' ||
     !parsed.data.requestId.trim()
+  )
+    throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+  if (
+    intent.path === '/api/v1/ai/chat' &&
+    (!isRecord(parsed.data.answer) ||
+      typeof parsed.data.answer.text !== 'string' ||
+      !parsed.data.answer.text.trim())
   )
     throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
   if (intent.sources) {

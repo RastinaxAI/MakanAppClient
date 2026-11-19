@@ -40,8 +40,35 @@ export function aiIntegrationRoute({ state, auth, url, req, body, send }) {
         errorCode:
           options.quotaAllowed === false ? (options.quotaCode ?? 'AI_QUOTA_NOT_AVAILABLE') : null,
         requiresExplicitSelection: !body.payer,
+        usageMode: options.usageMode ?? 'Commercial',
       }),
     );
+  if (path === '/api/v1/ai/assistant-context') {
+    state.assistantContexts ??= new Map();
+    const current = state.assistantContexts.get(auth.user.id);
+    if (req.method === 'GET') return current ? send(current) : send(null, 204);
+    if (body.expectedVersion !== (current?.version ?? null))
+      return send({ code: 'CONCURRENCY_CONFLICT' }, 409);
+    if (
+      body.kind !== 'Personal' &&
+      (body.membershipId !== auth.membershipId || body.role !== auth.role)
+    )
+      return send({ code: 'AUTH_FORBIDDEN' }, 403);
+    const next = make('AssistantContextResult', {
+      kind: body.kind,
+      organizationId: body.kind === 'Personal' ? null : ids.org,
+      membershipId: body.membershipId ?? null,
+      role: body.role ?? null,
+      subjectOrganizationPersonId: body.subjectOrganizationPersonId ?? null,
+      classId: body.classId ?? null,
+      selectedAtUtc: new Date().toISOString(),
+      version: String(Number(current?.version ?? 0) + 1),
+      upstreamContextSupported: false,
+      limitation: 'Fixture: provider context is unavailable.',
+    });
+    state.assistantContexts.set(auth.user.id, next);
+    return send(next);
+  }
   seedSources(state, auth);
   const sourceAllowed = (row) =>
     row &&

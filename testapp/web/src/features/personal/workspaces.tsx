@@ -40,15 +40,23 @@ export function workspaceKey(space: Workspace) {
 export function SchoolContextPicker({
   onSelected,
   readOnly = false,
+  organizationId,
+  destination = '/personal/education',
 }: {
   onSelected?: () => void;
   readOnly?: boolean;
+  organizationId?: string;
+  destination?: '/personal/education' | '/personal/notifications';
 }) {
   const { session, selectWorkspace } = usePersonal();
   const submitting = useRef(false);
   const q = useWorkspaceSnapshot();
   const rows = q.data ? visibleWorkspaces(q.data) : [];
-  const organizations = rows.filter((row) => row.workspaceType === 'Organization');
+  const organizations = rows.filter(
+    (row) =>
+      row.workspaceType === 'Organization' &&
+      (!organizationId || row.organizationId === organizationId),
+  );
   const current = organizations.find(
     (row) =>
       row.organizationId === session.context.organizationId &&
@@ -85,7 +93,7 @@ export function SchoolContextPicker({
               membershipId: chosen.membershipId,
               role: chosen.role,
             },
-            '/personal/education',
+            destination,
           );
           onSelected?.();
         } catch (e) {

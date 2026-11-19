@@ -1,0 +1,331 @@
+{
+  "source": "Makan V10 local adaptation; not extracted Telegram kit values. Refresh against live consumer/mode.",
+  "snapshotDate": "2026-11-18",
+  "fileKey": "02q4lJNVyHOCJGSjjT8rJI",
+  "collections": {
+    "primitives": {
+      "id": "VariableCollectionId:338:2",
+      "modes": [
+        {
+          "name": "Value",
+          "modeId": "338:0"
+        }
+      ]
+    },
+    "color": {
+      "id": "VariableCollectionId:338:36",
+      "modes": [
+        {
+          "name": "Light",
+          "modeId": "338:1"
+        },
+        {
+          "name": "Dark",
+          "modeId": "338:2"
+        }
+      ]
+    },
+    "metrics": {
+      "id": "VariableCollectionId:338:58",
+      "modes": [
+        {
+          "name": "Value",
+          "modeId": "338:3"
+        }
+      ]
+    }
+  },
+  "colors": {
+    "canvas": {
+      "variableId": "VariableID:338:37",
+      "light": "#F1F2F4",
+      "dark": "#0E1621"
+    },
+    "surface": {
+      "variableId": "VariableID:338:38",
+      "light": "#FFFFFF",
+      "dark": "#17212B"
+    },
+    "subtle": {
+      "variableId": "VariableID:338:39",
+      "light": "#F4F4F5",
+      "dark": "#202B36"
+    },
+    "line": {
+      "variableId": "VariableID:338:40",
+      "light": "#E5E7EB",
+      "dark": "#263341"
+    },
+    "ink": {
+      "variableId": "VariableID:338:41",
+      "light": "#17212B",
+      "dark": "#F5F5F5"
+    },
+    "muted": {
+      "variableId": "VariableID:338:42",
+      "light": "#656B70",
+      "dark": "#91A3B5"
+    },
+    "brand": {
+      "variableId": "VariableID:338:43",
+      "light": "#186EAF",
+      "dark": "#9BCFF7"
+    },
+    "brandFill": {
+      "variableId": "VariableID:338:44",
+      "light": "#1B75B8",
+      "dark": "#3E7AAF"
+    },
+    "onBrand": {
+      "variableId": "VariableID:338:45",
+      "light": "#FFFFFF",
+      "dark": "#FFFFFF"
+    },
+    "selected": {
+      "variableId": "VariableID:338:46",
+      "light": "#E8F2FB",
+      "dark": "#2B5278"
+    },
+    "incoming": {
+      "variableId": "VariableID:338:47",
+      "light": "#FFFFFF",
+      "dark": "#182533"
+    },
+    "outgoing": {
+      "variableId": "VariableID:338:48",
+      "light": "#EFFDDE",
+      "dark": "#2B5278"
+    },
+    "chatCanvas": {
+      "variableId": "VariableID:338:49",
+      "light": "#E7EBE2",
+      "dark": "#0E1621"
+    },
+    "danger": {
+      "variableId": "VariableID:338:50",
+      "light": "#D53939",
+      "dark": "#F16D6D"
+    },
+    "success": {
+      "variableId": "VariableID:338:51",
+      "light": "#237C4B",
+      "dark": "#65B985"
+    },
+    "warning": {
+      "variableId": "VariableID:338:52",
+      "light": "#8A6200",
+      "dark": "#DEB563"
+    },
+    "infoBg": {
+      "variableId": "VariableID:338:53",
+      "light": "#E8F2FB",
+      "dark": "#20364B"
+    },
+    "dangerBg": {
+      "variableId": "VariableID:338:54",
+      "light": "#FDECEC",
+      "dark": "#3B242B"
+    },
+    "warningBg": {
+      "variableId": "VariableID:338:55",
+      "light": "#FFF5DD",
+      "dark": "#3A3324"
+    },
+    "successBg": {
+      "variableId": "VariableID:338:56",
+      "light": "#E8F5ED",
+      "dark": "#23382D"
+    },
+    "avatar": {
+      "variableId": "VariableID:338:57",
+      "light": "#3E7AAF",
+      "dark": "#3E7AAF"
+    },
+    "avatarRose": {
+      "variableId": "VariableID:362:924",
+      "light": "#B14B63",
+      "dark": "#B14B63"
+    },
+    "avatarViolet": {
+      "variableId": "VariableID:362:925",
+      "light": "#6E62AF",
+      "dark": "#6E62AF"
+    },
+    "avatarGreen": {
+      "variableId": "VariableID:362:926",
+      "light": "#267763",
+      "dark": "#267763"
+    },
+    "avatarAmber": {
+      "variableId": "VariableID:362:927",
+      "light": "#996521",
+      "dark": "#996521"
+    }
+  },
+  "metrics": {
+    "space/4": {
+      "variableId": "VariableID:338:59",
+      "value": 4
+    },
+    "space/8": {
+      "variableId": "VariableID:338:60",
+      "value": 8
+    },
+    "space/12": {
+      "variableId": "VariableID:338:61",
+      "value": 12
+    },
+    "space/16": {
+      "variableId": "VariableID:338:62",
+      "value": 16
+    },
+    "space/20": {
+      "variableId": "VariableID:338:63",
+      "value": 20
+    },
+    "space/24": {
+      "variableId": "VariableID:338:64",
+      "value": 24
+    },
+    "space/32": {
+      "variableId": "VariableID:338:65",
+      "value": 32
+    },
+    "space/48": {
+      "variableId": "VariableID:338:66",
+      "value": 48
+    },
+    "radius/control": {
+      "variableId": "VariableID:338:67",
+      "value": 10
+    },
+    "radius/group": {
+      "variableId": "VariableID:338:68",
+      "value": 12
+    },
+    "radius/bubble": {
+      "variableId": "VariableID:338:69",
+      "value": 14
+    },
+    "radius/pill": {
+      "variableId": "VariableID:338:70",
+      "value": 999
+    },
+    "size/header": {
+      "variableId": "VariableID:338:71",
+      "value": 64
+    },
+    "size/row": {
+      "variableId": "VariableID:338:72",
+      "value": 76
+    },
+    "size/input": {
+      "variableId": "VariableID:338:73",
+      "value": 50
+    },
+    "size/button": {
+      "variableId": "VariableID:338:74",
+      "value": 50
+    },
+    "size/chip": {
+      "variableId": "VariableID:338:75",
+      "value": 44
+    },
+    "size/nav-mobile": {
+      "variableId": "VariableID:338:76",
+      "value": 76
+    },
+    "size/nav-tablet": {
+      "variableId": "VariableID:338:77",
+      "value": 72
+    },
+    "size/nav-desktop": {
+      "variableId": "VariableID:338:78",
+      "value": 224
+    },
+    "width/form": {
+      "variableId": "VariableID:338:79",
+      "value": 560
+    },
+    "width/content": {
+      "variableId": "VariableID:338:80",
+      "value": 1040
+    }
+  },
+  "typography": {
+    "Display": {
+      "styleId": "S:2559641fb7747daf9c83d6890ff1954efcabb80d,",
+      "family": "Vazirmatn",
+      "size": 28,
+      "lineHeight": 44,
+      "weightStyle": "Bold"
+    },
+    "Title": {
+      "styleId": "S:b2234203959859d518e1e7bdb0be4c15532db37d,",
+      "family": "Vazirmatn",
+      "size": 20,
+      "lineHeight": 32,
+      "weightStyle": "Bold"
+    },
+    "Body": {
+      "styleId": "S:0ffb8e5a04a19de1869323786696c5a648785bde,",
+      "family": "Vazirmatn",
+      "size": 16,
+      "lineHeight": 26,
+      "weightStyle": "Regular"
+    },
+    "Strong": {
+      "styleId": "S:30541e2aa83e19267ad792d9ad3c038c407db41a,",
+      "family": "Vazirmatn",
+      "size": 16,
+      "lineHeight": 26,
+      "weightStyle": "Medium"
+    },
+    "Label": {
+      "styleId": "S:97b496561528616735e4f8b95dd1feef3eac8d44,",
+      "family": "Vazirmatn",
+      "size": 14,
+      "lineHeight": 24,
+      "weightStyle": "Medium"
+    },
+    "Caption": {
+      "styleId": "S:4e89c0d573c25ecb5e9e1c07219fd45b3f32ff6e,",
+      "family": "Vazirmatn",
+      "size": 13,
+      "lineHeight": 22,
+      "weightStyle": "Regular"
+    },
+    "Micro": {
+      "styleId": "S:d8208c0f9c50b82dabf734787e891ab6743021af,",
+      "family": "Vazirmatn",
+      "size": 11,
+      "lineHeight": 18,
+      "weightStyle": "Regular"
+    }
+  },
+  "layoutOverrides": {
+    "authMaxWidth": 420,
+    "profileMaxWidth": 680,
+    "genericHeaderMobile": 72,
+    "genericHeaderWide": 76,
+    "messengerHeader": 64,
+    "inboxTablet": 320,
+    "inboxDesktop": 360,
+    "assistantSourcesTablet": 280,
+    "assistantSourcesDesktop": 320,
+    "studyTabsHeight": 52,
+    "studyTabMinWidth": 80,
+    "statusBadgeMinHeight": 28,
+    "regularChipMinWidth": 64,
+    "dialogMaxWidth": 520,
+    "dialogViewportHeightInset": 48,
+    "composerMinHeight": 44,
+    "composerMaxHeight": 132
+  },
+  "notes": [
+    "width/form=560 is not the auth width.",
+    "Only primary navigation gets rail/menu widths.",
+    "Reference dimensions are CSS logical units, not forced fixed viewport dimensions."
+  ],
+  "version": "10.0"
+}

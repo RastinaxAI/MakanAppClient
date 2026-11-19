@@ -53,7 +53,7 @@ test('V5 login keeps a readable centered form and numeric input on desktop', asy
   await expect(page.locator('.rx-root.auth')).toBeVisible();
   const input = page.getByLabel('شماره همراه', { exact: true });
   await input.fill('abc۰۹۱۲34');
-  await expect(input).toHaveValue('091234');
+  await expect(input).toHaveValue('91234');
   const box = (await input.boundingBox())!;
   expect(box.width).toBeLessThanOrEqual(780);
   await expect(page.locator('[data-auth-intro]')).toHaveCount(0);

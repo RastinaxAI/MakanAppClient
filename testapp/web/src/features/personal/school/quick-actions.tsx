@@ -125,18 +125,19 @@ export function SchoolQuickActions() {
           </Link>
         ))}
         {remaining.map(([label, href, Icon]) => (
-          <Link key={href} href={href}>
+          <Link key={href} href={href} data-secondary-shortcut>
             <Icon size={24} />
             <b>{label}</b>
           </Link>
         ))}
-        <Link href={base + '/search'}>
+        <Link href={base + '/search'} data-secondary-shortcut>
           <Search size={24} />
           <b>{schoolDashboard.search}</b>
         </Link>
         {role === 'Parent' && (
           <button
             type="button"
+            data-secondary-shortcut
             onClick={() => window.dispatchEvent(new Event('makan:workspace-picker'))}
           >
             <Building2 size={24} />

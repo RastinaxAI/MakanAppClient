@@ -271,7 +271,14 @@ test('desktop inbox restores only a previously opened, currently filtered conver
     .getByRole('navigation', { name: 'نوع گفتگوها' })
     .getByRole('button', { name: 'مستقیم', exact: true })
     .click();
+  // An explicit list=1 remains the list when filtering. The account destination
+  // resumes the remembered conversation on wide screens, without that override.
+  await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toHaveCount(0);
+  await page.locator('aside').getByRole('link', { name: 'پیام‌ها', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toBeVisible();
+  await page
+    .getByRole('textbox', { name: 'متن پیام', exact: true })
+    .fill('پیش‌نویس گفتگوی یادآوری‌شده پیش از تغییر عرض');
   for (const [width, height] of [
     [390, 844],
     [834, 1112],
@@ -281,6 +288,10 @@ test('desktop inbox restores only a previously opened, currently filtered conver
     await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toHaveCount(
       width === 390 ? 0 : 1,
     );
+    if (width >= 768)
+      await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toHaveValue(
+        'پیش‌نویس گفتگوی یادآوری‌شده پیش از تغییر عرض',
+      );
     await page.screenshot({ path: `test-results/reference-match/C01-actual-${width}.png` });
   }
 });

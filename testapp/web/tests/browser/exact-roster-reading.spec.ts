@@ -100,7 +100,7 @@ test('a failed class refresh keeps the dated cache and explicit retry restores t
   await expect(page.locator('[data-class-summary]')).toContainText('۲۴');
 });
 
-test('reading preferences apply to a real preview and persist after an explicit local save', async ({
+test('text size stays fixed while reduced motion persists after an explicit local save', async ({
   page,
   context,
 }) => {
@@ -108,7 +108,8 @@ test('reading preferences apply to a real preview and persist after an explicit 
   await page.goto('/personal/settings/reading');
   await expect(page.getByRole('heading', { name: t.readingPreview, exact: true })).toBeVisible();
   await captureExactState(page, ['MK-340']);
-  await page.getByRole('switch', { name: new RegExp(v4Text.largerText) }).check();
+  await expect(page.getByRole('switch', { name: new RegExp(v4Text.largerText) })).toHaveCount(0);
+  await expect(page.getByText('ثابت، ۱۰۰٪', { exact: true }).first()).toBeVisible();
   await page.getByRole('switch', { name: new RegExp(v4Text.reduceMotion) }).check();
   for (const width of [320, 390, 430, 834, 1440]) {
     await page.setViewportSize({ width, height: 844 });
@@ -119,9 +120,17 @@ test('reading preferences apply to a real preview and persist after an explicit 
   await page.getByRole('button', { name: t.saveReading, exact: true }).click();
   await expect(page.getByRole('status')).toContainText(t.readingSaved);
   await page.reload();
-  await expect(page.getByRole('switch', { name: new RegExp(v4Text.largerText) })).toBeChecked();
+  await expect(page.getByRole('switch', { name: new RegExp(v4Text.largerText) })).toHaveCount(0);
   await expect(page.getByRole('switch', { name: new RegExp(v4Text.reduceMotion) })).toBeChecked();
-  await expect(page.locator('html')).toHaveAttribute('data-reading', 'large');
+  await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
+  expect(
+    await page
+      .locator('html')
+      .evaluate((el) => getComputedStyle(el).getPropertyValue('--text-scale').trim()),
+  ).toBe('1');
+  await page.goto('/personal/settings/appearance');
+  await expect(page.getByRole('combobox', { name: 'اندازه متن', exact: true })).toHaveCount(0);
+  await expect(page.getByText('ثابت، ۱۰۰٪', { exact: true })).toBeVisible();
 });
 
 test('a denied local preference write keeps the prior setting and exposes the storage failure', async ({
@@ -131,16 +140,16 @@ test('a denied local preference write keeps the prior setting and exposes the st
   await context.addInitScript(() => {
     const write = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
-      if (key === 'makan-reading')
+      if (key === 'makan-motion')
         throw new DOMException('Fixture storage denial', 'QuotaExceededError');
       return write.call(this, key, value);
     };
   });
   await login(context, 'Student', false);
   await page.goto('/personal/settings/reading');
-  const large = page.getByRole('switch', { name: new RegExp(v4Text.largerText) });
-  await large.click();
-  await expect(large).not.toBeChecked();
+  const motion = page.getByRole('switch', { name: new RegExp(v4Text.reduceMotion) });
+  await motion.click();
+  await expect(motion).not.toBeChecked();
   await expect(page.getByRole('main').getByRole('alert')).toContainText(t.readingStorageError);
   await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
   await expect(page.getByText(t.readingSaved, { exact: true })).toHaveCount(0);

@@ -519,12 +519,14 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 25px;
-  padding: 3px 9px;
-  border-radius: 7px;
-  font-weight: 600;
+  flex-shrink: 0;
+  min-height: 28px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 400;
   white-space: nowrap;
-  line-height: 1.5;
+  line-height: 1.6923;
   color: var(--accent);
   background: var(--soft);
 }
@@ -582,17 +584,29 @@
   flex-wrap: wrap;
 }
 :where(.scope) .chip {
-  height: 34px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  height: auto;
+  min-width: 64px;
+  padding: 9px 16px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
-  gap: 5px;
-  color: var(--muted);
+  gap: 8px;
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1.7143;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text);
 }
 :where(.scope) .chip.on {
-  background: var(--soft);
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--primary-soft);
+  border-color: transparent;
+  border-radius: 999px;
+  color: var(--primary);
 }
 :where(.scope) .chip svg {
   width: 15px;
@@ -1374,6 +1388,20 @@
   font-weight: 720;
   line-height: 1.9;
 }
+.scope .card.card-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+}
+.scope .card.card-section > h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 32px;
+}
 :where(.scope) .card p {
   font-size: var(--card-body-size, calc(15px * var(--text-scale, 1)));
   color: var(--muted);
@@ -1382,12 +1410,12 @@
 .scope .list {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 14px;
-  overflow: hidden;
+  border-radius: 12px;
+  overflow: clip;
 }
 .scope .row {
-  padding: 13px 14px;
-  min-height: 68px;
+  padding: 12px 16px;
+  min-height: 76px;
   gap: 12px;
 }
 .scope .row h4 {
@@ -1428,9 +1456,6 @@
   font-size: calc(13px * var(--text-scale, 1));
   color: var(--muted);
   line-height: 1.95;
-}
-.scope .badge {
-  font-size: calc(12px * var(--text-scale, 1));
 }
 .scope .file {
   padding: 14px;
@@ -1607,12 +1632,6 @@
     padding: 5px;
   }
 }
-@container device (max-width:359px) {
-  .scope .chip {
-    font-size: calc(12px * var(--text-scale, 1));
-    padding: 5px 9px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .scope * {
     animation: none !important;
@@ -1622,14 +1641,6 @@
 .scope .calendar-grid button.selected {
   background: var(--action);
   color: var(--on-action);
-}
-.scope .chip {
-  padding: 5px 13px;
-  font-size: calc(13px * var(--text-scale, 1));
-  justify-content: center;
-  align-items: center;
-  display: inline-flex;
-  min-height: 44px;
 }
 .scope .edu-exam-layout > .card {
   min-width: 0;
@@ -1756,17 +1767,27 @@
   flex-direction: column;
   gap: 2px;
 }
+.scope .v5-row-icon-bare {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
 :where(.scope) .v5-row-copy strong {
   display: block;
-  min-height: calc(25px * var(--text-scale, 1));
-  font-size: calc(14px * var(--text-scale, 1));
-  line-height: 1.75;
+  overflow-wrap: anywhere;
+  min-height: calc(26px * var(--text-scale, 1));
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: 1.625;
 }
 :where(.scope) .v5-row-copy small {
   display: block;
-  min-height: calc(23px * var(--text-scale, 1));
-  font-size: calc(12px * var(--text-scale, 1));
-  line-height: 1.85;
+  overflow-wrap: anywhere;
+  min-height: calc(22px * var(--text-scale, 1));
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.6923;
   color: var(--muted);
   margin-top: 0;
 }
@@ -1795,6 +1816,19 @@
 }
 :where(.scope) .v5-note p {
   margin: 0;
+}
+.scope .v5-note[data-tone='warning'] {
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  font-size: 16px;
+  line-height: 1.625;
+  background: var(--warnbg);
+  color: var(--text);
+}
+.scope .v5-note [data-note-icon] {
+  flex: none;
+  margin-top: 3px;
 }
 :where(.scope) .v5-note svg {
   flex: none;
@@ -2234,51 +2268,41 @@
 }
 :where(.scope) .v5-segmented {
   display: flex;
-  height: 44px;
+  justify-content: safe center;
+  align-items: center;
+  min-height: 52px;
   flex: none;
   gap: 4px;
   min-width: 0;
-  padding: 5px;
-  background: var(--surface2);
+  padding: 4px;
+  background: var(--surface);
   border-radius: 12px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+:where(.scope) .v5-segmented::-webkit-scrollbar {
+  display: none;
 }
 :where(.scope) .v5-segmented > a {
-  position: relative;
-  isolation: isolate;
   display: grid;
   place-items: center;
-  flex: 1;
-  min-width: 0;
+  flex: 0 0 auto;
+  min-width: 80px;
   min-height: 44px;
-  padding: 7px 10px;
-  border-radius: 9px;
+  padding: 10px 16px;
+  border-radius: 10px;
   color: var(--muted);
   font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1.7143;
   font-weight: 500;
   text-align: center;
   text-decoration: none;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 :where(.scope) .v5-segmented > a[aria-current='page'] {
-  color: var(--text);
-  font-weight: 700;
-}
-:where(.scope) .v5-segmented > a[aria-current='page']::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 5px;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--surface);
-}
-:global(:root[data-reading='large']) :where(.scope) .v5-segmented {
-  height: auto;
-}
-@media (max-width: 359px) {
-  :where(.scope) .v5-segmented > a {
-    font-size: calc(12px * var(--text-scale, 1));
-    padding: 5px;
-  }
+  color: var(--primary);
+  background: var(--primary-soft);
 }
 :where(.scope) .v5-native-fields {
   align-content: start;

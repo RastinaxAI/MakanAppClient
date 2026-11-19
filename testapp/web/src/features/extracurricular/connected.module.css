@@ -239,3 +239,34 @@
 .localViewChoice:has(input:disabled) {
   color: var(--muted);
 }
+
+.classCard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  padding: 20px 16px;
+  background: var(--surface);
+  border-radius: 12px;
+  min-width: 0;
+}
+.classTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--primary);
+}
+.classTitle h3 {
+  color: var(--text);
+  font-size: calc(20px * var(--text-scale, 1));
+  line-height: 1.6;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.classCard p {
+  font-size: calc(16px * var(--text-scale, 1));
+  line-height: 1.625;
+}
+.classEnter {
+  align-self: flex-start;
+}

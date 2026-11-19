@@ -54,7 +54,7 @@ test('question removal requires confirmation, traps and restores focus, retains 
   const question = exam.questions[2],
     path = api + exam.id + '/questions/' + question.id;
   await page.goto('/personal/education/exams/' + exam.id + '/edit');
-  const trigger = page.getByRole('button', { name: t.remove + ' ۳', exact: true });
+  const trigger = page.locator(`[data-exam-question-remove-trigger="${question.id}"]`);
   const dialog = page.getByRole('dialog', { name: t.removeTitle, exact: true });
   await trigger.click();
   await page.keyboard.press('Shift+Tab');
@@ -139,7 +139,7 @@ test('a concurrent draft change rejects the frozen removal version; fetching the
     await route.fulfill({ status: 200, json: exam });
   });
   await page.goto('/personal/education/exams/' + exam.id + '/edit');
-  const trigger = page.getByRole('button', { name: t.remove + ' ۳', exact: true });
+  const trigger = page.locator(`[data-exam-question-remove-trigger="${question.id}"]`);
   await trigger.click();
   const remote = await context.request.delete(
     '/api/client/backend' + api + exam.id + '/questions/' + exam.questions[0].id,

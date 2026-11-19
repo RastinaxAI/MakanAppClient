@@ -18,7 +18,7 @@ import {
   MoreHorizontal,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useScrollMemory } from '@/components/navigation/scroll-memory';
 import s from './shell.module.css';
@@ -35,6 +35,8 @@ import { AppNavigation } from '@/components/navigation/app-navigation';
 import { ProductContext } from '@/components/v5/scene';
 import { PageHeadingProvider, usePageHeading } from '@/components/navigation/page-heading';
 import messengerTheme from './messaging/messaging-theme.module.css';
+import { SidebarLayoutProvider, useSidebarLayout } from '@/components/navigation/sidebar-layout';
+import { DesktopSidebarToggle } from '@/components/navigation/sidebar-toggle';
 export function PersonalShell({ children }: { children: ReactNode }) {
   const { session } = usePersonal();
   const pathname = usePathname();
@@ -68,42 +70,43 @@ export function PersonalShell({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <PageBackProvider
-      key={session.user.id + ':' + session.context.sessionId}
-      namespace={session.user.id + ':' + session.context.sessionId}
-    >
-      <PageHeadingProvider>
-        <div ref={viewport} className={uiClass('v5-product-viewport ' + frameStyles.viewport)}>
-          <DialogStyleContext.Provider
-            value={
-              pathname.startsWith('/personal/messages')
-                ? {
-                    content: `${messengerTheme.theme} ${messengerTheme.dialog}`,
-                    overlay: messengerTheme.overlay,
-                  }
-                : { content: '', overlay: '' }
-            }
-          >
-            <PersonalShellContent>{children}</PersonalShellContent>
-          </DialogStyleContext.Provider>
-        </div>
-      </PageHeadingProvider>
-    </PageBackProvider>
+    <SidebarLayoutProvider key={session.user.id} accountId={session.user.id}>
+      <PageBackProvider
+        key={session.user.id + ':' + session.context.sessionId}
+        namespace={session.user.id + ':' + session.context.sessionId}
+      >
+        <PageHeadingProvider>
+          <div ref={viewport} className={uiClass('v5-product-viewport ' + frameStyles.viewport)}>
+            <DialogStyleContext.Provider
+              value={
+                pathname.startsWith('/personal/messages')
+                  ? {
+                      content: `${messengerTheme.theme} ${messengerTheme.dialog}`,
+                      overlay: messengerTheme.overlay,
+                    }
+                  : { content: '', overlay: '' }
+              }
+            >
+              <PersonalShellContent>{children}</PersonalShellContent>
+            </DialogStyleContext.Provider>
+          </div>
+        </PageHeadingProvider>
+      </PageBackProvider>
+    </SidebarLayoutProvider>
   );
 }
 function PersonalShellContent({ children }: { children: ReactNode }) {
+  const { preferences, toggle, isDesktop } = useSidebarLayout();
   const heading = usePageHeading();
   const backTarget = usePageBackTarget();
   const { session, changing } = usePersonal();
   const pathname = usePathname();
+  const search = useSearchParams();
   const mainScroll = useRef<HTMLElement | null>(null);
   useScrollMemory(mainScroll, 'shell');
   useThemePreference();
   const messageLayout = pathname === '/personal/messages' || isMessageRoom(pathname);
-  const messagingPage =
-    pathname.startsWith('/personal/messages/') ||
-    pathname === '/personal/contacts' ||
-    ['/personal/settings/privacy', '/personal/settings/blocked'].includes(pathname);
+  const messagingPage = pathname.startsWith('/personal/messages/') && search.get('view') !== 'add';
   const educationLayout = pathname.startsWith('/personal/education') || pathname === '/personal';
   const [picker, setPicker] = useState(false);
   const pickerTrigger = useRef<HTMLElement | null>(null);
@@ -210,6 +213,7 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
             : ''),
       )}
       data-reference-shell
+      data-main-collapsed={!preferences.mainExpanded || undefined}
       data-page-heading-active={!!heading || undefined}
       data-area={
         educationLayout
@@ -230,16 +234,26 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
       <a className={uiClass('skip-link')} href="#personal-content">
         {uiText.text_05508133d927}
       </a>
-      <aside className={uiClass(s.sidebar)}>
-        <Link className={s.brand} href="/personal/profile" aria-label={uiText.brand_name}>
-          <BrandMark />
-        </Link>
-        <AppNavigation presentation="sidebar" />
+      <aside className={uiClass(s.sidebar)} id="personal-main-navigation">
+        <div className={s.brandRow}>
+          <Link className={s.brand} href="/personal/profile" aria-label={uiText.brand_name}>
+            <BrandMark />
+          </Link>
+          <DesktopSidebarToggle
+            pane="main"
+            controls="personal-main-navigation"
+            expanded={preferences.mainExpanded}
+            label={preferences.mainExpanded ? uiText.v104Ui.collapseMain : uiText.v104Ui.expandMain}
+            onToggle={() => toggle('mainExpanded')}
+          />
+        </div>
+        <AppNavigation presentation="sidebar" compact={isDesktop && !preferences.mainExpanded} />
         <div className={uiClass(s.sidebarBottom)}>
           <Link
             href="/personal/profile"
             className={s.account}
             aria-label={uiText.text_8b4cb595cd35}
+            title={uiText.text_8b4cb595cd35}
           >
             <CircleUserRound size={22} />
             <span>{uiText.text_8b4cb595cd35}</span>

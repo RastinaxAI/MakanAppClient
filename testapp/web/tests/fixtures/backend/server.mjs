@@ -61,6 +61,12 @@ export function fixtureBackend(port = 3457) {
         seedAiIntegration(state, body);
         return send({ configured: true });
       }
+      if (url.pathname === '/__test__/support') {
+        state.supportOptions = { ...state.supportOptions, ...body };
+        if (body.resolve)
+          for (const ticket of state.supportTickets?.values() ?? []) ticket.status = 'Resolved';
+        return send({ configured: true });
+      }
       if (url.pathname === '/__test__/payments') return send(seedPayments(state, body));
       if (url.pathname === '/__test__/notification-devices') {
         seedNotificationDevices(state, body);

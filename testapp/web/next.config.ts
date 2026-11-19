@@ -9,6 +9,9 @@ const config: NextConfig = {
   devIndicators: false,
   turbopack: { root: process.cwd() },
   serverExternalPackages: [],
+  async redirects() {
+    return [{ source: '/favicon.ico', destination: '/icons/makan-192.png', permanent: true }];
+  },
   async headers() {
     return [
       {

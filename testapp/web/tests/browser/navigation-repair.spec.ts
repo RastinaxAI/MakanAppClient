@@ -307,7 +307,7 @@ for (const role of ['Student', 'Teacher', 'Parent', 'Manager'])
     await expect(page.getByRole('link', { name: text_8e87c1832a1e, exact: true })).toBeVisible();
     await noOverflow(page);
     await page.setViewportSize({ width: 320, height: 568 });
-    await page.evaluate(() => (document.documentElement.dataset.reading = 'large'));
+    await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
     const boxes = await nav.evaluate((element) =>
       [...element.children].map((child) => {
         const box = child.getBoundingClientRect();
@@ -342,18 +342,21 @@ test('assistant tabs retain header geometry, bottom navigation, chosen sources a
   await input.fill('متن محفوظ میان تب‌ها Latin 2026');
   for (const width of [320, 390, 768, 834, 1024, 1440]) {
     await page.setViewportSize({ width, height: 844 });
-    const initial = await page
-      .getByRole('tablist', { name: v7Ui.assistantSections, exact: true })
-      .boundingBox();
+    const initial = await page.getByRole('banner').boundingBox();
     for (const label of ['منابع', 'خروجی‌ها', 'گفتگو']) {
       await page.getByRole('tab', { name: label, exact: true }).click();
       await expect(page.getByRole('dialog')).toHaveCount(0);
       const box = (await page
         .getByRole('tablist', { name: v7Ui.assistantSections, exact: true })
         .boundingBox())!;
-      expect(Math.abs(box.x - initial!.x)).toBeLessThan(2);
-      expect(Math.abs(box.y - initial!.y)).toBeLessThan(2);
-      expect(Math.abs(box.width - initial!.width)).toBeLessThan(2);
+      // Live V10 has a multi-pane chat and full-width resource/output workspaces.
+      // The account header remains stable; each tab bar stays in its own content bounds.
+      const header = (await page.getByRole('banner').boundingBox())!;
+      expect(Math.abs(header.x - initial!.x)).toBeLessThan(2);
+      expect(Math.abs(header.y - initial!.y)).toBeLessThan(2);
+      expect(Math.abs(header.width - initial!.width)).toBeLessThan(2);
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
       if (width < 768)
         await expect(
           page.locator('[data-app-navigation][data-navigation-presentation="dock"]'),
@@ -413,7 +416,7 @@ test('inbox menu shares the time row without covering its text; message menus fa
       await expect(options).toBeVisible();
       const bubble = (await content.boundingBox())!,
         control = (await options.boundingBox())!;
-      if (direction === 'incoming')
+      if (direction === 'outgoing')
         expect(control.x + control.width).toBeLessThanOrEqual(bubble.x + 1);
       else expect(control.x).toBeGreaterThanOrEqual(bubble.x + bubble.width - 1);
       await options.click();

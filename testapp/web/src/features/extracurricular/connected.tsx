@@ -10,7 +10,7 @@ import { uiClass } from '@/components/v5/classes';
 import * as uiText from '@/content/fa';
 import Link from 'next/link';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Plus, UsersRound, Mail, ClipboardList, ChevronLeft, Link2 } from 'lucide-react';
+import { Plus, UsersRound, Mail, ClipboardList, ChevronLeft, Link2, BookOpen } from 'lucide-react';
 import type { components } from '@/generated/api/schema';
 import { usePersonal, usePersonalApi } from '@/features/personal/provider';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
@@ -36,6 +36,7 @@ import { V4Field, V4Note } from '@/components/v4/page';
 import wizard from './formation-wizard.module.css';
 import appearance from './connected.module.css';
 import { ViewTabs } from '@/components/ui/tabs';
+import { ModuleBanner } from '@/components/ui/module-banner';
 import { useSearchParams } from 'next/navigation';
 import { ClassPreviewSpaces } from './class-preview-spaces';
 
@@ -118,6 +119,12 @@ export function ExtracurricularHome() {
   const id = query.data?.items.length ? 'MK-11' : 'MK-10';
   const body = (
     <>
+      <ModuleBanner
+        eyebrow={uiText.v10Ui.extraIdentity}
+        title={uiText.v10Ui.extraTitle}
+        description={uiText.v10Ui.extraDescription}
+        icon={<UsersRound size={36} />}
+      />
       <ConnectionNotice
         cached={!!query.data}
         error={query.isError}
@@ -184,27 +191,30 @@ export function ExtracurricularHome() {
           ) : (
             items.map((value, index) => (
               <Fragment key={value.id}>
-                <div className={uiClass('card')}>
+                <div className={appearance.classCard}>
+                  <Link className={appearance.classTitle} href={`${base}/classes/${value.id}`}>
+                    <BookOpen size={32} />
+                    <h3>{value.title}</h3>
+                  </Link>
                   <div className={uiClass('between')}>
-                    <span className={uiClass('overline')}>
-                      {uiText.text_01d42f321cf0}
+                    <span className={uiClass('badge')}>
                       {value.managerUserId === session.user.id
                         ? uiText.text_d047c7316e02
                         : uiText.text_740e6f513649}
                     </span>
-                    <span className={uiClass('badge ' + (value.archived ? 'neutral' : ''))}>
-                      {value.archived ? uiText.text_9defd77e1a5d : uiText.text_a3fa2a3ffcb9}
-                    </span>
+                    {value.archived && (
+                      <span className={uiClass('badge neutral')}>{uiText.text_9defd77e1a5d}</span>
+                    )}
                   </div>
-                  <Link href={`${base}/classes/${value.id}`}>
-                    <h3>{value.title}</h3>
-                  </Link>
                   <p>
                     {value.capabilities?.canAuthorAssignments || value.capabilities?.canAuthorExams
                       ? uiText.text_763a7141dfea
                       : uiText.text_8a15f3eba711}
                   </p>
-                  <Link className={uiClass('text-action')} href={`${base}/classes/${value.id}`}>
+                  <Link
+                    className={uiClass(buttonClass('button button-primary'), appearance.classEnter)}
+                    href={`${base}/classes/${value.id}`}
+                  >
                     {uiText.text_d77e2ea74d81}
                     <ChevronLeft size={16} />
                   </Link>

@@ -40,7 +40,7 @@ for (const theme of ['light', 'dark']) {
       })),
     ).toEqual({
       width: '3px',
-      color: theme === 'dark' ? 'rgb(141, 185, 255)' : 'rgb(13, 94, 204)',
+      color: theme === 'dark' ? 'rgb(155, 207, 247)' : 'rgb(24, 110, 175)',
     });
     await nav.getByRole('link', { name: 'پیام‌ها', exact: true }).click();
     await page.getByRole('link', { name: 'پیام جدید', exact: true }).click();
@@ -77,7 +77,7 @@ for (const theme of ['light', 'dark']) {
       })),
     ).toEqual({
       width: '3px',
-      color: theme === 'dark' ? 'rgb(141, 185, 255)' : 'rgb(13, 94, 204)',
+      color: theme === 'dark' ? 'rgb(155, 207, 247)' : 'rgb(24, 110, 175)',
     });
     await question.press('Enter');
     await expect(page.locator('[data-assistant-result]')).toContainText(

@@ -4,3 +4,10 @@
 .loadingRow {
   height: 64px;
 }
+.emptyFolder {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin-inline: auto;
+}

@@ -155,8 +155,8 @@ for (const [scene, role] of [
         const quick = page.getByRole('navigation', { name: 'دسترسی سریع', exact: true });
         await expect(quick).toBeVisible();
         const card = (await quick.locator(':scope > a').first().boundingBox())!;
-        expect(card.width).toBeCloseTo(128, 0);
-        expect(card.height).toBeCloseTo(100, 0);
+        expect(card.width).toBeCloseTo(120, 0);
+        expect(card.height).toBeCloseTo(96, 0);
         const geometry = await quick.evaluate((rail) => ({
           overflowX: getComputedStyle(rail).overflowX,
           scrollbar: getComputedStyle(rail).scrollbarWidth,
@@ -174,7 +174,7 @@ for (const [scene, role] of [
         await page.evaluate(() => document.fonts.ready);
         await page.mouse.move(1, 1);
         await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
-        const out = '/tmp/makan-figma-v2/after';
+        const out = 'test-results/makan-v10/school-after';
         await mkdir(out, { recursive: true });
         const name = `${scene}-${device}-${theme}`;
         const boxes = await page.evaluate(() => {

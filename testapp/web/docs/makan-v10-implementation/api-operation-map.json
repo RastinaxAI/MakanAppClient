@@ -1,0 +1,1068 @@
+{
+  "schemaVersion": 1,
+  "designVersion": "V10",
+  "createdAt": "2026-11-18T04:30:12.437689+00:00",
+  "operations": [
+    {
+      "key": "GET /api/v1/me",
+      "family": "profile",
+      "method": "GET",
+      "path": "/api/v1/me",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/reference/connected-profile.tsx",
+        "src/features/personal/provider.tsx"
+      ],
+      "scenePrefixes": [
+        "PRO"
+      ],
+      "verification": "Real four-role200 plus final Student GUI; profile phone/bio patch fixtures separately tested; no real profile mutation.",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/commerce/personal/subscription",
+      "family": "profile",
+      "method": "GET",
+      "path": "/api/v1/commerce/personal/subscription",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/reference/connected-profile.tsx",
+        "src/features/personal/provider.tsx"
+      ],
+      "scenePrefixes": [
+        "PRO"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "POST /api/v1/workspaces/select",
+      "family": "context",
+      "method": "POST",
+      "path": "/api/v1/workspaces/select",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/workspaces.tsx",
+        "src/features/personal/provider.tsx"
+      ],
+      "scenePrefixes": [
+        "PRO",
+        "ORG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/workspaces/snapshot",
+      "family": "context",
+      "method": "GET",
+      "path": "/api/v1/workspaces/snapshot",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/workspaces.tsx",
+        "src/features/personal/provider.tsx"
+      ],
+      "scenePrefixes": [
+        "PRO",
+        "ORG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/dashboards/student",
+      "family": "school",
+      "method": "GET",
+      "path": "/api/v1/dashboards/student",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/school/feed.tsx",
+        "src/features/personal/school/timeline.tsx"
+      ],
+      "scenePrefixes": [
+        "ORG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/dashboards/teacher",
+      "family": "school",
+      "method": "GET",
+      "path": "/api/v1/dashboards/teacher",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/school/feed.tsx",
+        "src/features/personal/school/timeline.tsx"
+      ],
+      "scenePrefixes": [
+        "ORG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/dashboards/manager",
+      "family": "school",
+      "method": "GET",
+      "path": "/api/v1/dashboards/manager",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/school/feed.tsx",
+        "src/features/personal/school/timeline.tsx"
+      ],
+      "scenePrefixes": [
+        "ORG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "POST /api/v1/academic/classes",
+      "family": "school",
+      "method": "POST",
+      "path": "/api/v1/academic/classes",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/school/feed.tsx",
+        "src/features/personal/school/timeline.tsx"
+      ],
+      "scenePrefixes": [
+        "ORG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/academic/classes",
+      "family": "school",
+      "method": "GET",
+      "path": "/api/v1/academic/classes",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/school/feed.tsx",
+        "src/features/personal/school/timeline.tsx"
+      ],
+      "scenePrefixes": [
+        "ORG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/academic/schedule",
+      "family": "school",
+      "method": "GET",
+      "path": "/api/v1/academic/schedule",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/school/feed.tsx",
+        "src/features/personal/school/timeline.tsx"
+      ],
+      "scenePrefixes": [
+        "ORG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/conversations/account",
+      "family": "inbox",
+      "method": "GET",
+      "path": "/api/v1/conversations/account",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/messaging/messenger.tsx"
+      ],
+      "scenePrefixes": [
+        "MSG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/messaging/folders",
+      "family": "inbox",
+      "method": "GET",
+      "path": "/api/v1/messaging/folders",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/messaging/messenger.tsx"
+      ],
+      "scenePrefixes": [
+        "MSG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/conversations/{conversationId}",
+      "family": "chat",
+      "method": "GET",
+      "path": "/api/v1/conversations/{conversationId}",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/messaging/conversation-room.tsx",
+        "src/features/personal/messaging/summary.ts"
+      ],
+      "scenePrefixes": [
+        "MSG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/conversations/{conversationId}/messages",
+      "family": "chat",
+      "method": "GET",
+      "path": "/api/v1/conversations/{conversationId}/messages",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/messaging/conversation-room.tsx",
+        "src/features/personal/messaging/summary.ts"
+      ],
+      "scenePrefixes": [
+        "MSG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "POST /api/v1/conversations/{conversationId}/messages",
+      "family": "chat",
+      "method": "POST",
+      "path": "/api/v1/conversations/{conversationId}/messages",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/messaging/conversation-room.tsx",
+        "src/features/personal/messaging/summary.ts"
+      ],
+      "scenePrefixes": [
+        "MSG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "POST /api/v1/conversations/{conversationId}/read",
+      "family": "chat",
+      "method": "POST",
+      "path": "/api/v1/conversations/{conversationId}/read",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/messaging/conversation-room.tsx",
+        "src/features/personal/messaging/summary.ts"
+      ],
+      "scenePrefixes": [
+        "MSG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/conversations/{conversationId}/read-states",
+      "family": "chat",
+      "method": "GET",
+      "path": "/api/v1/conversations/{conversationId}/read-states",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/messaging/conversation-room.tsx",
+        "src/features/personal/messaging/summary.ts"
+      ],
+      "scenePrefixes": [
+        "MSG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/conversations/{conversationId}/me/restriction",
+      "family": "chat",
+      "method": "GET",
+      "path": "/api/v1/conversations/{conversationId}/me/restriction",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/messaging/conversation-room.tsx",
+        "src/features/personal/messaging/summary.ts"
+      ],
+      "scenePrefixes": [
+        "MSG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/conversations/{conversationId}/summary",
+      "family": "chat",
+      "method": "GET",
+      "path": "/api/v1/conversations/{conversationId}/summary",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/messaging/conversation-room.tsx",
+        "src/features/personal/messaging/summary.ts"
+      ],
+      "scenePrefixes": [
+        "MSG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/me/messaging-status",
+      "family": "contacts",
+      "method": "GET",
+      "path": "/api/v1/me/messaging-status",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/messaging/contacts.tsx",
+        "src/features/personal/messaging/create.tsx"
+      ],
+      "scenePrefixes": [
+        "CON",
+        "MSG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/contacts",
+      "family": "contacts",
+      "method": "GET",
+      "path": "/api/v1/contacts",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/messaging/contacts.tsx",
+        "src/features/personal/messaging/create.tsx"
+      ],
+      "scenePrefixes": [
+        "CON",
+        "MSG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "POST /api/v1/contacts",
+      "family": "contacts",
+      "method": "POST",
+      "path": "/api/v1/contacts",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/messaging/contacts.tsx",
+        "src/features/personal/messaging/create.tsx"
+      ],
+      "scenePrefixes": [
+        "CON",
+        "MSG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "PATCH /api/v1/contacts/{contactUserId}",
+      "family": "contacts",
+      "method": "PATCH",
+      "path": "/api/v1/contacts/{contactUserId}",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/messaging/contacts.tsx",
+        "src/features/personal/messaging/create.tsx"
+      ],
+      "scenePrefixes": [
+        "CON",
+        "MSG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "DELETE /api/v1/contacts/{contactUserId}",
+      "family": "contacts",
+      "method": "DELETE",
+      "path": "/api/v1/contacts/{contactUserId}",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/messaging/contacts.tsx",
+        "src/features/personal/messaging/create.tsx"
+      ],
+      "scenePrefixes": [
+        "CON",
+        "MSG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/people/search",
+      "family": "contacts",
+      "method": "GET",
+      "path": "/api/v1/people/search",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/messaging/contacts.tsx",
+        "src/features/personal/messaging/create.tsx"
+      ],
+      "scenePrefixes": [
+        "CON",
+        "MSG"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "POST /api/v1/ai/sources/preflight",
+      "family": "assistant",
+      "method": "POST",
+      "path": "/api/v1/ai/sources/preflight",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/reference/connected-assistant.tsx",
+        "src/features/personal/assistant/model.ts"
+      ],
+      "scenePrefixes": [
+        "AST"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false,
+      "v103ContractUnchanged": true
+    },
+    {
+      "key": "POST /api/v1/ai/chat",
+      "family": "assistant",
+      "method": "POST",
+      "path": "/api/v1/ai/chat",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/reference/connected-assistant.tsx",
+        "src/features/personal/assistant/model.ts"
+      ],
+      "scenePrefixes": [
+        "AST"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false,
+      "v103ContractUnchanged": true
+    },
+    {
+      "key": "POST /api/v1/ai/knowledge/retrieve",
+      "family": "assistant",
+      "method": "POST",
+      "path": "/api/v1/ai/knowledge/retrieve",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/reference/connected-assistant.tsx",
+        "src/features/personal/assistant/model.ts"
+      ],
+      "scenePrefixes": [
+        "AST"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false,
+      "v103ContractUnchanged": true
+    },
+    {
+      "key": "POST /api/v1/ai/knowledge/rag/answer",
+      "family": "assistant",
+      "method": "POST",
+      "path": "/api/v1/ai/knowledge/rag/answer",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/reference/connected-assistant.tsx",
+        "src/features/personal/assistant/model.ts"
+      ],
+      "scenePrefixes": [
+        "AST"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false,
+      "v103ContractUnchanged": true
+    },
+    {
+      "key": "GET /api/v1/personal-classes/page",
+      "family": "independent",
+      "method": "GET",
+      "path": "/api/v1/personal-classes/page",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/extracurricular/connected.tsx",
+        "src/features/extracurricular/model.ts"
+      ],
+      "scenePrefixes": [
+        "EXC"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/personal-classes/invitations/page",
+      "family": "independent",
+      "method": "GET",
+      "path": "/api/v1/personal-classes/invitations/page",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/extracurricular/connected.tsx",
+        "src/features/extracurricular/model.ts"
+      ],
+      "scenePrefixes": [
+        "EXC"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "POST /api/v1/commerce/personal/quote",
+      "family": "commerce",
+      "method": "POST",
+      "path": "/api/v1/commerce/personal/quote",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/commerce.tsx"
+      ],
+      "scenePrefixes": [
+        "FIN"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "POST /api/v1/commerce/personal/orders",
+      "family": "commerce",
+      "method": "POST",
+      "path": "/api/v1/commerce/personal/orders",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/commerce.tsx"
+      ],
+      "scenePrefixes": [
+        "FIN"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/commerce/personal/orders",
+      "family": "commerce",
+      "method": "GET",
+      "path": "/api/v1/commerce/personal/orders",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": true,
+      "consumerPaths": [
+        "src/features/personal/commerce.tsx"
+      ],
+      "scenePrefixes": [
+        "FIN"
+      ],
+      "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
+      "proposedEndpointAssumed": false
+    },
+    {
+      "key": "GET /api/v1/address-book/delta",
+      "family": "self-service",
+      "method": "GET",
+      "path": "/api/v1/address-book/delta",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/generated/api/contract.json"
+      ],
+      "scenePrefixes": [],
+      "verification": "Live contract/SDK allowlist only; complete UI migration not claimed.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "GET /api/v1/ai/assistant-context",
+      "family": "assistant",
+      "method": "GET",
+      "path": "/api/v1/ai/assistant-context",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/features/personal/assistant/payer.tsx"
+      ],
+      "scenePrefixes": [
+        "AST"
+      ],
+      "verification": "Real GET204; isolated independent-context PUT/School-preservation; no provider capability fabricated.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18",
+      "v103ContractUnchanged": true
+    },
+    {
+      "key": "GET /api/v1/me/deletion-request",
+      "family": "self-service",
+      "method": "GET",
+      "path": "/api/v1/me/deletion-request",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/generated/api/contract.json"
+      ],
+      "scenePrefixes": [],
+      "verification": "Live contract/SDK allowlist only; complete UI migration not claimed.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "GET /api/v1/notifications/{notificationId}/target",
+      "family": "notifications",
+      "method": "GET",
+      "path": "/api/v1/notifications/{notificationId}/target",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/features/personal/notifications.tsx",
+        "src/lib/notification-target.ts"
+      ],
+      "scenePrefixes": [],
+      "verification": "Isolated reauthorization, valid route and revoked404 checks; known kinds only.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "GET /api/v1/school-applications",
+      "family": "self-service",
+      "method": "GET",
+      "path": "/api/v1/school-applications",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/generated/api/contract.json"
+      ],
+      "scenePrefixes": [],
+      "verification": "Live contract/SDK allowlist only; complete UI migration not claimed.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "GET /api/v1/school-applications/{id}",
+      "family": "self-service",
+      "method": "GET",
+      "path": "/api/v1/school-applications/{id}",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/generated/api/contract.json"
+      ],
+      "scenePrefixes": [],
+      "verification": "Live contract/SDK allowlist only; complete UI migration not claimed.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "GET /api/v1/school-applications/{id}/history",
+      "family": "self-service",
+      "method": "GET",
+      "path": "/api/v1/school-applications/{id}/history",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/generated/api/contract.json"
+      ],
+      "scenePrefixes": [],
+      "verification": "Live contract/SDK allowlist only; complete UI migration not claimed.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "GET /api/v1/support/tickets",
+      "family": "support",
+      "method": "GET",
+      "path": "/api/v1/support/tickets",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/features/personal/support.tsx"
+      ],
+      "scenePrefixes": [
+        "PRO"
+      ],
+      "verification": "Real list200 for four roles. Isolated create/reply/lostACK/version replay checks; no real ticket created.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "GET /api/v1/support/tickets/{id}",
+      "family": "support",
+      "method": "GET",
+      "path": "/api/v1/support/tickets/{id}",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/features/personal/support.tsx"
+      ],
+      "scenePrefixes": [
+        "PRO"
+      ],
+      "verification": "Real list200 for four roles. Isolated create/reply/lostACK/version replay checks; no real ticket created.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "POST /api/v1/address-book/sync",
+      "family": "self-service",
+      "method": "POST",
+      "path": "/api/v1/address-book/sync",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/generated/api/contract.json"
+      ],
+      "scenePrefixes": [],
+      "verification": "Live contract/SDK allowlist only; complete UI migration not claimed.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "POST /api/v1/me/deletion-request",
+      "family": "self-service",
+      "method": "POST",
+      "path": "/api/v1/me/deletion-request",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/generated/api/contract.json"
+      ],
+      "scenePrefixes": [],
+      "verification": "Live contract/SDK allowlist only; complete UI migration not claimed.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "POST /api/v1/me/phone-change/requests",
+      "family": "phone-change",
+      "method": "POST",
+      "path": "/api/v1/me/phone-change/requests",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/features/personal/account-help.tsx"
+      ],
+      "scenePrefixes": [
+        "PRO"
+      ],
+      "verification": "Isolated request/reload/invalidOTP/success regression; no real credential change.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "POST /api/v1/me/phone-change/requests/{requestId}/verify",
+      "family": "phone-change",
+      "method": "POST",
+      "path": "/api/v1/me/phone-change/requests/{requestId}/verify",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/features/personal/account-help.tsx"
+      ],
+      "scenePrefixes": [
+        "PRO"
+      ],
+      "verification": "Isolated request/reload/invalidOTP/success regression; no real credential change.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "POST /api/v1/school-applications",
+      "family": "self-service",
+      "method": "POST",
+      "path": "/api/v1/school-applications",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/generated/api/contract.json"
+      ],
+      "scenePrefixes": [],
+      "verification": "Live contract/SDK allowlist only; complete UI migration not claimed.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "POST /api/v1/school-applications/{id}/cancel",
+      "family": "self-service",
+      "method": "POST",
+      "path": "/api/v1/school-applications/{id}/cancel",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/generated/api/contract.json"
+      ],
+      "scenePrefixes": [],
+      "verification": "Live contract/SDK allowlist only; complete UI migration not claimed.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "POST /api/v1/school-applications/{id}/orders",
+      "family": "self-service",
+      "method": "POST",
+      "path": "/api/v1/school-applications/{id}/orders",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/generated/api/contract.json"
+      ],
+      "scenePrefixes": [],
+      "verification": "Live contract/SDK allowlist only; complete UI migration not claimed.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "POST /api/v1/school-applications/{id}/quote",
+      "family": "self-service",
+      "method": "POST",
+      "path": "/api/v1/school-applications/{id}/quote",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/generated/api/contract.json"
+      ],
+      "scenePrefixes": [],
+      "verification": "Live contract/SDK allowlist only; complete UI migration not claimed.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "POST /api/v1/school-applications/{id}/submit",
+      "family": "self-service",
+      "method": "POST",
+      "path": "/api/v1/school-applications/{id}/submit",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/generated/api/contract.json"
+      ],
+      "scenePrefixes": [],
+      "verification": "Live contract/SDK allowlist only; complete UI migration not claimed.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "POST /api/v1/support/tickets",
+      "family": "support",
+      "method": "POST",
+      "path": "/api/v1/support/tickets",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/features/personal/support.tsx"
+      ],
+      "scenePrefixes": [
+        "PRO"
+      ],
+      "verification": "Real list200 for four roles. Isolated create/reply/lostACK/version replay checks; no real ticket created.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "POST /api/v1/support/tickets/{id}/messages",
+      "family": "support",
+      "method": "POST",
+      "path": "/api/v1/support/tickets/{id}/messages",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/features/personal/support.tsx"
+      ],
+      "scenePrefixes": [
+        "PRO"
+      ],
+      "verification": "Real list200 for four roles. Isolated create/reply/lostACK/version replay checks; no real ticket created.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "PUT /api/v1/address-book/devices/consent",
+      "family": "self-service",
+      "method": "PUT",
+      "path": "/api/v1/address-book/devices/consent",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/generated/api/contract.json"
+      ],
+      "scenePrefixes": [],
+      "verification": "Live contract/SDK allowlist only; complete UI migration not claimed.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "PUT /api/v1/ai/assistant-context",
+      "family": "assistant",
+      "method": "PUT",
+      "path": "/api/v1/ai/assistant-context",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/features/personal/assistant/payer.tsx"
+      ],
+      "scenePrefixes": [
+        "AST"
+      ],
+      "verification": "Real GET204; isolated independent-context PUT/School-preservation; no provider capability fabricated.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18",
+      "v103ContractUnchanged": true
+    },
+    {
+      "key": "PUT /api/v1/school-applications/{id}",
+      "family": "self-service",
+      "method": "PUT",
+      "path": "/api/v1/school-applications/{id}",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/generated/api/contract.json"
+      ],
+      "scenePrefixes": [],
+      "verification": "Live contract/SDK allowlist only; complete UI migration not claimed.",
+      "proposedEndpointAssumed": false,
+      "revision": "8090 live 2026-11-18"
+    }
+  ],
+  "coverageNote": "362 self/client operations in generated allowlist; this map covers UI families and newly added self operations, not a claim every SDK endpoint has a finished screen. Live OpenAPI438paths/788schemas; generated client624schemas. Owner/admin outside client.",
+  "knownDesignDataGaps": [
+    {
+      "scene": "ORG-05",
+      "contract": "ClassResult",
+      "observation": "Existing list DTO includes class/course/period/capacity/status but no teacher display name or per-class next session. The current Student list does not fabricate those reference values. Its card geometry and current-term filter still require further implementation/contract mapping; they are not declared matched.",
+      "evidence": [
+        "src/generated/api/schema.d.ts",
+        "src/features/personal/school/manager.tsx",
+        "src/features/personal/school/manager-class-cards.tsx"
+      ]
+    },
+    {
+      "scene": "AST-02",
+      "observation": "Final RAG evidence uses one actual fixture source and an acknowledged fixture answer; live frame uses two sources and different content. Workspace geometry can be inspected, but answer-body pixel parity is not claimed."
+    }
+  ],
+  "designRevision": "V10.4",
+  "updatedAt": "2026-11-19T01:39:33.947063+00:00",
+  "v102CapabilityReview": {
+    "openApiPaths": 438,
+    "operationsUnchanged": true,
+    "noHistoryEndpointInvented": true,
+    "history": "No documented AI room/turn list/read in supplied live contract; messaging history is not AI history.",
+    "liveConversationId": "null in both bounded synthetic-example responses",
+    "feedbackAndSave": "No matching verified assistant-rating/save contract; controls disabled rather than pretending success.",
+    "providerContext": "Follow-up did not retain the synthetic name; source/provider implementation not changed.",
+    "liveRetest": "Exactly2explicitly authorized additional questions, both200and displayed; context still unavailable and IDsnull.",
+    "liveEvidence": "test-results/makan-v10/v10_2/live-approved-retest/report.json"
+  },
+  "v103CapabilityReview": {
+    "checkedAt": "2026-11-19T00:57:06.717710+00:00",
+    "liveOpenAPI": "http://94.184.32.84:8090/openapi/v1.json",
+    "livePaths": 438,
+    "snapshotSHA256": "8d78427c5c92aae104ed036271ee4d601ea5c80df42dd4226080470ab7a8dc48",
+    "apiContractChanged": false,
+    "historyListReadOperationsFound": [],
+    "generalChatMapping": "POST /api/v1/ai/chat: message, conversationId=null or valid server-returned GUID, selectedSourceIds=[], operationId. No automatic source retrieval.",
+    "selectedSourceMapping": "GET source/id readiness/permission -> existing source preflight pinned versions -> existing quota guard -> RAG answer. Retrieval-only remains on existing /assistant/studio route.",
+    "textSourceMapping": "UTF-8 File(text/plain, source-note.txt) -> existing file upload/ready -> CreateSourceRequest.fileAssetId. No new endpoint/schema. Actual8090 text ingestion is unverified.",
+    "liveEvidence": "test-results/makan-v10/v10_3/live-approved/report.json",
+    "remaining": [
+      "Owned AI conversation list and turn read/search/pagination",
+      "Durable nonnull conversation handle and semantic context continuity",
+      "Confirmed streaming/cancellation transport",
+      "Actual uploaded text/plain ingestion and server-ready lifecycle"
+    ]
+  },
+  "v104CapabilityReview": {
+    "changedEndpoints": 0,
+    "newBackendRequirements": [],
+    "serverStoredLayoutPreferenceRequired": false,
+    "newLiveAiQuestions": 0,
+    "note": "Layout-only revision. Existing assistant history/storage/API blockers remain in prior revision entries; no backend success or endpoint invented."
+  }
+}

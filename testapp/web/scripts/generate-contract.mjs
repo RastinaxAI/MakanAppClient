@@ -87,6 +87,9 @@ function visitBrowser(value) {
 visitBrowser(browserOperations);
 for (const name of [
   'ProfilePhotoResult2',
+  'PhoneChangeResult',
+  'CreateSupportTicketCommand',
+  'ReplySupportTicketCommand',
   'FileAssetResult',
   'CreateManagedConversationCommand',
   'CreateEducationalSourceCommand',
