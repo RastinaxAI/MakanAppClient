@@ -8,7 +8,9 @@ export function AuthLayout({ children, view }: { children: ReactNode; view?: 'we
   return (
     <main className={uiClass('v5-product-viewport ' + frameStyles.viewport)} data-auth-layout>
       <div
-        className={uiClass('rx-root auth ' + frameStyles.frame + ' ' + frameStyles.auth)}
+        className={uiClass(
+          'rx-root auth ' + frameStyles.frame + (view === 'welcome' ? ' ' + frameStyles.auth : ''),
+        )}
         data-auth-view={view}
       >
         <section className={uiClass('rx-app-frame')} aria-label={uiText.text_53e6fda46753}>

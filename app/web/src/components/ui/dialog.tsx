@@ -16,6 +16,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type CSSProperties,
 } from 'react';
 import { Button } from './button';
 import s from './dialog.module.css';
@@ -28,7 +29,11 @@ const dialogClass = (value: string) =>
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 /** Feature-owned portal styling follows React context without changing other routes. */
-export const DialogStyleContext = createContext({ content: '', overlay: '' });
+export const DialogStyleContext = createContext<{
+  content: string;
+  overlay: string;
+  style?: CSSProperties;
+}>({ content: '', overlay: '' });
 export function DialogHero({ title, description }: { title: string; description?: ReactNode }) {
   return (
     <section className={uiClass(dialogClass('v5-dialog-hero'))}>
@@ -57,6 +62,7 @@ export function DialogContent({
   className = '',
   scenario,
   footer,
+  closeIcon,
 }: {
   title: string;
   description?: string;
@@ -67,6 +73,7 @@ export function DialogContent({
   className?: string;
   scenario?: string;
   footer?: ReactNode;
+  closeIcon?: ReactNode;
 }) {
   const featureStyle = useContext(DialogStyleContext);
   const content = useRef<HTMLDivElement>(null);
@@ -115,9 +122,11 @@ export function DialogContent({
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay
+        style={featureStyle.style}
         className={uiClass(dialogClass('dialog-overlay'), featureStyle.overlay)}
       />
       <DialogPrimitive.Content
+        style={featureStyle.style}
         ref={content}
         dir="rtl"
         data-v4-sheet
@@ -153,7 +162,7 @@ export function DialogContent({
           </div>
           <DialogPrimitive.Close asChild>
             <Button aria-label={uiText.text_313cbecb4dd3} size="icon" variant="ghost">
-              <FigmaIcon name="close" />
+              {closeIcon ?? <FigmaIcon name="close" />}
             </Button>
           </DialogPrimitive.Close>
         </div>

@@ -1,7 +1,7 @@
 'use client';
 import { uiClass } from '@/components/v5/classes';
 import Link from 'next/link';
-import { aiIntegration as t } from '@/content/fa';
+import { aiIntegration as t, v102Ui, adaptiveUi } from '@/content/fa';
 import { clientValidator } from '@/lib/api/client-contract';
 import { isRecord } from '@/lib/api/errors';
 import { number } from '@/lib/formatting';
@@ -10,6 +10,7 @@ import { BookOpen, ChevronLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { FigmaIcon } from '@/components/ui/figma-icon';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { usePersonal } from '../provider';
 import { citationSourceMatches } from './model';
@@ -161,6 +162,28 @@ function CitationSource({ citation }: { citation: Citation }) {
     </div>
   );
 }
+/** Preserve ordinary RTL text; fenced code uses its own LTR horizontal scrollport. */
+export function AssistantText({ text }: { text: string }) {
+  return text
+    .split(/(```[\s\S]*?```|\$\$[\s\S]*?\$\$)/g)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part, index) =>
+      part.startsWith('$$') ? (
+        <div key={index} dir="ltr" role="math" data-assistant-formula>
+          {part.slice(2, -2).trim()}
+        </div>
+      ) : part.startsWith('```') ? (
+        <pre key={index} dir="ltr">
+          <code>{part.replace(/^```[^\n]*\n?/, '').replace(/```$/, '')}</code>
+        </pre>
+      ) : (
+        <p className={uiClass('policy')} key={index} dir="auto" style={{ whiteSpace: 'pre-wrap' }}>
+          {part}
+        </p>
+      ),
+    );
+}
 export function AssistantResult({
   value,
   question,
@@ -170,6 +193,7 @@ export function AssistantResult({
   question?: string;
   conversation?: boolean;
 }) {
+  const [copyNotice, setCopyNotice] = useState('');
   const citations = [
     ...(Array.isArray(value.citations) ? value.citations : []),
     ...(Array.isArray(value.claims)
@@ -185,13 +209,28 @@ export function AssistantResult({
   const unique = [
     ...new Map(citations.map((c) => [c.sourceId + ':' + c.version + ':' + c.chunkId, c])).values(),
   ];
+  const answerText = ['summary', 'academicSummary', 'explanation', 'answer']
+    .flatMap((key) => {
+      const item = value[key];
+      return typeof item === 'string'
+        ? [item]
+        : isRecord(item) && typeof item.text === 'string'
+          ? [item.text]
+          : [];
+    })
+    .join('\n\n');
   return (
     <section
       className={uiClass(conversation ? 'bubble v5-native-form' : 'v5-native-form')}
       aria-label={t.result}
       data-assistant-result
     >
-      {conversation && <b className={uiClass('small accent')}>{t.result}</b>}
+      {conversation && (
+        <header data-assistant-response-header>
+          <FigmaIcon name="assistant-response" size={21} />
+          <b>{unique.length ? v102Ui.sourceAnswer : v102Ui.assistantAnswer}</b>
+        </header>
+      )}
       {!conversation && (
         <div className={uiClass('card hero v4-hero')}>
           <h2 className={uiClass('v5-assistant-heading')} dir="auto">
@@ -202,15 +241,14 @@ export function AssistantResult({
       )}
       {value.status === 'Empty' && <p role="status">{t.empty}</p>}
       {value.status === 'InsufficientEvidence' && <p role="status">{t.insufficient}</p>}
+      {isRecord(value.provenance) && value.provenance.kind === 'GeneralFallback' && (
+        <p role="status">{adaptiveUi.generalFallback}</p>
+      )}
       {['summary', 'academicSummary', 'explanation', 'answer'].map((key) => {
         const v = value[key];
         const text =
           typeof v === 'string' ? v : isRecord(v) && typeof v.text === 'string' ? v.text : null;
-        return text ? (
-          <p className={uiClass('policy')} key={key} dir="auto" style={{ whiteSpace: 'pre-wrap' }}>
-            {text}
-          </p>
-        ) : null;
+        return text ? <AssistantText key={key} text={text} /> : null;
       })}
       {Array.isArray(value.results) &&
         value.results.map((row, i) =>
@@ -244,6 +282,50 @@ export function AssistantResult({
             ))}
           </ul>
         </section>
+      )}
+      {conversation && (
+        <footer data-assistant-response-actions>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={v102Ui.copyAnswer}
+            disabled={!answerText}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(answerText);
+                setCopyNotice(v102Ui.answerCopied);
+              } catch {
+                setCopyNotice(v102Ui.answerCopyFailed);
+              }
+            }}
+          >
+            <FigmaIcon name="copy-answer" size={21} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={v102Ui.saveAnswer}
+            title={v102Ui.actionUnavailable}
+            disabled
+          >
+            <FigmaIcon name="bookmark-answer" size={21} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={v102Ui.positiveFeedback}
+            title={v102Ui.actionUnavailable}
+            disabled
+          >
+            <FigmaIcon name="thumbs-up" size={21} />
+          </Button>
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/personal/settings/help" aria-label={v102Ui.reportAnswer}>
+              <FigmaIcon name="thumbs-down" size={21} />
+            </Link>
+          </Button>
+          {copyNotice && <span role="status">{copyNotice}</span>}
+        </footer>
       )}
     </section>
   );

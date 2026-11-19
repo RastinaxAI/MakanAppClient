@@ -1,0 +1,836 @@
+{
+  "schemaVersion": 1,
+  "designVersion": "V10",
+  "createdAt": "2026-11-18T04:30:12.437689+00:00",
+  "mode": "update",
+  "status": "in_progress",
+  "projectRoot": "/home/omidreza-bagheriyan/Desktop/MakanApp/testapp/web",
+  "activeTargets": [
+    "AUT-02",
+    "AUT-03",
+    "ORG-01",
+    "EXC-01",
+    "MSG-01",
+    "MSG-03",
+    "MSG-04",
+    "AST-01",
+    "AST-02",
+    "PRO-01"
+  ],
+  "completedWaves": [],
+  "currentWork": [
+    "V10.5 responsive repair implemented in existing shared shell and CSS Modules; native-size visual evidence and focused regressions recorded independently.",
+    "Existing30-day auth/BFF, AI SSE/SQL history, messaging APIs and feature gates preserved.",
+    "Canonical222-scene tracker remains incomplete; platform-owner sibling not changed."
+  ],
+  "nextActions": [
+    "Backend: server-side AI conversation discovery/search and full history metadata/citations/source snapshots.",
+    "Verify real source upload/ingestion separately with authorized access.",
+    "Continue unverified design states separately; keep extracurricular assignment/exam gates disabled."
+  ],
+  "blockers": [
+    {
+      "type": "server_profile_media_unavailable",
+      "recordedAt": "2026-11-18T15:05:03.014397+00:00",
+      "detail": "Actual final-build Student file metadata200/Ready, content503/FILE_STORAGE_FAILED. Backend storage dependency confirmed; no user photo changed/deleted. Existing fallback shown.",
+      "evidence": "test-results/makan-v10/v10_1/live/profile-media-diagnosis.json"
+    },
+    {
+      "type": "ai_conversation_discovery_missing",
+      "recordedAt": "2026-11-19T11:56:40.840Z",
+      "detail": "No server AI conversation-list/search endpoint; device-known GUID index only. History DTO has no timestamps/turn IDs/citations/source snapshots; restored text only.",
+      "evidence": "test-results/integration-6741767/checks/results.json"
+    }
+  ],
+  "commands": [
+    {
+      "command": "npm run build",
+      "result": "baseline and wave1 succeeded on identical retries after Next security reminder; no dependency upgrade performed",
+      "builds": [
+        "IsID89rTlMNVRnQEH8X43",
+        "qKtZKKu7zXeE0QL8Rr37H"
+      ]
+    },
+    {
+      "command": "Playwright sign-in-layout, messaging-workspace, assistant-recovery (baseline)",
+      "result": "20 passed (40.8s)"
+    },
+    {
+      "command": "npm run lint; npm run generated:check (wave1)",
+      "result": "passed"
+    },
+    {
+      "command": "npm test -- --maxWorkers=2 (sandbox, wave1)",
+      "result": "544 passed, 4 failed: child process stdout issue in sandbox, low control-border contrast introduced by mapping (corrected in source awaiting check), reference dark outgoing metadata contrast 3.142 versus required 4.5 (unresolved)."
+    },
+    {
+      "command": "npm run build (wave4)",
+      "result": "passed on identical retry",
+      "build": "Vu6LZBWn_MBHZC6RHwsy3"
+    },
+    {
+      "command": "Playwright 8 related specs (wave4)",
+      "result": "61 passed (2.7m)",
+      "evidence": "test-results/makan-v10/checks/wave4-browser-results.json"
+    },
+    {
+      "command": "npm run test:cypress (wave4)",
+      "result": "35 passed,7 failed:5 obsolete V7 geometry assertions and2 genuine short-height/200% assistant overlaps; corrected in wave5 awaiting rerun"
+    },
+    {
+      "command": "npm test -- --maxWorkers=2 (wave4)",
+      "result": "547 passed,1 failed in75 files; exact reference dark outgoing metadata contrast retained by explicit user decision; test unchanged."
+    },
+    {
+      "command": "format:check,lint,typecheck,test:cypress:types,generated:check (wave4)",
+      "result": "passed;333 module boundaries,no cycles;339 client operations/581 schemas."
+    },
+    {
+      "command": "npm run build (wave5)",
+      "result": "passed on identical retry",
+      "build": "YdDwLe-Suvb4_ODz7LpE-"
+    },
+    {
+      "command": "npm run test:cypress (wave5)",
+      "result": "40 passed,2 failed; remaining overlap diagnosed as170px header plus165px dock leaving85px; opt-in page scroll implemented in wave6."
+    },
+    {
+      "command": "npm run build (wave6)",
+      "result": "passed on identical retry",
+      "build": "ZoXFdTbUK3H3f0V9f60k0"
+    },
+    {
+      "command": "Full Playwright on wave6 (interrupted for new fixed-size request)",
+      "result": "200 passed,1 failed,1 interrupted,488 not run; failure used mutable question ordinal after server renumbering; test locator changed to stable existing question ID; no product/API change for it.",
+      "evidence": "test-results/makan-v10/checks/wave6-full-interrupted-for-fixed-scale.json"
+    },
+    {
+      "command": "npm run build (fixed100%)",
+      "result": "passed on identical retry",
+      "build": "Lge_VjxFZr3LB0Ju4V1vN"
+    },
+    {
+      "command": "Fixed-scale targeted Playwright (5 specs)",
+      "result": "24 passed (1.3m); old scale migration, removed controls, reload/storage failures, motion persistence, native fields/dialogs and mobile routes",
+      "evidence": "test-results/makan-v10/checks/fixed-scale-targeted-browser-results.json"
+    },
+    {
+      "command": "format:check,lint,typecheck,test:cypress:types,generated:check (fixed scale)",
+      "result": "passed;339client operations/581 schemas;333module boundaries/no cycles"
+    },
+    {
+      "command": "npm test -- --maxWorkers=2 (fixed scale)",
+      "result": "547 passed,1 user-accepted contrast exception still fails in unchanged test;75files"
+    },
+    {
+      "command": "npm run test:cypress (fixed100% build Lge_VjxFZr3LB0Ju4V1vN)",
+      "result": "42 passed,0 failed,0 skipped (3m54s);real Next/BFF with isolated fixture only."
+    },
+    {
+      "command": "Full Playwright (fixed100% Lge_VjxFZr3LB0Ju4V1vN)",
+      "result": "642passed,45failed,5existing proposal-gated skips,31.3m; failures preserved, no all-green claim.",
+      "evidence": "test-results/makan-v10/checks/fixed-scale-full-browser-results.json"
+    },
+    {
+      "command": "Reproduction of implicit wide conversation on mobile + fixed-size contact",
+      "result": "1passed,1failed (24.8s) on Lge; mobile received1 composer instead of0. Product wide guard subsequently corrected.",
+      "evidence": "test-results/makan-v10/checks/pre-fix-inbox-resize-and-contact-browser-results.json"
+    },
+    {
+      "command": "npm run build (behavior final wave)",
+      "result": "passed on identical retry",
+      "build": "gvVbta-89F2-xKKluGFWH"
+    },
+    {
+      "command": "npm run test:cypress (behavior final wave)",
+      "result": "42passed,0failed,0skipped;4m22s;isolated fixture only.",
+      "build": "gvVbta-89F2-xKKluGFWH"
+    },
+    {
+      "command": "Playwright all45 previously failing cases + related fixed-size/Parent/native-field checks",
+      "result": "87passed,0failed,0skipped;5.3m. Full692-suite not repeated.",
+      "build": "gvVbta-89F2-xKKluGFWH",
+      "evidence": "test-results/makan-v10/checks/final-related-browser-results.json"
+    },
+    {
+      "command": "format:check,lint,typecheck,test:cypress:types,generated:check (behavior final wave)",
+      "result": "passed;333module boundaries/no cycles;339operations/581schemas"
+    },
+    {
+      "command": "npm run build (two help-text corrections)",
+      "result": "passed on identical retry;only src/content/fa.ts compiled source differs from previous42/87-test build.",
+      "build": "vsg83CiJRcxbEQkX8Wcc0"
+    },
+    {
+      "command": "Final fixed-size/storage/native intro/implicit conversation draft Playwright + formatting",
+      "result": "7passed,0failed,0skipped (19.4s);format passed;8settings captures no scale controls/overflow.",
+      "build": "vsg83CiJRcxbEQkX8Wcc0",
+      "evidence": "test-results/makan-v10/checks/copy-final-browser-results.json"
+    },
+    {
+      "command": "Tracking audit --strict",
+      "result": "Record integrity passed,0errors;scope incomplete208 scenes,expected strict exit1. Not a frontend/visual pass.",
+      "evidence": "test-results/makan-v10/checks/tracking-audit-final.json"
+    },
+    {
+      "command": "vitest tests/unit/pwa-worker.test.ts + real offline browser flow",
+      "result": "10unit passed;2theme real-worker offline checks passed;new public cache replacesv7 and preserves unrelated cache/outbox/draft. Static public asset hashes recorded independently of compiled build ID.",
+      "evidence": "test-results/makan-v10/offline-fixed-scale/manifest.json"
+    },
+    {
+      "command": "npm run build (V10.1 final recovery)",
+      "result": "passed on identical retry after installed Next reminder",
+      "build": "ZjR6mCcLZSYM2b0VpXZoT",
+      "evidence": "test-results/makan-v10/v10_1/checks/build-recovery-second.log"
+    },
+    {
+      "command": "Related broad Playwright before final recovery",
+      "result": "76passed/2outdated assertions failed; both corrected and covered in final9passing tests. Entire78 not rerun on final build.",
+      "build": "7t8x739Nw6YZv5pewuttQ",
+      "evidence": "test-results/makan-v10/v10_1/checks/browser-final.log"
+    },
+    {
+      "command": "Playwright v6-foundations + v101-update (final build)",
+      "result": "9passed/0failed;21.0s; phone normalization/foreign contact, responsive values, context isolation, phonechange reload/OTP, notification reauthorization, support lostACK.",
+      "build": "ZjR6mCcLZSYM2b0VpXZoT",
+      "evidence": "test-results/makan-v10/v10_1/checks/browser-recovery.log"
+    },
+    {
+      "command": "Cypress mobile-core + figma-live (final build)",
+      "result": "42passed/0failed/0skipped;2m50s. Delayed-policy lostACK retry explicitly checked; all mutations isolated fixture. Later callback void-return typing-only adjustment passed Cypress typecheck, runtime behavior identical.",
+      "build": "ZjR6mCcLZSYM2b0VpXZoT",
+      "evidence": "test-results/makan-v10/v10_1/checks/cypress-recovery.log"
+    },
+    {
+      "command": "npm test -- --maxWorkers=2 (final)",
+      "result": "561passed/1failed in76files;19.86s. Only existing user-accepted exact-reference dark outgoing metadata contrast3.142<4.5; test unchanged.",
+      "build": "ZjR6mCcLZSYM2b0VpXZoT",
+      "evidence": "test-results/makan-v10/v10_1/checks/unit-recovery.log"
+    },
+    {
+      "command": "lint,format:check,generated:check,typecheck,test:cypress:types",
+      "result": "passed;335module boundaries/no cycles;362client-only operations/624schemas. No owner-admin paths.",
+      "build": "ZjR6mCcLZSYM2b0VpXZoT",
+      "evidence": "test-results/makan-v10/v10_1/checks"
+    },
+    {
+      "command": "Actual app visual capture with isolated declared fixture",
+      "result": "120captures/20scenes/3sizes/2themes;120loadedVazirmatn;0pageerrors/0horizontaloverflow. Capture is not full visual approval.",
+      "build": "ZjR6mCcLZSYM2b0VpXZoT",
+      "evidence": "test-results/makan-v10/v10_1/after/manifest.json"
+    },
+    {
+      "command": "Native-size overlay and pixel differences",
+      "result": "8Auth/Profile overlays; desktopAUT02 brand/phone/CTA fill rectangles have0px x/y/width/height delta. Profile sample data differs. No whole-matrix pixel-perfect claim.",
+      "build": "ZjR6mCcLZSYM2b0VpXZoT",
+      "evidence": "test-results/makan-v10/v10_1/comparison/review.json"
+    },
+    {
+      "command": "Tracking audit --active --strict",
+      "result": "0record-integrity errors;208in-repository scenes remain incomplete,14owner out_of_repo; strict exits1 as intended.",
+      "evidence": "test-results/makan-v10/v10_1/tracking-audit.json"
+    },
+    {
+      "command": "Production Next build [V10.2]",
+      "result": "passed; first attempt stopped after compile/typecheck by dependency-check prompt, identical retry succeeded",
+      "build": "MCqXnK91sjG-ZmyouztPD",
+      "evidence": "test-results/makan-v10/v10_2/checks/build-handoff-second.log"
+    },
+    {
+      "command": "Playwright focused and prior-feature regression [V10.2]",
+      "result": "47passed/0failed",
+      "build": "MCqXnK91sjG-ZmyouztPD",
+      "evidence": "test-results/makan-v10/v10_2/checks/browser-handoff.log"
+    },
+    {
+      "command": "Cypress mobile-core + figma-live [V10.2]",
+      "result": "42passed/0failed/0skip",
+      "build": "MCqXnK91sjG-ZmyouztPD",
+      "evidence": "test-results/makan-v10/v10_2/checks/cypress-handoff.log"
+    },
+    {
+      "command": "Vitest existing unit suite [V10.2]",
+      "result": "562passed/1knownacceptedcontrastfailure in76files; test not weakened",
+      "build": "MCqXnK91sjG-ZmyouztPD",
+      "evidence": "test-results/makan-v10/v10_2/checks/unit-handoff.log"
+    },
+    {
+      "command": "lint/format/generated/typecheck/Cypress types [V10.2]",
+      "result": "passed;335source boundaries, no cycles;362client operations/624schemas",
+      "build": "MCqXnK91sjG-ZmyouztPD",
+      "evidence": "test-results/makan-v10/v10_2/checks/lint-handoff.log"
+    },
+    {
+      "command": "Actual app capture and native overlays [V10.2]",
+      "result": "66captures/11states/3sizes/2themes;66loadedfonts;0pageerrors/overflow;42native pairs, not full fidelity approval",
+      "build": "MCqXnK91sjG-ZmyouztPD",
+      "evidence": "test-results/makan-v10/v10_2/checks/capture-handoff.log"
+    },
+    {
+      "command": "V10.5 final build, related browser63/Cypress42/unit581 and static gates",
+      "result": "Build/lint/format/typecheck/Cypress-types/generated passed;63browser/42Cypress passed;580unit passed and1unchanged user-approved contrast failure. No whole-product visual/API acceptance claim.",
+      "build": "V5RUOKHbmJ8rOazNHS4x2",
+      "evidence": "test-results/makan-v10/v10_5/checks/results.json"
+    }
+  ],
+  "designDrift": [
+    {
+      "key": "dark-outgoing-meta-contrast",
+      "foreground": "#91A3B5",
+      "background": "#2B5278",
+      "ratio": 3.142,
+      "testMinimum": 4.5,
+      "decision": "Preserve exact live design color; do not weaken test.",
+      "userApproval": "2026-11-18: رنگ دقیق مرجع حفظ شود؛ اختلاف خوانایی ثبت شود",
+      "tests": "tests/unit/theme-contrast.test.ts",
+      "status": "accepted_visual_exception_test_remains_failing"
+    },
+    {
+      "key": "fixed-100-percent-text-scale",
+      "status": "requested_user_override",
+      "userInstruction": "2026-11-18: اندازه همیشه100%؛ نه بزرگ‌تر و نه کوچک‌تر",
+      "implementation": "One --text-scale:1 owner, SSR/bootstrap/client standard mode, remove legacy saved scale, remove size controls; mobile viewport initial/min/max1 and user-scalable=no.",
+      "limitation": "A webpage cannot enforce desktop browser toolbar/menu zoom or operating-system/browser accessibility overrides. No global shortcut interception or browser setting changes.",
+      "supersedes": "Earlier requirement to offer 150%/200% in-app text settings. Historical large-text screenshots remain evidence of their own builds, not the fixed-size release."
+    }
+  ],
+  "lastCheckpoint": "2026-11-19T11:56:40.840Z",
+  "preview": {
+    "url": "http://127.0.0.1:3130/enter",
+    "backend": "http://94.184.32.84:8090",
+    "build": "573r_QdQ11x7Q_H--sXu4",
+    "mode": "production preview; no deployment"
+  },
+  "designRevision": "V10.5",
+  "updateStartedAt": "2026-11-18T13:29:50.498267+00:00",
+  "updateBaseline": {
+    "build": "vsg83CiJRcxbEQkX8Wcc0",
+    "browserTests": "20passed sign-in-layout/messaging-workspace/assistant-recovery;33.4s",
+    "previousChangesPreserved": true,
+    "newPackageFilesHashVerified": 101,
+    "evidence": "test-results/makan-v10/v10_1/before/manifest.json"
+  },
+  "figmaUpdateSession": "3369fa44-43d5-4624-be0b-bf472096e1f0",
+  "affectedScopeReason": "Shared workspace width, navigation, section primitives and form geometry affect all 208 in-repository consumers. Capture coverage does not verify the entire scope.",
+  "resolvedBlockers": [
+    {
+      "type": "figma_call_limit",
+      "recordedAt": "2026-11-18T05:50:47.895227+00:00",
+      "detail": "Official MCP reports Full-seat Professional call limit. 443 canonical views read successfully with screenshots; remaining 805 in-repository views cannot be claimed live-reviewed.",
+      "evidence": "test-results/makan-v10/reference/109-10521.txt",
+      "resolvedAt": "2026-11-18T15:05:03.014397+00:00",
+      "resolution": "Fresh authorized session 5af457e0-c24f-464d-a479-1b3acf38298a successfully returned V10.1 contexts and screenshots. Earlier 805-unread count is historical, not a current call-limit claim."
+    },
+    {
+      "type": "actual_ai_retest_approval",
+      "detail": "Automatic approval rejected repetition of two live provider requests and response recording, citing prior test scope. Explicit two-question permission requested; elapsed time is not approval. Independent fixture work completed.",
+      "evidence": "test-results/makan-v10/v10_2/live-approved-retest/report.json",
+      "resolvedAt": "2026-11-18T21:32:19.626833+00:00",
+      "resolution": "User explicitly authorized exactly2additional test questions; both HTTP200 answers displayed in all6size/theme combinations. No further provider calls."
+    },
+    {
+      "type": "ai_history_contract_missing",
+      "detail": "Live8090 OpenAPI438paths has chat and assistant-context, but no AI room/turn list/read. Both explicitly approved retest responses had conversationId:null; follow-up had no prior-message context. Rendering is verified separately.",
+      "evidence": "test-results/makan-v10/v10_2/live-approved-retest/report.json",
+      "resolvedAt": "2026-11-19T11:56:40.840Z",
+      "resolution": "Owned SQL turn-read and non-null server Guid now deployed and integrated; full conversation discovery remains a separate blocker.",
+      "currentEvidence": "test-results/integration-6741767/live-approved/verified/report.json"
+    }
+  ],
+  "v101Implementation": {
+    "sourceOfAppearance": "Fresh Figma node contexts; historical V10 image snapshots not treated as V10.1 approval.",
+    "freshReferenceDirectory": "test-results/makan-v10/v10_1/reference",
+    "liveFourRoleEvidence": "test-results/makan-v10/v10_1/live/updated.json",
+    "realUiEvidence": "test-results/makan-v10/v10_1/live/ui/report.json",
+    "preserved": [
+      "Next.js/React/CSS Modules",
+      "existing auth/BFF/session/API permissions",
+      "account-owned messages/contacts/independent classes",
+      "fixed100% user choice",
+      "exact accepted dark metadata color",
+      "user and previous uncommitted changes"
+    ],
+    "didNotChange": [
+      "dependencies/lockfile",
+      "production server deployment",
+      "sibling owner app",
+      "local secrets/session volumes",
+      "proposed independent exams/assignments gates"
+    ],
+    "scopeComplete": false,
+    "knownVisualExceptions": [
+      "Actual profile bio/phone/roles differ from Figma sample data; no atlas values injected into normal runtime.",
+      "Existing profile logout and help guide retained as extra actions.",
+      "CON-01 before used a messenger alias; after uses canonical /personal/contacts. These are not identical route preconditions.",
+      "200% app scaling is excluded by the explicit fixed100% user override; browser/OS zoom cannot be enforced by a webpage."
+    ],
+    "finalBuild": "ZjR6mCcLZSYM2b0VpXZoT",
+    "captureScenes": 20,
+    "captureCount": 120,
+    "overlayCount": 8,
+    "passedCypress": 42,
+    "passedRelatedPlaywright": 9,
+    "passedUnit": 561,
+    "failedUnit": 1,
+    "sourceDelta": "test-results/makan-v10/v10_1/source-delta.json",
+    "realAiProof": "test-results/makan-v10/v10_1/live/real-ai-proof.json",
+    "testedWidths": [
+      320,
+      390,
+      430,
+      768,
+      834,
+      1024,
+      1440
+    ],
+    "notCoveredWidths": [
+      360,
+      1194,
+      1280,
+      1920
+    ],
+    "scale": "fixed100% by explicit user instruction",
+    "performanceEvidence": {
+      "browserContractGzipBytes": 14276,
+      "newDependencies": 0,
+      "support": "dynamic import in existing account-help route",
+      "benchmarkClaim": false
+    }
+  },
+  "updatedAt": "2026-11-19T18:37:13.511520+00:00",
+  "sharedAffectedTargets": [
+    "AUT-01",
+    "AUT-02",
+    "AUT-03",
+    "AUT-04",
+    "AUT-05",
+    "PRO-01",
+    "PRO-02",
+    "PRO-03",
+    "PRO-04",
+    "PRO-05",
+    "PRO-06",
+    "PRO-07",
+    "PRO-08",
+    "PRO-09",
+    "PRO-10",
+    "PRO-11",
+    "PRO-12",
+    "UPD71-PRO-NOTIFICATIONS",
+    "ORG-01",
+    "ORG-02",
+    "ORG-03",
+    "ORG-04",
+    "ORG-05",
+    "ORG-06",
+    "ORG-07",
+    "ORG-08",
+    "ORG-09",
+    "ORG-19",
+    "ORG-20",
+    "ORG-22",
+    "ORG-23",
+    "ORG-24",
+    "ORG-25",
+    "ORG-26",
+    "ORG-10",
+    "ORG-11",
+    "ORG-12",
+    "ORG-13",
+    "ORG-14",
+    "ORG-15",
+    "ORG-16",
+    "ORG-17",
+    "ORG-18",
+    "ORG-21",
+    "ORG-27",
+    "ORG-28",
+    "ORG-29",
+    "ORG-30",
+    "ORG-31",
+    "ORG-32",
+    "ORG-33",
+    "ORG-34",
+    "ORG-35",
+    "ORG-36",
+    "ORG-37",
+    "ORG-38",
+    "ORG-39",
+    "ORG-40",
+    "ORG-41",
+    "ORG-42",
+    "ORG-43",
+    "ORG-44",
+    "ORG-45",
+    "ORG-46",
+    "ORG-47",
+    "ORG-48",
+    "ORG-49",
+    "ORG-50",
+    "ORG-51",
+    "ORG-52",
+    "ORG-53",
+    "EXC-01",
+    "EXC-02",
+    "EXC-03",
+    "EXC-04",
+    "EXC-05",
+    "EXC-06",
+    "EXC-07",
+    "EXC-08",
+    "EXC-09",
+    "EXC-10",
+    "EXC-11",
+    "EXC-12",
+    "EXC-13",
+    "EXC-14",
+    "EXC-15",
+    "EXC-16",
+    "EXC-17",
+    "EXC-18",
+    "EXC-19",
+    "EXC-20",
+    "AST-01",
+    "AST-02",
+    "AST-05",
+    "AST-19",
+    "AST-20",
+    "AST-21",
+    "AST-29",
+    "AST-30",
+    "AST-34",
+    "AST-35",
+    "AST-36",
+    "AST-37",
+    "AST-38",
+    "AST-39",
+    "AST-03",
+    "AST-04",
+    "AST-06",
+    "AST-07",
+    "AST-08",
+    "AST-09",
+    "AST-10",
+    "AST-11",
+    "AST-12",
+    "AST-13",
+    "AST-14",
+    "AST-15",
+    "AST-16",
+    "AST-17",
+    "AST-18",
+    "AST-22",
+    "AST-23",
+    "AST-24",
+    "AST-25",
+    "AST-26",
+    "AST-27",
+    "AST-28",
+    "AST-31",
+    "AST-32",
+    "AST-33",
+    "AST-40",
+    "MSG-01",
+    "MSG-02",
+    "MSG-03",
+    "MSG-04",
+    "MSG-05",
+    "MSG-06",
+    "MSG-07",
+    "MSG-08",
+    "MSG-09",
+    "MSG-10",
+    "MSG-11",
+    "MSG-12",
+    "MSG-13",
+    "MSG-14",
+    "MSG-15",
+    "MSG-16",
+    "MSG-17",
+    "MSG-18",
+    "MSG-19",
+    "MSG-20",
+    "MSG-21",
+    "MSG-22",
+    "MSG-23",
+    "MSG-24",
+    "MSG-25",
+    "MSG-26",
+    "MSG-27",
+    "MSG-28",
+    "MSG-29",
+    "MSG-30",
+    "MSG-31",
+    "UPD71-MSG-INVITES",
+    "UPD71-MSG-INVITES-EMPTY",
+    "UPD71-MSG-INVITES-ERROR",
+    "UPD71-MSG-INVITES-PENDING",
+    "UPD71-MSG-INVITES-EXPIRED",
+    "UPD71-MSG-INBOX-MORE",
+    "UPD71-MSG-COMPOSE-EMPTY",
+    "UPD71-MSG-COMPOSE-SEARCH",
+    "UPD71-MSG-COMPOSE-NO-RESULT",
+    "UPD71-MSG-CHANNEL-CREATE",
+    "UPD71-MSG-CHANNEL-REVIEW",
+    "UPD71-MSG-SETTINGS",
+    "CON-01",
+    "CON-02",
+    "CON-03",
+    "CON-04",
+    "CON-05",
+    "CON-06",
+    "CON-07",
+    "CON-08",
+    "CON-09",
+    "CON-10",
+    "CON-11",
+    "CON-12",
+    "CON-13",
+    "CON-14",
+    "FIN-01",
+    "FIN-02",
+    "FIN-03",
+    "FIN-04",
+    "FIN-05",
+    "FIN-06",
+    "FIN-07",
+    "FIN-08",
+    "FIN-09",
+    "FIN-10",
+    "FIN-11",
+    "FIN-12",
+    "FIN-13",
+    "FIN-14",
+    "FIN-15",
+    "STA-01",
+    "STA-02",
+    "STA-03",
+    "STA-04",
+    "STA-05"
+  ],
+  "v102Implementation": {
+    "requestedCoreTargets": [
+      "AST-01",
+      "AST-02",
+      "AST-19",
+      "MSG-01",
+      "UPD71-MSG-INBOX-MORE"
+    ],
+    "additionalStates": [
+      "MSG-FOLDER-EMPTY",
+      "AST-HISTORY",
+      "AST-GENERAL-START"
+    ],
+    "figmaSession": "7b1db8dd-ee9e-4296-99fe-62e9270b57a7",
+    "packageHashVerifiedFiles": 34,
+    "freshReferenceDirectory": "test-results/makan-v10/v10_2/reference",
+    "baselineBuild": "ZjR6mCcLZSYM2b0VpXZoT",
+    "baselineTests": "9passed/0failed,27.2s",
+    "baselineImages": "test-results/makan-v10/v10_2/before/manifest.json",
+    "policyPreconditionLimit": "Baseline assistant images used the old fixture default, with unavailable policy; final images explicitly enable Unmetered. These are not an equal-state pixel proof for assistant before/after.",
+    "patchStatus": "implemented_with_documented_backend_dependencies_and_visual_data_limits",
+    "deployment": "not_performed",
+    "newDependencies": 0,
+    "apiContractChanged": false,
+    "manualSidebarCollapse": "No manual collapse state/control exists in the current shell; removed only the route-driven compact exception.",
+    "fixedScale100": "Explicit earlier user override preserved; browser/OS zoom cannot be enforced.",
+    "liveProof": "test-results/makan-v10/v10_2/live/report.json",
+    "liveRetest": "completed_2explicitly_authorized_requests",
+    "acceptedColorException": "Existing #91A3B5 on #2B5278 remains per user; contrast test not weakened.",
+    "finalBuild": "MCqXnK91sjG-ZmyouztPD",
+    "liveRetestBuild": "J1oNBJwQKKY_Rs68K89s0",
+    "liveRetestEvidence": "test-results/makan-v10/v10_2/live-approved-retest/report.json",
+    "finalCaptures": 66,
+    "comparisonPairs": 42,
+    "referenceContexts": 52,
+    "nativeTabletDesktopReferences": 32,
+    "playwright": {
+      "passed": 47,
+      "failed": 0
+    },
+    "cypress": {
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0
+    },
+    "unit": {
+      "passed": 562,
+      "failed": 1,
+      "acceptedFailure": "Exact dark outgoing metadata color contrast3.142<4.5; test unchanged."
+    },
+    "evidence": "test-results/makan-v10/v10_2/after/manifest.json",
+    "visualReview": "test-results/makan-v10/v10_2/comparison/review.json",
+    "productionCss": "test-results/makan-v10/v10_2/production-css.json",
+    "sourceDelta": "test-results/makan-v10/v10_2/source-delta.json",
+    "earlierCypressFailure": "Prior9GX build had one60s page-load event timeout in darkMSG06; not a geometry assertion. Same unmodified suite passed42/42 on final build without timeout/retry config changes. Root cause unconfirmed; no product-load fix inferred.",
+    "assets": {
+      "newOriginalSvgFiles": 26,
+      "totalBytes": 26875
+    }
+  },
+  "v103Implementation": {
+    "build": "D7itrNtCZyc0_5HCMdsTB",
+    "evidenceRoot": "test-results/makan-v10/v10_3",
+    "beforeEvidence": "18 reused V10.2 final baseline screenshots, explicitly attributed to that earlier build;861-file source hash baseline.",
+    "reference": "All78updated frame contexts +8components;6PDFpages;54native screenshots; late visible desktop assistant panel toggle separately read, not a global navigation redesign.",
+    "scopedChecks": "test-results/makan-v10/v10_3/checks/results.json",
+    "visualReview": "test-results/makan-v10/v10_3/comparison/review.json",
+    "geometryReview": "test-results/makan-v10/v10_3/comparison/geometry.json",
+    "realBackend": "test-results/makan-v10/v10_3/live-approved/report.json",
+    "historyBlocked": true,
+    "noDeployment": true,
+    "noCommitOrPush": true,
+    "noNewDependencies": true,
+    "preservedUserChanges": true
+  },
+  "v104Implementation": {
+    "revision": "V10.4",
+    "status": "implemented_and_focused_tests_passed",
+    "build": "g6gIUFpEGZllNyq59lxuO",
+    "packetSha256": "6c6bd9bf0caa23fb2ab5fad22468787fb30bca7823f10caa6ab5e6c905bb4f3c",
+    "manifestEntriesVerified": 10,
+    "scope": "Desktop main navigation, assistant context, messenger list; existing tablet/mobile behavior and domain state preserved.",
+    "state": {
+      "defaults": {
+        "mainExpanded": true,
+        "assistantContextExpanded": true,
+        "messengerListExpanded": true
+      },
+      "storage": "localStorage account-scoped makan:layout:sidebars:<user.id>",
+      "desktopBreakpoint": 1200
+    },
+    "browser": {
+      "passed": 57,
+      "failed": 0,
+      "log": "test-results/makan-v10/v10_4/checks/playwright-final.log"
+    },
+    "cypress": {
+      "status": "passed",
+      "passed": 42,
+      "figma": 9,
+      "mobile": 33,
+      "log": "test-results/makan-v10/v10_4/checks/cypress-final.log"
+    },
+    "unit": {
+      "passed": 562,
+      "failed": 1,
+      "knownFailure": "User-selected exact dark outgoing timestamp contrast3.142<4.5; test unchanged."
+    },
+    "visual": {
+      "build": "g6gIUFpEGZllNyq59lxuO",
+      "applicationImages": 36,
+      "beforeImages": 18,
+      "mainReferenceNodes": [
+        "218:5382",
+        "219:4905"
+      ],
+      "lightReferenceNodes": [
+        "218:4652",
+        "100:327"
+      ],
+      "wholeScopePixelPerfect": false,
+      "scope": "V10.4 desktop sidebars only; no API implementation or global design acceptance is inferred.",
+      "geometryChecks": 592,
+      "geometryFailures": 0,
+      "maximumCSSPixelDelta": 2.5,
+      "fontLoadedCount": 36,
+      "pageErrors": 0,
+      "documentOverflow": 0,
+      "assetsMeasured": 48,
+      "assetFailures": [],
+      "overlayPairs": 24,
+      "limitations": [
+        "No native mobile/OS keyboard or platform-owner sibling verification in this focused change.",
+        "Existing dark outgoing timestamp contrast3.142 versus test4.5 remains the explicit user decision.",
+        "No extra live AI question, message, invite, upload, purchase or permission change was performed.",
+        "Prototype global opacity loop was not added to the existing product navigation; the requested width transition is180ms and honors reduced motion.",
+        "Open primary-navigation label alignment and the account glyph differ from Figma in the preserved V10.3 implementation; no full-sidebar or whole-screen pixel-parity claim is made. Measured V10.4 controls, pane sizes and width recovery are the acceptance scope."
+      ]
+    },
+    "preview": "http://127.0.0.1:3130/enter",
+    "backend": "http://94.184.32.84:8090",
+    "liveAiQuestions": 0,
+    "ownerSiblingChanged": false,
+    "dependencyChanges": false,
+    "deployed": false
+  },
+  "integration6741767": {
+    "revision": "6741767",
+    "recordedAt": "2026-11-19T11:56:40.840Z",
+    "build": "573r_QdQ11x7Q_H--sXu4",
+    "status": "connected_with_documented_discovery_limit",
+    "operations": [
+      "POST /api/v1/ai/chat/stream",
+      "GET /api/v1/ai/conversations/{conversationId}/history",
+      "POST /api/v1/ai/chat"
+    ],
+    "evidence": "test-results/integration-6741767/checks/results.json",
+    "liveEvidence": "test-results/integration-6741767/live-approved/verified/report.json",
+    "browserPassed": 39,
+    "cypressPassed": 42,
+    "actualQuestionCount": 1,
+    "limits": [
+      "No server AI conversation-list/search endpoint; device-known GUID index only.",
+      "History DTO has no timestamps/turn IDs/citations/source snapshots; restored text only.",
+      "Live source upload/ingestion and grounded provider response not retested.",
+      "Owner sibling, physical mobile keyboard and every product state not retested.",
+      "Known user-approved contrast failure remains; unified quality is not all green."
+    ]
+  },
+  "v105Implementation": {
+    "revision": "V10.5",
+    "status": "responsive_repair_implemented_and_focused_checks_complete",
+    "build": "V5RUOKHbmJ8rOazNHS4x2",
+    "baselineCommit": "32f4d03",
+    "baselineBuild": "573r_QdQ11x7Q_H--sXu4",
+    "packageSha256": "1539fe75eea3cd376c2fabcb958959ee4f288bc14a2ad3a06735ecbae7d1a24b",
+    "manifestEntriesVerified": 48,
+    "pdfPagesRead": 45,
+    "figmaSession": "8aa57a0b-6e55-417a-8679-aa584e300853",
+    "referenceContexts": 21,
+    "evidenceRoot": "test-results/makan-v10/v10_5",
+    "reference": "test-results/makan-v10/v10_5/reference",
+    "visualReview": "test-results/makan-v10/v10_5/comparison/review.json",
+    "geometryReview": "test-results/makan-v10/v10_5/comparison/geometry.json",
+    "productionCss": "test-results/makan-v10/v10_5/production-css.json",
+    "sourceDelta": "test-results/makan-v10/v10_5/source-delta.json",
+    "testedWidths": [
+      320,
+      360,
+      390,
+      430,
+      768,
+      834,
+      1024,
+      1280,
+      1440,
+      1920
+    ],
+    "fixedTextScale": "100% explicit user policy; legacy200% preference migration verified; no claim of physical OS zoom control.",
+    "apiContractChanged": false,
+    "newDependencies": 0,
+    "newOriginalSvgAssets": 2,
+    "realAiQuestions": 0,
+    "deployed": false,
+    "ownerChanged": false,
+    "wholeAtlasVerified": false,
+    "checks": "test-results/makan-v10/v10_5/checks/results.json",
+    "browserPassed": 63,
+    "cypressPassed": 42,
+    "unitPassed": 580,
+    "unitKnownContrastFailure": 1,
+    "mainCaptures": 54,
+    "detailCaptures": 40,
+    "additionalAuth320Captures": 2,
+    "responsiveCaptures": 100,
+    "comparisonPairs": 38,
+    "geometryChecks": 124,
+    "geometryFailures": 0,
+    "visibleStaticAssetMeasurements": 274,
+    "mainPageErrors": 0,
+    "mainHorizontalOverflow": 0,
+    "mainVerticalOverflow": 0,
+    "preview": "http://127.0.0.1:3130/enter",
+    "backend": "http://94.184.32.84:8090"
+  }
+}

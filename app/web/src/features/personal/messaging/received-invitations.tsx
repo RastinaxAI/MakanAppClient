@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { Mail } from 'lucide-react';
+import { Mail, ChevronLeft } from 'lucide-react';
 import {
   messagingInvitations as t,
   v71Ui as u,
@@ -46,9 +46,11 @@ function useReceivedInvitations() {
 export function MessagingInvitationsLink({
   returnPath,
   className,
+  label,
 }: {
   returnPath: string;
   className: string;
+  label?: string;
 }) {
   const { query, pendingCount } = useReceivedInvitations();
   return (
@@ -63,11 +65,19 @@ export function MessagingInvitationsLink({
       aria-busy={query.isPending || undefined}
       data-messaging-invitations-entry
     >
-      <Mail size={22} aria-hidden="true" />
-      {pendingCount !== null && pendingCount > 0 && (
-        <b className={s.badge} aria-hidden="true">
-          {number(pendingCount)}
-        </b>
+      <span className={s.entryIcon}>
+        <Mail size={22} aria-hidden="true" />
+        {pendingCount !== null && pendingCount > 0 && (
+          <b className={s.badge} aria-hidden="true">
+            {number(pendingCount)}
+          </b>
+        )}
+      </span>
+      {label && (
+        <>
+          <span className={s.entryLabel}>{label}</span>
+          <ChevronLeft size={20} aria-hidden="true" />
+        </>
       )}
     </Link>
   );
@@ -125,16 +135,18 @@ export function MessagingInvitationsPage() {
         ) : !received.length ? (
           <EmptyState title={u.noInvitations} />
         ) : (
-          received.map((item, index) => (
-            <InvitationCard
-              key={item.id}
-              item={item}
-              index={index}
-              now={now}
-              busy={busy}
-              onAnswer={answer}
-            />
-          ))
+          <div className={s.cards}>
+            {received.map((item, index) => (
+              <InvitationCard
+                key={item.id}
+                item={item}
+                index={index}
+                now={now}
+                busy={busy}
+                onAnswer={answer}
+              />
+            ))}
+          </div>
         )}
         {!!error && <ErrorState error={error} />}
         <Button

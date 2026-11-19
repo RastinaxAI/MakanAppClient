@@ -36,7 +36,7 @@ test('manager class rows read real active roster totals and defer offscreen read
   expect(after.requests.slice(marker).filter(rosterRead)).toHaveLength(0);
 });
 
-test('200 percent text and a reduced viewport keep the form action and scrolled input above the safe area', async ({
+test('a legacy enlarged preference keeps fixed 100% text and form controls above the safe area', async ({
   page,
   context,
 }) => {
@@ -77,7 +77,7 @@ test('200 percent text and a reduced viewport keep the form action and scrolled 
         width,
         height: 500,
         theme,
-        reading: 'large',
+        reading: await page.locator('html').getAttribute('data-reading'),
         safeArea: 34,
         action: a,
         input,
@@ -92,7 +92,7 @@ test('200 percent text and a reduced viewport keep the form action and scrolled 
   await writeFile(out + '/results.json', JSON.stringify(records, null, 2) + '\n');
 });
 
-test('V6 auth keeps its compact larger-screen action and its policy dialog restores focus', async ({
+test('V10 auth keeps its compact larger-screen action and its policy dialog restores focus', async ({
   page,
 }) => {
   await page.goto('/enter');
@@ -102,7 +102,7 @@ test('V6 auth keeps its compact larger-screen action and its policy dialog resto
     const action = (await page
       .getByRole('button', { name: 'دریافت کد تأیید', exact: true })
       .boundingBox())!;
-    if (width < 768) expect(action.width).toBe(width - 32);
+    if (width < 768) expect(action.width).toBe(width - 48);
     else expect(action.width).toBe(180);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
@@ -119,7 +119,7 @@ test('V6 auth keeps its compact larger-screen action and its policy dialog resto
   }
 });
 
-test('V6 large text reflows allowed primary navigation and keeps deep form navigation hidden', async ({
+test('fixed 100% text keeps primary navigation in one row and deep form navigation hidden', async ({
   page,
   context,
   request,
@@ -128,6 +128,7 @@ test('V6 large text reflows allowed primary navigation and keeps deep form navig
   await context.addInitScript(() => localStorage.setItem('makan-reading', 'large'));
   await login(context, 'Manager', true);
   await page.goto('/personal/profile');
+  await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
   for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 740 });
     const dock = page.locator('[data-navigation-presentation="dock"]');
@@ -138,7 +139,7 @@ test('V6 large text reflows allowed primary navigation and keeps deep form navig
       items.map((e) => e.getBoundingClientRect().toJSON()),
     );
     expect(Math.abs(boxes[0].y - boxes[2].y)).toBeLessThan(1);
-    expect(boxes[3].y).toBeGreaterThanOrEqual(boxes[0].y + boxes[0].height);
+    expect(Math.abs(boxes[3].y - boxes[0].y)).toBeLessThan(1);
     expect(Math.abs(boxes[3].y - boxes[4].y)).toBeLessThan(1);
     expect(boxes.every((b) => b.width >= 44 && b.height >= 44)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -177,7 +178,7 @@ test('exact V5 class settings spans its explanation across two columns and prese
   }
 });
 
-test('V9 messenger retains its draft across two panes, mobile and theme changes', async ({
+test('V10 messenger retains its draft across two panes, mobile and theme changes', async ({
   page,
   context,
   request,
@@ -194,7 +195,7 @@ test('V9 messenger retains its draft across two panes, mobile and theme changes'
     await expect(inspector).toBeHidden();
     const list = page.locator('[data-chat-list]');
     await expect(list).toBeVisible({ visible: width >= 768 });
-    if (width >= 768) expect((await list.boundingBox())!.width).toBe(width >= 1200 ? 312 : 280);
+    if (width >= 768) expect((await list.boundingBox())!.width).toBe(width >= 1200 ? 360 : 320);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

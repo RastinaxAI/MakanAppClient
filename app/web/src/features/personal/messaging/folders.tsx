@@ -13,7 +13,7 @@ import { FolderOpen, MessageCircle, Plus, Pencil } from 'lucide-react';
 import { V4Page, V4List, V4Row, V4Field, V4Note } from '@/components/v4/page';
 import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
-import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
+import { EmptyState, EmptyFolderState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { useUnsavedChanges } from '@/components/hooks/use-unsaved-changes';
 import { usePersonal, usePersonalApi } from '../provider';
 import { conversationTitle } from './model';
@@ -298,7 +298,7 @@ function FolderConversations({ id }: { id: string }) {
           ))}
         </V4List>
       ) : (
-        <EmptyState title={t.noMessages} />
+        <EmptyFolderState />
       )}
       <div className={uiClass('v4-inline-actions')}>
         <Button

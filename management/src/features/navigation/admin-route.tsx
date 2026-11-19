@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation';
 import { AdminView } from './admin-view';
 const sections = new Set([
+  'school-applications',
+  'support',
+  'privacy',
   'organizations',
   'users',
   'education',
@@ -17,6 +20,9 @@ const sections = new Set([
   'moderation',
 ]);
 const detailSections = new Set([
+  'school-applications',
+  'support',
+  'privacy',
   'personal-classes',
   'personal-class-requests',
   'library',

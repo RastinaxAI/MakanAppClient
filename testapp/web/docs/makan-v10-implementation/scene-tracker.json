@@ -139,7 +139,8 @@
       ],
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AUT-02",
@@ -211,6 +212,13 @@
             "route": "/enter",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AUT-02-mobile-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -241,6 +249,13 @@
             "route": "/enter",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AUT-02-tablet-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -271,6 +286,13 @@
             "route": "/enter",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AUT-02-desktop-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -301,6 +323,13 @@
             "route": "/enter",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AUT-02-mobile-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -331,6 +360,13 @@
             "route": "/enter",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AUT-02-tablet-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -361,6 +397,13 @@
             "route": "/enter",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AUT-02-desktop-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         }
       ],
@@ -368,7 +411,14 @@
       "affectedRevision": "V10.1",
       "implementationRevision": "V10.1",
       "verificationLimit": "Behavior/captures are recorded separately; all six equivalent-data/focus visual comparisons are not fully approved.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "v105LayoutReview": {
+        "status": "reviewed_with_limits",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/review.json",
+        "limits": "Real fixture names/counts/state differ from the Figma sample. Existing functional actions retained; not full scenario/mode acceptance."
+      },
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AUT-03",
@@ -434,6 +484,13 @@
             "route": "/enter",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AUT-03-mobile-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -459,6 +516,13 @@
             "route": "/enter",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AUT-03-tablet-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -489,6 +553,13 @@
             "route": "/enter",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AUT-03-desktop-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -514,6 +585,13 @@
             "route": "/enter",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AUT-03-mobile-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -539,6 +617,13 @@
             "route": "/enter",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AUT-03-tablet-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -569,6 +654,13 @@
             "route": "/enter",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AUT-03-desktop-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         }
       ],
@@ -576,7 +668,14 @@
       "affectedRevision": "V10.1",
       "implementationRevision": "V10.1",
       "verificationLimit": "Behavior/captures are recorded separately; all six equivalent-data/focus visual comparisons are not fully approved.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "v105LayoutReview": {
+        "status": "reviewed_with_limits",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/review.json",
+        "limits": "Real fixture names/counts/state differ from the Figma sample. Existing functional actions retained; not full scenario/mode acceptance."
+      },
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AUT-04",
@@ -721,7 +820,8 @@
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AUT-05",
@@ -854,7 +954,8 @@
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "PRO-01",
@@ -928,6 +1029,13 @@
             "route": "/personal/profile",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/PRO-01-mobile-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -958,6 +1066,13 @@
             "route": "/personal/profile",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/PRO-01-tablet-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -988,6 +1103,13 @@
             "route": "/personal/profile",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/PRO-01-desktop-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -1018,6 +1140,13 @@
             "route": "/personal/profile",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/PRO-01-mobile-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -1048,6 +1177,13 @@
             "route": "/personal/profile",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/PRO-01-tablet-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -1078,6 +1214,13 @@
             "route": "/personal/profile",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/PRO-01-desktop-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         }
       ],
@@ -1091,7 +1234,14 @@
       "implementationRevision": "V10.1",
       "verificationLimit": "Behavior/captures are recorded separately; all six equivalent-data/focus visual comparisons are not fully approved.",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "v105LayoutReview": {
+        "status": "reviewed_with_limits",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/review.json",
+        "limits": "Real fixture names/counts/state differ from the Figma sample. Existing functional actions retained; not full scenario/mode acceptance."
+      },
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "PRO-02",
@@ -1233,7 +1383,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "PRO-03",
@@ -1434,7 +1585,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "PRO-04",
@@ -1574,7 +1726,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "PRO-05",
@@ -1714,7 +1867,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "PRO-06",
@@ -1862,7 +2016,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "PRO-07",
@@ -2002,7 +2157,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "PRO-08",
@@ -2144,7 +2300,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "PRO-09",
@@ -2285,7 +2442,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "PRO-10",
@@ -2501,7 +2659,8 @@
       "implementationRevision": "V10.1",
       "verificationLimit": "Behavior/captures are recorded separately; all six equivalent-data/focus visual comparisons are not fully approved.",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "PRO-11",
@@ -2642,7 +2801,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "PRO-12",
@@ -2858,7 +3018,8 @@
       "implementationRevision": "V10.1",
       "verificationLimit": "Behavior/captures are recorded separately; all six equivalent-data/focus visual comparisons are not fully approved.",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "UPD71-PRO-NOTIFICATIONS",
@@ -2990,7 +3151,8 @@
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-01",
@@ -3059,6 +3221,13 @@
             "route": "/personal/education",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/ORG-01-mobile-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -3084,6 +3253,13 @@
             "route": "/personal/education",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/ORG-01-tablet-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -3109,6 +3285,13 @@
             "route": "/personal/education",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/ORG-01-desktop-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -3134,6 +3317,13 @@
             "route": "/personal/education",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/ORG-01-mobile-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -3159,6 +3349,13 @@
             "route": "/personal/education",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/ORG-01-tablet-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -3184,6 +3381,13 @@
             "route": "/personal/education",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/ORG-01-desktop-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         }
       ],
@@ -3199,7 +3403,14 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "v105LayoutReview": {
+        "status": "reviewed_with_limits",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/review.json",
+        "limits": "Real fixture names/counts/state differ from the Figma sample. Existing functional actions retained; not full scenario/mode acceptance."
+      },
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-02",
@@ -3408,7 +3619,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-03",
@@ -3552,7 +3764,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-04",
@@ -3760,7 +3973,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-05",
@@ -3966,7 +4180,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-06",
@@ -4105,7 +4320,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-07",
@@ -4244,7 +4460,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-08",
@@ -4383,7 +4600,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-09",
@@ -4522,7 +4740,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-19",
@@ -4661,7 +4880,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-20",
@@ -4801,7 +5021,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-22",
@@ -4940,7 +5161,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-23",
@@ -5079,7 +5301,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-24",
@@ -5215,7 +5438,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-25",
@@ -5355,7 +5579,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-26",
@@ -5492,7 +5717,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-10",
@@ -5631,7 +5857,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-11",
@@ -5770,7 +5997,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-12",
@@ -5909,7 +6137,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-13",
@@ -6048,7 +6277,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-14",
@@ -6187,7 +6417,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-15",
@@ -6326,7 +6557,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-16",
@@ -6465,7 +6697,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-17",
@@ -6604,7 +6837,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-18",
@@ -6743,7 +6977,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-21",
@@ -6882,7 +7117,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-27",
@@ -7021,7 +7257,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-28",
@@ -7160,7 +7397,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-29",
@@ -7299,7 +7537,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-30",
@@ -7439,7 +7678,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-31",
@@ -7579,7 +7819,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-32",
@@ -7718,7 +7959,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-33",
@@ -7858,7 +8100,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-34",
@@ -7998,7 +8241,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-35",
@@ -8138,7 +8382,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-36",
@@ -8278,7 +8523,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-37",
@@ -8418,7 +8664,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-38",
@@ -8558,7 +8805,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-39",
@@ -8698,7 +8946,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-40",
@@ -8828,7 +9077,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-41",
@@ -8958,7 +9208,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-42",
@@ -9088,7 +9339,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-43",
@@ -9228,7 +9480,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-44",
@@ -9368,7 +9621,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-45",
@@ -9508,7 +9762,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-46",
@@ -9646,7 +9901,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-47",
@@ -9785,7 +10041,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-48",
@@ -9915,7 +10172,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-49",
@@ -10055,7 +10313,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-50",
@@ -10194,7 +10453,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-51",
@@ -10334,7 +10594,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-52",
@@ -10472,7 +10733,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ORG-53",
@@ -10610,7 +10872,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-01",
@@ -10675,6 +10938,13 @@
             "route": "/personal/extracurricular",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/EXC-01-mobile-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -10700,6 +10970,13 @@
             "route": "/personal/extracurricular",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/EXC-01-tablet-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -10725,6 +11002,13 @@
             "route": "/personal/extracurricular",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/EXC-01-desktop-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -10750,6 +11034,13 @@
             "route": "/personal/extracurricular",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/EXC-01-mobile-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -10775,6 +11066,13 @@
             "route": "/personal/extracurricular",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/EXC-01-tablet-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -10800,6 +11098,13 @@
             "route": "/personal/extracurricular",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/EXC-01-desktop-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         }
       ],
@@ -10809,7 +11114,14 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "v105LayoutReview": {
+        "status": "reviewed_with_limits",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/review.json",
+        "limits": "Real fixture names/counts/state differ from the Figma sample. Existing functional actions retained; not full scenario/mode acceptance."
+      },
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-02",
@@ -10947,7 +11259,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-03",
@@ -11080,7 +11393,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-04",
@@ -11212,7 +11526,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-05",
@@ -11410,7 +11725,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-06",
@@ -11543,7 +11859,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-07",
@@ -11676,7 +11993,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-08",
@@ -11808,7 +12126,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-09",
@@ -11940,7 +12259,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-10",
@@ -12072,7 +12392,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-11",
@@ -12204,7 +12525,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-12",
@@ -12341,7 +12663,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-13",
@@ -12473,7 +12796,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-14",
@@ -12605,7 +12929,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-15",
@@ -12737,7 +13062,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-16",
@@ -12872,7 +13198,8 @@
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-17",
@@ -13007,7 +13334,8 @@
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-18",
@@ -13142,7 +13470,8 @@
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-19",
@@ -13275,7 +13604,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "EXC-20",
@@ -13408,7 +13738,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-01",
@@ -13524,6 +13855,13 @@
             "fixture": true,
             "focus": "none",
             "assistantPolicy": "Unmetered"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AST-01-mobile-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -13585,6 +13923,13 @@
             "fixture": true,
             "focus": "none",
             "assistantPolicy": "Unmetered"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AST-01-tablet-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -13646,6 +13991,13 @@
             "fixture": true,
             "focus": "none",
             "assistantPolicy": "Unmetered"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AST-01-desktop-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -13707,6 +14059,13 @@
             "fixture": true,
             "focus": "none",
             "assistantPolicy": "Unmetered"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AST-01-mobile-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -13768,6 +14127,13 @@
             "fixture": true,
             "focus": "none",
             "assistantPolicy": "Unmetered"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AST-01-tablet-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -13829,6 +14195,13 @@
             "fixture": true,
             "focus": "none",
             "assistantPolicy": "Unmetered"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AST-01-desktop-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         }
       ],
@@ -13889,7 +14262,14 @@
           "Owner sibling, physical mobile keyboard and every product state not retested.",
           "Known user-approved contrast failure remains; unified quality is not all green."
         ]
-      }
+      },
+      "v105LayoutReview": {
+        "status": "reviewed_with_limits",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/review.json",
+        "limits": "Real fixture names/counts/state differ from the Figma sample. Existing functional actions retained; not full scenario/mode acceptance."
+      },
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-02",
@@ -14005,7 +14385,14 @@
               "referenceScreenshot": "test-results/makan-v10/v10_3/reference/99-22745.png",
               "appBuild": "D7itrNtCZyc0_5HCMdsTB"
             }
-          ]
+          ],
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AST-02-mobile-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
+          }
         },
         {
           "id": "99:22853",
@@ -14066,7 +14453,14 @@
               "referenceScreenshot": "test-results/makan-v10/v10_3/reference/99-22853.png",
               "appBuild": "D7itrNtCZyc0_5HCMdsTB"
             }
-          ]
+          ],
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AST-02-tablet-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
+          }
         },
         {
           "id": "99:23056",
@@ -14127,7 +14521,14 @@
               "referenceScreenshot": "test-results/makan-v10/v10_3/reference/99-23056.png",
               "appBuild": "D7itrNtCZyc0_5HCMdsTB"
             }
-          ]
+          ],
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AST-02-desktop-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
+          }
         },
         {
           "id": "99:23317",
@@ -14188,7 +14589,14 @@
               "referenceScreenshot": "test-results/makan-v10/v10_3/reference/99-23317.png",
               "appBuild": "D7itrNtCZyc0_5HCMdsTB"
             }
-          ]
+          ],
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AST-02-mobile-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
+          }
         },
         {
           "id": "99:23425",
@@ -14249,7 +14657,14 @@
               "referenceScreenshot": "test-results/makan-v10/v10_3/reference/99-23425.png",
               "appBuild": "D7itrNtCZyc0_5HCMdsTB"
             }
-          ]
+          ],
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AST-02-tablet-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
+          }
         },
         {
           "id": "99:23628",
@@ -14310,7 +14725,14 @@
               "referenceScreenshot": "test-results/makan-v10/v10_3/reference/99-23628.png",
               "appBuild": "D7itrNtCZyc0_5HCMdsTB"
             }
-          ]
+          ],
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/AST-02-desktop-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
+          }
         }
       ],
       "candidateOperationKeys": [
@@ -14347,7 +14769,14 @@
           "Owner sibling, physical mobile keyboard and every product state not retested.",
           "Known user-approved contrast failure remains; unified quality is not all green."
         ]
-      }
+      },
+      "v105LayoutReview": {
+        "status": "reviewed_with_limits",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/review.json",
+        "limits": "Real fixture names/counts/state differ from the Figma sample. Existing functional actions retained; not full scenario/mode acceptance."
+      },
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-05",
@@ -14484,7 +14913,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-19",
@@ -14943,7 +15373,8 @@
           "Owner sibling, physical mobile keyboard and every product state not retested.",
           "Known user-approved contrast failure remains; unified quality is not all green."
         ]
-      }
+      },
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-20",
@@ -15080,7 +15511,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-21",
@@ -15217,7 +15649,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-29",
@@ -15354,7 +15787,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-30",
@@ -15491,7 +15925,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-34",
@@ -15626,7 +16061,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-35",
@@ -15761,7 +16197,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-36",
@@ -15896,7 +16333,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-37",
@@ -16031,7 +16469,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-38",
@@ -16168,7 +16607,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-39",
@@ -16304,7 +16744,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-03",
@@ -16446,7 +16887,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-04",
@@ -16843,7 +17285,8 @@
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
       "v103BackendLimit": "438-path live8090 OpenAPI has no AI conversation/turn list/read. One explicitly approved Student question returned200 and conversationId:null; after reload no answer could be read back.",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-06",
@@ -16968,7 +17411,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-07",
@@ -17093,7 +17537,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-08",
@@ -17218,7 +17663,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-09",
@@ -17352,7 +17798,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-10",
@@ -17487,7 +17934,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-11",
@@ -17622,7 +18070,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-12",
@@ -17747,7 +18196,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-13",
@@ -17872,7 +18322,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-14",
@@ -18005,7 +18456,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-15",
@@ -18138,7 +18590,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-16",
@@ -18533,7 +18986,8 @@
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
       "v103BackendLimit": "438-path live8090 OpenAPI has no AI conversation/turn list/read. One explicitly approved Student question returned200 and conversationId:null; after reload no answer could be read back.",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-17",
@@ -18668,7 +19122,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-18",
@@ -18800,7 +19255,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-22",
@@ -18925,7 +19381,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-23",
@@ -19050,7 +19507,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-24",
@@ -19439,7 +19897,8 @@
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
       "v103BackendLimit": "438-path live8090 OpenAPI has no AI conversation/turn list/read. One explicitly approved Student question returned200 and conversationId:null; after reload no answer could be read back.",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-25",
@@ -19564,7 +20023,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-26",
@@ -19689,7 +20149,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-27",
@@ -19814,7 +20275,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-28",
@@ -19939,7 +20401,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-31",
@@ -20064,7 +20527,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-32",
@@ -20198,7 +20662,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-33",
@@ -20332,7 +20797,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "AST-40",
@@ -20457,7 +20923,8 @@
       ],
       "affectedRevision": "V10.1",
       "runtimeGateDecision": "Keep existing proposed academic feature disabled; appearance or SDK presence is not product approval.",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-01",
@@ -20544,7 +21011,14 @@
               "referenceContext": "test-results/makan-v10/reference/100-12.txt",
               "referenceScreenshot": "test-results/makan-v10/reference/100-12.png"
             }
-          ]
+          ],
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/MSG-01-mobile-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
+          }
         },
         {
           "id": "100:168",
@@ -20581,7 +21055,14 @@
               "referenceContext": "test-results/makan-v10/reference/100-168.txt",
               "referenceScreenshot": "test-results/makan-v10/reference/100-168-native.png"
             }
-          ]
+          ],
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/MSG-01-tablet-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
+          }
         },
         {
           "id": "100:327",
@@ -20618,7 +21099,14 @@
               "referenceContext": "test-results/makan-v10/reference/100-327.txt",
               "referenceScreenshot": "test-results/makan-v10/reference/100-327-native.png"
             }
-          ]
+          ],
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/MSG-01-desktop-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
+          }
         },
         {
           "id": "100:501",
@@ -20655,7 +21143,14 @@
               "referenceContext": "test-results/makan-v10/reference/100-501.txt",
               "referenceScreenshot": "test-results/makan-v10/reference/100-501.png"
             }
-          ]
+          ],
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/MSG-01-mobile-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
+          }
         },
         {
           "id": "100:657",
@@ -20692,7 +21187,14 @@
               "referenceContext": "test-results/makan-v10/reference/100-657.txt",
               "referenceScreenshot": "test-results/makan-v10/reference/100-657-native.png"
             }
-          ]
+          ],
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/MSG-01-tablet-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
+          }
         },
         {
           "id": "100:816",
@@ -20729,7 +21231,14 @@
               "referenceContext": "test-results/makan-v10/reference/100-816.txt",
               "referenceScreenshot": "test-results/makan-v10/reference/100-816-native.png"
             }
-          ]
+          ],
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/MSG-01-desktop-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
+          }
         }
       ],
       "candidateOperationKeys": [
@@ -20776,7 +21285,14 @@
         "example": "test-results/makan-v10/v10_4/after/messages-desktop-dark-both-collapsed.png",
         "visual": "focused_geometry_passed_with_preserved_out_of_scope_differences",
         "behavior": "related_final_build_tests_passed"
-      }
+      },
+      "v105LayoutReview": {
+        "status": "reviewed_with_limits",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/review.json",
+        "limits": "Real fixture names/counts/state differ from the Figma sample. Existing functional actions retained; not full scenario/mode acceptance."
+      },
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-02",
@@ -20922,7 +21438,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-03",
@@ -21133,7 +21650,14 @@
       "implementationRevision": "V10.1",
       "verificationLimit": "Behavior/captures are recorded separately; all six equivalent-data/focus visual comparisons are not fully approved.",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "v105LayoutReview": {
+        "status": "reviewed_with_limits",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/review.json",
+        "limits": "Real fixture names/counts/state differ from the Figma sample. Existing functional actions retained; not full scenario/mode acceptance."
+      },
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-04",
@@ -21205,6 +21729,13 @@
             "route": "/personal/messages/00000000-0000-4000-8000-000000000009",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/MSG-04-mobile-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -21230,6 +21761,13 @@
             "route": "/personal/messages/00000000-0000-4000-8000-000000000009",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/MSG-04-tablet-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -21255,6 +21793,13 @@
             "route": "/personal/messages/00000000-0000-4000-8000-000000000009",
             "synthetic": true,
             "theme": "light"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/MSG-04-desktop-light.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -21280,6 +21825,13 @@
             "route": "/personal/messages/00000000-0000-4000-8000-000000000009",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/MSG-04-mobile-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -21305,6 +21857,13 @@
             "route": "/personal/messages/00000000-0000-4000-8000-000000000009",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/MSG-04-tablet-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         },
         {
@@ -21330,6 +21889,13 @@
             "route": "/personal/messages/00000000-0000-4000-8000-000000000009",
             "synthetic": true,
             "theme": "dark"
+          },
+          "v105LayoutEvidence": {
+            "build": "V5RUOKHbmJ8rOazNHS4x2",
+            "appScreenshot": "test-results/makan-v10/v10_5/after/MSG-04-desktop-dark.png",
+            "geometry": "test-results/makan-v10/v10_5/comparison/geometry.json",
+            "review": "test-results/makan-v10/v10_5/comparison/review.json",
+            "scope": "Responsive geometry and sample-state visual review; prior full-visual status retained."
           }
         }
       ],
@@ -21352,7 +21918,14 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "v105LayoutReview": {
+        "status": "reviewed_with_limits",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/review.json",
+        "limits": "Real fixture names/counts/state differ from the Figma sample. Existing functional actions retained; not full scenario/mode acceptance."
+      },
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-05",
@@ -21504,7 +22077,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-06",
@@ -21682,7 +22256,8 @@
         "example": "test-results/makan-v10/v10_4/after/conversation-desktop-dark-both-collapsed.png",
         "visual": "focused_geometry_passed_with_preserved_out_of_scope_differences",
         "behavior": "related_final_build_tests_passed"
-      }
+      },
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-07",
@@ -21831,7 +22406,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-08",
@@ -21978,7 +22554,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-09",
@@ -22123,7 +22700,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-10",
@@ -22270,7 +22848,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-11",
@@ -22415,7 +22994,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-12",
@@ -22565,7 +23145,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-13",
@@ -22713,7 +23294,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-14",
@@ -22861,7 +23443,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-15",
@@ -23005,7 +23588,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-16",
@@ -23149,7 +23733,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-17",
@@ -23293,7 +23878,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-18",
@@ -23436,7 +24022,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-19",
@@ -23580,7 +24167,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-20",
@@ -23727,7 +24315,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-21",
@@ -23874,7 +24463,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-22",
@@ -24021,7 +24611,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-23",
@@ -24169,7 +24760,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-24",
@@ -24315,7 +24907,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-25",
@@ -24461,7 +25054,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-26",
@@ -24605,7 +25199,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-27",
@@ -24749,7 +25344,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-28",
@@ -24893,7 +25489,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-29",
@@ -25037,7 +25634,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-30",
@@ -25181,7 +25779,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "MSG-31",
@@ -25325,7 +25924,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "UPD71-MSG-INVITES",
@@ -25509,7 +26109,8 @@
       "implementationRevision": "V10.1",
       "verificationLimit": "Behavior/captures are recorded separately; all six equivalent-data/focus visual comparisons are not fully approved.",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "UPD71-MSG-INVITES-EMPTY",
@@ -25636,7 +26237,8 @@
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "UPD71-MSG-INVITES-ERROR",
@@ -25763,7 +26365,8 @@
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "UPD71-MSG-INVITES-PENDING",
@@ -25890,7 +26493,8 @@
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "UPD71-MSG-INVITES-EXPIRED",
@@ -26017,7 +26621,8 @@
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "UPD71-MSG-INBOX-MORE",
@@ -26290,7 +26895,8 @@
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
       "implementationRevision": "V10.2",
       "verificationLimit": "Focused layout/behavior verified; sample/real metadata, unsupported history/feedback and unreviewed old states prevent whole-scene fidelity approval.",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "UPD71-MSG-COMPOSE-EMPTY",
@@ -26417,7 +27023,8 @@
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "UPD71-MSG-COMPOSE-SEARCH",
@@ -26544,7 +27151,8 @@
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "UPD71-MSG-COMPOSE-NO-RESULT",
@@ -26671,7 +27279,8 @@
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "UPD71-MSG-CHANNEL-CREATE",
@@ -26798,7 +27407,8 @@
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "UPD71-MSG-CHANNEL-REVIEW",
@@ -26925,7 +27535,8 @@
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "UPD71-MSG-SETTINGS",
@@ -27053,7 +27664,8 @@
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "CON-01",
@@ -27263,7 +27875,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "CON-02",
@@ -27468,7 +28081,8 @@
       "implementationRevision": "V10.1",
       "verificationLimit": "Behavior/captures are recorded separately; all six equivalent-data/focus visual comparisons are not fully approved.",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "CON-03",
@@ -27610,7 +28224,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "CON-04",
@@ -27752,7 +28367,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "CON-05",
@@ -27894,7 +28510,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "CON-06",
@@ -28036,7 +28653,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "CON-07",
@@ -28178,7 +28796,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "CON-08",
@@ -28319,7 +28938,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "CON-09",
@@ -28460,7 +29080,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "CON-10",
@@ -28601,7 +29222,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "CON-11",
@@ -28742,7 +29364,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "CON-12",
@@ -28884,7 +29507,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "CON-13",
@@ -29023,7 +29647,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "CON-14",
@@ -29160,7 +29785,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "FIN-01",
@@ -29293,7 +29919,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "FIN-02",
@@ -29426,7 +30053,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "FIN-03",
@@ -29560,7 +30188,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "FIN-04",
@@ -29693,7 +30322,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "FIN-05",
@@ -29824,7 +30454,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "FIN-06",
@@ -29955,7 +30586,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "FIN-07",
@@ -30088,7 +30720,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "FIN-08",
@@ -30222,7 +30855,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "FIN-09",
@@ -30356,7 +30990,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "FIN-10",
@@ -30490,7 +31125,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "FIN-11",
@@ -30624,7 +31260,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "FIN-12",
@@ -30758,7 +31395,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "FIN-13",
@@ -30892,7 +31530,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "FIN-14",
@@ -31026,7 +31665,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "FIN-15",
@@ -31161,7 +31801,8 @@
       ],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "ADM-01",
@@ -32850,7 +33491,8 @@
       ],
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "STA-02",
@@ -32973,7 +33615,8 @@
       ],
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "STA-03",
@@ -33096,7 +33739,8 @@
       ],
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "STA-04",
@@ -33219,7 +33863,8 @@
       ],
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
-      "sharedNavigationRevision": "V10.2"
+      "sharedNavigationRevision": "V10.2",
+      "sharedLayoutRevision": "V10.5"
     },
     {
       "scene": "STA-05",
@@ -33347,11 +33992,12 @@
       "candidateOperationKeys": [],
       "affectedRevision": "V10.1",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "sharedLayoutRevision": "V10.5"
     }
   ],
-  "designRevision": "V10.4",
-  "updatedAt": "2026-11-19T11:56:40.840Z",
+  "designRevision": "V10.5",
+  "updatedAt": "2026-11-19T18:37:13.511520+00:00",
   "additionalStates": [
     {
       "scene": "MSG-FOLDER-EMPTY",
@@ -33662,5 +34308,24 @@
         "File upload uses the current service. Text becomes a UTF-8 text/plain file through the same upload/create contract, never an invented inlineText endpoint; real MIME/ingestion not exercised. Upload does not auto-select a source."
       ]
     }
-  ]
+  ],
+  "v105Repair": {
+    "targets": [
+      "AUT-02",
+      "AUT-03",
+      "ORG-01",
+      "EXC-01",
+      "MSG-01",
+      "MSG-03",
+      "MSG-04",
+      "AST-01",
+      "AST-02",
+      "PRO-01"
+    ],
+    "evidenceRoot": "test-results/makan-v10/v10_5",
+    "sharedShellApplied": true,
+    "noGlobalSceneVerificationInferred": true,
+    "ownerScopeUnchanged": true,
+    "appliesTo": "Shared layout in in_repo scenes only; individual visual/behavior statuses unchanged."
+  }
 }

@@ -1,29 +1,21 @@
 'use client';
 import { useRef, useState } from 'react';
-import { Bell, Check, Info } from 'lucide-react';
-import Link from 'next/link';
-import {
-  getCountries,
-  getCountryCallingCode,
-  parsePhoneNumberFromString,
-  type CountryCode,
-} from 'libphonenumber-js/min';
-import { v6Ui as t, text_c068733f39cf, text_9f2a436a61f3 } from '@/content/fa';
+import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
+import { v6Ui as t, v101Ui, text_c068733f39cf } from '@/content/fa';
 import { V5Scene } from '@/components/v5/scene';
 import { Button } from '@/components/ui/button';
-import { Input, Select } from '@/components/ui/input';
+import { Input, PhoneField } from '@/components/ui/input';
 import { ErrorState } from '@/components/ui/states';
+import { NotificationLink } from '@/components/navigation/notification-link';
+import { FigmaIcon } from '@/components/ui/figma-icon';
 import { useUnsavedChanges } from '@/components/hooks/use-unsaved-changes';
-import { latinDigits, persianDigits } from '@/lib/formatting';
+import { latinDigits } from '@/lib/formatting';
+import { iranPhoneInput } from '@/lib/auth-identifiers';
 import { ApiError } from '@/lib/api/errors';
 import { usePersonal } from '../provider';
 import type { components } from '@/generated/api/schema';
 import s from './directory.module.css';
 type S = components['schemas'];
-const names = new Intl.DisplayNames(['fa'], { type: 'region' });
-const countries = getCountries().sort((a, b) =>
-  (names.of(a) ?? a).localeCompare(names.of(b) ?? b, 'fa'),
-);
 export function ContactPhoneForm({
   onBack,
   onSaved,
@@ -34,7 +26,7 @@ export function ContactPhoneForm({
   const { session, call } = usePersonal();
   const submitting = useRef(false);
   const [name, setName] = useState(''),
-    [country, setCountry] = useState<CountryCode>('IR'),
+    [callingCode, setCallingCode] = useState('98'),
     [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>(),
@@ -51,13 +43,7 @@ export function ContactPhoneForm({
       backWithinPage
       deep
       kind="form"
-      headerTools={
-        <Button variant="ghost" size="icon" asChild>
-          <Link href="/personal/notifications" aria-label={text_9f2a436a61f3}>
-            <Bell size={20} />
-          </Link>
-        </Button>
-      }
+      headerTools={<NotificationLink />}
       actions={
         <Button
           form="phone-contact"
@@ -65,7 +51,7 @@ export function ContactPhoneForm({
           disabled={busy || !name.trim() || !phone.trim()}
           aria-busy={busy}
         >
-          <Check size={20} />
+          <FigmaIcon name="check" />
           {t.saveContact}
         </Button>
       }
@@ -74,10 +60,13 @@ export function ContactPhoneForm({
         className={s.phoneForm}
         id="phone-contact"
         data-contact-phone-form
+        data-layout-owned
         onSubmit={async (event) => {
           event.preventDefault();
           if (submitting.current) return;
-          const normalized = parsePhoneNumberFromString(latinDigits(phone).trim(), country);
+          const normalized = parsePhoneNumberFromString(
+            '+' + callingCode + latinDigits(phone).trim(),
+          );
           if (!name.trim() || !normalized?.isValid()) {
             setInvalid(t.invalidPhone);
             return;
@@ -144,56 +133,50 @@ export function ContactPhoneForm({
           />
         </label>
         <label className={s.phoneField}>
-          {t.country}
-          <Select
-            aria-label={t.country}
-            autoComplete="country"
-            disabled={busy}
-            value={country}
-            onChange={(e) => {
-              setCountry(e.target.value as CountryCode);
-              setInvalid('');
-            }}
-          >
-            {countries.map((code) => (
-              <option key={code} value={code}>
-                {names.of(code)} +{persianDigits(getCountryCallingCode(code))}
-              </option>
-            ))}
-          </Select>
-        </label>
-        <label className={s.phoneField}>
           <span>
             {t.contactPhone}{' '}
             <span className={s.required} aria-hidden="true">
               *
             </span>
           </span>
-          <Input
+          <PhoneField
             aria-label={t.contactPhone}
+            prefix={'+' + callingCode}
             type="tel"
             dir="ltr"
             inputMode="tel"
             autoComplete="tel-national"
             required
             value={phone}
+            placeholder={callingCode === '98' ? v101Ui.phonePlaceholder : undefined}
             disabled={busy}
             aria-invalid={!!invalid}
             aria-describedby="contact-phone-help"
             onChange={(e) => {
-              setPhone(e.target.value);
+              const raw = latinDigits(e.target.value).trim();
+              const international = /^(\+|00)/.test(raw)
+                ? parsePhoneNumberFromString(raw.replace(/^00/, '+'))
+                : undefined;
+              // Explicit international entry remains supported by the existing
+              // contact API; the default Iranian state matches the inline field.
+              if (international) {
+                setCallingCode(international.countryCallingCode);
+                setPhone(international.nationalNumber);
+              } else if (!raw) {
+                setCallingCode('98');
+                setPhone('');
+              } else setPhone(callingCode === '98' ? iranPhoneInput(raw) : raw);
               setInvalid('');
             }}
           />
           <small id="contact-phone-help" role={invalid ? 'alert' : undefined}>
-            {invalid || t.contactExample}
+            {invalid || (callingCode === '98' ? v101Ui.phoneExample : t.contactExample)}
           </small>
         </label>
         <div className={s.phoneNotice}>
-          <Info size={20} aria-hidden="true" />
+          <FigmaIcon name="info" size={18} />
           <p>{t.contactPrivacy}</p>
         </div>
-        <p className={s.cloudHint}>{t.contactCloud}</p>
         {!!error && <ErrorState error={error} />}
       </form>
     </V5Scene>

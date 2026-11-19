@@ -1,5 +1,7 @@
-/* Live Figma AUT-02 / AUT-03; form state and API handlers remain native. */
+/* V10.1 AUT-02 / AUT-03. One form, with its identity panel beside it on desktop. */
 .form {
+  --auth-notice: #e7f0ff;
+  --auth-notice-line: #dee6f4;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -7,9 +9,88 @@
   min-width: 0;
   min-height: 0;
   margin: 0;
+  background: var(--surface);
 }
-.header {
+:global(:root[data-theme='dark']) .form {
+  --auth-notice: #20395e;
+  --auth-notice-line: #2b3e5d;
+}
+.form .header {
+  min-height: var(--header-height);
+  padding: 10px 16px;
+  gap: 8px;
+  border: 0;
   text-align: start;
+}
+.header h1 {
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: 1.625;
+}
+.form .header p {
+  margin: 0;
+  font-size: calc(11px * var(--text-scale, 1));
+  line-height: 1.6364;
+}
+.header :global(.rx-crumb) {
+  display: none;
+}
+.header :global(.rx-back) {
+  display: grid;
+}
+.form :global(.rx-content) {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+  background: var(--surface);
+}
+.form :global(.rx-workspace),
+.form :global(.rx-body-grid) {
+  width: 100%;
+  max-width: var(--form-max-width);
+  margin: 0 auto;
+  min-width: 0;
+  text-align: start;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+.identity,
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+.controls {
+  max-width: var(--form-max-width);
+}
+.identity {
+  gap: 24px;
+}
+.controls {
+  gap: 24px;
+}
+.authMark {
+  flex: none;
+  width: 80px;
+  height: 80px;
+  border-radius: 24px;
+  overflow: clip;
+}
+.loginCard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  gap: 20px;
 }
 .field {
   display: flex;
@@ -17,74 +98,25 @@
   gap: 8px;
   min-width: 0;
 }
-.field,
 .field label,
 .fieldLabel {
-  font-size: calc(13px * var(--text-scale, 1));
-  font-weight: 650;
-  line-height: 1.85;
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: 1.7143;
+  color: var(--primary);
 }
 .field input {
   font-variant-numeric: tabular-nums;
   font-weight: 400;
 }
-.field label {
-  min-height: calc(25px * var(--text-scale, 1));
-}
-.field .phoneValue {
+.field .codeValue {
   text-align: center;
   unicode-bidi: isolate;
 }
-.countryControl {
-  position: relative;
-  display: grid;
-  min-width: 0;
-}
-.countryControl .countrySelect {
-  grid-area: 1 / 1;
-  color: transparent;
-  appearance: none;
-  padding-inline: 44px;
-  height: auto;
-  min-height: max(49px, calc(27px * var(--text-scale, 1) + 22px));
-  background-image: none;
-}
-.countryArrow {
-  position: absolute;
-  left: 13px;
-  top: calc(50% - 8px);
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  color: var(--muted);
-  pointer-events: none;
-}
-.countrySelect option {
-  color: var(--text);
-  background: var(--surface);
-  text-align: start;
-}
-.countryValue {
-  grid-area: 1 / 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-width: 0;
-  padding: 8px 44px;
-  pointer-events: none;
-  color: var(--text);
-  font-size: calc(16px * var(--text-scale, 1));
-  font-weight: 400;
-  line-height: 1.65;
-  z-index: 1;
-}
 .hint,
 .error {
-  font-size: calc(12px * var(--text-scale, 1));
-  line-height: 1.85;
-  min-height: calc(23px * var(--text-scale, 1));
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.6923;
   font-weight: 400;
   margin: 0;
 }
@@ -94,38 +126,32 @@
 .error {
   color: var(--danger);
 }
-.actions {
+.form .actions {
   display: flex;
-  gap: 12px;
-  justify-content: center;
-}
-.actions > :global(.button) {
   flex: none;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  padding: 0;
+  background: transparent;
 }
-
+.form .actions > :global(.button) {
+  flex: none;
+  width: 100%;
+}
 .codeActions {
+  min-height: 52px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  flex-direction: row;
   gap: 14px;
 }
 .edit {
-  flex: 1;
   min-width: 0;
 }
-
-.loginCard {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.loginCard .codeActions {
-  margin-top: 0;
-}
-
 .spinner {
   animation: spin 900ms linear infinite;
 }
@@ -134,48 +160,23 @@
     transform: rotate(360deg);
   }
 }
-@media (max-width: 767px) {
-  .actions > :global(.button) {
-    flex: 1;
-  }
-  .form {
-    width: 100%;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation: none;
-  }
-}
-
-.form > .actions {
-  flex: none;
-}
-.form :global(.rx-content) {
-  min-height: 0;
-  overflow: auto;
-}
-.form :global(.rx-body-grid) {
-  text-align: start;
-}
-
 .required {
-  color: var(--danger);
+  color: inherit;
 }
 .privacyNotice {
   display: flex;
   gap: 10px;
   align-items: flex-start;
   min-height: 48px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--auth-notice-line);
   border-radius: 11px;
-  background: var(--primary-soft);
+  background: var(--auth-notice);
   color: var(--text);
   font: inherit;
-  font-size: calc(12px * var(--text-scale, 1));
-  line-height: 1.95;
+  font-size: calc(16px * var(--text-scale, 1));
+  line-height: 1.625;
   padding: 12px 14px;
-  text-align: start;
+  text-align: center;
   cursor: pointer;
 }
 .privacyNotice > :first-child {
@@ -185,5 +186,61 @@
 .privacyNotice > :last-child {
   flex: 1;
   min-width: 0;
-  min-height: calc(24px * var(--text-scale, 1));
+}
+@media (min-width: 768px) {
+  .form :global(.rx-content) {
+    padding: 16px;
+  }
+  .form .header {
+    min-height: var(--header-height);
+  }
+  .column,
+  .controls,
+  .loginCard {
+    gap: 24px;
+  }
+  .form .actions > :global(.button) {
+    width: auto;
+    min-width: 180px;
+  }
+}
+@media (min-width: 1200px) {
+  .form :global(.rx-content) {
+    padding-inline: 32px;
+  }
+  .form :global(.rx-workspace) {
+    display: flex;
+    align-items: center;
+    max-width: 1120px;
+    margin-block: auto;
+  }
+  .form :global(.rx-body-grid) {
+    max-width: none;
+  }
+  .column {
+    display: grid;
+    grid-template-columns: minmax(0, var(--form-max-width)) minmax(0, 1fr);
+    grid-template-areas: 'controls identity';
+    align-items: center;
+    gap: 48px;
+    direction: ltr;
+  }
+  .identity {
+    grid-area: identity;
+    justify-content: center;
+    min-height: 360px;
+    padding: 48px 32px;
+    border-radius: var(--radius-card);
+    background: var(--primary-soft);
+    direction: rtl;
+  }
+  .controls {
+    grid-area: controls;
+    direction: rtl;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
 }

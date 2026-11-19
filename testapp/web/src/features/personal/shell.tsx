@@ -3,20 +3,13 @@ import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
 import { BrandMark } from '@/components/ui/brand';
+import { FigmaIcon } from '@/components/ui/figma-icon';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTrigger, DialogStyleContext } from '@/components/ui/dialog';
 import { LoadingSkeleton, label } from '@/components/ui/states';
 import { isFocusedPage, isMessageRoom } from '@/config/navigation';
 import type { components } from '@/generated/api/schema';
-import {
-  ChevronDown,
-  CircleUserRound,
-  Bell,
-  Search,
-  ChevronRight,
-  Settings,
-  MoreHorizontal,
-} from 'lucide-react';
+import { ChevronDown, Bell, Search, ChevronRight, Settings, MoreHorizontal } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -238,6 +231,7 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
         <div className={s.brandRow}>
           <Link className={s.brand} href="/personal/profile" aria-label={uiText.brand_name}>
             <BrandMark />
+            <span>{uiText.brand_name}</span>
           </Link>
           <DesktopSidebarToggle
             pane="main"
@@ -255,7 +249,7 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
             aria-label={uiText.text_8b4cb595cd35}
             title={uiText.text_8b4cb595cd35}
           >
-            <CircleUserRound size={22} />
+            <FigmaIcon name="v105-account" size={21} />
             <span>{uiText.text_8b4cb595cd35}</span>
           </Link>
         </div>

@@ -1,6 +1,6 @@
 {
   "source": "Makan V10 local adaptation; not extracted Telegram kit values. Refresh against live consumer/mode.",
-  "snapshotDate": "2026-11-18",
+  "snapshotDate": "2026-11-19",
   "fileKey": "02q4lJNVyHOCJGSjjT8rJI",
   "collections": {
     "primitives": {
@@ -197,15 +197,15 @@
     },
     "radius/control": {
       "variableId": "VariableID:338:67",
-      "value": 10
+      "value": 12
     },
     "radius/group": {
       "variableId": "VariableID:338:68",
-      "value": 12
+      "value": 16
     },
     "radius/bubble": {
       "variableId": "VariableID:338:69",
-      "value": 14
+      "value": 18
     },
     "radius/pill": {
       "variableId": "VariableID:338:70",
@@ -250,6 +250,10 @@
     "width/content": {
       "variableId": "VariableID:338:80",
       "value": 1040
+    },
+    "radius/shell": {
+      "value": 20,
+      "source": "V10.5 LAYOUT_RULES_FA.md and live radius/shell binding"
     }
   },
   "typography": {
@@ -320,12 +324,26 @@
     "dialogMaxWidth": 520,
     "dialogViewportHeightInset": 48,
     "composerMinHeight": 44,
-    "composerMaxHeight": 132
+    "composerMaxHeight": 132,
+    "v105ResponsiveRepair": {
+      "source": "MakanApp_V10_5_Responsive_Repair",
+      "formMax": 400,
+      "desktopGutter": 12,
+      "tabletGutter": 8,
+      "desktopGap": 12,
+      "tabletGap": 8,
+      "headerHeight": 64,
+      "desktopContext": 320,
+      "tabletContext": 264,
+      "chatMinWidth": 440,
+      "existingScenesPreserved": true
+    }
   },
   "notes": [
     "width/form=560 is not the auth width.",
     "Only primary navigation gets rail/menu widths.",
     "Reference dimensions are CSS logical units, not forced fixed viewport dimensions."
   ],
-  "version": "10.0"
+  "version": "10.0",
+  "revision": "V10.5"
 }

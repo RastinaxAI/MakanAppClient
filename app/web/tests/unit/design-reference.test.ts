@@ -3,6 +3,7 @@ import spec from '../../design/responsive-reference.json';
 import supplied from '../../design/reference-v5/MakanApp_Responsive_Design_v5/design-tokens.json';
 import tokens from '../../design/tokens.json';
 import active from '../../design/v7-reference.json';
+import current from '../../design/v10-reference.json';
 import {
   currentDeepViews,
   currentLayouts,
@@ -10,8 +11,9 @@ import {
   v5Layouts,
 } from '../../src/design/v5-layouts';
 describe('current responsive reference integrity', () => {
-  it('pins V7 while retaining the historical identities and keeping proposals out of the operational scope', () => {
-    expect(tokens.version).toBe(active.version);
+  it('pins V10 while retaining the historical identities and keeping proposals out of the operational scope', () => {
+    expect(tokens.version).toBe(current.version);
+    expect(current.version).toBe('10.0');
     expect(active.tokens.design_version).toBe('7.0');
     expect(active.scenes).toHaveLength(209);
     expect(new Set(active.scenes.map((scene) => scene.id)).size).toBe(209);
@@ -35,9 +37,10 @@ describe('current responsive reference integrity', () => {
     expect(tokens.layout.navIcon).toBe(24);
     expect(tokens.layout.icon).toBe(20);
     expect(tokens.layout.touchTarget).toBeGreaterThanOrEqual(44);
-    expect(tokens.light.brand).toBe('#156fee');
-    expect(tokens.light['primary-button']).toBe('#0D5ECC');
+    expect(tokens.light.brand).toBe(current.colors.brand.light);
+    expect(tokens.light['primary-button']).toBe(current.colors.brandFill.light);
+    expect(tokens.dark['on-primary']).toBe(current.colors.onBrand.dark);
     expect(tokens.layout.tabletRail).toBe(72);
-    expect(tokens.layout.desktopNav).toBe(208);
+    expect(tokens.layout.desktopNav).toBe(224);
   });
 });

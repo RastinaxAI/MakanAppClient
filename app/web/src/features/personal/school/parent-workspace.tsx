@@ -94,24 +94,23 @@ export function ParentWorkspace({ reports }: { reports?: 'assignments' | 'exams'
           : undefined
       }
       back={dashboard ? '/personal' : root}
-      deep={!dashboard}
+      deep={!!reports || program || params.get('view') === 'children'}
       onBack={
         !reports && !program && (!childrenView || !selection.active)
           ? () => window.dispatchEvent(new Event('makan:workspace-picker'))
           : undefined
       }
       headerTools={
-        dashboard ? (
-          <NotificationLink />
-        ) : (
+        <>
+          {dashboard && <NotificationLink />}
           <Link
             href="/personal/education/search"
             className={uiClass('rx-icon-button')}
             aria-label={uiText.text_8e87c1832a1e}
           >
-            <Search size={22} />
+            <Search size={22} aria-hidden="true" />
           </Link>
-        )
+        </>
       }
     >
       {!dashboard && <SchoolQuickActions />}

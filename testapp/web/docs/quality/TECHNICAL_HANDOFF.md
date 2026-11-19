@@ -156,3 +156,23 @@ The opening history window is static for the current view to avoid generic realt
 Remaining backend gaps: no AI conversation-list/search API; device-local index stores only known server GUID/scope (max50), not transcripts. History DTO role/text only: no turn IDs/times/citations/source snapshots. Real source ingestion/provider grounding and second-turn semantic memory were not retested. The server commit hash itself was not exposed. No auth/owner/dependency/gate/production deployment change.
 
 Final related browser39pass; Cypress42pass; unit580pass/1known exact-color contrast failure retained unchanged. Broad106pass belongs to DcTy5M9WGe1jLNbgFINws before the last history-only fix. Build/static/generated checks pass. Final30fixture images plus7live-read/replay images have0pageerrors/document overflow; no full-design pixel-perfect claim. See `test-results/integration-6741767/checks/results.json`, `live-approved/verified/report.json` and docs/PROGRESS.md.
+
+
+## V10.5 responsive repair — 2026-11-19
+
+The active Next.js client remains `web/`. The supplied packet was checked against48manifest hashes,45PDF pages, the live Figma contexts/screenshots, and the existing route/component tracker. The owner sibling is untouched. The reference's1920proof PNG is a1600×900 export of a1920×1080 Figma frame, confirmed by metadata for500:17325; it is excluded from nativeCSS-pixel overlays.
+
+| Owner | Previous conflict | V10.5 behavior |
+| --- | --- | --- |
+| `design/tokens.json`, `scripts/build-design.mjs`, `src/design/tokens.css` | Form560/480, group/control radii12/10, inconsistent shell defaults | Form400; shared20/16/12 shell/card/control geometry,12desktop and8tablet gutters/gaps, header64 |
+| `src/features/personal/shell.module.css` | Frameless shell and collapsing workspace margins | Framed224/72 navigation; correct outer insets; `flow-root` prevents8/12px body scrollbar without hiding overflow |
+| `src/components/v5/{frame,scene}.module.css` | Legacy72/76px headers and page-level redefinitions |64px normal header; narrow title/subtitle ellipsis;24desktop/16tablet-mobile content padding; HUG action bars |
+| `src/features/auth/login.module.css` |480px form and24px mobile inset |400px form,16px mobile inset, existing180px centered desktop/tablet action; OTP and +98 logic unchanged |
+| Messenger and assistant modules |360/280px panels, detached44px rail, duplicate insets, workspace-relative source dialog |320desktop/264tablet; assistant keeps>=440px chat or opens drawer; collapse in panel header, restore outside; source dialog centered on viewport |
+| School/profile modules | Shortcut-specific flex-basis and equal tablet columns override reference | Equal/stretch desktop shortcuts while retaining all permitted actions; profile345tablet/360desktop context; school greeting20/32 |
+
+The `.folderTop + .list` rule never matched after the invitation entry was inserted between them. Its sibling relationship now matches the real DOM, removing24px blank spacing. Message bodies are not clamped; live14px bubbles with4px tails are explicit exceptions to the generic18px token. Existing extra search, emoji, tabs, logout, invitation and school shortcut actions remain accessible. Sample counts, biographies, usernames and history/source status are not injected into production to fake parity.
+
+Independent account-scoped sidebar preferences, selection, filter, search, reply/draft and reader scroll are preserved. Focus transfers to the relocated44px control; drawer/dialog Escape and focus restoration are checked. Existing30-day server-bounded authentication, auth/BFF, DTOs, role separation, server permissions, AI POST SSE/SQL history and disabled extracurricular assessment gates remain intact. No real AI quota, messages, invitations, source ingestion, payment or permission writes were used in this repair. No deployment or dependency upgrade was performed.
+
+Evidence is under `test-results/makan-v10/v10_5/`: before, final after/details/responsive, native reference overlays, measured geometry, CSSOM rules, source hashes and command receipts. Intermediate image directories retain their own build IDs. Final command/build counts and the only remaining accepted contrast failure are recorded in `checks/results.json` and `docs/PROGRESS.md`. This is a focused responsive repair; it does not certify all222canonical scenes/1484views or every feature on the live8090backend. Server conversation discovery/search, full history metadata and previously observed file-storage dependency remain separate from this UI change. Physical mobile keyboards and OS/browser zoom are not certified; production text preference remains100% by the user's explicit policy.

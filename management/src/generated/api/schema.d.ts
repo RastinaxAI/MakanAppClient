@@ -23,6 +23,121 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/deletion-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_api_v1_me_deletion_request"];
+        put?: never;
+        post: operations["post_api_v1_me_deletion_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/privacy/deletion-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.privacy_requests.read. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        get: operations["get_api_admin_v1_privacy_deletion_requests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/privacy/deletion-requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.privacy_requests.read. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        get: operations["get_api_admin_v1_privacy_deletion_requests_by_requestId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/privacy/deletion-requests/{requestId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.privacy_requests.manage, platform.privacy_requests.read. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        post: operations["post_api_admin_v1_privacy_deletion_requests_by_requestId_retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/address-book/devices/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["put_api_v1_address_book_devices_consent"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/address-book/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post_api_v1_address_book_sync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/address-book/delta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_api_v1_address_book_delta"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/v1/audit-logs": {
         parameters: {
             query?: never;
@@ -65,6 +180,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description زمینهٔ Personal با Actor رسمی Personal و scope تهی به سرویس AI v1 ارسال می‌شود؛ نقش سازمانی لازم نیست. در Unmetered ورود و Context معتبر لازم است؛ Subscription/Entitlement تجاری، سهمیه، Trial روزانه و سقف محلی ai-chat اعمال نمی‌شوند. رکورد عملیات پایدار پیش از AI ثبت می‌شود و مصرف تجاری ندارد. Profile اختیاری فقط سبک پاسخ را تغییر می‌دهد. History از SQL متعلق به مالک و Context جاری ساخته می‌شود؛ history کلاینت مجوز یا حافظهٔ معتبر نیست. ConversationId پاسخ canonical است. Mode=General بدون Knowledge، Auto با SourceIntent صریح General مجاز به fallback شفاف، SourcesOnly بدون fallback است. selectedSources نسخهٔ دقیق و selectedSourceIds انتخاب اولیه را pin می‌کنند؛ تغییر نسخهٔ گفت‌وگوی grounded به گفت‌وگوی تازه نیاز دارد. */
         post: operations["post_api_v1_ai_chat"];
         delete?: never;
         options?: never;
@@ -248,6 +364,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ai/conversations/{conversationId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description پنجرهٔ تاریخچهٔ کاملِ خود مالک در Assistant Context جاری؛ حداکثر ۲۰ turn و ۱۲۰۰۰ کاراکتر. مالک/بافت نامنطبق 404؛ revoke دسترسی آینده را قطع می‌کند. هیچ مسیر Admin یا تاریخچهٔ Messenger ندارد. */
+        get: operations["get_api_v1_ai_conversations_by_conversationId_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/chat/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description زمینهٔ Personal با Actor رسمی Personal و scope تهی به سرویس AI v1 ارسال می‌شود؛ نقش سازمانی لازم نیست. در Unmetered ورود و Context معتبر لازم است؛ Subscription/Entitlement تجاری، سهمیه، Trial روزانه و سقف محلی ai-chat اعمال نمی‌شوند. رکورد عملیات پایدار پیش از AI ثبت می‌شود و مصرف تجاری ندارد. Profile اختیاری فقط سبک پاسخ را تغییر می‌دهد. History از SQL متعلق به مالک و Context جاری ساخته می‌شود؛ history کلاینت مجوز یا حافظهٔ معتبر نیست. ConversationId پاسخ canonical است. Mode=General بدون Knowledge، Auto با SourceIntent صریح General مجاز به fallback شفاف، SourcesOnly بدون fallback است. selectedSources نسخهٔ دقیق و selectedSourceIds انتخاب اولیه را pin می‌کنند؛ تغییر نسخهٔ گفت‌وگوی grounded به گفت‌وگوی تازه نیاز دارد. SSE واقعی: start یک‌بار، delta با sequence متوالی از ۱، done موفق بدون متن تکراری، error شکست نهایی. EOF بدون terminal شکست است؛ قطع Client به upstream می‌رسد. RAG جریان رسمی ندارد و AI_SOURCE_STREAMING_NOT_SUPPORTED نیاز به chat غیرجریانی را اعلام می‌کند. پس از آغاز HTTP، error event معیار شکست است حتی با HTTP 200. */
+        post: operations["post_api_v1_ai_chat_stream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/academic/classes/{classId}/assignments": {
         parameters: {
             query?: never;
@@ -330,6 +480,22 @@ export interface paths {
          * @description منبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.
          */
         post: operations["post_api_v1_academic_assignments_by_assignmentId_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/assistant-context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_api_v1_ai_assistant_context"];
+        put: operations["put_api_v1_ai_assistant_context"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3433,7 +3599,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. RAG از سهمیهٔ SimpleText موجود استفاده می‌کند؛ replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند. */
+        /** @description نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. در Unmetered شرط تجاری Subscription/Entitlement، سقف سهمیه و Trial و سقف محلی ai-chat اعمال نمی‌شود؛ رکورد عملیات پایدار، مصرف تجاری نیست. replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند. */
         post: operations["post_api_v1_sources_by_sourceId_versions_by_version_knowledge_ingest"];
         delete?: never;
         options?: never;
@@ -3448,7 +3614,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. RAG از سهمیهٔ SimpleText موجود استفاده می‌کند؛ replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند. */
+        /** @description نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. در Unmetered شرط تجاری Subscription/Entitlement، سقف سهمیه و Trial و سقف محلی ai-chat اعمال نمی‌شود؛ رکورد عملیات پایدار، مصرف تجاری نیست. replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند. */
         get: operations["get_api_v1_sources_by_sourceId_versions_by_version_knowledge_status"];
         put?: never;
         post?: never;
@@ -3467,7 +3633,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. RAG از سهمیهٔ SimpleText موجود استفاده می‌کند؛ replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند. */
+        /** @description نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. در Unmetered شرط تجاری Subscription/Entitlement، سقف سهمیه و Trial و سقف محلی ai-chat اعمال نمی‌شود؛ رکورد عملیات پایدار، مصرف تجاری نیست. replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند. */
         post: operations["post_api_v1_sources_by_sourceId_versions_by_version_knowledge_delete"];
         delete?: never;
         options?: never;
@@ -3484,7 +3650,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. RAG از سهمیهٔ SimpleText موجود استفاده می‌کند؛ replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند. */
+        /** @description نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. در Unmetered شرط تجاری Subscription/Entitlement، سقف سهمیه و Trial و سقف محلی ai-chat اعمال نمی‌شود؛ رکورد عملیات پایدار، مصرف تجاری نیست. replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند. */
         post: operations["post_api_v1_sources_by_sourceId_versions_by_version_knowledge_supersede"];
         delete?: never;
         options?: never;
@@ -3501,7 +3667,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. RAG از سهمیهٔ SimpleText موجود استفاده می‌کند؛ replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند. */
+        /** @description نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. در Unmetered شرط تجاری Subscription/Entitlement، سقف سهمیه و Trial و سقف محلی ai-chat اعمال نمی‌شود؛ رکورد عملیات پایدار، مصرف تجاری نیست. replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند. */
         post: operations["post_api_v1_sources_by_sourceId_versions_by_version_knowledge_reindex"];
         delete?: never;
         options?: never;
@@ -3518,7 +3684,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. RAG از سهمیهٔ SimpleText موجود استفاده می‌کند؛ replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند. */
+        /** @description نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. در Unmetered شرط تجاری Subscription/Entitlement، سقف سهمیه و Trial و سقف محلی ai-chat اعمال نمی‌شود؛ رکورد عملیات پایدار، مصرف تجاری نیست. replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند. */
         post: operations["post_api_v1_ai_knowledge_retrieve"];
         delete?: never;
         options?: never;
@@ -3535,7 +3701,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. RAG از سهمیهٔ SimpleText موجود استفاده می‌کند؛ replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند. */
+        /** @description نشست فعال، Context و SourceVersion دقیق در Backend بازبینی می‌شوند؛ Library بسته است. Feature Gate باید فعال باشد. ClientOperationId در body کلید intent است؛ Headerهای Operation/Payer مسیر Business AI برای این API استفاده نمی‌شوند. در Unmetered شرط تجاری Subscription/Entitlement، سقف سهمیه و Trial و سقف محلی ai-chat اعمال نمی‌شود؛ رکورد عملیات پایدار، مصرف تجاری نیست. replay تکمیل‌شده409 است و پاسخ خصوصی ذخیره نمی‌شود. Citation مجوز نیست؛ پس از پاسخ نیز دسترسی دوباره بررسی می‌شود. Ingest و lifecycle به writer و ExpectedVersion جاری نیاز دارند. */
         post: operations["post_api_v1_ai_knowledge_rag_answer"];
         delete?: never;
         options?: never;
@@ -3760,6 +3926,22 @@ export interface paths {
         };
         get?: never;
         put: operations["put_api_v1_notification_preferences_by_category"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{notificationId}/target": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_api_v1_notifications_by_notificationId_target"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -4942,6 +5124,38 @@ export interface paths {
         get: operations["get_api_v1_personal_class_requests_by_id_history"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/phone-change/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post_api_v1_me_phone_change_requests"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/phone-change/requests/{requestId}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post_api_v1_me_phone_change_requests_by_requestId_verify"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6603,6 +6817,271 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/school-applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_api_v1_school_applications"];
+        put?: never;
+        post: operations["post_api_v1_school_applications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-applications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_api_v1_school_applications_by_id"];
+        put: operations["put_api_v1_school_applications_by_id"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-applications/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post_api_v1_school_applications_by_id_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-applications/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post_api_v1_school_applications_by_id_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-applications/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_api_v1_school_applications_by_id_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-applications/{id}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post_api_v1_school_applications_by_id_quote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school-applications/{id}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post_api_v1_school_applications_by_id_orders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/school-applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.school_applications.read. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        get: operations["get_api_admin_v1_school_applications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/school-applications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.school_applications.read. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        get: operations["get_api_admin_v1_school_applications_by_id"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/school-applications/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.school_applications.read, platform.school_applications.review. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        post: operations["post_api_admin_v1_school_applications_by_id_review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/school-applications/{id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.school_applications.read, platform.school_applications.review. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        post: operations["post_api_admin_v1_school_applications_by_id_decisions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/school-applications/{id}/initial-manager/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.provisioning.manage, platform.school_applications.read, platform.school_applications.review. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        post: operations["post_api_admin_v1_school_applications_by_id_initial_manager_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/school-applications/{id}/provisioning/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.provisioning.manage, platform.school_applications.read, platform.school_applications.review. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        post: operations["post_api_admin_v1_school_applications_by_id_provisioning_retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/school-applications/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.school_applications.read. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        get: operations["get_api_admin_v1_school_applications_by_id_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/school-applications/offerings/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.commerce.manage, platform.school_applications.read, platform.school_applications.review. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        put: operations["put_api_admin_v1_school_applications_offerings_by_kind"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/school-applications/offerings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.commerce.manage, platform.school_applications.read. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        get: operations["get_api_admin_v1_school_applications_offerings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organization/people/{learnerId}/guardian-invitations": {
         parameters: {
             query?: never;
@@ -7065,6 +7544,139 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/support/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_api_v1_support_tickets"];
+        put?: never;
+        post: operations["post_api_v1_support_tickets"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support/tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_api_v1_support_tickets_by_id"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support/tickets/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post_api_v1_support_tickets_by_id_messages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/support/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.support.read. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        get: operations["get_api_admin_v1_support_tickets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/support/tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.support.read. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        get: operations["get_api_admin_v1_support_tickets_by_id"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/support/tickets/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.support.manage, platform.support.read. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        post: operations["post_api_admin_v1_support_tickets_by_id_messages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/support/tickets/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.support.manage, platform.support.read. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        post: operations["post_api_admin_v1_support_tickets_by_id_assign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/v1/support/tickets/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description نشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.support.manage, platform.support.read. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود. */
+        post: operations["post_api_admin_v1_support_tickets_by_id_resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/me": {
         parameters: {
             query?: never;
@@ -7414,6 +8026,55 @@ export interface components {
             conversation: components["schemas"]["MessagingRealtimeNotification"];
             invalidation: components["schemas"]["RealtimeInvalidation"];
         };
+        AccountDeletionDetail: {
+            item: components["schemas"]["AccountDeletionQueueItem"];
+            steps: components["schemas"]["AccountDeletionStepResult"][];
+        };
+        AccountDeletionPage: {
+            items: components["schemas"]["AccountDeletionQueueItem"][];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+        };
+        AccountDeletionQueueItem: {
+            /** Format: uuid */
+            userId: string;
+            request: components["schemas"]["AccountDeletionStatusResult"];
+        };
+        AccountDeletionStatusResult: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            requestedAtUtc: string;
+            status: string;
+            executionEnabled: boolean;
+            /** Format: date-time */
+            scheduledExecutionAtUtc: string | null;
+            policyVersion?: string;
+            /** Format: date-time */
+            startedAtUtc?: string | null;
+            /** Format: date-time */
+            completedAtUtc?: string | null;
+            /** Format: int32 */
+            attemptCount?: number;
+            safeFailureCode?: string | null;
+            failureStep?: string | null;
+            version?: string;
+        };
+        AccountDeletionStepResult: {
+            step: string;
+            status: string;
+            /** Format: int32 */
+            attemptCount: number;
+            /** Format: date-time */
+            startedAtUtc: string | null;
+            /** Format: date-time */
+            completedAtUtc: string | null;
+            safeFailureCode: string | null;
+        };
         AccountInboxPageResult: {
             items: components["schemas"]["ConversationSummaryResult"][];
             nextCursor: string | null;
@@ -7445,6 +8106,20 @@ export interface components {
         };
         AddReactionCommand: {
             reaction: components["schemas"]["MessageReactionType"];
+        };
+        AddressBookEntryResult: {
+            /** Format: uuid */
+            entryId: string;
+            savedName: string | null;
+            phones: string[];
+            /** Format: uuid */
+            linkedAccountUserId: string | null;
+            linkCurrentlyVisible: boolean;
+            /** Format: int64 */
+            serverVersion: number;
+            /** Format: date-time */
+            updatedAtUtc: string;
+            deleted: boolean;
         };
         AdminAuditLogItem: {
             /** Format: uuid */
@@ -7491,6 +8166,21 @@ export interface components {
             sources: components["schemas"]["AiSourceReference"][];
             metadata: components["schemas"]["AiResponseMetadata"];
         };
+        /** @description اختیاری و مستقل از Authorization؛ grade عدد صحیح سخت‌گیرانه، proficiency با حروف دقیق، goals حداکثر ۸ متن غیرخالی با سقف ۸۰ Unicode code point. null goals به آرایهٔ خالی wire تبدیل می‌شود. */
+        AiAssistantProfile: {
+            /**
+             * Format: int32
+             * @default null
+             */
+            gradeLevel: number | null;
+            /**
+             * @default null
+             * @enum {string|null}
+             */
+            proficiency: "Beginner" | "Intermediate" | "Advanced" | null;
+            /** @default null */
+            goals: string[] | null;
+        } | null;
         AiAttentionArea: {
             title: string;
             description: string;
@@ -7498,6 +8188,13 @@ export interface components {
             entityType: string | null;
             entityId: string | null;
         };
+        AiChatProvenance: {
+            kind: components["schemas"]["AiChatProvenanceKind"];
+            /** @default null */
+            reason: string | null;
+        };
+        /** @enum {string} */
+        AiChatProvenanceKind: "General" | "GeneralFallback" | "KnowledgeRag";
         AiChatResult: {
             requestId: string;
             correlationId: string | null;
@@ -7507,6 +8204,12 @@ export interface components {
             risks: unknown[];
             recommendations: components["schemas"]["AiRecommendation"][];
             sources: components["schemas"]["AiSourceReference"][];
+            provenance?: components["schemas"]["AiChatProvenance"];
+            citations?: components["schemas"]["KnowledgeCitation"][];
+        };
+        AiConversationHistoryResult: {
+            conversationId: string;
+            turns: components["schemas"]["AiHistoryTurn"][];
         };
         AiExamPreparationResponse: {
             requestId: string;
@@ -7518,6 +8221,10 @@ export interface components {
             recommendations: components["schemas"]["AiRecommendation"][];
             sources: components["schemas"]["AiSourceReference"][];
             metadata: components["schemas"]["AiResponseMetadata"];
+        };
+        AiHistoryTurn: {
+            role: string;
+            text: string;
         };
         AiHomeworkExplanationResponse: {
             requestId: string;
@@ -7595,6 +8302,7 @@ export interface components {
             requiresExplicitSelection: boolean;
             /** @default false */
             authorizesEducationalData: boolean;
+            usageMode?: components["schemas"]["AiUsageMode"];
         };
         AiRecommendation: {
             title: string;
@@ -7688,6 +8396,8 @@ export interface components {
             title: string;
             date: string | null;
         };
+        /** @enum {string} */
+        AiUsageMode: "Commercial" | "Unmetered";
         AssignmentGradingQueueSummary: {
             /** Format: int32 */
             awaitingEvaluationCount: number;
@@ -7735,6 +8445,25 @@ export interface components {
             /** Format: uuid */
             teacherMembershipId: string;
         };
+        AssistantContextResult: {
+            kind: components["schemas"]["AssistantDataContextKind"];
+            /** Format: uuid */
+            organizationId: string | null;
+            /** Format: uuid */
+            membershipId: string | null;
+            role: components["schemas"]["NullableOfOrganizationRole"];
+            /** Format: uuid */
+            subjectOrganizationPersonId: string | null;
+            /** Format: uuid */
+            classId: string | null;
+            /** Format: date-time */
+            selectedAtUtc: string;
+            version: string;
+            upstreamContextSupported: boolean;
+            limitation: string | null;
+        };
+        /** @enum {string} */
+        AssistantDataContextKind: "Personal" | "Organization" | "OrganizationClass";
         AttachExamAnswerFileCommand: {
             /** Format: uuid */
             fileAssetId: string;
@@ -8149,6 +8878,8 @@ export interface components {
             effectiveQuotas: components["schemas"]["CommercialQuotaDto"][];
             autoRenew: boolean;
             paymentAvailable?: boolean;
+            /** Format: uuid */
+            schoolApplicationId?: string | null;
             paymentUnavailableCode?: string | null;
             /** Format: date-time */
             expiresAtUtc?: string;
@@ -8249,6 +8980,8 @@ export interface components {
              * @default null
              */
             dateOfBirth: string | null;
+            /** @default null */
+            bio: string | null;
         };
         ConfigurePersonalClassCommand: {
             /**
@@ -8268,6 +9001,72 @@ export interface components {
             username: string;
             displayName: string;
         } | null;
+        ContactDeltaResult: {
+            upserts: components["schemas"]["AddressBookEntryResult"][];
+            tombstones: unknown[];
+            nextCursor: string;
+            /** Format: int64 */
+            serverVersion: number;
+            hasMore: boolean;
+        };
+        ContactDeviceResult: {
+            /** Format: uuid */
+            deviceId: string;
+            consentVersion: string;
+            scope: string;
+            syncEnabled: boolean;
+            /** Format: date-time */
+            grantedAtUtc: string;
+            /** Format: int64 */
+            lastSourceRevision: number;
+        };
+        ContactMutation: {
+            /** Format: uuid */
+            entryId: string;
+            kind: components["schemas"]["ContactMutationKind"];
+            /** Format: int64 */
+            expectedServerVersion: number | null;
+            /** @default null */
+            savedName: string | null;
+            /** @default null */
+            phones: string[] | null;
+            nameOrigin?: components["schemas"]["ContactNameOrigin"];
+            /**
+             * Format: uuid
+             * @default null
+             */
+            linkedAccountUserId: string | null;
+        };
+        /** @enum {string} */
+        ContactMutationKind: "Upsert" | "Delete" | "LinkAccount";
+        /**
+         * @default Device
+         * @enum {string}
+         */
+        ContactNameOrigin: "Device" | "Manual";
+        ContactSyncCommand: {
+            /** Format: uuid */
+            deviceId: string;
+            /** Format: uuid */
+            clientOperationId: string;
+            /** Format: int64 */
+            sourceRevision: number;
+            entries: components["schemas"]["ContactMutation"][];
+        };
+        ContactSyncItemResult: {
+            /** Format: uuid */
+            entryId: string;
+            status: string;
+            /** Format: int64 */
+            serverVersion: number | null;
+            errorCode: string | null;
+        };
+        ContactSyncResult: {
+            items: components["schemas"]["ContactSyncItemResult"][];
+            nextCursor: string;
+            /** Format: int64 */
+            serverVersion: number;
+        };
         /** @enum {string} */
         ContentSafetyDecision: "Allowed" | "Blocked" | "ReviewRequired" | "Unavailable";
         ConversationAdminPermission: string;
@@ -8924,6 +9723,10 @@ export interface components {
              * @default null
              */
             subscriptionId: string | null;
+            /** Format: uuid */
+            schoolApplicationId?: string | null;
+            /** Format: int64 */
+            schoolApplicationVersion?: number | null;
         };
         CreateOrderResult: {
             order: components["schemas"]["OrderDto"];
@@ -9053,6 +9856,14 @@ export interface components {
             sessionTitle: string;
             meetingUrl: string | null;
         };
+        CreateSchoolApplicationCommand: {
+            /** Format: uuid */
+            clientOperationId: string;
+            kind: components["schemas"]["SchoolApplicationKind"];
+            data: components["schemas"]["SchoolApplicationDraftData"];
+            /** @default null */
+            documents: components["schemas"]["SchoolDocumentInput"][] | null;
+        };
         CreateSchoolGuardianInvitationCommand: {
             /** Format: uuid */
             clientOperationId: string;
@@ -9095,6 +9906,15 @@ export interface components {
             /** Format: uuid */
             operationId?: string | null;
         };
+        CreateSupportTicketCommand: {
+            /** Format: uuid */
+            clientOperationId: string;
+            subject: string;
+            category: string;
+            body: string;
+            /** @default null */
+            fileAssetIds: string[] | null;
+        };
         /** @enum {string} */
         CurrencyCode: "Irr";
         CurrentUserResult: {
@@ -9112,6 +9932,8 @@ export interface components {
              */
             dateOfBirth: string | null;
             profilePhoto?: components["schemas"]["ProfilePhotoResult"];
+            /** @default null */
+            bio: string | null;
         };
         DashboardAssignmentItem: {
             /** Format: uuid */
@@ -10140,7 +10962,7 @@ export interface components {
             includeQuotePreview: boolean;
             /** @default fa */
             language: string;
-            payer?: components["schemas"]["NullableOfAiPayerSelection"];
+            payer?: components["schemas"]["NullableOfAiPayerSelection2"];
         };
         KnowledgeRagClaim: {
             text: string;
@@ -10366,6 +11188,18 @@ export interface components {
             /** Format: int32 */
             examPendingGradingCount: number;
         };
+        ManageSupportTicketCommand: {
+            /** Format: uuid */
+            clientOperationId: string;
+            /** Format: int64 */
+            expectedVersion: number;
+            reason: string;
+            /**
+             * Format: uuid
+             * @default null
+             */
+            assignedStaffUserId: string | null;
+        };
         MemberRestrictionPageResult: {
             items: components["schemas"]["MemberRestrictionResult"][];
             hasMore: boolean;
@@ -10498,6 +11332,8 @@ export interface components {
             isFavorite: boolean;
             canStartDirect: boolean;
             profilePhoto?: components["schemas"]["ProfilePhotoResult"];
+            /** @default null */
+            bio: string | null;
         };
         MessagingPublicProfileResult2: {
             /** Format: uuid */
@@ -10509,6 +11345,8 @@ export interface components {
             isFavorite: boolean;
             canStartDirect: boolean;
             profilePhoto?: components["schemas"]["ProfilePhotoResult"];
+            /** @default null */
+            bio: string | null;
         } | null;
         MessagingRealtimeNotification: {
             /** Format: uuid */
@@ -10652,7 +11490,7 @@ export interface components {
             totalCount: number;
         };
         /** @enum {string} */
-        NotificationPreferenceCategory: "Messages" | "Assignments" | "Results" | "Sessions" | "Reports" | "Invitations" | "AccountSecurity";
+        NotificationPreferenceCategory: "Messages" | "Assignments" | "Results" | "Sessions" | "Reports" | "Invitations" | "AccountSecurity" | "ServiceUpdates";
         NotificationPreferenceItem: {
             scope: components["schemas"]["NotificationPreferenceScope"];
             /** Format: uuid */
@@ -10678,18 +11516,36 @@ export interface components {
         /** @enum {string} */
         NotificationPreferenceScope: "Personal" | "Organization";
         /** @enum {string} */
-        NotificationResourceType: "Assignment" | "SubmissionAttempt" | "Exam" | "ExamAttempt" | "Conversation";
+        NotificationResourceType: "Assignment" | "SubmissionAttempt" | "Exam" | "ExamAttempt" | "Conversation" | "OrganizationInvitation" | "Membership" | "Order" | "SupportTicket" | "SchoolApplication" | "ConversationInvitation" | "ConversationJoinRequest" | "PersonalClassRequest" | "PersonalClassInvitation" | "PersonalClassJoinRequest" | "PersonalClassManagerTransfer" | "PersonalClassMembership" | "PersonalClass";
+        NotificationTargetResult: {
+            kind: string;
+            /** Format: uuid */
+            resourceId: string;
+            apiRoute: string;
+            /** Format: uuid */
+            requiredOrganizationId: string | null;
+        };
         /** @enum {string} */
-        NotificationType: "AssignmentPublished" | "AssignmentGradeReleased" | "ExamPublished" | "ExamGradeReleased" | "MessageReceived" | "MessageReply" | "MessageMention";
+        NotificationType: "AssignmentPublished" | "AssignmentGradeReleased" | "ExamPublished" | "ExamGradeReleased" | "MessageReceived" | "MessageReply" | "MessageMention" | "OrganizationInvitation" | "MembershipChanged" | "OrderPaid" | "SupportUpdated" | "SchoolApplicationUpdated" | "ConversationInvitation" | "ConversationJoinRequestUpdated" | "PersonalClassRequestUpdated" | "PersonalClassInvitation" | "PersonalClassJoinRequestUpdated" | "PersonalClassManagerTransferUpdated" | "PersonalClassMembershipChanged" | "PersonalClassStateChanged";
         NotificationUnreadCount: {
             /** Format: int32 */
             count: number;
         };
+        /** @enum {string|null} */
+        NullableOfAiChatMode: "General" | "Auto" | "SourcesOnly" | null;
         /**
          * @default null
          * @enum {string|null}
          */
         NullableOfAiPayerSelection: "Individual" | "Organization" | "FreeTrial" | null;
+        /**
+         * @description در Unmetered اختیاری و فقط برای سازگاری enum است؛ پرداخت، Subscription، سهمیه و انتخاب Payer لازم نیست.
+         * @default null
+         * @enum {string|null}
+         */
+        NullableOfAiPayerSelection2: "Individual" | "Organization" | "FreeTrial" | null;
+        /** @enum {string|null} */
+        NullableOfAiSourceIntent: "General" | "SourceFocused" | null;
         /** @enum {string|null} */
         NullableOfBillingCalendar: "Gregorian" | "Persian" | null;
         /**
@@ -10724,6 +11580,11 @@ export interface components {
         NullableOfNotificationDeliveryFailureReason: "SuppressedByPreference" | "NoDevice" | "NoSmsDestination" | "OrganizationAccessRevoked" | "DeviceRevoked" | "ProviderUnavailable" | "ProviderRejected" | "ProviderTimeout" | "InvalidRegistration" | "ProviderAuthenticationFailed" | "ProviderRateLimited" | "ProviderConfigurationInvalid" | "ResourceAccessRevoked" | null;
         /** @enum {string|null} */
         NullableOfOrganizationRole: "Student" | "Teacher" | "Parent" | "Manager" | null;
+        /**
+         * @default null
+         * @enum {string|null}
+         */
+        NullableOfOrganizationRole2: "Student" | "Teacher" | "Parent" | "Manager" | null;
         /** @enum {string|null} */
         NullableOfOrganizationStatus: "Active" | "Suspended" | null;
         /** @enum {string|null} */
@@ -10740,6 +11601,11 @@ export interface components {
         NullableOfReportExportAssessmentKind: "Assignment" | "Exam" | null;
         /** @enum {string|null} */
         NullableOfRoleAssignmentStatus: "Active" | "Ended" | null;
+        /**
+         * @default null
+         * @enum {string|null}
+         */
+        NullableOfSchoolApplicationStatus: "Draft" | "Submitted" | "UnderReview" | "NeedsChanges" | "Rejected" | "Approved" | "Cancelled" | null;
         /** @enum {string|null} */
         NullableOfSessionActivityAction: "Scheduled" | "Rescheduled" | "Cancelled" | "Completed" | null;
         /** @enum {string|null} */
@@ -10813,12 +11679,14 @@ export interface components {
             paidAtUtc: string | null;
             fulfillmentState: components["schemas"]["OrderFulfillmentState"];
             paymentAttempts: components["schemas"]["PaymentAttemptDto"][];
+            /** Format: uuid */
+            schoolApplicationId?: string | null;
             /** Format: double */
             priceToman?: number;
             displayCurrency?: string | null;
         };
         /** @enum {string} */
-        OrderFulfillmentState: "NotStarted" | "SubscriptionActivationPending" | "SubscriptionActivated" | "ProvisioningPending";
+        OrderFulfillmentState: "NotStarted" | "SubscriptionActivationPending" | "SubscriptionActivated" | "ProvisioningPending" | "ProvisioningCompleted" | "ProvisioningNeedsAttention";
         OrderListItemDto: {
             /** Format: uuid */
             orderId: string;
@@ -11462,6 +12330,17 @@ export interface components {
             rowVersion: string;
             /** @default false */
             replayed: boolean;
+        };
+        PhoneChangeResult: {
+            /** Format: uuid */
+            requestId: string;
+            state: string;
+            /** Format: date-time */
+            expiresAtUtc: string;
+            /** Format: date-time */
+            resendAvailableAtUtc: string;
+            /** Format: date-time */
+            completedAtUtc: string | null;
         };
         /** @enum {string} */
         PlanVersionStatus: "Draft" | "Published";
@@ -12163,6 +13042,10 @@ export interface components {
             /** Format: date-time */
             updatedAtUtc: string;
             version: string;
+            /** Format: uuid */
+            schoolApplicationId?: string | null;
+            /** Format: uuid */
+            sourceOrderId?: string | null;
         };
         PlatformProvisioningPage: {
             items: components["schemas"]["PlatformProvisioningItem"][];
@@ -12662,6 +13545,15 @@ export interface components {
             labels: string[];
             expectedVersion: string | null;
         };
+        ReplySupportTicketCommand: {
+            /** Format: uuid */
+            clientOperationId: string;
+            /** Format: int64 */
+            expectedVersion: number;
+            body: string;
+            /** @default null */
+            fileAssetIds: string[] | null;
+        };
         ReportExportFilters: {
             /**
              * Format: date-time
@@ -12847,6 +13739,10 @@ export interface components {
             totalCount: number;
             items: components["schemas"]["TeacherExamReportItem"][];
         };
+        RequestAccountDeletionCommand: {
+            /** Format: uuid */
+            clientOperationId: string;
+        };
         RequestOtpCommand: {
             phoneNumber: string;
         };
@@ -12858,9 +13754,19 @@ export interface components {
             /** Format: date-time */
             resendAvailableAtUtc: string;
         };
+        RequestPhoneChangeCommand: {
+            /** Format: uuid */
+            clientOperationId: string;
+            newPhoneNumber: string;
+        };
         ResolvePersonCommand: {
             username: string | null;
             phoneNumber: string | null;
+        };
+        RetryAccountDeletionCommand: {
+            /** Format: uuid */
+            clientOperationId: string;
+            expectedVersion: string;
         };
         ReviewPersonalClassRequestCommand: {
             /**
@@ -13048,6 +13954,159 @@ export interface components {
         };
         /** @enum {string} */
         ScheduleRuleStatus: "Active" | "Ended";
+        SchoolApplicationActionCommand: {
+            /** Format: uuid */
+            clientOperationId: string;
+            /** Format: int64 */
+            expectedVersion: number;
+            /** @default null */
+            applicantFeedback: string | null;
+            decision?: components["schemas"]["NullableOfSchoolApplicationStatus"];
+            /**
+             * Format: uuid
+             * @default null
+             */
+            initialManagerUserId: string | null;
+        };
+        SchoolApplicationCommerceCommand: {
+            /** Format: uuid */
+            clientOperationId: string;
+            /** Format: int64 */
+            expectedVersion: number;
+        };
+        SchoolApplicationDecisionResult: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            revision: number;
+            status: components["schemas"]["SchoolApplicationStatus"];
+            applicantFeedback: string;
+            /** Format: date-time */
+            occurredAtUtc: string;
+            /** Format: int64 */
+            applicationVersion?: number | null;
+            /** Format: uuid */
+            proposedInitialManagerUserId?: string | null;
+            /** Format: uuid */
+            finalInitialManagerUserId?: string | null;
+        };
+        SchoolApplicationDraftData: {
+            schoolName: string | null;
+            legalEntityName: string | null;
+            teachingHistory: string | null;
+            workSamples: string | null;
+            degreeField: string | null;
+            /** Format: int32 */
+            studentCapacity: number | null;
+            /** Format: int32 */
+            teacherCapacity: number | null;
+        };
+        SchoolApplicationHistoryPage: {
+            items: components["schemas"]["SchoolApplicationHistoryResult"][];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+        };
+        SchoolApplicationHistoryResult: {
+            /** Format: uuid */
+            id: string;
+            action: string;
+            /** Format: int32 */
+            revision: number;
+            /** Format: int64 */
+            version: number;
+            status: components["schemas"]["SchoolApplicationStatus"];
+            reason: string | null;
+            /** Format: date-time */
+            occurredAtUtc: string;
+            /** Format: uuid */
+            actorUserId: string | null;
+            /** Format: uuid */
+            proposedInitialManagerUserId?: string | null;
+            /** Format: uuid */
+            finalInitialManagerUserId?: string | null;
+        };
+        /** @enum {string} */
+        SchoolApplicationKind: "LegalOrganization" | "IndividualTeacher";
+        SchoolApplicationPage: {
+            items: components["schemas"]["SchoolApplicationResult"][];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+        };
+        SchoolApplicationProgress: {
+            commercialState: string;
+            /** Format: uuid */
+            orderId: string | null;
+            paymentState: string | null;
+            provisioningState: string;
+            /** Format: uuid */
+            provisioningRequestId: string | null;
+            /** Format: uuid */
+            organizationId: string | null;
+            /** Format: uuid */
+            subscriptionId: string | null;
+            planCode?: string | null;
+            /** Format: uuid */
+            planVersionId?: string | null;
+            /** Format: double */
+            amount?: number | null;
+            currency?: string | null;
+            /** Format: uuid */
+            paymentId?: string | null;
+            /** Format: uuid */
+            managerInvitationId?: string | null;
+            /** Format: date-time */
+            managerInvitationExpiresAtUtc?: string | null;
+            failureCode?: string | null;
+        } | null;
+        SchoolApplicationResult: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["SchoolApplicationKind"];
+            status: components["schemas"]["SchoolApplicationStatus"];
+            /** Format: int32 */
+            revision: number;
+            /** Format: int64 */
+            version: number;
+            data: components["schemas"]["SchoolApplicationDraftData"];
+            documents: components["schemas"]["SchoolDocumentInput"][];
+            decisions: components["schemas"]["SchoolApplicationDecisionResult"][];
+            canSubmit: boolean;
+            submissionLimitation: string | null;
+            /** Format: date-time */
+            createdAtUtc: string;
+            /** Format: date-time */
+            updatedAtUtc: string;
+            canEdit?: boolean;
+            canCancel?: boolean;
+            missingRequirements?: string[];
+            nextAction?: string;
+            /** Format: uuid */
+            applicantUserId?: string | null;
+            progress?: components["schemas"]["SchoolApplicationProgress"];
+            /** Format: uuid */
+            proposedInitialManagerUserId?: string;
+            /** Format: uuid */
+            finalInitialManagerUserId?: string | null;
+            /** Format: date-time */
+            initialManagerConfirmedAtUtc?: string | null;
+            /** Format: uuid */
+            initialManagerConfirmedByUserId?: string | null;
+        };
+        /** @enum {string} */
+        SchoolApplicationStatus: "Draft" | "Submitted" | "UnderReview" | "NeedsChanges" | "Rejected" | "Approved" | "Cancelled";
+        SchoolDocumentInput: {
+            /** Format: uuid */
+            fileAssetId: string;
+            kind: string;
+        };
         SchoolGuardianInvitationResult: {
             /** Format: uuid */
             id: string;
@@ -13094,6 +14153,15 @@ export interface components {
             totalCount: number;
             items: components["schemas"]["SchoolGuardianRelationDto"][];
         };
+        SchoolInitialManagerCommand: {
+            /** Format: uuid */
+            clientOperationId: string;
+            /** Format: int64 */
+            expectedVersion: number;
+            /** Format: uuid */
+            initialManagerUserId: string;
+            reason: string;
+        };
         /** @enum {string} */
         SchoolInvitationType: "Membership" | "PersonLink" | "GuardianLink";
         SchoolMemberResult: {
@@ -13126,6 +14194,22 @@ export interface components {
             /** Format: date-time */
             operationCompletedAtUtc: string;
             replayed: boolean;
+        };
+        SchoolOfferingCommand: {
+            /** Format: uuid */
+            clientOperationId: string;
+            /** Format: int64 */
+            expectedVersion: number;
+            /** Format: uuid */
+            planVersionId: string;
+            reason: string;
+        };
+        SchoolOfferingResult: {
+            kind: components["schemas"]["SchoolApplicationKind"];
+            /** Format: uuid */
+            planVersionId: string;
+            /** Format: int64 */
+            version: number;
         };
         SchoolPageOfAcademicPeriodResult: {
             /** Format: date-time */
@@ -13215,6 +14299,13 @@ export interface components {
             totalCount: number;
             items: components["schemas"]["TeacherContentActivityDto"][];
         };
+        SchoolProvisioningRetryCommand: {
+            /** Format: uuid */
+            clientOperationId: string;
+            /** Format: int64 */
+            expectedVersion: number;
+            reason: string;
+        };
         SchoolRoleAssignmentResult: {
             /** Format: uuid */
             roleAssignmentId: string;
@@ -13249,12 +14340,36 @@ export interface components {
             version: string;
             allowedActions: string[];
         };
+        SelectAssistantContextCommand: {
+            kind: components["schemas"]["AssistantDataContextKind"];
+            /** Format: uuid */
+            clientOperationId: string;
+            /**
+             * Format: uuid
+             * @default null
+             */
+            membershipId: string | null;
+            role?: components["schemas"]["NullableOfOrganizationRole2"];
+            /**
+             * Format: uuid
+             * @default null
+             */
+            subjectOrganizationPersonId: string | null;
+            /**
+             * Format: uuid
+             * @default null
+             */
+            classId: string | null;
+            /** @default null */
+            expectedVersion: string | null;
+        };
         SelectWorkspaceCommand: {
             workspaceType: components["schemas"]["WorkspaceType"];
             /** Format: uuid */
             membershipId: string | null;
             role: components["schemas"]["NullableOfOrganizationRole"];
         };
+        /** @description History را Backend می‌خواند؛ ورودی history authority نیست. پیش‌فرض بدون Source برابر General و با Source برابر Auto/SourceFocused است. SourceIntent.General فقط در Auto اجازهٔ fallback با provenance می‌دهد. SourcesOnly بدون fallback است. */
         SendAiChatCommand: {
             message: string;
             /** Format: uuid */
@@ -13262,6 +14377,10 @@ export interface components {
             selectedSourceIds?: string[] | null;
             /** Format: uuid */
             operationId?: string | null;
+            assistantProfile?: components["schemas"]["AiAssistantProfile"];
+            mode?: components["schemas"]["NullableOfAiChatMode"];
+            sourceIntent?: components["schemas"]["NullableOfAiSourceIntent"];
+            selectedSources?: components["schemas"]["KnowledgeSourceVersion"][] | null;
         };
         SendMessageCommand: {
             /** Format: uuid */
@@ -13320,6 +14439,13 @@ export interface components {
             expectedDefinitionVersion: string;
             /** @default null */
             expectedStateVersion: string | null;
+        };
+        SetContactConsentCommand: {
+            /** Format: uuid */
+            deviceId: string;
+            consentVersion: string;
+            scope: string;
+            syncEnabled: boolean;
         };
         SetConversationMuteCommand: {
             mode: components["schemas"]["ConversationMuteMode"];
@@ -13828,6 +14954,53 @@ export interface components {
             /** Format: uuid */
             operationId?: string | null;
         };
+        SupportMessageResult: {
+            /** Format: uuid */
+            id: string;
+            authorType: string;
+            body: string;
+            /** Format: int64 */
+            ticketVersion: number;
+            /** Format: date-time */
+            createdAtUtc: string;
+            fileAssetIds: string[];
+        };
+        SupportTicketPage: {
+            items: components["schemas"]["SupportTicketResult"][];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+        };
+        SupportTicketResult: {
+            /** Format: uuid */
+            id: string;
+            subject: string;
+            category: string;
+            status: components["schemas"]["SupportTicketStatus"];
+            /** Format: int64 */
+            version: number;
+            /** Format: date-time */
+            createdAtUtc: string;
+            /** Format: date-time */
+            updatedAtUtc: string;
+            /** Format: uuid */
+            ownerUserId: string | null;
+            /** Format: uuid */
+            assignedStaffUserId: string | null;
+            messages: components["schemas"]["SupportMessageResult"][];
+            /** @default false */
+            hasMoreMessages: boolean;
+            /**
+             * Format: int64
+             * @default null
+             */
+            nextMessageVersion: number | null;
+        };
+        /** @enum {string} */
+        SupportTicketStatus: "Open" | "InProgress" | "WaitingForUser" | "WaitingForSupport" | "Resolved";
         TeacherAssignmentReportItem: {
             /** Format: uuid */
             assignmentId: string;
@@ -14160,6 +15333,15 @@ export interface components {
             meetingUrl: string | null;
             expectedRowVersion: string;
         };
+        UpdateSchoolApplicationCommand: {
+            /** Format: uuid */
+            clientOperationId: string;
+            /** Format: int64 */
+            expectedVersion: number;
+            data: components["schemas"]["SchoolApplicationDraftData"];
+            /** @default null */
+            documents: components["schemas"]["SchoolDocumentInput"][] | null;
+        };
         UpdateSessionCommand: {
             title: string;
             /** Format: date-time */
@@ -14257,6 +15439,9 @@ export interface components {
             status: components["schemas"]["PaymentVerificationStatus"];
             order: components["schemas"]["OrderDto"];
             paymentAttempt: components["schemas"]["PaymentAttemptDto"];
+        };
+        VerifyPhoneChangeCommand: {
+            code: string;
         };
         VoteConversationPollCommand: {
             optionNumbers: number[];
@@ -14640,6 +15825,377 @@ export interface operations {
             };
         };
     };
+    get_api_v1_me_deletion_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["AccountDeletionStatusResult"];
+                    "application/json": components["schemas"]["AccountDeletionStatusResult"];
+                    "text/json": components["schemas"]["AccountDeletionStatusResult"];
+                };
+            };
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_v1_me_deletion_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestAccountDeletionCommand"];
+                "text/json": components["schemas"]["RequestAccountDeletionCommand"];
+                "application/*+json": components["schemas"]["RequestAccountDeletionCommand"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["AccountDeletionStatusResult"];
+                    "application/json": components["schemas"]["AccountDeletionStatusResult"];
+                    "text/json": components["schemas"]["AccountDeletionStatusResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_admin_v1_privacy_deletion_requests: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["AccountDeletionPage"];
+                    "application/json": components["schemas"]["AccountDeletionPage"];
+                    "text/json": components["schemas"]["AccountDeletionPage"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_admin_v1_privacy_deletion_requests_by_requestId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["AccountDeletionDetail"];
+                    "application/json": components["schemas"]["AccountDeletionDetail"];
+                    "text/json": components["schemas"]["AccountDeletionDetail"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_admin_v1_privacy_deletion_requests_by_requestId_retry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetryAccountDeletionCommand"];
+                "text/json": components["schemas"]["RetryAccountDeletionCommand"];
+                "application/*+json": components["schemas"]["RetryAccountDeletionCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["AccountDeletionStatusResult"];
+                    "application/json": components["schemas"]["AccountDeletionStatusResult"];
+                    "text/json": components["schemas"]["AccountDeletionStatusResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    put_api_v1_address_book_devices_consent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetContactConsentCommand"];
+                "text/json": components["schemas"]["SetContactConsentCommand"];
+                "application/*+json": components["schemas"]["SetContactConsentCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["ContactDeviceResult"];
+                    "application/json": components["schemas"]["ContactDeviceResult"];
+                    "text/json": components["schemas"]["ContactDeviceResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_v1_address_book_sync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactSyncCommand"];
+                "text/json": components["schemas"]["ContactSyncCommand"];
+                "application/*+json": components["schemas"]["ContactSyncCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["ContactSyncResult"];
+                    "application/json": components["schemas"]["ContactSyncResult"];
+                    "text/json": components["schemas"]["ContactSyncResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_v1_address_book_delta: {
+        parameters: {
+            query?: {
+                deviceId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["ContactDeltaResult"];
+                    "application/json": components["schemas"]["ContactDeltaResult"];
+                    "text/json": components["schemas"]["ContactDeltaResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
     get_api_admin_v1_audit_logs: {
         parameters: {
             query?: {
@@ -14744,7 +16300,7 @@ export interface operations {
             header?: {
                 /** @description شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد. */
                 "X-AI-Operation-Id"?: string;
-                /** @description پیش‌فرض سازمان جاری؛ Individual یا FreeTrial فقط با انتخاب صریح و بدون تغییر مجوز داده. fallback خودکار وجود ندارد. */
+                /** @description در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند. */
                 "X-AI-Payer"?: "Organization" | "Individual" | "FreeTrial";
             };
             path?: never;
@@ -14789,7 +16345,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description Conflict عملیات/سهمیه؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
+            /** @description تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
             409: {
                 headers: {
                     /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
@@ -14808,7 +16364,7 @@ export interface operations {
             header?: {
                 /** @description شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد. */
                 "X-AI-Operation-Id"?: string;
-                /** @description پیش‌فرض سازمان جاری؛ Individual یا FreeTrial فقط با انتخاب صریح و بدون تغییر مجوز داده. fallback خودکار وجود ندارد. */
+                /** @description در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند. */
                 "X-AI-Payer"?: "Organization" | "Individual" | "FreeTrial";
             };
             path?: never;
@@ -14847,7 +16403,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description Conflict عملیات/سهمیه؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
+            /** @description تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
             409: {
                 headers: {
                     /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
@@ -14866,7 +16422,7 @@ export interface operations {
             header?: {
                 /** @description شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد. */
                 "X-AI-Operation-Id"?: string;
-                /** @description پیش‌فرض سازمان جاری؛ Individual یا FreeTrial فقط با انتخاب صریح و بدون تغییر مجوز داده. fallback خودکار وجود ندارد. */
+                /** @description در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند. */
                 "X-AI-Payer"?: "Organization" | "Individual" | "FreeTrial";
             };
             path?: never;
@@ -14911,7 +16467,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description Conflict عملیات/سهمیه؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
+            /** @description تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
             409: {
                 headers: {
                     /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
@@ -14930,7 +16486,7 @@ export interface operations {
             header?: {
                 /** @description شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد. */
                 "X-AI-Operation-Id"?: string;
-                /** @description پیش‌فرض سازمان جاری؛ Individual یا FreeTrial فقط با انتخاب صریح و بدون تغییر مجوز داده. fallback خودکار وجود ندارد. */
+                /** @description در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند. */
                 "X-AI-Payer"?: "Organization" | "Individual" | "FreeTrial";
             };
             path: {
@@ -14977,7 +16533,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description Conflict عملیات/سهمیه؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
+            /** @description تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
             409: {
                 headers: {
                     /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
@@ -14996,7 +16552,7 @@ export interface operations {
             header?: {
                 /** @description شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد. */
                 "X-AI-Operation-Id"?: string;
-                /** @description پیش‌فرض سازمان جاری؛ Individual یا FreeTrial فقط با انتخاب صریح و بدون تغییر مجوز داده. fallback خودکار وجود ندارد. */
+                /** @description در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند. */
                 "X-AI-Payer"?: "Organization" | "Individual" | "FreeTrial";
             };
             path: {
@@ -15037,7 +16593,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description Conflict عملیات/سهمیه؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
+            /** @description تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
             409: {
                 headers: {
                     /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
@@ -15056,7 +16612,7 @@ export interface operations {
             header?: {
                 /** @description شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد. */
                 "X-AI-Operation-Id"?: string;
-                /** @description پیش‌فرض سازمان جاری؛ Individual یا FreeTrial فقط با انتخاب صریح و بدون تغییر مجوز داده. fallback خودکار وجود ندارد. */
+                /** @description در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند. */
                 "X-AI-Payer"?: "Organization" | "Individual" | "FreeTrial";
             };
             path?: never;
@@ -15095,7 +16651,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description Conflict عملیات/سهمیه؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
+            /** @description تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
             409: {
                 headers: {
                     /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
@@ -15114,7 +16670,7 @@ export interface operations {
             header?: {
                 /** @description شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد. */
                 "X-AI-Operation-Id"?: string;
-                /** @description پیش‌فرض سازمان جاری؛ Individual یا FreeTrial فقط با انتخاب صریح و بدون تغییر مجوز داده. fallback خودکار وجود ندارد. */
+                /** @description در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند. */
                 "X-AI-Payer"?: "Organization" | "Individual" | "FreeTrial";
             };
             path: {
@@ -15155,7 +16711,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description Conflict عملیات/سهمیه؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
+            /** @description تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
             409: {
                 headers: {
                     /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
@@ -15174,7 +16730,7 @@ export interface operations {
             header?: {
                 /** @description شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد. */
                 "X-AI-Operation-Id"?: string;
-                /** @description پیش‌فرض سازمان جاری؛ Individual یا FreeTrial فقط با انتخاب صریح و بدون تغییر مجوز داده. fallback خودکار وجود ندارد. */
+                /** @description در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند. */
                 "X-AI-Payer"?: "Organization" | "Individual" | "FreeTrial";
             };
             path: {
@@ -15216,7 +16772,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description Conflict عملیات/سهمیه؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
+            /** @description تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
             409: {
                 headers: {
                     /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
@@ -15235,7 +16791,7 @@ export interface operations {
             header?: {
                 /** @description شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد. */
                 "X-AI-Operation-Id"?: string;
-                /** @description پیش‌فرض سازمان جاری؛ Individual یا FreeTrial فقط با انتخاب صریح و بدون تغییر مجوز داده. fallback خودکار وجود ندارد. */
+                /** @description در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند. */
                 "X-AI-Payer"?: "Organization" | "Individual" | "FreeTrial";
             };
             path: {
@@ -15282,7 +16838,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description Conflict عملیات/سهمیه؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
+            /** @description تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
             409: {
                 headers: {
                     /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
@@ -15301,7 +16857,7 @@ export interface operations {
             header?: {
                 /** @description شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد. */
                 "X-AI-Operation-Id"?: string;
-                /** @description پیش‌فرض سازمان جاری؛ Individual یا FreeTrial فقط با انتخاب صریح و بدون تغییر مجوز داده. fallback خودکار وجود ندارد. */
+                /** @description در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند. */
                 "X-AI-Payer"?: "Organization" | "Individual" | "FreeTrial";
             };
             path?: never;
@@ -15340,7 +16896,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description Conflict عملیات/سهمیه؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
+            /** @description تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
             409: {
                 headers: {
                     /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
@@ -15359,7 +16915,7 @@ export interface operations {
             header?: {
                 /** @description شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد. */
                 "X-AI-Operation-Id"?: string;
-                /** @description پیش‌فرض سازمان جاری؛ Individual یا FreeTrial فقط با انتخاب صریح و بدون تغییر مجوز داده. fallback خودکار وجود ندارد. */
+                /** @description در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند. */
                 "X-AI-Payer"?: "Organization" | "Individual" | "FreeTrial";
             };
             path: {
@@ -15400,7 +16956,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description Conflict عملیات/سهمیه؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
+            /** @description تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
             409: {
                 headers: {
                     /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
@@ -15419,7 +16975,7 @@ export interface operations {
             header?: {
                 /** @description شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد. */
                 "X-AI-Operation-Id"?: string;
-                /** @description پیش‌فرض سازمان جاری؛ Individual یا FreeTrial فقط با انتخاب صریح و بدون تغییر مجوز داده. fallback خودکار وجود ندارد. */
+                /** @description در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند. */
                 "X-AI-Payer"?: "Organization" | "Individual" | "FreeTrial";
             };
             path: {
@@ -15461,7 +17017,111 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description Conflict عملیات/سهمیه؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
+            /** @description تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
+            409: {
+                headers: {
+                    /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
+                    "X-AI-Operation-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_v1_ai_conversations_by_conversationId_history: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["AiConversationHistoryResult"];
+                    "application/json": components["schemas"]["AiConversationHistoryResult"];
+                    "text/json": components["schemas"]["AiConversationHistoryResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_v1_ai_chat_stream: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد. */
+                "X-AI-Operation-Id"?: string;
+                /** @description در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند. */
+                "X-AI-Payer"?: "Organization" | "Individual" | "FreeTrial";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendAiChatCommand"];
+                "text/json": components["schemas"]["SendAiChatCommand"];
+                "application/*+json": components["schemas"]["SendAiChatCommand"];
+            };
+        };
+        responses: {
+            /** @description text/event-stream؛ موفقیت فقط با done معتبر است. */
+            200: {
+                headers: {
+                    /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
+                    "X-AI-Operation-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
             409: {
                 headers: {
                     /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
@@ -16276,6 +17936,137 @@ export interface operations {
             /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
             503: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_v1_ai_assistant_context: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد. */
+                "X-AI-Operation-Id"?: string;
+                /** @description در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند. */
+                "X-AI-Payer"?: "Organization" | "Individual" | "FreeTrial";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
+                    "X-AI-Operation-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["AssistantContextResult"];
+                    "application/json": components["schemas"]["AssistantContextResult"];
+                    "text/json": components["schemas"]["AssistantContextResult"];
+                };
+            };
+            /** @description No Content */
+            204: {
+                headers: {
+                    /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
+                    "X-AI-Operation-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
+            409: {
+                headers: {
+                    /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
+                    "X-AI-Operation-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    put_api_v1_ai_assistant_context: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد. */
+                "X-AI-Operation-Id"?: string;
+                /** @description در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند. */
+                "X-AI-Payer"?: "Organization" | "Individual" | "FreeTrial";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelectAssistantContextCommand"];
+                "text/json": components["schemas"]["SelectAssistantContextCommand"];
+                "application/*+json": components["schemas"]["SelectAssistantContextCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
+                    "X-AI-Operation-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["AssistantContextResult"];
+                    "application/json": components["schemas"]["AssistantContextResult"];
+                    "text/json": components["schemas"]["AssistantContextResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
+            409: {
+                headers: {
+                    /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
+                    "X-AI-Operation-Id"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -32686,7 +34477,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description مجوز مدیریت منبع یا Entitlement تجاری وجود ندارد. */
+            /** @description مجوز منبع یا زمینه وجود ندارد. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -32704,7 +34495,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description نسخه/intent/وضعیت پردازش یا سهمیه ناسازگار است. */
+            /** @description نسخه/intent یا وضعیت پردازش ناسازگار است؛ منبع قابل استفاده نیست. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -32722,7 +34513,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description محدودیت درخواست حساب. */
+            /** @description سرویس بالادستی درخواست را محدود کرده است؛ Retry خودکار انجام نمی‌شود. */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -32794,7 +34585,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description مجوز مدیریت منبع یا Entitlement تجاری وجود ندارد. */
+            /** @description مجوز منبع یا زمینه وجود ندارد. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -32812,7 +34603,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description نسخه/intent/وضعیت پردازش یا سهمیه ناسازگار است. */
+            /** @description نسخه/intent یا وضعیت پردازش ناسازگار است؛ منبع قابل استفاده نیست. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -32830,7 +34621,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description محدودیت درخواست حساب. */
+            /** @description سرویس بالادستی درخواست را محدود کرده است؛ Retry خودکار انجام نمی‌شود. */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -32906,7 +34697,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description مجوز مدیریت منبع یا Entitlement تجاری وجود ندارد. */
+            /** @description مجوز منبع یا زمینه وجود ندارد. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -32924,7 +34715,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description نسخه/intent/وضعیت پردازش یا سهمیه ناسازگار است. */
+            /** @description نسخه/intent یا وضعیت پردازش ناسازگار است؛ منبع قابل استفاده نیست. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -32942,7 +34733,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description محدودیت درخواست حساب. */
+            /** @description سرویس بالادستی درخواست را محدود کرده است؛ Retry خودکار انجام نمی‌شود. */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -33018,7 +34809,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description مجوز مدیریت منبع یا Entitlement تجاری وجود ندارد. */
+            /** @description مجوز منبع یا زمینه وجود ندارد. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -33036,7 +34827,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description نسخه/intent/وضعیت پردازش یا سهمیه ناسازگار است. */
+            /** @description نسخه/intent یا وضعیت پردازش ناسازگار است؛ منبع قابل استفاده نیست. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -33054,7 +34845,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description محدودیت درخواست حساب. */
+            /** @description سرویس بالادستی درخواست را محدود کرده است؛ Retry خودکار انجام نمی‌شود. */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -33130,7 +34921,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description مجوز مدیریت منبع یا Entitlement تجاری وجود ندارد. */
+            /** @description مجوز منبع یا زمینه وجود ندارد. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -33148,7 +34939,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description نسخه/intent/وضعیت پردازش یا سهمیه ناسازگار است. */
+            /** @description نسخه/intent یا وضعیت پردازش ناسازگار است؛ منبع قابل استفاده نیست. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -33166,7 +34957,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description محدودیت درخواست حساب. */
+            /** @description سرویس بالادستی درخواست را محدود کرده است؛ Retry خودکار انجام نمی‌شود. */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -33239,7 +35030,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description مجوز مدیریت منبع یا Entitlement تجاری وجود ندارد. */
+            /** @description مجوز منبع یا زمینه وجود ندارد. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -33257,7 +35048,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description نسخه/intent/وضعیت پردازش یا سهمیه ناسازگار است. */
+            /** @description نسخه/intent یا وضعیت پردازش ناسازگار است؛ منبع قابل استفاده نیست. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -33275,7 +35066,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description محدودیت درخواست حساب. */
+            /** @description سرویس بالادستی درخواست را محدود کرده است؛ Retry خودکار انجام نمی‌شود. */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -33348,7 +35139,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description مجوز مدیریت منبع یا Entitlement تجاری وجود ندارد. */
+            /** @description مجوز منبع یا زمینه وجود ندارد. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -33366,7 +35157,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description نسخه/intent/وضعیت پردازش یا سهمیه ناسازگار است. */
+            /** @description نسخه/intent یا وضعیت پردازش ناسازگار است؛ منبع قابل استفاده نیست. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -33384,7 +35175,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description محدودیت درخواست حساب. */
+            /** @description سرویس بالادستی درخواست را محدود کرده است؛ Retry خودکار انجام نمی‌شود. */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -34232,6 +36023,48 @@ export interface operations {
                     "text/plain": components["schemas"]["NotificationPreferenceItem"];
                     "application/json": components["schemas"]["NotificationPreferenceItem"];
                     "text/json": components["schemas"]["NotificationPreferenceItem"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_v1_notifications_by_notificationId_target: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["NotificationTargetResult"];
+                    "application/json": components["schemas"]["NotificationTargetResult"];
+                    "text/json": components["schemas"]["NotificationTargetResult"];
                 };
             };
             /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
@@ -40619,6 +42452,100 @@ export interface operations {
             };
         };
     };
+    post_api_v1_me_phone_change_requests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestPhoneChangeCommand"];
+                "text/json": components["schemas"]["RequestPhoneChangeCommand"];
+                "application/*+json": components["schemas"]["RequestPhoneChangeCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["PhoneChangeResult"];
+                    "application/json": components["schemas"]["PhoneChangeResult"];
+                    "text/json": components["schemas"]["PhoneChangeResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_v1_me_phone_change_requests_by_requestId_verify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyPhoneChangeCommand"];
+                "text/json": components["schemas"]["VerifyPhoneChangeCommand"];
+                "application/*+json": components["schemas"]["VerifyPhoneChangeCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["PhoneChangeResult"];
+                    "application/json": components["schemas"]["PhoneChangeResult"];
+                    "text/json": components["schemas"]["PhoneChangeResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
     get_api_admin_v1_commerce_plans: {
         parameters: {
             query?: {
@@ -46662,6 +48589,883 @@ export interface operations {
             };
         };
     };
+    get_api_v1_school_applications: {
+        parameters: {
+            query?: {
+                status?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SchoolApplicationPage"];
+                    "application/json": components["schemas"]["SchoolApplicationPage"];
+                    "text/json": components["schemas"]["SchoolApplicationPage"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_v1_school_applications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSchoolApplicationCommand"];
+                "text/json": components["schemas"]["CreateSchoolApplicationCommand"];
+                "application/*+json": components["schemas"]["CreateSchoolApplicationCommand"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SchoolApplicationResult"];
+                    "application/json": components["schemas"]["SchoolApplicationResult"];
+                    "text/json": components["schemas"]["SchoolApplicationResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_v1_school_applications_by_id: {
+        parameters: {
+            query?: {
+                revision?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SchoolApplicationResult"];
+                    "application/json": components["schemas"]["SchoolApplicationResult"];
+                    "text/json": components["schemas"]["SchoolApplicationResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    put_api_v1_school_applications_by_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSchoolApplicationCommand"];
+                "text/json": components["schemas"]["UpdateSchoolApplicationCommand"];
+                "application/*+json": components["schemas"]["UpdateSchoolApplicationCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SchoolApplicationResult"];
+                    "application/json": components["schemas"]["SchoolApplicationResult"];
+                    "text/json": components["schemas"]["SchoolApplicationResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_v1_school_applications_by_id_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolApplicationActionCommand"];
+                "text/json": components["schemas"]["SchoolApplicationActionCommand"];
+                "application/*+json": components["schemas"]["SchoolApplicationActionCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SchoolApplicationResult"];
+                    "application/json": components["schemas"]["SchoolApplicationResult"];
+                    "text/json": components["schemas"]["SchoolApplicationResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_v1_school_applications_by_id_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolApplicationActionCommand"];
+                "text/json": components["schemas"]["SchoolApplicationActionCommand"];
+                "application/*+json": components["schemas"]["SchoolApplicationActionCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SchoolApplicationResult"];
+                    "application/json": components["schemas"]["SchoolApplicationResult"];
+                    "text/json": components["schemas"]["SchoolApplicationResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_v1_school_applications_by_id_history: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SchoolApplicationHistoryPage"];
+                    "application/json": components["schemas"]["SchoolApplicationHistoryPage"];
+                    "text/json": components["schemas"]["SchoolApplicationHistoryPage"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_v1_school_applications_by_id_quote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolApplicationCommerceCommand"];
+                "text/json": components["schemas"]["SchoolApplicationCommerceCommand"];
+                "application/*+json": components["schemas"]["SchoolApplicationCommerceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["CommercialQuoteDto"];
+                    "application/json": components["schemas"]["CommercialQuoteDto"];
+                    "text/json": components["schemas"]["CommercialQuoteDto"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_v1_school_applications_by_id_orders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolApplicationCommerceCommand"];
+                "text/json": components["schemas"]["SchoolApplicationCommerceCommand"];
+                "application/*+json": components["schemas"]["SchoolApplicationCommerceCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["CreateOrderResult"];
+                    "application/json": components["schemas"]["CreateOrderResult"];
+                    "text/json": components["schemas"]["CreateOrderResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_admin_v1_school_applications: {
+        parameters: {
+            query?: {
+                status?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SchoolApplicationPage"];
+                    "application/json": components["schemas"]["SchoolApplicationPage"];
+                    "text/json": components["schemas"]["SchoolApplicationPage"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_admin_v1_school_applications_by_id: {
+        parameters: {
+            query?: {
+                revision?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SchoolApplicationResult"];
+                    "application/json": components["schemas"]["SchoolApplicationResult"];
+                    "text/json": components["schemas"]["SchoolApplicationResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_admin_v1_school_applications_by_id_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolApplicationActionCommand"];
+                "text/json": components["schemas"]["SchoolApplicationActionCommand"];
+                "application/*+json": components["schemas"]["SchoolApplicationActionCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SchoolApplicationResult"];
+                    "application/json": components["schemas"]["SchoolApplicationResult"];
+                    "text/json": components["schemas"]["SchoolApplicationResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_admin_v1_school_applications_by_id_decisions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolApplicationActionCommand"];
+                "text/json": components["schemas"]["SchoolApplicationActionCommand"];
+                "application/*+json": components["schemas"]["SchoolApplicationActionCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SchoolApplicationResult"];
+                    "application/json": components["schemas"]["SchoolApplicationResult"];
+                    "text/json": components["schemas"]["SchoolApplicationResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_admin_v1_school_applications_by_id_initial_manager_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolInitialManagerCommand"];
+                "text/json": components["schemas"]["SchoolInitialManagerCommand"];
+                "application/*+json": components["schemas"]["SchoolInitialManagerCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SchoolApplicationResult"];
+                    "application/json": components["schemas"]["SchoolApplicationResult"];
+                    "text/json": components["schemas"]["SchoolApplicationResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_admin_v1_school_applications_by_id_provisioning_retry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolProvisioningRetryCommand"];
+                "text/json": components["schemas"]["SchoolProvisioningRetryCommand"];
+                "application/*+json": components["schemas"]["SchoolProvisioningRetryCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SchoolApplicationResult"];
+                    "application/json": components["schemas"]["SchoolApplicationResult"];
+                    "text/json": components["schemas"]["SchoolApplicationResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_admin_v1_school_applications_by_id_history: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SchoolApplicationHistoryPage"];
+                    "application/json": components["schemas"]["SchoolApplicationHistoryPage"];
+                    "text/json": components["schemas"]["SchoolApplicationHistoryPage"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    put_api_admin_v1_school_applications_offerings_by_kind: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["schemas"]["SchoolApplicationKind"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchoolOfferingCommand"];
+                "text/json": components["schemas"]["SchoolOfferingCommand"];
+                "application/*+json": components["schemas"]["SchoolOfferingCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SchoolOfferingResult"];
+                    "application/json": components["schemas"]["SchoolOfferingResult"];
+                    "text/json": components["schemas"]["SchoolOfferingResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_admin_v1_school_applications_offerings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SchoolOfferingResult"][];
+                    "application/json": components["schemas"]["SchoolOfferingResult"][];
+                    "text/json": components["schemas"]["SchoolOfferingResult"][];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
     post_api_v1_organization_people_by_learnerId_guardian_invitations: {
         parameters: {
             query?: never;
@@ -49847,6 +52651,447 @@ export interface operations {
             };
             /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_v1_support_tickets: {
+        parameters: {
+            query?: {
+                status?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SupportTicketPage"];
+                    "application/json": components["schemas"]["SupportTicketPage"];
+                    "text/json": components["schemas"]["SupportTicketPage"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_v1_support_tickets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSupportTicketCommand"];
+                "text/json": components["schemas"]["CreateSupportTicketCommand"];
+                "application/*+json": components["schemas"]["CreateSupportTicketCommand"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SupportTicketResult"];
+                    "application/json": components["schemas"]["SupportTicketResult"];
+                    "text/json": components["schemas"]["SupportTicketResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_v1_support_tickets_by_id: {
+        parameters: {
+            query?: {
+                afterMessageVersion?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SupportTicketResult"];
+                    "application/json": components["schemas"]["SupportTicketResult"];
+                    "text/json": components["schemas"]["SupportTicketResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_v1_support_tickets_by_id_messages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplySupportTicketCommand"];
+                "text/json": components["schemas"]["ReplySupportTicketCommand"];
+                "application/*+json": components["schemas"]["ReplySupportTicketCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SupportTicketResult"];
+                    "application/json": components["schemas"]["SupportTicketResult"];
+                    "text/json": components["schemas"]["SupportTicketResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_admin_v1_support_tickets: {
+        parameters: {
+            query?: {
+                status?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SupportTicketPage"];
+                    "application/json": components["schemas"]["SupportTicketPage"];
+                    "text/json": components["schemas"]["SupportTicketPage"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_admin_v1_support_tickets_by_id: {
+        parameters: {
+            query?: {
+                afterMessageVersion?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SupportTicketResult"];
+                    "application/json": components["schemas"]["SupportTicketResult"];
+                    "text/json": components["schemas"]["SupportTicketResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_admin_v1_support_tickets_by_id_messages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplySupportTicketCommand"];
+                "text/json": components["schemas"]["ReplySupportTicketCommand"];
+                "application/*+json": components["schemas"]["ReplySupportTicketCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SupportTicketResult"];
+                    "application/json": components["schemas"]["SupportTicketResult"];
+                    "text/json": components["schemas"]["SupportTicketResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_admin_v1_support_tickets_by_id_assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManageSupportTicketCommand"];
+                "text/json": components["schemas"]["ManageSupportTicketCommand"];
+                "application/*+json": components["schemas"]["ManageSupportTicketCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SupportTicketResult"];
+                    "application/json": components["schemas"]["SupportTicketResult"];
+                    "text/json": components["schemas"]["SupportTicketResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_admin_v1_support_tickets_by_id_resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManageSupportTicketCommand"];
+                "text/json": components["schemas"]["ManageSupportTicketCommand"];
+                "application/*+json": components["schemas"]["ManageSupportTicketCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["SupportTicketResult"];
+                    "application/json": components["schemas"]["SupportTicketResult"];
+                    "text/json": components["schemas"]["SupportTicketResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

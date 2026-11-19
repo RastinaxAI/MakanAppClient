@@ -6,18 +6,22 @@
   "status": "in_progress",
   "projectRoot": "/home/omidreza-bagheriyan/Desktop/MakanApp/testapp/web",
   "activeTargets": [
+    "AUT-02",
+    "AUT-03",
+    "ORG-01",
+    "EXC-01",
+    "MSG-01",
+    "MSG-03",
+    "MSG-04",
     "AST-01",
     "AST-02",
-    "AST-19",
-    "AST-24",
-    "MSG-01",
-    "MSG-06"
+    "PRO-01"
   ],
   "completedWaves": [],
   "currentWork": [
-    "Contract6741767 connected in the existing Next.js client; owned SQL history and adaptive POST SSE implemented.",
-    "Final wire replay and real server-history GET are verified separately from the single authorized provider call.",
-    "Overall V10 design tracker remains incomplete; no owner or production deployment change."
+    "V10.5 responsive repair implemented in existing shared shell and CSS Modules; native-size visual evidence and focused regressions recorded independently.",
+    "Existing30-day auth/BFF, AI SSE/SQL history, messaging APIs and feature gates preserved.",
+    "Canonical222-scene tracker remains incomplete; platform-owner sibling not changed."
   ],
   "nextActions": [
     "Backend: server-side AI conversation discovery/search and full history metadata/citations/source snapshots.",
@@ -261,6 +265,12 @@
       "result": "66captures/11states/3sizes/2themes;66loadedfonts;0pageerrors/overflow;42native pairs, not full fidelity approval",
       "build": "MCqXnK91sjG-ZmyouztPD",
       "evidence": "test-results/makan-v10/v10_2/checks/capture-handoff.log"
+    },
+    {
+      "command": "V10.5 final build, related browser63/Cypress42/unit581 and static gates",
+      "result": "Build/lint/format/typecheck/Cypress-types/generated passed;63browser/42Cypress passed;580unit passed and1unchanged user-approved contrast failure. No whole-product visual/API acceptance claim.",
+      "build": "V5RUOKHbmJ8rOazNHS4x2",
+      "evidence": "test-results/makan-v10/v10_5/checks/results.json"
     }
   ],
   "designDrift": [
@@ -291,7 +301,7 @@
     "build": "573r_QdQ11x7Q_H--sXu4",
     "mode": "production preview; no deployment"
   },
-  "designRevision": "V10.4",
+  "designRevision": "V10.5",
   "updateStartedAt": "2026-11-18T13:29:50.498267+00:00",
   "updateBaseline": {
     "build": "vsg83CiJRcxbEQkX8Wcc0",
@@ -387,7 +397,7 @@
       "benchmarkClaim": false
     }
   },
-  "updatedAt": "2026-11-19T11:56:40.840Z",
+  "updatedAt": "2026-11-19T18:37:13.511520+00:00",
   "sharedAffectedTargets": [
     "AUT-01",
     "AUT-02",
@@ -766,5 +776,61 @@
       "Owner sibling, physical mobile keyboard and every product state not retested.",
       "Known user-approved contrast failure remains; unified quality is not all green."
     ]
+  },
+  "v105Implementation": {
+    "revision": "V10.5",
+    "status": "responsive_repair_implemented_and_focused_checks_complete",
+    "build": "V5RUOKHbmJ8rOazNHS4x2",
+    "baselineCommit": "32f4d03",
+    "baselineBuild": "573r_QdQ11x7Q_H--sXu4",
+    "packageSha256": "1539fe75eea3cd376c2fabcb958959ee4f288bc14a2ad3a06735ecbae7d1a24b",
+    "manifestEntriesVerified": 48,
+    "pdfPagesRead": 45,
+    "figmaSession": "8aa57a0b-6e55-417a-8679-aa584e300853",
+    "referenceContexts": 21,
+    "evidenceRoot": "test-results/makan-v10/v10_5",
+    "reference": "test-results/makan-v10/v10_5/reference",
+    "visualReview": "test-results/makan-v10/v10_5/comparison/review.json",
+    "geometryReview": "test-results/makan-v10/v10_5/comparison/geometry.json",
+    "productionCss": "test-results/makan-v10/v10_5/production-css.json",
+    "sourceDelta": "test-results/makan-v10/v10_5/source-delta.json",
+    "testedWidths": [
+      320,
+      360,
+      390,
+      430,
+      768,
+      834,
+      1024,
+      1280,
+      1440,
+      1920
+    ],
+    "fixedTextScale": "100% explicit user policy; legacy200% preference migration verified; no claim of physical OS zoom control.",
+    "apiContractChanged": false,
+    "newDependencies": 0,
+    "newOriginalSvgAssets": 2,
+    "realAiQuestions": 0,
+    "deployed": false,
+    "ownerChanged": false,
+    "wholeAtlasVerified": false,
+    "checks": "test-results/makan-v10/v10_5/checks/results.json",
+    "browserPassed": 63,
+    "cypressPassed": 42,
+    "unitPassed": 580,
+    "unitKnownContrastFailure": 1,
+    "mainCaptures": 54,
+    "detailCaptures": 40,
+    "additionalAuth320Captures": 2,
+    "responsiveCaptures": 100,
+    "comparisonPairs": 38,
+    "geometryChecks": 124,
+    "geometryFailures": 0,
+    "visibleStaticAssetMeasurements": 274,
+    "mainPageErrors": 0,
+    "mainHorizontalOverflow": 0,
+    "mainVerticalOverflow": 0,
+    "preview": "http://127.0.0.1:3130/enter",
+    "backend": "http://94.184.32.84:8090"
   }
 }

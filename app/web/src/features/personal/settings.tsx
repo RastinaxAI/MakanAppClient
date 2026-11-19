@@ -1,5 +1,5 @@
 'use client';
-import { Input as NativeInput, Select as NativeSelect } from '@/components/ui/input';
+import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
@@ -86,29 +86,19 @@ export function PersonalSettings() {
 export function AppearanceSettings() {
   const { theme, changeTheme, error } = useThemePreference();
   const [draft, setDraft] = useState(theme);
-  const [reading, setReading] = useState({ size: 'system', reduce: false });
+  const [reduce, setReduce] = useState(false);
   const [readingError, setReadingError] = useState('');
-  function changeReading(key: 'makan-reading' | 'makan-motion', value: string) {
+  function changeMotion(value: string) {
     try {
-      localStorage.setItem(key, value);
+      localStorage.setItem('makan-motion', value);
       applyReadingPreference();
-      setReading({
-        size: document.documentElement.dataset.reading ?? 'standard',
-        reduce: document.documentElement.dataset.motion === 'reduce',
-      });
+      setReduce(document.documentElement.dataset.motion === 'reduce');
       setReadingError('');
     } catch {
       setReadingError(uiText.v5Product.readingStorageError);
     }
   }
-  useEffect(
-    () =>
-      setReading({
-        size: document.documentElement.dataset.reading ?? 'standard',
-        reduce: document.documentElement.dataset.motion === 'reduce',
-      }),
-    [],
-  );
+  useEffect(() => setReduce(document.documentElement.dataset.motion === 'reduce'), []);
   useEffect(() => setDraft(theme), [theme]);
   const t = uiText.v5Product;
   return (
@@ -160,27 +150,14 @@ export function AppearanceSettings() {
               {uiText.v4Text.reading}
             </Link>
           </h3>
-          <label className={appearance.size}>
-            {uiText.v6Ui.textSize}
-            <NativeSelect
-              aria-label={uiText.v6Ui.textSize}
-              value={reading.size}
-              onChange={(event) => changeReading('makan-reading', event.target.value)}
-            >
-              <option value="standard">{uiText.v6Ui.textStandard}</option>
-              <option value="comfortable">{uiText.v6Ui.textComfortable}</option>
-              <option value="large">{uiText.v6Ui.textVeryLarge}</option>
-            </NativeSelect>
-          </label>
+          <V4Row title={uiText.v6Ui.textSize} description={uiText.v10Ui.fixedTextScale} />
           <label className={appearance.motion}>
             <NativeInput
               type="checkbox"
               role="switch"
               aria-label={uiText.v4Text.reduceMotion}
-              checked={reading.reduce}
-              onChange={(event) =>
-                changeReading('makan-motion', event.target.checked ? 'reduce' : 'system')
-              }
+              checked={reduce}
+              onChange={(event) => changeMotion(event.target.checked ? 'reduce' : 'system')}
             />
             <span>
               <b>{uiText.v4Text.reduceMotion}</b>

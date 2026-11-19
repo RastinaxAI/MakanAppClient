@@ -72,6 +72,81 @@ it('rejects invalid or conflicting operation IDs and invalid payer choices befor
   expect((await call(path, { 'X-AI-Operation-Id': classId }, body)).status).toBe(400);
   expect(mocks.fetch).not.toHaveBeenCalled();
 });
+it('forwards authenticated SSE without JSON buffering or leaking credentials, and preserves cancellation', async () => {
+  const text = 'event: error\ndata: {"code":"AI_PROVIDER_UNAVAILABLE"}\n\n';
+  mocks.fetch.mockResolvedValue({
+    response: new Response(text, {
+      headers: {
+        'Content-Type': 'text/event-stream',
+        Authorization: 'never-forward',
+        'Set-Cookie': 'never-forward',
+      },
+    }),
+  });
+  const result = await call(
+    '/api/v1/ai/chat/stream',
+    { 'X-AI-Operation-Id': id },
+    {
+      message: 'پرسش',
+      conversationId: null,
+      operationId: id,
+      mode: 'General',
+      sourceIntent: 'General',
+    },
+  );
+  expect(result.headers.get('Content-Type')).toContain('text/event-stream');
+  expect(result.headers.get('Cache-Control')).toContain('no-store');
+  expect(result.headers.get('X-Accel-Buffering')).toBe('no');
+  expect(result.headers.has('Authorization')).toBe(false);
+  expect(result.headers.has('Set-Cookie')).toBe(false);
+  expect(await result.text()).toBe(text);
+  const upstream = mocks.fetch.mock.calls[0][3];
+  expect(new Headers(upstream.headers).get('Accept')).toBe('text/event-stream');
+  expect(new Headers(upstream.headers).get('X-AI-Contract-Version')).toBe('v1');
+  expect(upstream.signal).toBeInstanceOf(AbortSignal);
+});
+it('propagates client stream cancellation to the upstream reader', async () => {
+  let cancelled = false;
+  mocks.fetch.mockResolvedValue({
+    response: new Response(
+      new ReadableStream({
+        cancel() {
+          cancelled = true;
+        },
+      }),
+      { headers: { 'Content-Type': 'text/event-stream' } },
+    ),
+  });
+  const result = await call(
+    '/api/v1/ai/chat/stream',
+    { 'X-AI-Operation-Id': id },
+    {
+      message: 'پرسش',
+      conversationId: null,
+      operationId: id,
+      mode: 'General',
+      sourceIntent: 'General',
+    },
+  );
+  await result.body!.cancel();
+  expect(cancelled).toBe(true);
+});
+it('allows the owned history read but rejects malformed IDs before upstream and still blocks owner endpoints', async () => {
+  mocks.fetch.mockResolvedValue({
+    response: Response.json({ conversationId: id, turns: [{ role: 'user', text: 'متن سرور' }] }),
+  });
+  const result = await call('/api/v1/ai/conversations/' + id + '/history', {}, undefined, 'GET');
+  expect(result.status).toBe(200);
+  expect((await result.json()).turns[0].text).toBe('متن سرور');
+  mocks.fetch.mockClear();
+  expect(
+    (await call('/api/v1/ai/conversations/not-an-id/history', {}, undefined, 'GET')).status,
+  ).toBe(400);
+  expect(
+    (await call('/api/admin/v1/ai/conversations/' + id + '/history', {}, undefined, 'GET')).status,
+  ).toBe(404);
+  expect(mocks.fetch).not.toHaveBeenCalled();
+});
 it('accepts a numeric knowledge version path and validates malformed versions before forwarding', async () => {
   const path = `/api/v1/sources/${classId}/versions/3/knowledge/status`;
   expect((await call(path, {}, undefined, 'GET')).status).toBe(503);

@@ -40,13 +40,14 @@ for (const theme of ['light', 'dark'])
     for (const width of [320, 360, 390, 600, 768, 834, 1024, 1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: width === 834 ? 1112 : 900 });
       const root = page.locator('[data-assistant-workspace-root]');
-      const available = width - (width >= 1200 ? 224 : width >= 768 ? 72 : 0);
+      // V10.5: framed shell includes outer gutters, a nav gap, and two borders.
+      const available = width - (width >= 1200 ? 262 : width >= 768 ? 98 : 0);
       await expect.poll(async () => Math.round((await root.boundingBox())!.width)).toBe(available);
       expect((await page.getByRole('banner').boundingBox())!.height).toBe(64);
-      if (available >= 720) {
+      if (width >= 834) {
         await expect(root).toHaveAttribute('data-inline-context', 'true');
         expect((await page.locator('[data-assistant-context-panel]').boundingBox())!.width).toBe(
-          width >= 1200 ? 320 : 280,
+          width >= 1200 ? 320 : 264,
         );
       } else {
         await expect(root).not.toHaveAttribute('data-inline-context');

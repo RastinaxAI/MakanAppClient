@@ -50,11 +50,7 @@ export async function request<T>(
     ensureCurrent();
     const p = parseProblem(body, response.status, response.headers.get('Retry-After'));
     if (p.code === 'CONTEXT_CHANGED') guard?.onContextChanged?.();
-    if (
-      response.status === 403 &&
-      ['PERMISSION_DENIED', 'PLATFORM_ACCESS_DENIED', 'AUTH_FORBIDDEN'].includes(p.code ?? '')
-    )
-      guard?.onPermissionDenied?.(path);
+    if (response.status === 403) guard?.onPermissionDenied?.(path);
     if (
       (response.status === 401 || p.code === 'PLATFORM_OWNER_REQUIRED') &&
       typeof window !== 'undefined'

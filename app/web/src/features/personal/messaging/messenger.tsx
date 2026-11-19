@@ -5,11 +5,12 @@ import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
 import { Button } from '@/components/ui/button';
-import { BrandMark } from '@/components/ui/brand';
 import { ContextBackLink } from '@/components/navigation/page-back';
+import { DesktopSidebarToggle } from '@/components/navigation/sidebar-toggle';
+import { useSidebarLayout } from '@/components/navigation/sidebar-layout';
 import { useMediaQuery } from '@/components/hooks/use-media-query';
 import { revealScrollRailItem, useScrollRail } from '@/components/hooks/use-scroll-rail';
-import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
+import { EmptyState, EmptyFolderState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
 import { number } from '@/lib/formatting';
 import { ApiError } from '@/lib/api/errors';
@@ -19,18 +20,17 @@ import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Building2,
   Settings,
-  Users,
   Archive,
   Bookmark,
   FolderOpen,
   ChevronRight,
   Pencil,
 } from 'lucide-react';
-import { MessagesSquare, MoreHorizontal, BellOff, Pin, Search } from './messenger-icons';
+import { MoreHorizontal, BellOff, Pin, Search } from './messenger-icons';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ProfileAvatar } from '../profile-photo';
 import { ConversationAvatar } from './conversation-photo';
 import { usePersonal, usePersonalApi } from '../provider';
@@ -101,6 +101,8 @@ function ContextMessenger({
   sidebarOnly: boolean;
 }) {
   const { last, remember } = useConversationSelection();
+  const { preferences, toggle, isDesktop } = useSidebarLayout();
+  const listPaneId = useId();
   const wide = useMediaQuery('(min-width:768px)');
   const live = useMessagingLive();
   const { session, call } = usePersonal(),
@@ -120,6 +122,7 @@ function ContextMessenger({
   const searchMode =
     !sidebarOnly &&
     (search.get('search') === '1' || (!!q && !search.has('filter') && !search.has('view')));
+  const listExpanded = !isDesktop || searchMode || preferences.messengerListExpanded;
   const searchTarget: MessageSearchTab = [
     'people',
     'groups',
@@ -248,12 +251,12 @@ function ContextMessenger({
   const displayId = sidebarOnly
     ? undefined
     : (conversationId ??
-      (!listOnly
+      (wide && !listOnly
         ? inlineSelection?.account === session.user.id
           ? inlineSelection.id
           : remembered
         : undefined));
-  const compactSidebar = sidebarOnly || !!displayId;
+  const compactSidebar = sidebarOnly || !!displayId || (wide && !searchMode);
   const selected = allRows.find((row) => row.conversationId === displayId);
   useEffect(() => {
     if (conversationId && allRows.some((row) => row.conversationId === conversationId))
@@ -304,7 +307,6 @@ function ContextMessenger({
       >
         <Search size={22} aria-hidden="true" />
       </Link>
-      <MessagingInvitationsLink returnPath={returnPath} className={inboxStyle.tool} />
       <Dialog open={optionsOpen} onOpenChange={setOptionsOpen}>
         <DialogTrigger asChild>
           <button
@@ -385,6 +387,25 @@ function ContextMessenger({
       ? [{ key: 'Personal' as const, label: uiText.v6Ui.personalFilter }]
       : []),
   ];
+  function listToggle() {
+    return (
+      <DesktopSidebarToggle
+        pane="messages"
+        controls={listPaneId}
+        expanded={preferences.messengerListExpanded}
+        label={
+          preferences.messengerListExpanded
+            ? uiText.v104Ui.collapseMessages
+            : uiText.v104Ui.expandMessages
+        }
+        onToggle={() => toggle('messengerListExpanded')}
+      />
+    );
+  }
+  const restoreList =
+    isDesktop && !preferences.messengerListExpanded ? (
+      <div className={inboxStyle.restoreToolbar}>{listToggle()}</div>
+    ) : null;
   const inboxControls = (
     <>
       <div className={inboxStyle.scroll} ref={listScroll} data-inbox-scroll>
@@ -433,24 +454,16 @@ function ContextMessenger({
             </>
           ) : (
             <>
-              {compactSidebar ? (
-                <h2 className={inboxStyle.compactHeading}>{uiText.navigation_messages}</h2>
-              ) : (
-                <>
-                  <span className={inboxStyle.brand}>
-                    <BrandMark />
-                  </span>
-                  <div className={inboxStyle.heading}>
-                    <h1>{uiText.navigation_messages}</h1>
-                    <p>{uiText.liveFigmaMessaging.accountConversations}</p>
-                  </div>
-                </>
-              )}
-              {compactSidebar ? (
-                <MessagingInvitationsLink returnPath={returnPath} className={inboxStyle.tool} />
-              ) : (
-                listTools
-              )}
+              <div className={inboxStyle.heading}>
+                {compactSidebar ? (
+                  <h2>{uiText.v5Product.conversations}</h2>
+                ) : (
+                  <h1>{uiText.v5Product.conversations}</h1>
+                )}
+                <p>{uiText.liveFigmaMessaging.accountConversations}</p>
+              </div>
+              {listTools}
+              {isDesktop && preferences.messengerListExpanded && listToggle()}
             </>
           )}
         </header>
@@ -476,7 +489,7 @@ function ContextMessenger({
                 }
                 value={draft}
                 maxLength={100}
-                showEmptyClear
+                showEmptyClear={false}
                 onChange={(event) => setDraft(event.target.value)}
                 onClear={() => {
                   setDraft('');
@@ -568,6 +581,13 @@ function ContextMessenger({
             </nav>
           }
         </div>
+        {!searchMode && (
+          <MessagingInvitationsLink
+            returnPath={returnPath}
+            className={inboxStyle.invitationRow}
+            label={uiText.v71Ui.invitations}
+          />
+        )}
         <div className={uiClass(listStyle.list)}>
           {showConversations && folders.isError && (
             <ErrorState error={folders.error} onRetry={() => void folders.refetch()} />
@@ -584,42 +604,11 @@ function ContextMessenger({
             <p className={inboxStyle.filterNotice} role="status">
               {uiText.v6Ui.moreFiltered}
             </p>
-          ) : !rows?.length ? (
+          ) : !rows?.length && !inbox.isError ? (
             q ? (
               <EmptyState title={uiText.text_c8acf4fa9c84} description={uiText.text_eb844d50a629} />
             ) : (
-              <section className={inboxStyle.empty} data-inbox-empty>
-                <span className={inboxStyle.emptyIllustration} aria-hidden>
-                  {filter === 'Group' ? (
-                    <Users aria-hidden="true" />
-                  ) : (
-                    <MessagesSquare aria-hidden="true" />
-                  )}
-                </span>
-                <h2>
-                  {filter === 'Group'
-                    ? uiText.messengerPdf.emptyGroup
-                    : uiText.messengerPdf.emptyPersonal}
-                </h2>
-                <p>
-                  {filter === 'Group'
-                    ? uiText.messengerPdf.emptyGroupDescription
-                    : uiText.messengerPdf.emptyPersonalDescription}
-                </p>
-                <Button asChild>
-                  <Link
-                    href={
-                      filter === 'Group'
-                        ? '/personal/messages/new?kind=groups&' + from
-                        : newMessageHref
-                    }
-                  >
-                    {filter === 'Group'
-                      ? uiText.messengerPdf.createGroup
-                      : uiText.messengerPdf.addNewMessage}
-                  </Link>
-                </Button>
-              </section>
+              <EmptyFolderState className={inboxStyle.empty} data-inbox-empty />
             )
           ) : (
             <div className={uiClass(listStyle.inboxCard)}>
@@ -767,18 +756,30 @@ function ContextMessenger({
         }))}
       >
         <div
-          className={`${inboxStyle.workspace} ${searchMode ? inboxStyle.searchWorkspace : inboxStyle.inboxWorkspace}`}
+          className={`${inboxStyle.workspace} ${searchMode ? inboxStyle.searchWorkspace : `${inboxStyle.inboxWorkspace} ${inboxStyle.unselectedWorkspace}`}`}
           data-inbox-root
+          data-messenger-workspace
+          data-list-collapsed={!listExpanded || undefined}
           data-messenger-search={searchMode || undefined}
         >
+          {!searchMode && restoreList}
           <section
+            id={listPaneId}
             className={inboxStyle.sidebar}
             data-messenger
             data-chat-list
             aria-label={uiText.text_bf3af9311de4}
+            aria-hidden={!listExpanded || undefined}
+            inert={!listExpanded}
+            data-collapsed={!listExpanded || undefined}
           >
             {inboxControls}
           </section>
+          {!searchMode && (
+            <section className={inboxStyle.noSelection} data-no-conversation-selected>
+              <p>{uiText.v102Ui.chooseConversation}</p>
+            </section>
+          )}
         </div>
       </V5Scene>
     );
@@ -795,8 +796,22 @@ function ContextMessenger({
       layout="messenger"
       deep
     >
-      <div className={uiClass(`${t.theme} ${s.messenger} ${s.activeChat}`)} data-messenger>
-        <section className={s.sidebar} data-chat-list aria-label={uiText.text_bf3af9311de4}>
+      <div
+        className={uiClass(`${t.theme} ${s.messenger} ${s.activeChat}`)}
+        data-messenger
+        data-messenger-workspace
+        data-list-collapsed={!listExpanded || undefined}
+      >
+        {restoreList}
+        <section
+          id={listPaneId}
+          className={s.sidebar}
+          data-chat-list
+          aria-label={uiText.text_bf3af9311de4}
+          aria-hidden={!listExpanded || undefined}
+          inert={!listExpanded}
+          data-collapsed={!listExpanded || undefined}
+        >
           {inboxControls}
         </section>
         <ConversationRoom

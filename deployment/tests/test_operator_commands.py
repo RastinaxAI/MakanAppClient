@@ -87,5 +87,34 @@ raise SystemExit(90)
                 self.assertEqual(self.original_credentials, self.env_file.read_bytes())
 
 
+class PanelInstallerEnvironmentTests(unittest.TestCase):
+    def test_standalone_panel_updates_select_their_backend_without_replacing_credentials(self):
+        marker = 'python3 - "$ENV_FILE" <<\'PYTHON\'\n'
+        with tempfile.TemporaryDirectory(prefix="makan-panel-settings-") as temporary:
+            target = Path(temporary) / "production.env"
+            for application in ("management", "testmanagement"):
+                source = (ROOT / application / "setup.sh").read_text()
+                program = source.split(marker, 1)[1].split("\nPYTHON", 1)[0]
+                expected = "http://94.184.32.84" + (":8090" if application.startswith("test") else "")
+                for configured in ("", "http://94.184.32.84", "http://94.184.32.84:8090",
+                                   "http://127.0.0.1:4567"):
+                    with self.subTest(application=application, configured=configured):
+                        secret = "a" * 64
+                        permissions = '{"GET /api/admin/v1/roles":"platform.roles.read"}'
+                        target.write_text(f"SESSION_SECRET={secret}\nBACKEND_BASE_URL={configured}\n"
+                                          f"PERMISSION_BINDINGS={permissions}\n")
+                        target.chmod(0o600)
+                        result = subprocess.run([sys.executable, "-c", program, str(target)],
+                                                capture_output=True, text=True, check=True)
+                        values = config.dotenv(target)
+                        self.assertEqual(configured if configured.startswith("http://127.0.0.1")
+                                         else expected, values["BACKEND_BASE_URL"])
+                        self.assertEqual(f"https://{application}.makanapp.org", values["APP_ORIGIN"])
+                        self.assertEqual(secret, values["SESSION_SECRET"])
+                        self.assertEqual(permissions, values["PERMISSION_BINDINGS"])
+                        self.assertEqual(0o600, target.stat().st_mode & 0o777)
+                        self.assertNotIn(secret, result.stdout + result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

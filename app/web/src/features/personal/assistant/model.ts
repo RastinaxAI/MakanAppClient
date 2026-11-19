@@ -1,6 +1,7 @@
 import type { components } from '@/generated/api/schema';
 import { clientOperationFor, clientValidator } from '@/lib/api/client-contract';
 import { ApiError, isRecord } from '@/lib/api/errors';
+import { aiConversationId } from '@/lib/api/ai-stream';
 
 type S = components['schemas'];
 export type AiPayer = S['AiPayerSelection'];
@@ -25,9 +26,16 @@ export type AssistantIntent = {
   sources?: SourceVersion[];
   /** Client-side intent binding; never sent as an API field or permission. */
   contextKey?: string;
+  contextOwner?: 'assistant';
+  /** Local recovery marker; never a backend field or an authorization decision. */
+  streamReceived?: boolean;
+  streamConversationId?: string;
 };
 export function assistantRequestScope(intent: AssistantIntent) {
-  return intent.path === '/api/v1/ai/chat' && intent.payer !== 'Organization' && !intent.sources
+  if (intent.contextOwner === 'assistant') return 'account';
+  return /^\/api\/v1\/ai\/chat(?:\/stream)?$/.test(intent.path) &&
+    intent.payer !== 'Organization' &&
+    !intent.sources
     ? 'account'
     : 'context';
 }
@@ -56,19 +64,37 @@ export function isAssistantIntent(value: unknown): value is AssistantIntent {
     typeof value.path !== 'string' ||
     !validGuid(value.operationId) ||
     !['Individual', 'Organization', 'FreeTrial'].includes(String(value.payer)) ||
-    (value.contextKey !== undefined && typeof value.contextKey !== 'string')
+    (value.contextKey !== undefined && typeof value.contextKey !== 'string') ||
+    (value.contextOwner !== undefined && value.contextOwner !== 'assistant') ||
+    (value.streamReceived !== undefined && typeof value.streamReceived !== 'boolean') ||
+    (value.streamConversationId !== undefined && !validGuid(value.streamConversationId))
   )
     return false;
   const operation = clientOperationFor('POST', value.path);
   if (!operation) return false;
-  const business = Object.values(businessOperations).some((o) => o.path === operation.path);
+  const business =
+    operation.path === '/api/v1/ai/chat/stream' ||
+    Object.values(businessOperations).some((o) => o.path === operation.path);
   if (!business && !knowledgePaths.includes(operation.path)) return false;
   if (operation.body && !clientValidator(operation.body).safeParse(value.body).success)
     return false;
-  if (business)
-    return (
-      !operation.body || (isRecord(value.body) && value.body.operationId === value.operationId)
-    );
+  if (business) {
+    if (operation.body && (!isRecord(value.body) || value.body.operationId !== value.operationId))
+      return false;
+    if (
+      value.sources !== undefined &&
+      (!isRecord(value.body) ||
+        !clientValidator({
+          type: 'array',
+          minItems: 1,
+          maxItems: 32,
+          items: { $ref: '#/components/schemas/KnowledgeSourceVersion' },
+        }).safeParse(value.sources).success ||
+        JSON.stringify(value.sources) !== JSON.stringify(value.body.selectedSources))
+    )
+      return false;
+    return true;
+  }
   return (
     isRecord(value.body) &&
     value.body.clientOperationId === value.operationId &&
@@ -107,6 +133,26 @@ export function sourceVersions(
   return result.versions.map((s) => ({ sourceId: s.sourceId, version: s.number }));
 }
 export function acceptAssistantResult(intent: AssistantIntent, value: unknown) {
+  if (intent.path === '/api/v1/ai/chat/stream') {
+    if (
+      !isRecord(value) ||
+      typeof value.requestId !== 'string' ||
+      !value.requestId.trim() ||
+      !validGuid(value.conversationId) ||
+      !isRecord(value.answer) ||
+      typeof value.answer.text !== 'string' ||
+      !value.answer.text.trim()
+    )
+      throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+    if (
+      value.provenance !== undefined &&
+      !clientValidator({ $ref: '#/components/schemas/AiChatProvenance' }).safeParse(
+        value.provenance,
+      ).success
+    )
+      throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+    return value;
+  }
   const operation = clientOperationFor('POST', intent.path);
   if (!operation?.response) throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
   const parsed = clientValidator(operation.response).safeParse(value);
@@ -117,6 +163,18 @@ export function acceptAssistantResult(intent: AssistantIntent, value: unknown) {
     !parsed.data.requestId.trim()
   )
     throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+  if (
+    intent.path === '/api/v1/ai/chat' &&
+    (!isRecord(parsed.data.answer) ||
+      typeof parsed.data.answer.text !== 'string' ||
+      !parsed.data.answer.text.trim())
+  )
+    throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+  if (intent.path === '/api/v1/ai/chat' && parsed.data.conversationId != null) {
+    const conversationId = aiConversationId(parsed.data.conversationId);
+    if (!conversationId) throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+    parsed.data.conversationId = conversationId;
+  }
   if (intent.sources) {
     const allowed = new Set(intent.sources.map((s) => `${s.sourceId.toLowerCase()}:${s.version}`));
     const citation = (v: unknown) => {
@@ -137,7 +195,7 @@ export function acceptAssistantResult(intent: AssistantIntent, value: unknown) {
         )
           throw new ApiError(502, { code: 'AI_CITATION_INVALID' });
       }
-    } else {
+    } else if (knowledgePaths.includes(intent.path)) {
       for (const c of parsed.data.citations as unknown[]) citation(c);
       for (const claim of parsed.data.claims as S['KnowledgeRagClaim'][]) {
         if (parsed.data.status === 'Ok' && !claim.citations.length)
@@ -148,6 +206,15 @@ export function acceptAssistantResult(intent: AssistantIntent, value: unknown) {
         parsed.data.status === 'Ok' &&
         !(parsed.data.claims as unknown[]).length &&
         !(parsed.data.citations as unknown[]).length
+      )
+        throw new ApiError(502, { code: 'AI_CITATION_INVALID' });
+    } else {
+      for (const c of Array.isArray(parsed.data.citations) ? parsed.data.citations : [])
+        citation(c);
+      if (
+        isRecord(parsed.data.provenance) &&
+        parsed.data.provenance.kind !== 'KnowledgeRag' &&
+        intent.body?.mode === 'SourcesOnly'
       )
         throw new ApiError(502, { code: 'AI_CITATION_INVALID' });
     }

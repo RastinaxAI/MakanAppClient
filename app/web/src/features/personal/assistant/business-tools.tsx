@@ -8,6 +8,7 @@ import {
 import { uiClass } from '@/components/v5/classes';
 
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { Sparkles } from 'lucide-react';
 import { ViewTabs } from '@/components/ui/tabs';
 import type { components } from '@/generated/api/schema';
@@ -22,9 +23,18 @@ import { ChildSelector } from '../school/child-selector';
 import { ApiError } from '@/lib/api/errors';
 import { AssistantResult } from './result';
 import { useAssistantRequest } from './use-assistant-request';
-import { businessOperations, type AiPayer, type BusinessOperation } from './model';
+import { businessOperations, sourceVersions, type AiPayer, type BusinessOperation } from './model';
+import { useAssistantSources, type AssistantSourceChoice } from '../sources/assistant-connection';
+import { V5Scene } from '@/components/v5/scene';
+import { AssistantPayer, useAssistantPolicy } from './payer';
+import { v103Ui } from '@/content/fa';
+import { contextSignature } from '@/lib/client-surface';
 import { checkAssistantQuota } from './preflight';
 type S = components['schemas'];
+const SourceCatalog = dynamic(
+  () => import('../sources/catalog').then((module) => module.SourceCatalog),
+  { loading: () => <LoadingSkeleton /> },
+);
 type Fields = {
   question: string;
   goals: string;
@@ -42,11 +52,182 @@ const empty: Fields = {
   materials: '',
 };
 export type AssistantToolStatus = { busy: boolean; pendingPayer: AiPayer | null };
+/** Existing role-specific operations remain reachable; V10.3's main picker is text only. */
+export function AssistantBusinessStudio() {
+  const { session } = usePersonal();
+  const policy = useAssistantPolicy();
+  const [status, setStatus] = useState<AssistantToolStatus>({ busy: false, pendingPayer: null });
+  const [payer, setPayer] = useViewState<AiPayer | ''>(
+    'makan:draft:view:' +
+      session.user.id +
+      ':account:assistant:payer:' +
+      contextSignature(session.context),
+    '',
+    (value): value is AiPayer | '' =>
+      ['', 'Individual', 'Organization', 'FreeTrial'].includes(String(value)),
+  );
+  const selected = status.pendingPayer ?? (policy.unmetered ? 'Individual' : payer);
+  const [tool, setTool] = useState<'business' | 'retrieve'>('business');
+  return (
+    <V5Scene
+      id="MK-39"
+      title={v103Ui.legacyTools}
+      back="/personal/assistant"
+      kind="form"
+      deep={false}
+    >
+      <div className={uiClass('v5-native-form')} data-assistant-studio>
+        <ViewTabs
+          value={tool}
+          onChange={setTool}
+          items={[
+            { value: 'business', label: v103Ui.legacyTools },
+            { value: 'retrieve', label: t.retrieval },
+          ]}
+          label={t.mode}
+          prefix="assistant-studio"
+          className={uiClass('v5-segmented')}
+          disabled={status.busy || !!status.pendingPayer}
+        />
+        {!policy.unmetered && (
+          <AssistantPayer
+            value={selected}
+            onChange={setPayer}
+            disabled={status.busy || !!status.pendingPayer}
+          />
+        )}
+        {tool === 'retrieve' ? (
+          <AssistantRetrievalTool
+            payer={selected}
+            disabled={policy.isPending}
+            onStatus={setStatus}
+          />
+        ) : (
+          <AssistantBusinessTools
+            payer={selected}
+            disabled={policy.isPending}
+            onStatus={setStatus}
+            navigationClassName={uiClass('v5-segmented')}
+          />
+        )}
+      </div>
+    </V5Scene>
+  );
+}
 type ToolProps = {
   payer: AiPayer | '';
   disabled?: boolean;
   onStatus: (status: AssistantToolStatus) => void;
 };
+/** The existing retrieval operation stays outside the new text-only prompt picker. */
+function AssistantRetrievalTool({ payer: chosenPayer, disabled, onStatus }: ToolProps) {
+  const { session, call } = usePersonal();
+  const [sources, setSources] = useState<AssistantSourceChoice[]>([]);
+  const [notice, setNotice] = useState(false);
+  const request = useAssistantRequest('source-retrieval');
+  const blocked = request.busy || !!request.pending;
+  const library = useAssistantSources(sources, setSources, () => setNotice(true), blocked);
+  const [question, setQuestion] = useViewState(
+    'makan:draft:view:' + session.user.id + ':account:assistant:retrieve:question',
+    '',
+    (value): value is string => typeof value === 'string' && value.length <= 4000,
+  );
+  const payer = request.pending?.payer ?? chosenPayer;
+  const pendingPayer = request.pending?.payer ?? null;
+  useEffect(
+    () => onStatus({ busy: request.busy, pendingPayer }),
+    [onStatus, request.busy, pendingPayer],
+  );
+  async function send() {
+    await request.run(async (signal) => {
+      if (!payer) throw new ApiError(400, { code: 'AI_PAYER_SELECTION_REQUIRED' });
+      if (!question.trim() || !sources.length)
+        throw new ApiError(400, { code: 'AI_RESOURCE_SELECTION_REQUIRED' });
+      await library.validateSelection(signal);
+      const preflight = await call<S['AiSourcePreflightResult']>('/api/v1/ai/sources/preflight', {
+        method: 'POST',
+        signal,
+        expectedStatus: 200,
+        body: JSON.stringify({
+          operation: 'Chat',
+          selectedSourceIds: sources.map((item) => item.id),
+        }),
+      });
+      const versions = sourceVersions(
+        preflight,
+        sources.map((item) => item.id),
+      );
+      const operationId = crypto.randomUUID();
+      return {
+        path: '/api/v1/ai/knowledge/retrieve',
+        operationId,
+        payer,
+        sources: versions,
+        body: {
+          clientOperationId: operationId,
+          query: question.trim(),
+          sources: versions,
+          maxResults: 8,
+          includeQuotePreview: true,
+          language: 'fa',
+          payer,
+        },
+      };
+    });
+  }
+  return (
+    <section className={uiClass('v5-native-form')} data-assistant-retrieval>
+      <SourceCatalog
+        embedded
+        selection={{ items: sources, onChange: setSources, disabled: disabled || blocked }}
+      />
+      {notice && <p role="status">{v103Ui.sourceRemoved}</p>}
+      <form
+        className={uiClass('v5-native-form')}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void send();
+        }}
+      >
+        <label className={uiClass('field')}>
+          {t.question}
+          <NativeTextarea
+            value={question}
+            onChange={(event) => setQuestion(event.target.value)}
+            maxLength={4000}
+            disabled={disabled || blocked}
+          />
+        </label>
+        <Button
+          type="submit"
+          disabled={
+            disabled ||
+            request.busy ||
+            request.waiting ||
+            !request.restored ||
+            (!request.pending && (!sources.length || !question.trim()))
+          }
+          aria-busy={request.busy}
+        >
+          {request.busy ? t.sending : request.pending ? t.retry : t.send}
+        </Button>
+        {request.pending && !request.busy && (
+          <ConfirmAction
+            title={t.newRequest}
+            trigger={t.newRequest}
+            description={t.uncertain}
+            onConfirm={async () => {
+              request.reset();
+              return true;
+            }}
+          />
+        )}
+      </form>
+      {!!request.error && <ErrorState error={request.error} />}
+      {request.result && <AssistantResult value={request.result} />}
+    </section>
+  );
+}
 export function AssistantBusinessTools({
   payer,
   disabled = false,
@@ -215,7 +396,13 @@ function BusinessForm({
         .replace('{examId}', resourceId);
       const body =
         kind === 'chat'
-          ? { message: values.question.trim(), conversationId: null, operationId }
+          ? {
+              message: values.question.trim(),
+              conversationId: null,
+              operationId,
+              mode: 'General',
+              sourceIntent: 'General',
+            }
           : kind === 'plan'
             ? {
                 goals: lines(values.goals),

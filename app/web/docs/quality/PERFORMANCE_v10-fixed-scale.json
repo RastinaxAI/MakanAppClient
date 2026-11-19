@@ -1,0 +1,19 @@
+{
+  "environment": "isolated local fixture; synthetic latency; not production latency",
+  "entry": {
+    "javascriptRequests": 11,
+    "javascriptDecodedBytes": 726692,
+    "documentTtfbMs": 7,
+    "firstContentfulPaintMs": 128
+  },
+  "schoolReadyMs": 466,
+  "school": {
+    "javascriptRequests": 19,
+    "javascriptDecodedBytes": 1029144,
+    "documentTtfbMs": 10,
+    "firstContentfulPaintMs": 88
+  },
+  "concurrentBatchMs": 319,
+  "identityReads": 1,
+  "contextReads": 1
+}

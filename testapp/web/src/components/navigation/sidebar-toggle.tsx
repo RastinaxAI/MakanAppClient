@@ -36,6 +36,13 @@ export function DesktopSidebarToggle({
         if (expanded && document.getElementById(controls)?.contains(document.activeElement))
           event.currentTarget.focus({ preventScroll: true });
         onToggle();
+        // V10.5 moves the control between its pane header and the surviving toolbar.
+        requestAnimationFrame(() => {
+          const next = [
+            ...document.querySelectorAll<HTMLButtonElement>(`[data-sidebar-toggle="${pane}"]`),
+          ].find((node) => node.getBoundingClientRect().width > 0 && !node.closest('[inert]'));
+          next?.focus({ preventScroll: true });
+        });
       }}
     >
       <span className={s.icon} data-expanded={expanded || undefined}>

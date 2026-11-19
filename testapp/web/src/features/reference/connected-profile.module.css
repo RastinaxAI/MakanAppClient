@@ -176,11 +176,16 @@
 }
 .choose {
   width: 100%;
-  min-height: 46px;
-  height: 46px;
-  padding: 9px 18px;
-  color: var(--text);
+  min-height: 50px;
+  height: auto;
+  padding: 12px 18px;
+  border: 0;
+  background: var(--primary-soft);
+  color: var(--primary);
   font-weight: 400;
+}
+.actions :global(.row) {
+  border: 0;
 }
 .profileHeader h1 {
   text-align: start;
@@ -191,7 +196,7 @@
 }
 @container content (min-width: 664px) {
   .profile {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 345px) minmax(0, 1fr);
     align-items: start;
   }
   .identityColumn,

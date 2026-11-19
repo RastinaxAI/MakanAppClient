@@ -59,6 +59,21 @@ function reset() {
       'platform.operations.read',
       'platform.notifications.read',
       'platform.finance.read',
+      'platform.roles.read',
+      'platform.roles.manage',
+      'platform.users.read',
+      'platform.users.manage',
+      'platform.sessions.manage',
+      'platform.organizations.read',
+      'platform.organizations.manage',
+      'platform.education.read',
+      'platform.audit.read',
+      'platform.school_applications.read',
+      'platform.school_applications.review',
+      'platform.support.read',
+      'platform.support.manage',
+      'platform.privacy_requests.read',
+      'platform.privacy_requests.manage',
     ],
     platformUserId: ids.user,
     reads: [],
@@ -124,6 +139,31 @@ function reset() {
     accountChanges: [],
     accountCursorRequests: [],
     resyncOnce: false,
+    schoolVersion: 1,
+    schoolStatus: 'Submitted',
+    schoolFeedback: null,
+    schoolTotal: 1,
+    supportVersion: 3,
+    supportStatus: 'Open',
+    supportStaffId: null,
+    supportPageSize: 2,
+    supportTotal: 1,
+    supportMessages: [1, 2, 3].map((v) => ({
+      id: `00000000-0000-4000-8000-${String(30 + v).padStart(12, '0')}`,
+      authorType: v === 2 ? 'Staff' : 'User',
+      body: 'پیام پشتیبانی ' + v,
+      ticketVersion: v,
+      createdAtUtc: now(),
+      fileAssetIds: [],
+    })),
+    supportIntents: {},
+    schoolIntents: {},
+    notificationTarget: null,
+    userProfile: {},
+    afterRoleMutationPermissions: null,
+    afterRoleMutationRoles: null,
+    moderationVersion: 'opaque-case-v1',
+    evidenceJson: false,
   };
 }
 reset();
@@ -196,6 +236,7 @@ export function createMockBackend() {
       lastName: 'آزمایشی',
       displayName: 'مدیر آزمایشی',
       username: 'test.admin',
+      ...state.userProfile,
     });
     if (url.pathname === '/api/v1/auth/otp/verify') return send(200, { ...tokens(), user });
     if (url.pathname === '/api/v1/auth/refresh') {
@@ -238,6 +279,16 @@ export function createMockBackend() {
       return send(204);
     }
     const notificationId = '00000000-0000-4000-8000-000000000013';
+    if (url.pathname === '/api/v1/notifications/' + notificationId + '/target')
+      return send(
+        200,
+        state.notificationTarget ?? {
+          kind: 'SupportTicket',
+          resourceId: ids.user,
+          apiRoute: '/api/v1/support/tickets/' + ids.user,
+          requiredOrganizationId: null,
+        },
+      );
     const notification = () => ({
       id: notificationId,
       organizationId: null,
@@ -267,6 +318,165 @@ export function createMockBackend() {
       return send(200, { items, page: 1, pageSize: 10, totalCount: items.length });
     }
     if (url.pathname === '/api/v1/me') return send(200, user);
+    if (url.pathname === '/api/v1/me/profile' && req.method === 'PATCH') {
+      state.userProfile = body;
+      return send(200, { ...user, ...body });
+    }
+    const school = () =>
+      named('SchoolApplicationResult', {
+        id: ids.user,
+        kind: 'IndividualTeacher',
+        status: state.schoolStatus,
+        revision: 1,
+        version: state.schoolVersion,
+        data: {
+          schoolName: 'آموزشگاه آزمایشی سپهر',
+          legalEntityName: null,
+          teachingHistory: 'ده سال تدریس',
+          workSamples: 'دوره نمونه',
+          degreeField: 'ریاضی',
+          studentCapacity: 40,
+          teacherCapacity: 5,
+        },
+        documents: [{ fileAssetId: ids.class, kind: 'Degree' }],
+        decisions: state.schoolFeedback
+          ? [
+              named('SchoolApplicationDecisionResult', {
+                id: ids.user,
+                revision: 1,
+                status: state.schoolStatus,
+                applicantFeedback: state.schoolFeedback,
+              }),
+            ]
+          : [],
+        canSubmit: false,
+        submissionLimitation: null,
+        applicantUserId: ids.user,
+        proposedInitialManagerUserId: ids.user,
+        finalInitialManagerUserId: null,
+        progress: {
+          commercialState: 'Deferred',
+          provisioningState: 'NotStarted',
+          orderId: null,
+          paymentState: null,
+          provisioningRequestId: null,
+          organizationId: null,
+          subscriptionId: null,
+        },
+      });
+    const schoolRoot = '/api/admin/v1/school-applications';
+    const paged = (items, total = items.length) => ({
+      items,
+      total,
+      page: Number(url.searchParams.get('page') ?? 1),
+      pageSize: Number(url.searchParams.get('pageSize') ?? 50),
+    });
+    if (url.pathname === schoolRoot && req.method === 'GET')
+      return send(200, paged([school()], state.schoolTotal));
+    if (url.pathname === schoolRoot + '/offerings' && req.method === 'GET') return send(200, []);
+    if (url.pathname === schoolRoot + '/' + ids.user && req.method === 'GET')
+      return send(200, school());
+    if (url.pathname === schoolRoot + '/' + ids.user + '/history' && req.method === 'GET')
+      return send(
+        200,
+        paged([
+          named('SchoolApplicationHistoryResult', {
+            action: 'Submitted',
+            status: state.schoolStatus,
+            reason: state.schoolFeedback,
+          }),
+        ]),
+      );
+    if (
+      [
+        schoolRoot + '/' + ids.user + '/review',
+        schoolRoot + '/' + ids.user + '/decisions',
+      ].includes(url.pathname) &&
+      req.method === 'POST'
+    ) {
+      const previous = state.schoolIntents[body.clientOperationId];
+      if (previous)
+        return JSON.stringify(previous) === JSON.stringify(body)
+          ? send(200, school())
+          : send(409, { code: 'IDEMPOTENCY_CONFLICT' });
+      if (body.expectedVersion !== state.schoolVersion)
+        return send(409, { code: 'VERSION_CONFLICT' });
+      state.schoolIntents[body.clientOperationId] = body;
+      state.schoolVersion++;
+      state.schoolStatus = url.pathname.endsWith('/review') ? 'UnderReview' : body.decision;
+      state.schoolFeedback = body.applicantFeedback;
+      return send(200, school());
+    }
+    const supportRoot = '/api/admin/v1/support/tickets';
+    const support = () => {
+      const messages = state.supportMessages.filter(
+        (m) => m.ticketVersion > Number(url.searchParams.get('afterMessageVersion') ?? 0),
+      );
+      const page = messages.slice(0, state.supportPageSize);
+      return named('SupportTicketResult', {
+        id: ids.user,
+        subject: 'پیگیری دسترسی آموزشگاه',
+        category: 'Technical',
+        status: state.supportStatus,
+        version: state.supportVersion,
+        ownerUserId: ids.user,
+        assignedStaffUserId: state.supportStaffId,
+        messages: page,
+        hasMoreMessages: messages.length > page.length,
+        nextMessageVersion: messages.length > page.length ? page.at(-1).ticketVersion : null,
+      });
+    };
+    if (url.pathname === supportRoot && req.method === 'GET')
+      return send(200, paged([support()], state.supportTotal));
+    if (url.pathname === supportRoot + '/' + ids.user && req.method === 'GET')
+      return send(200, support());
+    if (
+      [
+        supportRoot + '/' + ids.user + '/messages',
+        supportRoot + '/' + ids.user + '/assign',
+        supportRoot + '/' + ids.user + '/resolve',
+      ].includes(url.pathname) &&
+      req.method === 'POST'
+    ) {
+      const previous = state.supportIntents[body.clientOperationId];
+      if (previous)
+        return JSON.stringify(previous) === JSON.stringify(body)
+          ? send(200, support())
+          : send(409, { code: 'IDEMPOTENCY_CONFLICT' });
+      if (body.expectedVersion !== state.supportVersion)
+        return send(409, { code: 'VERSION_CONFLICT' });
+      state.supportIntents[body.clientOperationId] = body;
+      state.supportVersion++;
+      if (url.pathname.endsWith('/messages')) {
+        state.supportMessages.push({
+          id: body.clientOperationId,
+          authorType: 'Staff',
+          body: body.body,
+          ticketVersion: state.supportVersion,
+          createdAtUtc: now(),
+          fileAssetIds: [],
+        });
+        if (state.supportStatus !== 'Resolved') state.supportStatus = 'WaitingForUser';
+      }
+      if (url.pathname.endsWith('/assign')) state.supportStaffId = body.assignedStaffUserId;
+      if (url.pathname.endsWith('/resolve')) state.supportStatus = 'Resolved';
+      return send(200, support());
+    }
+    const deletion = named('AccountDeletionStatusResult', {
+      id: ids.user,
+      status: 'Requested',
+      executionEnabled: false,
+      scheduledExecutionAtUtc: null,
+      version: 'deletion-v1',
+      safeFailureCode: null,
+    });
+    if (url.pathname === '/api/admin/v1/privacy/deletion-requests' && req.method === 'GET')
+      return send(200, paged([{ userId: ids.user, request: deletion }]));
+    if (
+      url.pathname === '/api/admin/v1/privacy/deletion-requests/' + ids.user &&
+      req.method === 'GET'
+    )
+      return send(200, { item: { userId: ids.user, request: deletion }, steps: [] });
     if (url.pathname === '/api/admin/v1/me') {
       if (state.manager) return send(403, { status: 403, code: 'FORBIDDEN' });
       return send(
@@ -278,6 +488,11 @@ export function createMockBackend() {
           permissions: state.platformPermissions,
         }),
       );
+    }
+    if (/^\/api\/admin\/v1\/moderation\/cases\/[^/]+\/evidence\/files\/[^/]+$/.test(url.pathname)) {
+      if (state.evidenceJson) return send(200, { status: 500, code: 'NOT_A_FILE' });
+      res.writeHead(200, { 'Content-Type': 'application/octet-stream' });
+      return res.end('fixture evidence');
     }
     const context = () =>
       named('AccessContext', {
@@ -765,6 +980,25 @@ export function createMockBackend() {
           }),
         ],
       });
+    if (
+      op.path.startsWith('/api/admin/v1/role-assignments') &&
+      ['POST', 'DELETE'].includes(req.method)
+    ) {
+      result = named('PlatformRoleMutationResult', {
+        assignment: named('PlatformRoleAssignmentItem', {
+          assignmentId: ids.user,
+          userId: body?.userId ?? ids.user,
+          roleKey: body?.roleKey ?? 'FixtureRole',
+          displayName: 'کاربر آزمایشی',
+          roleDisplayName: 'نقش آزمایشی',
+          isActive: req.method === 'POST',
+        }),
+        replayed: false,
+      });
+      if (state.afterRoleMutationPermissions)
+        state.platformPermissions = state.afterRoleMutationPermissions;
+      if (state.afterRoleMutationRoles) state.platformRoles = state.afterRoleMutationRoles;
+    }
     if (op.path === '/api/admin/v1/messaging/conversations')
       result = named('PlatformConversationMetadataPage', {
         items: [
@@ -792,9 +1026,28 @@ export function createMockBackend() {
         case: named('PlatformModerationCaseItem', {
           caseId: ids.user,
           organization: null,
-          version: 'opaque-case-v1',
+          version: state.moderationVersion,
+        }),
+        attachments: [
+          {
+            fileAssetId: ids.class,
+            fileName: 'evidence.txt',
+            contentType: 'text/plain',
+            sizeBytes: 16,
+          },
+        ],
+      });
+    if (op.path.startsWith('/api/admin/v1/moderation/cases/{caseId}/') && req.method === 'POST') {
+      if (body.expectedVersion !== state.moderationVersion)
+        return send(412, { code: 'VERSION_CONFLICT' });
+      result = named('PlatformModerationCaseDetail', {
+        case: named('PlatformModerationCaseItem', {
+          caseId: ids.user,
+          organization: null,
+          version: state.moderationVersion,
         }),
       });
+    }
     if (op.path === '/api/admin/v1/commerce/plans' && req.method === 'GET')
       result = named('PlatformPlanPage', {
         items: [named('PlatformPlanItem', { planId: ids.user, displayName: 'پلن آزمایشی' })],
@@ -888,6 +1141,16 @@ export function createMockBackend() {
         migrationStatus: 'AwaitingValidContract',
         entitlements: { Academic: true, Ai: false },
         quotas: [
+          named('CommercialQuotaDto', {
+            key: 'AiTextRequests',
+            kind: 'PeriodicConsumption',
+            unit: 'requests',
+            limit: 5,
+            consumed: 5,
+            reserved: 0,
+            remaining: 0,
+            isOverQuota: true,
+          }),
           named('CommercialQuotaDto', {
             key: 'StorageBytes',
             kind: 'CurrentCapacity',

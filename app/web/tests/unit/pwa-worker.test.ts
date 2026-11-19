@@ -53,6 +53,7 @@ describe('PWA cache and notification boundaries', () => {
       'makan-client-public-v5',
       'makan-client-public-blue-v6',
       'makan-client-public-blue-v7',
+      'makan-client-public-v10-fixed100',
       'unrelated-cache',
       'makan-personal-outbox',
     ]);
@@ -67,6 +68,7 @@ describe('PWA cache and notification boundaries', () => {
       'makan-admin-public-v4',
       'makan-client-public-v5',
       'makan-client-public-blue-v6',
+      'makan-client-public-blue-v7',
     ]);
     expect(w.navigate).not.toHaveBeenCalled();
     expect(w.self.clients.claim).toHaveBeenCalledTimes(1);

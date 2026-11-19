@@ -617,7 +617,7 @@ test('Student can return from a restored empty report page after the real result
   await expect(page.getByText(t.noHistory, { exact: true })).toBeVisible();
   const previous = page.getByRole('button', { name: copy.text_88e65319d694, exact: true });
   await expect(previous).toBeEnabled();
-  await expect(page.locator('html')).toHaveAttribute('data-reading', 'large');
+  await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
   for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 400 });
     await previous.focus();

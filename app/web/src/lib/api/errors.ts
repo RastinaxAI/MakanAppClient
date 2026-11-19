@@ -37,6 +37,10 @@ const serviceMessages: Record<string, string> = {
   NETWORK_ERROR: uiText.text_ad5229f8ee19,
 };
 const actionMessages: Record<string, string> = {
+  AI_STREAM_INCOMPLETE: uiText.adaptiveUi.interrupted,
+  AI_OPERATION_ALREADY_COMPLETED: uiText.adaptiveUi.alreadyProcessed,
+  AI_OPERATION_OUTCOME_UNKNOWN: uiText.adaptiveUi.interrupted,
+  AI_OPERATION_PREVIOUSLY_FAILED: uiText.adaptiveUi.interrupted,
   AI_CONTEXT_RESELECT_REQUIRED: uiText.v6Ui.assistantContextChanged,
   PAYMENT_STORAGE_UNAVAILABLE: uiText.paymentCopy.storageUnavailable,
   PAYMENT_PROVIDER_UNAVAILABLE: uiText.paymentCopy.unavailable,

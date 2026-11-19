@@ -85,5 +85,55 @@
   "GET /api/admin/v1/personal-class-requests/{id}": "platform.personal_classes.read",
   "POST /api/admin/v1/personal-class-requests/{id}/review": "platform.personal_classes.review",
   "GET /api/admin/v1/personal-class-requests/{id}/history": "platform.personal_classes.read",
-  "GET /api/admin/v1/personal-classes/{classId}/memberships": "platform.personal_classes.read"
+  "GET /api/admin/v1/personal-classes/{classId}/memberships": "platform.personal_classes.read",
+  "GET /api/admin/v1/privacy/deletion-requests": "platform.privacy_requests.read",
+  "GET /api/admin/v1/privacy/deletion-requests/{requestId}": "platform.privacy_requests.read",
+  "POST /api/admin/v1/privacy/deletion-requests/{requestId}/retry": [
+    "platform.privacy_requests.manage",
+    "platform.privacy_requests.read"
+  ],
+  "GET /api/admin/v1/school-applications": "platform.school_applications.read",
+  "GET /api/admin/v1/school-applications/{id}": "platform.school_applications.read",
+  "POST /api/admin/v1/school-applications/{id}/review": [
+    "platform.school_applications.read",
+    "platform.school_applications.review"
+  ],
+  "POST /api/admin/v1/school-applications/{id}/decisions": [
+    "platform.school_applications.read",
+    "platform.school_applications.review"
+  ],
+  "POST /api/admin/v1/school-applications/{id}/initial-manager/confirm": [
+    "platform.provisioning.manage",
+    "platform.school_applications.read",
+    "platform.school_applications.review"
+  ],
+  "POST /api/admin/v1/school-applications/{id}/provisioning/retry": [
+    "platform.provisioning.manage",
+    "platform.school_applications.read",
+    "platform.school_applications.review"
+  ],
+  "GET /api/admin/v1/school-applications/{id}/history": "platform.school_applications.read",
+  "PUT /api/admin/v1/school-applications/offerings/{kind}": [
+    "platform.commerce.manage",
+    "platform.school_applications.read",
+    "platform.school_applications.review"
+  ],
+  "GET /api/admin/v1/school-applications/offerings": [
+    "platform.commerce.manage",
+    "platform.school_applications.read"
+  ],
+  "GET /api/admin/v1/support/tickets": "platform.support.read",
+  "GET /api/admin/v1/support/tickets/{id}": "platform.support.read",
+  "POST /api/admin/v1/support/tickets/{id}/messages": [
+    "platform.support.manage",
+    "platform.support.read"
+  ],
+  "POST /api/admin/v1/support/tickets/{id}/assign": [
+    "platform.support.manage",
+    "platform.support.read"
+  ],
+  "POST /api/admin/v1/support/tickets/{id}/resolve": [
+    "platform.support.manage",
+    "platform.support.read"
+  ]
 }

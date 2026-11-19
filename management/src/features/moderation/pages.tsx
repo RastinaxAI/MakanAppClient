@@ -12,6 +12,7 @@ import { useAccess } from '@/features/access-context/provider';
 import { request } from '@/lib/api/client';
 import { ApiError, isRecord } from '@/lib/api/errors';
 import type { components } from '@/generated/api/schema';
+import { ActionConfirmation } from '@/components/ui/action-confirmation';
 export function ModerationPage() {
   return (
     <>
@@ -49,16 +50,18 @@ export function ModerationDetail({ id }: { id: string }) {
   const defaults = { expectedVersion: data.case.version };
   const reload = async () => {
     setExpanded(null);
-    const r = await q.refetch();
+    const r = await q.refetch({ throwOnError: true });
     return { expectedVersion: r.data?.case.version };
   };
   async function download(file: components['schemas']['PlatformModerationEvidenceItem']) {
+    setDownloadError(undefined);
     try {
       const blob = await request<Blob>(
         `/api/backend${path}/evidence/files/${file.fileAssetId}`,
         {},
         guard,
       );
+      if (!(blob instanceof Blob)) throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -90,24 +93,53 @@ export function ModerationDetail({ id }: { id: string }) {
             path={path + '/start-review'}
             defaults={defaults}
             onReload={reload}
+            preview={
+              <ActionConfirmation
+                target="پرونده رسیدگی انتخاب‌شده"
+                targetId={id}
+                consequence="رسیدگی به همین پرونده آغاز می‌شود. نتیجه از پاسخ نسخه‌دار سرور دریافت می‌شود."
+              />
+            }
           />
           <CommandDialog
             title="ثبت اقدام"
             path={path + '/actions'}
             defaults={defaults}
             onReload={reload}
+            preview={
+              <ActionConfirmation
+                target="پرونده رسیدگی انتخاب‌شده"
+                targetId={id}
+                consequence="اقدام و دلیل انتخاب‌شده برای همین پرونده ثبت می‌شوند. نوع اقدام و مدت محدودیت احتمالی را بررسی کنید."
+                caution
+              />
+            }
           />
           <CommandDialog
             title="حل پرونده"
             path={path + '/resolve'}
             defaults={defaults}
             onReload={reload}
+            preview={
+              <ActionConfirmation
+                target="پرونده رسیدگی انتخاب‌شده"
+                targetId={id}
+                consequence="پرونده برای ثبت نتیجه رسیدگی بسته می‌شود. وضعیت نهایی سرور را پس از ثبت بررسی کنید."
+              />
+            }
           />
           <CommandDialog
             title="رد پرونده"
             path={path + '/dismiss'}
             defaults={defaults}
             onReload={reload}
+            preview={
+              <ActionConfirmation
+                target="پرونده رسیدگی انتخاب‌شده"
+                targetId={id}
+                consequence="گزارش همین پرونده با دلیل واردشده رد می‌شود. شواهد و شناسه پرونده را پیش از تأیید بررسی کنید."
+              />
+            }
           />
           <CommandDialog
             title="اجرای حذف محتوا"
@@ -115,6 +147,14 @@ export function ModerationDetail({ id }: { id: string }) {
             defaults={defaults}
             onReload={reload}
             danger
+            preview={
+              <ActionConfirmation
+                target="محتوای مشمول همین پرونده رسیدگی"
+                targetId={id}
+                consequence="اجرای حذف محتوا بر اساس تصمیم و سیاست سرور درخواست می‌شود. پیش از ثبت، شواهد، محدوده اثر و شناسه این پرونده را دقیق بررسی کنید."
+                caution
+              />
+            }
           />
         </div>
       </Panel>
@@ -150,6 +190,14 @@ export function ModerationDetail({ id }: { id: string }) {
             defaults={defaults}
             onReload={reload}
             onSuccess={setExpanded}
+            preview={
+              <ActionConfirmation
+                target="شواهد تکمیلی همین پرونده"
+                targetId={id}
+                consequence="زمینه تکمیلیِ مجاز این پرونده با دلیل ثبت‌شده درخواست می‌شود. اطلاعات دریافتی در محدوده همین رسیدگی استفاده می‌شوند."
+                caution
+              />
+            }
           />
         }
       >

@@ -43,6 +43,15 @@ const serviceMessages: Record<string, string> = {
   UPSTREAM_UNAVAILABLE: 'ارتباط پنل با سرویس اصلی موقتاً قطع است. کمی بعد دوباره تلاش کنید.',
   NETWORK_ERROR: 'ارتباط مرورگر با پنل قطع شده است. اتصال را بررسی و دوباره تلاش کنید.',
 };
+const releaseMessages: Record<string, string> = {
+  PUSH_DEFERRED: 'ارسال Push در این انتشار غیرفعال است. اعلان‌های داخل برنامه را بررسی کنید.',
+  PAYMENTS_DEFERRED: 'پرداخت و راه‌اندازی مبتنی بر پرداخت در این انتشار غیرفعال‌اند.',
+  PERSONAL_CLASS_ACADEMICS_DEFERRED:
+    'تکلیف، آزمون و اعطای مجوز آموزشی کلاس شخصی در این انتشار غیرفعال‌اند.',
+  ACCOUNT_DELETION_EXECUTION_DISABLED:
+    'اجرای حذف حساب در این انتشار غیرفعال است. وضعیت درخواست قابل پیگیری است.',
+  PROFILE_BIO_TOO_LONG: 'معرفی کوتاه باید حداکثر ۵۰۰ نویسه باشد.',
+};
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -55,7 +64,8 @@ export class ApiError extends Error {
           ? 'ورود به این پنل فقط برای مالک پلتفرم مجاز است. این حساب دسترسی مالک ندارد.'
           : problem.code === 'OWNER_ACCESS_NOT_CONFIGURED'
             ? 'ورود مالک هنوز پیکربندی نشده است. با مسئول سامانه تماس بگیرید.'
-            : (status === 409 && problem.code && businessMessages[problem.code]) ||
+            : (problem.code && releaseMessages[problem.code]) ||
+              (status === 409 && problem.code && businessMessages[problem.code]) ||
               (status >= 500 && problem.code && serviceMessages[problem.code]) ||
               errorMessages[status] ||
               'دریافت اطلاعات با مشکل روبه‌رو شد.',

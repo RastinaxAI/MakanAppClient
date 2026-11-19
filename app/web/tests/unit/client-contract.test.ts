@@ -3,6 +3,25 @@ import { clientContract, clientOperationFor, clientValidator } from '@/lib/api/c
 import { operationFor, validator, contract } from '@/lib/api/contract';
 import { isClientOperation } from '@/lib/client-surface';
 describe('client-only generated runtime', () => {
+  it('restores a phone-change receipt through the same validated browser schema as the BFF', () => {
+    const receipt = {
+      requestId: '00000000-0000-4000-8000-000000000101',
+      state: 'Pending',
+      expiresAtUtc: '2099-01-01T00:00:00Z',
+      resendAvailableAtUtc: '2026-11-18T00:00:00Z',
+      completedAtUtc: null,
+    };
+    expect(
+      clientValidator({ $ref: '#/components/schemas/PhoneChangeResult' }).safeParse(receipt)
+        .success,
+    ).toBe(true);
+    expect(
+      clientValidator({ $ref: '#/components/schemas/PhoneChangeResult' }).safeParse({
+        ...receipt,
+        requestId: '../invalid',
+      }).success,
+    ).toBe(false);
+  });
   it('includes each bounded operation in both registries without a platform-management surface', () => {
     for (const op of clientContract.operations)
       expect(isClientOperation(op.method, op.path)).toBe(true);

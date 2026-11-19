@@ -73,11 +73,18 @@ const tokenCss =
           'radius-button': current.metrics['radius/control'].value + 'px',
           'radius-card': current.metrics['radius/group'].value + 'px',
           'radius-dialog': current.metrics['radius/group'].value + 'px',
+          'radius-shell': current.metrics['radius/shell'].value + 'px',
+          'radius-bubble': current.metrics['radius/bubble'].value + 'px',
+          'shell-gutter-desktop': tokens.layout.desktopGutter + 'px',
+          'shell-gutter-tablet': tokens.layout.tabletGutter + 'px',
+          'shell-gap-desktop': tokens.layout.desktopGap + 'px',
+          'shell-gap-tablet': tokens.layout.tabletGap + 'px',
+          'header-height': tokens.layout.headerHeight + 'px',
           'body-font-size': current.typography.Body.size + 'px',
           'body-line-height': current.typography.Body.lineHeight / current.typography.Body.size,
           'content-max-width': tokens.layout.maxContent + 'px',
           'form-max-width': tokens.layout.formMax + 'px',
-          'layout-gap': '18px',
+          'layout-gap': '24px',
         })
           .map(([k, v]) => `  --${k}: ${cssValue(v)};`)
           .join('\n') +

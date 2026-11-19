@@ -7,6 +7,28 @@ const first = '00000000-0000-4000-8000-000000000501';
 const second = '00000000-0000-4000-8000-000000000502';
 const foreign = '00000000-0000-4000-8000-000000000503';
 
+test('a parent can reach account destinations before choosing a child while the explicit chooser stays deep', async ({
+  page,
+  context,
+  request,
+}) => {
+  await request.post(fixture + '/__test__/design');
+  const before = await login(context, 'Parent');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(root);
+  await expect(page.getByRole('region', { name: t.children, exact: true })).toBeVisible();
+  const nav = page.getByRole('navigation', { name: 'ناوبری حساب شخصی', exact: true });
+  await expect(nav).toBeVisible();
+  await expect(nav.getByRole('link')).toHaveCount(5);
+  await nav.getByRole('link', { name: 'پیام‌ها', exact: true }).click();
+  await expect(page.locator('[data-inbox-header]')).toBeVisible();
+  const after = await (await context.request.get('/api/client/session')).json();
+  expect(after.context).toEqual(before.context);
+  await page.goto(root + '?view=children');
+  await expect(page.getByRole('region', { name: t.children, exact: true })).toBeVisible();
+  await expect(nav.filter({ visible: true })).toHaveCount(0);
+});
+
 test('native child rows preserve the acknowledged child after a failed switch, hide foreign organizations and keep program navigation deep', async ({
   page,
   context,

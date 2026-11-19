@@ -137,7 +137,7 @@ cat > /etc/nginx/sites-available/makanapp-app.conf <<'NGINX'
 server {
     listen 80;
     listen [::]:80;
-    server_name app.makanapp.org;
+    server_name testapp.makanapp.org;
     root /var/www/makanapp/app;
     index index.html;
 
@@ -182,7 +182,7 @@ rm -f /etc/nginx/sites-enabled/default
 ln -sfn /etc/nginx/sites-available/makanapp-app.conf /etc/nginx/sites-enabled/makanapp-app.conf
 nginx -t
 systemctl restart nginx
-certbot --nginx --non-interactive --agree-tos --redirect -m rastinaxoffice@gmail.com -d app.makanapp.org
+certbot --nginx --non-interactive --agree-tos --redirect -m rastinaxoffice@gmail.com -d testapp.makanapp.org
 
 }
 

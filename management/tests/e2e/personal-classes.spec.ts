@@ -122,7 +122,7 @@ test('read permission cannot review or grant academic privileges', async ({ page
     ).status(),
   ).toBe(403);
 });
-test('grant-only owner sees the academic section without gaining the review queue', async ({
+test('grant-only owner sees historic grants without gaining review or current academic actions', async ({
   page,
 }) => {
   await control({
@@ -141,75 +141,43 @@ test('grant-only owner sees the academic section without gaining the review queu
   ).toHaveCount(0);
   await page.getByLabel('شناسه کلاس', { exact: true }).fill(classId);
   await page.getByRole('button', { name: 'مشاهده مجوزها و سوابق', exact: true }).click();
-  await expect(
-    page.getByRole('button', { name: 'اعطای مجوز به عضویت', exact: true }),
-  ).toBeDisabled();
-  await expect(
-    page.getByText('برای انتخاب مدیر، مجوز مشاهده اعضای کلاس نیز لازم است.'),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'تاریخچه مجوزها', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'اعطای مجوز به عضویت', exact: true })).toHaveCount(
+    0,
+  );
+  await expect(page.getByText(/سوابق مجوزهای آموزشی فقط برای مشاهده/)).toBeVisible();
 });
-test('grant uses automatically read membership version, null first grant and identical payload after uncertain failure', async ({
+
+test('current release refuses new academic grants before sending even a well-formed command', async ({
   page,
 }) => {
   await login(page);
-  await page.goto('/admin/personal-classes/' + classId);
-  await page.getByRole('button', { name: 'اعطای مجوز به عضویت', exact: true }).click();
-  const d = page.getByRole('dialog');
-  await d.getByRole('radio', { name: 'انتخاب مدیر آزمایشی', exact: true }).check();
-  await expect(d.getByText('اطلاعات عضویت و مجوز جاری از سرور دریافت شده‌اند.')).toBeVisible();
-  await expect(d.getByLabel('نسخه جاری دوره عضویت', { exact: true })).toHaveCount(0);
-  await d.getByRole('checkbox', { name: 'ساخت تکلیف', exact: true }).check();
-  await d.getByRole('checkbox', { name: 'ارزیابی و نمره‌دهی', exact: true }).check();
-  await d.getByLabel('دلیل این اقدام', { exact: true }).fill('اعطای اختیار آموزشی');
-  await control({
-    failPath: '/academic-permissions/',
-    failMethod: 'PUT',
-    status: 503,
-    code: 'DEPENDENCY_UNAVAILABLE',
-    errorOnce: true,
+  const response = await page.request.put('/api/backend' + grantPath, {
+    headers: await headers(page),
+    data: {
+      clientOperationId: id,
+      capabilities: 'AuthorAssignments, Grade',
+      expectedMembershipVersion: 'AAAAAAAAAAI=',
+      expectedGrantVersion: null,
+      reason: 'اعطای اختیار آموزشی',
+    },
   });
-  await d.getByRole('button', { name: 'اعطای مجوز به عضویت', exact: true }).click();
-  await expect(d.getByRole('alert')).toBeVisible();
-  await expect(d.getByLabel('دلیل این اقدام', { exact: true })).toBeDisabled();
-  await d.getByRole('button', { name: 'ارسال مجدد همین درخواست', exact: true }).click();
-  await expect(d).not.toBeVisible();
-  const events = (await inspect()).events.filter((e) => e.path === grantPath);
-  expect(events).toHaveLength(2);
-  expect(events[0].body).toEqual(events[1].body);
-  expect(events[1].body).toMatchObject({
-    capabilities: 'AuthorAssignments, Grade',
-    expectedMembershipVersion: 'AAAAAAAAAAI=',
-    expectedGrantVersion: null,
-    reason: 'اعطای اختیار آموزشی',
-  });
-  expect(events[1].body.clientOperationId).toMatch(/^[0-9a-f-]{36}$/);
+  expect(response.status()).toBe(422);
+  expect((await response.json()).code).toBe('PERSONAL_CLASS_ACADEMICS_DEFERRED');
+  expect((await inspect()).events.filter((e) => e.path === grantPath)).toHaveLength(0);
 });
-test('grant conflict reloads both independent versions and preserves reason without manual rowversion', async ({
+
+test('historic effective grants do not enable edit or revoke actions in a deferred release', async ({
   page,
 }) => {
   await control({ grantVersion: 'AAAAAAAAAAM=', grantCapabilities: 'Grade' });
   await login(page);
   await page.goto('/admin/personal-classes/' + classId);
-  await page.getByRole('button', { name: 'تغییر یا لغو مجوز', exact: true }).click();
-  const d = page.getByRole('dialog');
-  await expect(d.getByText('اطلاعات عضویت و مجوز جاری از سرور دریافت شده‌اند.')).toBeVisible();
-  await d.getByLabel('دلیل این اقدام', { exact: true }).fill('اصلاح اختیار');
-  await control({ grantVersion: 'AAAAAAAAAAQ=', membershipVersion: 'AAAAAAAAAAU=' });
-  await d.getByRole('button', { name: 'تغییر یا لغو مجوز', exact: true }).click();
-  await expect(d.getByRole('button', { name: 'تغییر یا لغو مجوز', exact: true })).toBeDisabled();
-  await d.getByRole('button', { name: 'دریافت وضعیت تازه و حفظ ورودی', exact: true }).click();
-  await expect(d.getByLabel('دلیل این اقدام', { exact: true })).toHaveValue('اصلاح اختیار');
-  await expect(d.getByLabel('نسخه جاری دوره عضویت', { exact: true })).toHaveCount(0);
-  await d.getByRole('checkbox', { name: 'ارزیابی و نمره‌دهی', exact: true }).uncheck();
-  await d.getByRole('button', { name: 'تغییر یا لغو مجوز', exact: true }).click();
-  await expect(d).not.toBeVisible();
-  const events = (await inspect()).events.filter((e) => e.path === grantPath);
-  expect(events[1].body).toMatchObject({
-    capabilities: 'None',
-    expectedMembershipVersion: 'AAAAAAAAAAU=',
-    expectedGrantVersion: 'AAAAAAAAAAQ=',
-  });
+  await expect(page.getByRole('heading', { name: 'تاریخچه مجوزها', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'تغییر یا لغو مجوز', exact: true })).toHaveCount(0);
+  expect((await inspect()).events.filter((e) => e.path === grantPath)).toHaveLength(0);
 });
+
 test('new commands reject malformed versions, non-review decisions and oversized pages before forwarding', async ({
   page,
 }) => {
@@ -325,63 +293,54 @@ test('a resource-specific 403 refreshes permissions once and remains an error wi
   ).toBeLessThanOrEqual(2);
   await expect(page.locator('.bootstrap')).toHaveCount(0);
 });
-test('new detail and grant form fit mobile and tablet widths', async ({ page }) => {
+test('personal request and historical grant details fit mobile and tablet widths', async ({
+  page,
+}) => {
   await login(page);
-  await fs.mkdir('maintenance/generated/integration-80c2e61', { recursive: true });
+  await fs.mkdir('maintenance/generated/integration-484e448', { recursive: true });
   for (const width of [390, 768]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/admin/personal-class-requests/' + id);
-    await expect(page.locator('h1')).toHaveText('کلاس شخصی آزمایشی');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-      true,
-    );
+    for (const path of [
+      '/admin/personal-class-requests/' + id,
+      '/admin/personal-classes/' + classId,
+    ]) {
+      await page.goto(path);
+      await expect(page.locator('h1')).toBeVisible();
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+        .toBe(true);
+    }
     await page.screenshot({
-      path: `maintenance/generated/integration-80c2e61/request-${width}.png`,
+      path: `maintenance/generated/integration-484e448/personal-${width}.png`,
       fullPage: true,
     });
-    await page.goto('/admin/personal-classes/' + classId);
-    await page.getByRole('button', { name: 'اعطای مجوز به عضویت', exact: true }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-      true,
-    );
-    await page.getByRole('dialog').getByRole('button', { name: 'بستن', exact: true }).click();
+    await expect(
+      page.getByRole('button', { name: 'اعطای مجوز به عضویت', exact: true }),
+    ).toHaveCount(0);
   }
 });
 
-test('shows actual class members while only current Managers are selectable for a platform base grant', async ({
+test('actual class member metadata remains available without academic grant controls', async ({
   page,
 }) => {
   await login(page);
   await page.goto('/admin/personal-classes/' + classId + '?tab=members');
   await expect(page.getByText('معلم آزمایشی', { exact: true })).toBeVisible();
-  await page.goto('/admin/personal-classes/' + classId);
-  await page.getByRole('button', { name: 'اعطای مجوز به عضویت', exact: true }).click();
-  const d = page.getByRole('dialog');
-  await expect(d.getByRole('radio', { name: 'انتخاب مدیر آزمایشی', exact: true })).toBeVisible();
-  await expect(d.getByRole('radio', { name: /معلم/ })).toHaveCount(0);
-  await expect(d.getByRole('button', { name: 'اعطای مجوز به عضویت', exact: true })).toBeDisabled();
-  await d.getByLabel('جست‌وجوی مدیر کلاس', { exact: true }).fill('پیدا نمی‌شود');
-  await expect(d.getByText('مدیر فعالی با این جست‌وجو پیدا نشد.')).toBeVisible();
+  await expect(page.getByText('مدیر آزمایشی', { exact: true }).last()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'اعطای مجوز به عضویت', exact: true })).toHaveCount(
+    0,
+  );
 });
 
-test('a member who stops being Manager cannot receive another platform grant after conflict reload', async ({
-  page,
-}) => {
+test('a role change cannot bypass the current release academic gate', async ({ page }) => {
   await login(page);
-  await page.goto('/admin/personal-classes/' + classId);
-  await page.getByRole('button', { name: 'اعطای مجوز به عضویت', exact: true }).click();
-  const d = page.getByRole('dialog');
-  await d.getByRole('radio', { name: 'انتخاب مدیر آزمایشی', exact: true }).check();
-  await expect(d.getByText('اطلاعات عضویت و مجوز جاری از سرور دریافت شده‌اند.')).toBeVisible();
-  await d.getByRole('checkbox', { name: 'ساخت تکلیف', exact: true }).check();
-  await d.getByLabel('دلیل این اقدام', { exact: true }).fill('آزمون تغییر نقش');
   await control({ membershipRole: 'Teacher', membershipCanGrant: false });
-  await d.getByRole('button', { name: 'اعطای مجوز به عضویت', exact: true }).click();
-  await d.getByRole('button', { name: 'دریافت وضعیت تازه و حفظ ورودی', exact: true }).click();
-  await expect(d.getByText(/این عضویت دیگر مدیر فعال/).first()).toBeVisible();
-  await expect(d.getByRole('button', { name: 'اعطای مجوز به عضویت', exact: true })).toBeDisabled();
-  expect((await inspect()).events.filter((e) => e.path === grantPath)).toHaveLength(1);
+  const response = await page.request.put('/api/backend' + grantPath, {
+    headers: await headers(page),
+    data: {},
+  });
+  expect(response.status()).toBe(422);
+  expect((await inspect()).events.filter((e) => e.path === grantPath)).toHaveLength(0);
 });
 
 test('published member query bounds are checked and membership data stays metadata only', async ({

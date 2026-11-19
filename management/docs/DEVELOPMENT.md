@@ -19,6 +19,8 @@ $env:DOCKER_APP_URL='http://127.0.0.1:3101'
 npx playwright test --config playwright.docker.config.ts
 ```
 
+پس از build موفق و فقط وقتی کد برنامه تغییر نکرده است، برای تکرار آزمون‌های fixture می‌توانید متغیر `MAKAN_TEST_SKIP_BUILD=true` را در همان نشست تنظیم کنید. اجرای پیش‌فرض همیشه build تازه می‌سازد.
+
 e2e با سرور مستقل fixture اجرا می‌شود؛ تست Docker به کانتینر روشن نیاز دارد. Chrome باید نصب باشد. آزمون داده‌های واقعی سرور با آزمون fixture یکسان نیست.
 
 آزمون اسکریپت استقرار با Nginx و TLS واقعی در محیط جدا؛ دستورات سیستم و Docker در تست شبیه‌سازی می‌شوند و Docker socket به آن داده نمی‌شود:
@@ -28,15 +30,24 @@ docker build -t makan-management-deploy-tests tests/deployment
 docker run --rm --network none --mount "type=bind,source=$($PWD.Path),target=/work,readonly" makan-management-deploy-tests
 ```
 
-خروجی تست‌ها در `maintenance/generated` است و وارد Git یا بستهٔ سرور نمی‌شود. آرشیو `maintenance/history` و خروجی‌های قدیمی حذف شده‌اند. تصاویر جاری راهنما در `docs/screenshots/redesign-20261030` و PDF قابل ارسال در `public/guides/makan-owner-guide.pdf` قرار دارد. اسکن Tailwind به سورس فعال محدود است و مستندات، تست‌ها و قراردادهای تولیدشده را بررسی نمی‌کند.
+خروجی تست‌ها در `maintenance/generated` است و وارد Git یا بستهٔ سرور نمی‌شود. PDF راهنمای تصویری جاری در `public/guides/makan-owner-guide.pdf` قرار دارد و نسخه قابل تحویل آن در `output/pdf/MakanApp_Admin_Visual_User_Guide_FA.pdf` تولید می‌شود. تصاویر و خروجی میانی راهنمای جدید در `tmp/pdfs/owner-handbook` هستند. اسکن Tailwind به سورس فعال محدود است و مستندات، تست‌ها و قراردادهای تولیدشده را بررسی نمی‌کند.
 
-تست‌های تصویری به‌صورت پیش‌فرض تصاویر موقت را در `maintenance/generated/redesign-screenshots` می‌نویسند و تصاویر راهنمای تحویل‌شده را بازنویسی نمی‌کنند. فقط برای بازسازی عمدی راهنما، متغیر `MAKAN_GUIDE_SCREENSHOTS=true` را پیش از اجرای تست‌های `redesign.spec.ts` تنظیم کنید.
+تست‌های تصویری به‌صورت پیش‌فرض تصاویر موقت را در `maintenance/generated/redesign-screenshots` می‌نویسند. تصاویر قدیمی `docs/screenshots/redesign-20261030` منبع راهنمای کامل جدید نیستند.
 
-بازسازی PDF پس از آماده‌بودن تصاویر و وابستگی‌های توسعه:
+سازنده و متن راهنمای تصویری فعلی مربوط به انتشار ۲۰ آبان و پیش از غیرفعال‌شدن Push و مجوز آموزشی کلاس شخصی است؛ اجرای کامل مجدد آن به تطبیق درس‌ها و سناریوهای عکس با این تغییرات نیاز دارد. برای بازسازی راهنمای آن نسخه، ابتدا پس از build یک سرور نمایشی ایزوله را در ترمینال جدا اجرا کنید. هیچ عکس یا داده‌ای از حساب واقعی دریافت نمی‌شود:
 
 ```powershell
+node scripts/test-server.mjs --skip-build
+```
+
+سپس در ترمینال دوم:
+
+```powershell
+node scripts/capture-owner-handbook.mjs
 node scripts/build-user-handbook.cjs
 ```
+
+متن درس‌ها در `scripts/owner-handbook-content.cjs` است. سازنده، توضیح‌ها و فلش‌ها را داخل تصاویر قرار می‌دهد و چیدمان را قبل از تولید PDF کنترل می‌کند. خروجی باید با Poppler رندر و از نظر بصری بررسی شود؛ فایل نهایی در مسیر عمومی راهنمای داخل پنل نیز کپی می‌شود. پس از پایان، سرور نمایشی را ببندید.
 
 برای تغییر قرارداد، snapshot را دریافت، اختلاف را مرور و سپس کد تولیدشده را بازسازی کنید:
 
@@ -49,13 +60,13 @@ npm test
 
 نگاشت مجوزها از `contracts/platform-permissions.json` می‌آید. نقش مالک مجوز اضافی عملیات یا دسترسی به محتوای خصوصی ایجاد نمی‌کند.
 
-گزارش جاری تطبیق با مستندات `e5bd3ea` و Swagger زنده در [INTEGRATION-e5bd3ea.md](INTEGRATION-e5bd3ea.md) است. آزمون‌های اختصاصی مالی، محدودیت مسیرهای پرداخت و وضعیت سرویس‌ها:
+گزارش جاری تطبیق با راهنمای پنل `6741767` و Swagger زنده در [INTEGRATION-6741767.md](INTEGRATION-6741767.md) است. سیاست انتشار `484e448` در `src/lib/current-release.ts` باقی است. وجود مسیر در سند یا permission در حساب، قابلیت Deferred یا endpoint غایب را فعال نمی‌کند. نگاشت MFA تا انتشار قرارداد واقعی آن بسته است.
 
 ```powershell
-npx playwright test tests/e2e/release-e5bd3ea.spec.ts tests/e2e/release-6f8edf8.spec.ts tests/e2e/official-spaces-boundary.spec.ts
+npx playwright test tests/e2e/release-6741767.spec.ts tests/e2e/release-484e448.spec.ts tests/e2e/release-e5bd3ea.spec.ts tests/e2e/release-6f8edf8.spec.ts tests/e2e/official-spaces-boundary.spec.ts
 ```
 
-این آزمون‌ها از مجوزهای واقعی و مستقل مالی، عملیات و اعلان‌ها در fixture استفاده می‌کنند؛ نگاشت عمومی `fixture.manage` جای آن‌ها را نمی‌گیرد. آزمون واحد `documented-permissions.test.ts` نیز نگاشت‌های صریح `x-platform-permissions` در snapshot جاری را با نگاشت پنل مقایسه می‌کند. [گزارش قبلی 6f8edf8](INTEGRATION-6f8edf8.md) برای پیگیری تاریخی نگه داشته شده است.
+این آزمون‌ها از مجوزهای واقعی و مستقل IAM، کاربران/نشست، سازمان، آموزش، audit، رسیدگی، مالی، عملیات و اعلان‌ها در fixture استفاده می‌کنند؛ نگاشت عمومی `fixture.manage` جای آن‌ها را نمی‌گیرد. آزمون واحد `documented-permissions.test.ts` نیز نگاشت‌های صریح `x-platform-permissions` در snapshot جاری را با نگاشت پنل مقایسه می‌کند. [گزارش قبلی 6f8edf8](INTEGRATION-6f8edf8.md) برای پیگیری تاریخی نگه داشته شده است.
 
 ## آزمون زنده اتصال
 
@@ -85,7 +96,9 @@ node scripts/verify-docker-integration.mjs
 ساخت بسته قابل ارسال از ریشه پروژه:
 
 ```powershell
-npm run release:package
+npm run release:package -- --label=6741767
 ```
 
 فقط فایل‌های مجاز اجرا بسته‌بندی می‌شوند و SHA256 و فهرست فایل‌ها کنار بسته قرار می‌گیرند. `node_modules`، `.next`، تاریخچه، گزارش‌ها، تست‌ها و env خصوصی وارد بسته نمی‌شوند.
+
+برچسب انتشار اختیاری است و فقط حروف کوچک لاتین، رقم و خط تیره می‌پذیرد. بستهٔ نام‌دار همان روز با نسخه قبلی تداخل ندارد؛ manifest هر بسته کنار همان فایل نگه‌داری می‌شود.

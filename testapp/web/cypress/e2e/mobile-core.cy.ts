@@ -19,9 +19,19 @@ const send = 'button[aria-label="ارسال پیام"]';
 const answer = '[data-assistant-result]';
 
 function openAssistantContext() {
-  cy.get('[data-assistant-workspace-root]').then(($root) => {
-    if ($root[0].getBoundingClientRect().width < 720) button('نمایش تاریخچه و منابع').click();
-  });
+  cy.get('[data-assistant-workspace-root]')
+    .should(($root) => {
+      // ResizeObserver commits after cy.viewport; wait for the V10.5 layout contract,
+      // then choose the actual drawer trigger instead of a stale previous width.
+      const desktop = $root[0].ownerDocument.defaultView!.innerWidth >= 1200;
+      const tabletOrDesktop = $root[0].ownerDocument.defaultView!.innerWidth >= 768;
+      const required = (desktop ? 320 : 264) + 3 * (desktop ? 12 : 8) + 440;
+      const inline = tabletOrDesktop && $root[0].getBoundingClientRect().width >= required;
+      expect($root.is('[data-inline-context]'), 'settled responsive context mode').to.eq(inline);
+    })
+    .then(($root) => {
+      if (!$root.is('[data-inline-context]')) button('نمایش تاریخچه و منابع').click();
+    });
   cy.get('[data-assistant-context-panel]').should('be.visible');
 }
 function closeAssistantContext() {

@@ -56,8 +56,8 @@ for (const theme of ['light', 'dark']) {
       if (theme === 'light' && width === 390) await captureExactState(page, ['MK-36']);
       const ownBox = await outgoing.boundingBox(),
         peerBox = await incoming.boundingBox();
-      // V7: own messages are on the left; incoming RTL messages retain their sender on the right.
-      expect(ownBox!.x).toBeLessThan(peerBox!.x);
+      // Live V10: outgoing is right, incoming left; Persian content retains RTL reading.
+      expect(ownBox!.x).toBeGreaterThan(peerBox!.x);
       expect(await outgoing.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
         'rgba(0, 0, 0, 0)',
       );
@@ -148,7 +148,7 @@ test('chat survives live resizing and attachment failure retains both file and c
     await dialog
       .getByRole('button', { name: 'ارسال ۱ پیوست', exact: true })
       .evaluate((el) => getComputedStyle(el).backgroundColor),
-  ).toBe('rgb(13, 94, 204)');
+  ).toBe('rgb(27, 117, 184)');
   await request.post(fixture + '/__test__/fault', {
     data: { path: '/api/v1/files', method: 'POST', status: 503 },
   });

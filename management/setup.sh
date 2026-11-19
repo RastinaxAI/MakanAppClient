@@ -556,9 +556,9 @@ updates = {
     'MAKAN_PORT': '3101',
     'COMPOSE_PROJECT_NAME': 'makan-management-panel',
 }
-# Migrate only the old unported origin; preserve deliberately configured alternatives.
-if settings.get('BACKEND_BASE_URL', '').strip("\"'") in ('', 'http://94.184.32.84', 'http://94.184.32.84/'):
-    updates['BACKEND_BASE_URL'] = 'http://94.184.32.84:8090'
+# Select the production backend for this folder; retain explicit custom origins.
+if settings.get('BACKEND_BASE_URL', '').strip("\"'") in ('', 'http://94.184.32.84', 'http://94.184.32.84/', 'http://94.184.32.84:8090', 'http://94.184.32.84:8090/'):
+    updates['BACKEND_BASE_URL'] = 'http://94.184.32.84'
 
 result = []
 written = set()

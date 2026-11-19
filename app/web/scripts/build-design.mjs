@@ -1,35 +1,38 @@
-// Generates active product tokens and the preserved historical V5 inventory.
+// Generates V10 product tokens; V7 layout identities and V5 inventory remain historical.
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 const check = process.argv.includes('--check');
 const tokens = JSON.parse(await fs.readFile('design/tokens.json', 'utf8'));
+const current = JSON.parse(await fs.readFile('design/v10-reference.json', 'utf8'));
 const product = JSON.parse(await fs.readFile('design/v7-reference.json', 'utf8'));
-if (tokens.version !== product.version || product.tokens.design_version !== '7.0')
-  throw Error('Active V7 reference and tokens differ');
+if (tokens.version !== current.version) throw Error('Active V10 reference and tokens differ');
 if (product.scenes.length !== 209 || new Set(product.scenes.map((s) => s.id)).size !== 209)
-  throw Error('Invalid V7 scene inventory');
+  throw Error('Invalid historical V7 scene inventory');
 const themeFields = {
-  primary: 'action',
+  primary: 'brand',
+  'primary-button': 'brandFill',
   bg: 'canvas',
   surface: 'surface',
-  soft: 'surfaceSecondary',
-  border: 'border',
-  'control-border': 'controlBorder',
-  text: 'textPrimary',
-  muted: 'textSecondary',
-  'on-primary': 'onAction',
+  soft: 'subtle',
+  border: 'line',
+  text: 'ink',
+  muted: 'muted',
+  'on-primary': 'onBrand',
   'primary-soft': 'selected',
   success: 'success',
-  danger: 'error',
+  danger: 'danger',
   warning: 'warning',
   'success-soft': 'successBg',
-  'danger-soft': 'errorBg',
+  'danger-soft': 'dangerBg',
   'warning-soft': 'warningBg',
+  'chat-outgoing': 'outgoing',
+  'incoming-message': 'incoming',
+  'chat-canvas': 'chatCanvas',
 };
 for (const mode of ['light', 'dark'])
   for (const [key, referenceKey] of Object.entries(themeFields))
-    if (tokens[mode][key].toLowerCase() !== product.tokens.modes[mode][referenceKey].toLowerCase())
-      throw Error('V7 token mapping drift: ' + mode + '.' + key);
+    if (tokens[mode][key].toLowerCase() !== current.colors[referenceKey][mode].toLowerCase())
+      throw Error('V10 token mapping drift: ' + mode + '.' + key);
 const cssValue = (value) =>
   typeof value === 'string' && value.startsWith('#') ? value.toLowerCase() : value;
 const active = JSON.parse(await fs.readFile('design/reference.json', 'utf8'));
@@ -55,6 +58,8 @@ const tokenCss =
           accent: values.primary,
           'accent-text': values.primary,
           action: values['primary-button'],
+          'brand-fill': values['primary-button'],
+          'info-soft': current.colors.infoBg[selector.includes('dark') ? 'dark' : 'light'],
           'on-action': values['on-primary'],
           line: values.border,
           warnbg: values['warning-soft'],
@@ -64,15 +69,22 @@ const tokenCss =
           'reference-text': values.text,
           'reference-muted': values.muted,
           'reference-secondary': values.soft,
-          'radius-input': product.tokens.radius.input + 'px',
-          'radius-button': product.tokens.radius.button + 'px',
-          'radius-card': product.tokens.radius.card + 'px',
-          'radius-dialog': product.tokens.radius.dialog + 'px',
-          'body-font-size': product.tokens.typography.bodyPx + 'px',
-          'body-line-height': product.tokens.typography.lineHeight,
-          'content-max-width': product.layout.containerRules.maxContentPx + 'px',
+          'radius-input': current.metrics['radius/control'].value + 'px',
+          'radius-button': current.metrics['radius/control'].value + 'px',
+          'radius-card': current.metrics['radius/group'].value + 'px',
+          'radius-dialog': current.metrics['radius/group'].value + 'px',
+          'radius-shell': current.metrics['radius/shell'].value + 'px',
+          'radius-bubble': current.metrics['radius/bubble'].value + 'px',
+          'shell-gutter-desktop': tokens.layout.desktopGutter + 'px',
+          'shell-gutter-tablet': tokens.layout.tabletGutter + 'px',
+          'shell-gap-desktop': tokens.layout.desktopGap + 'px',
+          'shell-gap-tablet': tokens.layout.tabletGap + 'px',
+          'header-height': tokens.layout.headerHeight + 'px',
+          'body-font-size': current.typography.Body.size + 'px',
+          'body-line-height': current.typography.Body.lineHeight / current.typography.Body.size,
+          'content-max-width': tokens.layout.maxContent + 'px',
           'form-max-width': tokens.layout.formMax + 'px',
-          'layout-gap': '18px',
+          'layout-gap': '24px',
         })
           .map(([k, v]) => `  --${k}: ${cssValue(v)};`)
           .join('\n') +
@@ -143,7 +155,7 @@ for (const [file, content] of [
 console.log(
   JSON.stringify({
     mode: check ? 'verified' : 'generated',
-    activeDesign: product.version,
+    activeDesign: current.version,
     historicalInventory: inventory,
   }),
 );

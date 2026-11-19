@@ -23,6 +23,9 @@ import {
   UserRound,
   Users,
   Wallet,
+  FileCheck2,
+  LifeBuoy,
+  UserRoundX,
 } from 'lucide-react';
 import Link from '@/components/ui/app-link';
 import { BrandMark } from '@/components/ui/brand';
@@ -40,6 +43,7 @@ const groups: { label: string; items: [string, string, LucideIcon, string][] }[]
     label: 'مدیریت',
     items: [
       ['organizations', 'سازمان‌ها', Building2, '/api/admin/v1/organizations'],
+      ['school-applications', 'تأسیس آموزشگاه', FileCheck2, '/api/admin/v1/school-applications'],
       ['users', 'کاربران', Users, '/api/admin/v1/users'],
       ['education', 'آموزش', GraduationCap, '/api/admin/v1/education/classes'],
       ['personal-classes', 'کلاس‌های شخصی', GraduationCap, '/api/admin/v1/personal-class-requests'],
@@ -56,6 +60,8 @@ const groups: { label: string; items: [string, string, LucideIcon, string][] }[]
   {
     label: 'نظارت و کنترل',
     items: [
+      ['support', 'پشتیبانی', LifeBuoy, '/api/admin/v1/support/tickets'],
+      ['privacy', 'درخواست‌های حذف حساب', UserRoundX, '/api/admin/v1/privacy/deletion-requests'],
       ['moderation', 'رسیدگی به گزارش‌ها', Flag, '/api/admin/v1/moderation/cases'],
       ['messaging', 'اطلاعات پیام‌رسان', MessagesSquare, '/api/admin/v1/messaging/conversations'],
       ['roles', 'نقش‌ها و دسترسی‌ها', ShieldCheck, '/api/admin/v1/roles'],

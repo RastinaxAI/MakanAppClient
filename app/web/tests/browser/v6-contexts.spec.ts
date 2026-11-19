@@ -124,7 +124,7 @@ test('school changes in another tab keep private contact and conversation drafts
   await expect(school.getByText('فرزند سپهر', { exact: true })).toBeVisible();
   await expect(compose).toHaveValue('پیش‌نویس شخصی ثابت');
   await expect(contacts.getByLabel(t.contactName, { exact: true })).toHaveValue('نام مخاطب ثابت');
-  await expect(contacts.getByLabel(t.contactPhone, { exact: true })).toHaveValue('09120000101');
+  await expect(contacts.getByLabel(t.contactPhone, { exact: true })).toHaveValue('9120000101');
   await expect(search).toHaveValue('کارگاه');
   const state = await (await request.get(fixture + '/__test__/state')).json();
   expect(

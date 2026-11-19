@@ -1,0 +1,338 @@
+'use client';
+import { useState } from 'react';
+import { usePersonal, usePersonalApi } from './provider';
+import { useResourceCommand } from './use-resource-command';
+import { useViewState } from '@/components/hooks/use-view-state';
+import { V5Scene } from '@/components/v5/scene';
+import { V4Field, V4List, V4Row } from '@/components/v4/page';
+import { PageLead } from '@/components/ui/page-lead';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input, Textarea } from '@/components/ui/input';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { FigmaIcon } from '@/components/ui/figma-icon';
+import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
+import { NotificationLink } from '@/components/navigation/notification-link';
+import { ConfirmAction } from '@/components/ui/confirm-action';
+import { clientOperationFor, clientValidator } from '@/lib/api/client-contract';
+import {
+  v101Ui as t,
+  v4Text,
+  v6Ui,
+  text_9f2a436a61f3,
+  text_88e65319d694,
+  text_12e9b2eceeab,
+} from '@/content/fa';
+import { uiClass } from '@/components/v5/classes';
+import { date } from '@/lib/formatting';
+import type { components } from '@/generated/api/schema';
+type S = components['schemas'];
+const root = '/api/v1/support/tickets';
+const empty = { subject: '', category: '', body: '' };
+/** Persist the exact command before sending; a lost ACK keeps the same UUID,
+ * version and text until acceptance or an explicit reviewed replacement. */
+function useSupportAction(slot: string, path: string, expectedStatus: number) {
+  const { session } = usePersonal();
+  const command = useResourceCommand(slot, 'account');
+  const [storageError, setStorageError] = useState<unknown>();
+  const key = `makan:draft:support-intent:${session.user.id}:account:${slot}`;
+  const [pending, setPending, loaded] = useViewState<Record<string, unknown> | null>(
+    key,
+    null,
+    (value): value is Record<string, unknown> | null =>
+      value === null ||
+      (!!clientOperationFor('POST', path)?.body &&
+        clientValidator(clientOperationFor('POST', path)!.body!).safeParse(value).success),
+  );
+  const clear = () => {
+    if (!command.busy) {
+      setPending(null);
+      try {
+        sessionStorage.removeItem(key);
+      } catch {}
+      command.clearFeedback();
+      setStorageError(undefined);
+    }
+  };
+  return {
+    ...command,
+    feedback: (
+      <>
+        {command.feedback}
+        {!!storageError && <ErrorState error={storageError} />}
+      </>
+    ),
+    pending,
+    loaded,
+    clear,
+    async send(
+      payload: Record<string, unknown>,
+      accept: (value: S['SupportTicketResult'], frozen: Record<string, unknown>) => boolean,
+    ) {
+      if (!loaded || command.busy) return;
+      const frozen = pending ?? { ...payload, clientOperationId: crypto.randomUUID() };
+      try {
+        sessionStorage.setItem(key, JSON.stringify(frozen));
+      } catch {
+        setStorageError(new Error(t.cannotSaveIntent));
+        return;
+      }
+      setStorageError(undefined);
+      setPending(frozen);
+      const result = await command.run<S['SupportTicketResult']>(path, frozen, {
+        expectedStatus,
+        acceptResult: (value) => value.ownerUserId === session.user.id && accept(value, frozen),
+        reconcileOnError: true,
+      });
+      if (result) {
+        setPending(null);
+        try {
+          sessionStorage.removeItem(key);
+        } catch {}
+      }
+      return result;
+    },
+  };
+}
+function ReviewSupportIntent({ command }: { command: ReturnType<typeof useSupportAction> }) {
+  return command.pending && !command.busy ? (
+    <ConfirmAction
+      trigger={t.reviewDraft}
+      title={t.reviewDraft}
+      description={t.uncertainTicket}
+      onConfirm={async () => {
+        command.clear();
+        return true;
+      }}
+    />
+  ) : null;
+}
+export function SupportTickets() {
+  const { session } = usePersonal();
+  const [page, setPage] = useState(1),
+    [view, setView] = useState<string | null>(null);
+  const tickets = usePersonalApi<S['SupportTicketPage']>(`${root}?page=${page}&pageSize=20`);
+  const command = useSupportAction('support-create', root, 201);
+  const [draft, setDraft, loaded] = useViewState(
+    `makan:draft:support:${session.user.id}:account`,
+    empty,
+    (value): value is typeof empty =>
+      !!value &&
+      typeof value === 'object' &&
+      Object.keys(empty).every(
+        (key) => typeof (value as typeof empty)[key as keyof typeof empty] === 'string',
+      ),
+  );
+  return (
+    <V5Scene
+      id="MK-442"
+      title={v4Text.support}
+      subtitle={v6Ui.personalIdentity}
+      back="/personal/settings"
+      kind="list"
+      headerTools={<NotificationLink />}
+    >
+      <PageLead title={t.supportLead} description={t.supportHint} descriptionVariant="body" />
+      <Button
+        onClick={() => {
+          command.clearFeedback();
+          setView('new');
+        }}
+      >
+        <FigmaIcon name="plus" />
+        {t.newTicket}
+      </Button>
+      <Card variant="section" aria-label={t.myTickets}>
+        <h2>{t.myTickets}</h2>
+        {tickets.isPending ? (
+          <LoadingSkeleton />
+        ) : tickets.isError ? (
+          <ErrorState error={tickets.error} onRetry={() => void tickets.refetch()} />
+        ) : tickets.data.items.length ? (
+          <V4List>
+            {tickets.data.items.map((ticket) => (
+              <V4Row
+                key={ticket.id}
+                title={ticket.subject}
+                description={t.ticketStatuses[ticket.status]}
+                icon={<FigmaIcon name="ticket" size={24} />}
+                iconVariant="bare"
+                end={<small>{date(ticket.updatedAtUtc)}</small>}
+                endInteractive={false}
+                onClick={() => setView(ticket.id)}
+              />
+            ))}
+          </V4List>
+        ) : (
+          <EmptyState title={t.noTickets} />
+        )}
+        <div className={uiClass('confirm-actions')}>
+          {page > 1 && (
+            <Button variant="ghost" onClick={() => setPage(page - 1)}>
+              {text_88e65319d694}
+            </Button>
+          )}
+          {tickets.data && page * tickets.data.pageSize < tickets.data.total && (
+            <Button variant="ghost" onClick={() => setPage(page + 1)}>
+              {text_12e9b2eceeab}
+            </Button>
+          )}
+        </div>
+      </Card>
+      <Button variant="ghost" onClick={() => setView('guide')}>
+        {v4Text.helpArticle}
+      </Button>
+      <Dialog
+        open={view !== null}
+        onOpenChange={(open) => {
+          if (!open && !command.busy) setView(null);
+        }}
+      >
+        <DialogContent
+          title={view === 'new' ? t.newTicket : view === 'guide' ? v4Text.helpArticle : t.myTickets}
+        >
+          {view === 'new' ? (
+            <form
+              className={uiClass('v5-native-form')}
+              onSubmit={async (event) => {
+                event.preventDefault();
+                if (!loaded || command.busy || Object.values(draft).some((value) => !value.trim()))
+                  return;
+                const value = await command.send(
+                  {
+                    subject: draft.subject.trim(),
+                    category: draft.category.trim(),
+                    body: draft.body.trim(),
+                    fileAssetIds: null,
+                  },
+                  (ticket, frozen) => ticket.subject === frozen.subject,
+                );
+                if (value) {
+                  setDraft(empty);
+                  setView(value.value.id);
+                }
+              }}
+            >
+              <V4Field label={t.ticketSubject}>
+                <Input
+                  required
+                  maxLength={200}
+                  disabled={command.busy || !loaded || !!command.pending}
+                  value={draft.subject}
+                  onChange={(event) => setDraft((old) => ({ ...old, subject: event.target.value }))}
+                />
+              </V4Field>
+              <V4Field label={t.ticketCategory}>
+                <Input
+                  required
+                  maxLength={100}
+                  disabled={command.busy || !loaded || !!command.pending}
+                  value={draft.category}
+                  onChange={(event) =>
+                    setDraft((old) => ({ ...old, category: event.target.value }))
+                  }
+                />
+              </V4Field>
+              <V4Field label={t.ticketBody}>
+                <Textarea
+                  required
+                  maxLength={10000}
+                  disabled={command.busy || !loaded || !!command.pending}
+                  value={draft.body}
+                  onChange={(event) => setDraft((old) => ({ ...old, body: event.target.value }))}
+                />
+              </V4Field>
+              <Button
+                type="submit"
+                disabled={
+                  command.busy ||
+                  !loaded ||
+                  !command.loaded ||
+                  Object.values(draft).some((value) => !value.trim())
+                }
+              >
+                {command.pending ? t.retry : t.sendTicket}
+              </Button>
+              <ReviewSupportIntent command={command} />
+              {command.feedback}
+            </form>
+          ) : view === 'guide' ? (
+            <>
+              <p>{v4Text.helpBody}</p>
+              <V4List>
+                <V4Row title={v4Text.communication} href="/personal/settings/communication" />
+                <V4Row title={v4Text.install} href="/personal/settings/install" />
+                <V4Row title={v4Text.phoneChange} href="/personal/settings/phone" />
+                <V4Row title={text_9f2a436a61f3} href="/personal/settings/notifications" />
+                <V4Row title={v4Text.deleteAccount} href="/personal/settings/delete-account" />
+              </V4List>
+              <p>{v4Text.helpPrivacyBody}</p>
+            </>
+          ) : view ? (
+            <TicketDetails key={view} id={view} />
+          ) : null}
+        </DialogContent>
+      </Dialog>
+    </V5Scene>
+  );
+}
+function TicketDetails({ id }: { id: string }) {
+  const ticket = usePersonalApi<S['SupportTicketResult']>(root + '/' + id);
+  const { session } = usePersonal();
+  const command = useSupportAction('support-reply:' + id, root + '/' + id + '/messages', 200);
+  const [reply, setReply, loaded] = useViewState(
+    `makan:draft:support-reply:${session.user.id}:account:${id}`,
+    '',
+    (value): value is string => typeof value === 'string' && value.length <= 10000,
+  );
+  return ticket.isPending ? (
+    <LoadingSkeleton />
+  ) : ticket.isError ? (
+    <ErrorState error={ticket.error} onRetry={() => void ticket.refetch()} />
+  ) : (
+    <div className={uiClass('stack')}>
+      <h2>{ticket.data.subject}</h2>
+      <p role="status">{t.ticketStatuses[ticket.data.status]}</p>
+      {ticket.data.messages.map((message) => (
+        <Card key={message.id}>
+          <p dir="auto">{message.body}</p>
+          <small>{date(message.createdAtUtc, true)}</small>
+        </Card>
+      ))}
+      {ticket.data.hasMoreMessages && <p role="status">{t.ticketOlderMessages}</p>}
+      <form
+        className={uiClass('v5-native-form')}
+        onSubmit={async (event) => {
+          event.preventDefault();
+          if (!loaded || !reply.trim() || command.busy) return;
+          const result = await command.send(
+            { expectedVersion: ticket.data.version, body: reply.trim(), fileAssetIds: null },
+            (value, frozen) => value.id === id && value.version > Number(frozen.expectedVersion),
+          );
+          if (result) {
+            setReply('');
+            await ticket.refetch();
+          }
+        }}
+      >
+        <V4Field label={t.ticketReply}>
+          <Textarea
+            required
+            maxLength={10000}
+            disabled={command.busy || !loaded || !!command.pending}
+            value={reply}
+            onChange={(event) => setReply(event.target.value)}
+          />
+        </V4Field>
+        <Button
+          type="submit"
+          disabled={command.busy || !loaded || !command.loaded || !reply.trim()}
+        >
+          {command.pending ? t.retry : t.sendReply}
+        </Button>
+        <ReviewSupportIntent command={command} />
+        {command.feedback}
+      </form>
+    </div>
+  );
+}

@@ -33,9 +33,9 @@ for (const theme of ['light', 'dark'] as Theme[]) {
       cy.get('footer button[type="submit"]').should(($button) => {
         const r = $button[0].getBoundingClientRect();
         expect(
-          Math.abs(r.x + r.width / 2 - (width >= 1200 ? (width - 1120) / 2 + 240 : width / 2)),
+          Math.abs(r.x + r.width / 2 - (width >= 1200 ? (width - 1120) / 2 + 200 : width / 2)),
         ).to.be.lessThan(1);
-        expect(r.width).to.be.closeTo(width < 768 ? width - 48 : 180, 1);
+        expect(r.width).to.be.closeTo(width < 768 ? width - 32 : 180, 1);
       });
       fixture('fault', {
         path: '/api/v1/auth/otp/challenges',
@@ -131,8 +131,8 @@ it('mobile conversation owns the full width; the inbox uses its own tablet and d
   for (const [width, height, pane] of [
     [320, 568, 0],
     [390, 844, 0],
-    [834, 1112, 320],
-    [1440, 900, 360],
+    [834, 1112, 264],
+    [1440, 900, 320],
   ]) {
     cy.viewport(width, height);
     visit(`/personal/messages/${chatId}`);

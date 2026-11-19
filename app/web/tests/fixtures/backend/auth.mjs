@@ -108,6 +108,119 @@ export function authRoute(ctx) {
     return send(null, 204);
   }
   if (p === '/api/v1/me') return send(a.user);
+  if (p.startsWith('/api/v1/support/tickets')) {
+    state.supportTickets ??= new Map();
+    state.supportOperations ??= new Map();
+    if (p === '/api/v1/support/tickets' && req.method === 'GET') {
+      const rows = [...state.supportTickets.values()].filter(
+        (row) => row.ownerUserId === a.user.id,
+      );
+      const page = Number(url.searchParams.get('page') ?? 1),
+        pageSize = Number(url.searchParams.get('pageSize') ?? 20);
+      return send(
+        make('SupportTicketPage', {
+          items: rows.slice((page - 1) * pageSize, page * pageSize),
+          total: rows.length,
+          page,
+          pageSize,
+        }),
+      );
+    }
+    const key = a.user.id + ':' + p + ':' + body.clientOperationId;
+    if (req.method === 'POST' && state.supportOperations.has(key))
+      return send(state.supportOperations.get(key), p.endsWith('/tickets') ? 201 : 200);
+    const message = (version) =>
+      make('SupportMessageResult', {
+        id: randomUUID(),
+        authorType: 'User',
+        body: body.body,
+        ticketVersion: version,
+        createdAtUtc: new Date().toISOString(),
+        fileAssetIds: [],
+      });
+    if (p === '/api/v1/support/tickets' && req.method === 'POST') {
+      if (
+        !body.clientOperationId ||
+        !body.subject?.trim() ||
+        !body.body?.trim() ||
+        !body.category?.trim()
+      )
+        return send({ code: 'VALIDATION_ERROR' }, 400);
+      const ticket = make('SupportTicketResult', {
+        id: randomUUID(),
+        subject: body.subject,
+        category: body.category,
+        status: 'Open',
+        version: 1,
+        createdAtUtc: new Date().toISOString(),
+        updatedAtUtc: new Date().toISOString(),
+        ownerUserId: a.user.id,
+        assignedStaffUserId: null,
+        messages: [message(1)],
+      });
+      state.supportTickets.set(ticket.id, ticket);
+      state.supportOperations.set(key, ticket);
+      if (state.supportOptions?.lostCreateAck) {
+        state.supportOptions.lostCreateAck = false;
+        return send({ code: 'UPSTREAM_UNAVAILABLE' }, 503);
+      }
+      return send(ticket, 201);
+    }
+    const match = /^\/api\/v1\/support\/tickets\/([^/]+)(\/messages)?$/.exec(p),
+      ticket = match && state.supportTickets.get(match[1]);
+    if (!ticket || ticket.ownerUserId !== a.user.id) return send({ code: 'NOT_FOUND' }, 404);
+    if (req.method === 'GET') return send(ticket);
+    if (match[2] && req.method === 'POST') {
+      if (ticket.version !== body.expectedVersion)
+        return send({ code: 'CONCURRENCY_CONFLICT' }, 412);
+      ticket.version++;
+      ticket.messages.push(message(ticket.version));
+      ticket.updatedAtUtc = new Date().toISOString();
+      state.supportOperations.set(key, ticket);
+      if (state.supportOptions?.lostReplyAck) {
+        state.supportOptions.lostReplyAck = false;
+        return send({ code: 'UPSTREAM_UNAVAILABLE' }, 503);
+      }
+      return send(ticket);
+    }
+  }
+  if (p === '/api/v1/me/phone-change/requests' && req.method === 'POST') {
+    if (!/^09\d{9}$/.test(body.newPhoneNumber) || !body.clientOperationId)
+      return send({ code: 'VALIDATION_ERROR' }, 400);
+    state.phoneChanges ??= new Map();
+    const previous = [...state.phoneChanges.values()].find(
+      (row) => row.userId === a.user.id && row.operationId === body.clientOperationId,
+    );
+    if (previous) return send(previous.receipt);
+    const receipt = make('PhoneChangeResult', {
+      requestId: randomUUID(),
+      state: 'Pending',
+      expiresAtUtc: '2099-01-01T00:00:00Z',
+      resendAvailableAtUtc: new Date().toISOString(),
+      completedAtUtc: null,
+    });
+    state.phoneChanges.set(receipt.requestId, {
+      userId: a.user.id,
+      phone: body.newPhoneNumber,
+      operationId: body.clientOperationId,
+      receipt,
+    });
+    return send(receipt);
+  }
+  const phoneVerify = /^\/api\/v1\/me\/phone-change\/requests\/([^/]+)\/verify$/.exec(p);
+  if (phoneVerify && req.method === 'POST') {
+    const row = state.phoneChanges?.get(phoneVerify[1]);
+    if (!row || row.userId !== a.user.id) return send({ code: 'NOT_FOUND' }, 404);
+    if (body.code !== '123456') return send({ code: 'OTP_INVALID' }, 400);
+    if (!row.receipt.completedAtUtc) {
+      a.user.phoneNumber = row.phone;
+      row.receipt.state = 'Completed';
+      row.receipt.completedAtUtc = new Date().toISOString();
+      for (const [token, session] of state.auth)
+        if (session.user.id === a.user.id && token !== a.token) state.auth.delete(token);
+    }
+    return send(row.receipt);
+  }
   if (p === '/api/v1/workspaces/current') return send(a.context);
   if (p === '/api/v1/workspaces/me' || p === '/api/v1/workspaces/snapshot') {
     let rows = [

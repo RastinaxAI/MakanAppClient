@@ -6,13 +6,16 @@ export type ContextGuard = {
   /** Session verification owns its final 401, avoiding a recursive expiry event. */
   onUnauthorized?: () => void;
 };
-export type ApiRequestInit = RequestInit & { expectedStatus?: number };
+export type ApiRequestInit = RequestInit & {
+  expectedStatus?: number;
+  responseReader?: (response: Response, ensureCurrent: () => void) => Promise<unknown>;
+};
 export async function request<T>(
   path: string,
   init: ApiRequestInit = {},
   guard?: ContextGuard,
 ): Promise<T> {
-  const { expectedStatus, ...options } = init;
+  const { expectedStatus, responseReader, ...options } = init;
   const ensureCurrent = () => {
     if (guard?.isCurrent && !guard.isCurrent())
       throw new DOMException('The request belongs to an earlier account or context.', 'AbortError');
@@ -56,12 +59,15 @@ export async function request<T>(
   if (response.status === 202 && !response.headers.get('Content-Type')) return undefined as T;
   let result: unknown;
   try {
-    result = response.headers.get('Content-Type')?.includes('octet-stream')
-      ? await response.blob()
-      : await response.json();
+    result = responseReader
+      ? await responseReader(response, ensureCurrent)
+      : response.headers.get('Content-Type')?.includes('octet-stream')
+        ? await response.blob()
+        : await response.json();
   } catch (error) {
     ensureCurrent();
     if (error instanceof Error && error.name === 'AbortError') throw error;
+    if (error instanceof ApiError) throw error;
     throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
   }
   ensureCurrent();

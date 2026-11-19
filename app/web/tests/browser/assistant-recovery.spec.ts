@@ -1,6 +1,11 @@
 import { test, expect, login, fixture } from './test';
 import { aiIntegration as t } from '../../src/content/fa';
-import { chooseAssistantPayer } from './assistant-controls';
+import {
+  assistantOptions,
+  chooseAssistantPayer,
+  openAssistantContext,
+  closeAssistantContext,
+} from './assistant-controls';
 import { captureExactState } from './exact-state-capture';
 
 async function enable(request: import('@playwright/test').APIRequestContext, options = {}) {
@@ -38,7 +43,7 @@ test('an unacknowledged request can be edited from the error page only after an 
   );
   await page.getByRole('button', { name: t.editQuestion, exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'انصراف', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'دستیار', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'دستیار ماکان', exact: true })).toBeVisible();
   await expect(page.getByRole('main').getByRole('alert')).toContainText(t.serviceUnavailable);
   expect(await aiWrites(request)).toHaveLength(1);
   await page.getByRole('button', { name: t.editQuestion, exact: true }).click();
@@ -80,7 +85,9 @@ for (const [role, payer, school, href] of [
       'href',
       href,
     );
-    await expect(page.getByRole('main')).toContainText(t.payers[payer]);
+    const options = await assistantOptions(page);
+    await expect(options.getByLabel(t.payer, { exact: true })).toHaveValue(payer);
+    await options.getByRole('button', { name: t.done, exact: true }).click();
     await captureExactState(
       page,
       ['MK-375'],
@@ -95,26 +102,23 @@ for (const [role, payer, school, href] of [
     expect(await aiWrites(request)).toHaveLength(0);
   });
 
-test('review and explicit source selection never send a request or consume quota on opening', async ({
+test('direct chat and opening the source catalog never send or consume quota', async ({
   page,
   context,
   request,
 }) => {
   await enable(request);
   await login(context, 'Personal', false);
+  await page.setViewportSize({ width: 834, height: 1112 });
   await page.goto('/personal/assistant');
-  await page.getByRole('button', { name: /^مرور درس/ }).click();
-  await page
-    .getByRole('textbox', { name: 'سؤال از دستیار', exact: true })
-    .fill('پرسش پیش از انتخاب منبع');
-  await page.getByRole('button', { name: 'افزودن منبع', exact: true }).click();
-  await expect(page.locator('[data-assistant-source-selection]')).toBeVisible();
+  const input = page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true });
+  await input.fill('پرسش پیش از انتخاب منبع');
+  await openAssistantContext(page);
+  await expect(page.locator('[data-assistant-source-list]')).toBeVisible();
   expect(await aiWrites(request)).toHaveLength(0);
+  await closeAssistantContext(page);
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByRole('tab', { name: 'گفتگو', exact: true }).click();
-  await expect(page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true })).toHaveValue(
-    'پرسش پیش از انتخاب منبع',
-  );
+  await expect(input).toHaveValue('پرسش پیش از انتخاب منبع');
 });
 
 test('slow preflight is visibly in progress and repeated submit cannot create a second request', async ({

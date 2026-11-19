@@ -5,7 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 const destinations = [
   ['/personal/education', 'آموزشگاه'],
   ['/personal/extracurricular', 'فوق‌برنامه'],
-  ['/personal/assistant', 'دستیار'],
+  ['/personal/assistant', 'دستیار ماکان'],
   ['/personal/messages', 'گفتگوها'],
   ['/personal/profile', 'پروفایل'],
 ] as const;

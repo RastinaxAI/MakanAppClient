@@ -8,21 +8,23 @@ async function roles(page: Page) {
   await expect(dialog).toBeVisible();
   return dialog;
 }
-test('V6 desktop entry keeps phone and code in the same centered reading column', async ({
+test('V10.1 entry keeps phone and code in the same form column beside the desktop identity panel', async ({
   page,
 }) => {
   for (const width of [834, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/enter');
     const phone = page.getByLabel('شماره همراه', { exact: true });
-    const box = (await phone.boundingBox())!;
+    const box = (await page.locator('[data-ui="phone-field"]').boundingBox())!;
     expect(box.width).toBeLessThanOrEqual(780);
-    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(2);
+    expect(
+      Math.abs(box.x + box.width / 2 - (width >= 1200 ? (width - 1120) / 2 + 240 : width / 2)),
+    ).toBeLessThan(2);
     await phone.fill('09120000199');
     await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
     await expect(page.getByLabel('کد شش‌رقمی', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: /ویرایش شماره/ }).click();
-    await expect(phone).toHaveValue('09120000199');
+    await expect(phone).toHaveValue('9120000199');
   }
 });
 test('V5 education destinations preserve contextual navigation and use the full reading area', async ({

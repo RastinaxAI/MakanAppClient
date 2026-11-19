@@ -3,6 +3,38 @@ import s from './figma-icon.module.css';
 
 type Name =
   | 'bell'
+  | 'key-round'
+  | 'credit-card'
+  | 'profile-circle-user-round'
+  | 'arrow-left-right'
+  | 'alert-triangle'
+  | 'plus'
+  | 'ticket'
+  | 'empty-folder'
+  | 'history-clock'
+  | 'assistant-bot'
+  | 'copy-answer'
+  | 'thumbs-down'
+  | 'thumbs-up'
+  | 'bookmark-answer'
+  | 'assistant-start-send'
+  | 'assistant-start-plus'
+  | 'assistant-submit'
+  | 'assistant-files'
+  | 'assistant-shield'
+  | 'assistant-response'
+  | 'v103-file'
+  | 'v103-plus'
+  | 'v103-search'
+  | 'v103-send'
+  | 'v103-sparkles'
+  | 'v103-context'
+  | 'v103-close'
+  | 'v103-picker-pdf'
+  | 'v103-picker-text'
+  | 'v103-chevron-left'
+  | 'v104-collapse'
+  | 'v105-account'
   | 'chevron-right'
   | 'chevron-down'
   | 'info'
@@ -19,6 +51,7 @@ type Name =
   | 'book-open'
   | 'settings'
   | 'school-context'
+  | 'school-welcome'
   | 'school-users'
   | 'school-settings'
   | 'calendar-days'
@@ -40,10 +73,11 @@ export function FigmaIcon({
   size?: number;
   monochrome?: boolean;
 }) {
+  const assetName = name === 'v103-plus' ? 'assistant-start-plus' : name;
   const style = {
     width: name === 'chevron-down' ? 10 : size,
     height: name === 'chevron-down' ? 6 : size,
-    ...(monochrome ? { maskImage: `url('/icons/figma-live/${name}-light.svg')` } : {}),
+    ...(monochrome ? { maskImage: `url('/icons/figma-live/${assetName}-light.svg')` } : {}),
   } satisfies CSSProperties;
   if (monochrome)
     return <span className={`${s.icon} ${s.monochrome}`} style={style} aria-hidden="true" />;
@@ -51,9 +85,9 @@ export function FigmaIcon({
     <span className={s.icon} style={style} aria-hidden="true">
       {/* These local SVGs retain the exact exported viewBox and theme colors. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={s.light} src={`/icons/figma-live/${name}-light.svg`} alt="" />
+      <img className={s.light} src={`/icons/figma-live/${assetName}-light.svg`} alt="" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={s.dark} src={`/icons/figma-live/${name}-dark.svg`} alt="" />
+      <img className={s.dark} src={`/icons/figma-live/${assetName}-dark.svg`} alt="" />
     </span>
   );
 }

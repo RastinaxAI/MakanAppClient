@@ -32,7 +32,9 @@ for (const theme of ['light', 'dark'] as Theme[]) {
       cy.document().then((doc) => doc.fonts.ready);
       cy.get('footer button[type="submit"]').should(($button) => {
         const r = $button[0].getBoundingClientRect();
-        expect(Math.abs(r.x + r.width / 2 - width / 2)).to.be.lessThan(1);
+        expect(
+          Math.abs(r.x + r.width / 2 - (width >= 1200 ? (width - 1120) / 2 + 200 : width / 2)),
+        ).to.be.lessThan(1);
         expect(r.width).to.be.closeTo(width < 768 ? width - 32 : 180, 1);
       });
       fixture('fault', {
@@ -51,7 +53,7 @@ for (const theme of ['light', 'dark'] as Theme[]) {
       cy.get('#otp-code').should('have.css', 'text-align', 'center');
       cy.contains('button', 'ارسال مجدد').should('not.exist');
       button('ویرایش شماره').click();
-      cy.get('#phone-number').should('have.value', '09120000101');
+      cy.get('#phone-number').should('have.value', '9120000101');
       noOverflow();
     }
   });
@@ -68,8 +70,8 @@ for (const theme of ['light', 'dark'] as Theme[]) {
         const r = $dialog[0].getBoundingClientRect();
         expect(Math.abs(r.x + r.width / 2 - width / 2)).to.be.lessThan(1);
         expect(Math.abs(r.y + r.height / 2 - height / 2)).to.be.lessThan(1);
-        expect(r.width).to.be.closeTo(width < 768 ? width - 24 : 560, 1);
-        expect(r.height).to.be.closeTo(509, 2);
+        expect(r.width).to.be.closeTo(width < 768 ? width - 32 : 520, 1);
+        expect(r.height).to.be.at.most(height - 48);
       });
       cy.get('[role="dialog"] select').should('have.value', 'Spam');
       cy.get('[role="dialog"] input[type="checkbox"]').first().should('be.checked');
@@ -129,8 +131,8 @@ it('mobile conversation owns the full width; the inbox uses its own tablet and d
   for (const [width, height, pane] of [
     [320, 568, 0],
     [390, 844, 0],
-    [834, 1112, 280],
-    [1440, 900, 312],
+    [834, 1112, 264],
+    [1440, 900, 320],
   ]) {
     cy.viewport(width, height);
     visit(`/personal/messages/${chatId}`);

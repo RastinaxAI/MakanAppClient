@@ -1,13 +1,18 @@
 # ماتریس قرارداد اجرایی
 
-Snapshot: 2026-11-10، سرور http://94.184.32.84:8090. تولیدشده از OpenAPI واقعی محیط. شناسه نسخه سند اثبات نسخه مستقرشده سرور نیست.
+Snapshot: 2026-11-19، سرور http://94.184.32.84:8090. تولیدشده از OpenAPI واقعی محیط. شناسه نسخه سند اثبات نسخه مستقرشده سرور نیست.
 
 این ماتریس فقط عملیات مجاز پنل مالک و حساب جاری اپراتور را پوشش می‌دهد. وجود API گروه و کانال رسمی در OpenAPI کامل، آن را به قابلیت این پنل تبدیل نمی‌کند؛ مسیرهای مدرسه، گفتگوی خصوصی، پاسخ آموزشی و Repair/Backfill در واسط پنل ارائه نمی‌شوند. مجوزهای زیر نگاشت پیش‌فرض مستند هستند؛ تنظیمات صریح محیط و مجوز جاری پاسخ سرور نیز بررسی می‌شوند.
 
-تمام صفحات: loading / empty / error / forbidden / offline / rate limit / session expired. mutationها: conflict / policy rejection، حفظ فرم و refetch صریح. نسخه فقط طبق DTO و به صورت opaque ارسال می‌شود.
+این جدول عملیات انتخابی قرارداد را نشان می‌دهد؛ سیاست انتشار current-release.ts ممکن است حتی با permission معتبر، عملیات Deferred را در UI و واسط ببندد.
+
+تمام صفحات: loading / empty / error / forbidden / offline / rate limit / session expired. mutationها: conflict / policy rejection، حفظ فرم و refetch صریح. نسخه طبق نوع واقعی DTO و بدون تفسیر ارسال می‌شود؛ نسخه عددی تأسیس/پشتیبانی به رشته یا rowVersion تبدیل نمی‌شود.
 
 | Context | عملیات | Request DTO | Response | Query / pagination | دسترسی |
 |---|---|---|---|---|---|
+| پلتفرم | `GET /api/admin/v1/privacy/deletion-requests` | بدون بدنه | AccountDeletionPage | page, pageSize | platform.privacy_requests.read |
+| پلتفرم | `GET /api/admin/v1/privacy/deletion-requests/{requestId}` | بدون بدنه | AccountDeletionDetail | — | platform.privacy_requests.read |
+| پلتفرم | `POST /api/admin/v1/privacy/deletion-requests/{requestId}/retry` | RetryAccountDeletionCommand | AccountDeletionStatusResult | — | platform.privacy_requests.manage + platform.privacy_requests.read |
 | پلتفرم | `GET /api/admin/v1/audit-logs` | بدون بدنه | AdminAuditLogPage | actorUserId, action, targetType, targetId, result, fromUtc, toUtc, page, pageSize, sortBy, sortDirection | platform.audit.read |
 | حساب اپراتور | `POST /api/v1/auth/otp/challenges` | RequestOtpCommand | RequestOtpResult | — | فقط حساب جاری؛ کنترل Backend |
 | حساب اپراتور | `POST /api/v1/auth/otp/verify` | VerifyOtpCommand | VerifyOtpResult | — | فقط حساب جاری؛ کنترل Backend |
@@ -32,6 +37,7 @@ Snapshot: 2026-11-10، سرور http://94.184.32.84:8090. تولیدشده از 
 | حساب اپراتور | `POST /api/v1/notifications/devices` | RegisterPushDeviceCommand | PushDeviceRegistrationResult | — | فقط حساب جاری؛ کنترل Backend |
 | حساب اپراتور | `POST /api/v1/notifications/devices/web-push` | RegisterWebPushCommand | PushDeviceRegistrationResult | — | فقط حساب جاری؛ کنترل Backend |
 | حساب اپراتور | `DELETE /api/v1/notifications/devices/{registrationId}` | بدون بدنه | بدون JSON / باینری | — | فقط حساب جاری؛ کنترل Backend |
+| حساب اپراتور | `GET /api/v1/notifications/{notificationId}/target` | بدون بدنه | NotificationTargetResult | — | فقط حساب جاری؛ کنترل Backend |
 | حساب اپراتور | `GET /api/v1/notifications` | بدون بدنه | NotificationPage | Page, PageSize, UnreadOnly, Category, OrganizationId | فقط حساب جاری؛ کنترل Backend |
 | حساب اپراتور | `GET /api/v1/notifications/unread-count` | بدون بدنه | NotificationUnreadCount | organizationId | فقط حساب جاری؛ کنترل Backend |
 | حساب اپراتور | `POST /api/v1/notifications/{notificationId}/read` | بدون بدنه | NotificationItem | — | فقط حساب جاری؛ کنترل Backend |
@@ -106,6 +112,20 @@ Snapshot: 2026-11-10، سرور http://94.184.32.84:8090. تولیدشده از 
 | پلتفرم | `POST /api/admin/v1/users/{userId}/sessions/{sessionId}/revoke` | RevokePlatformSessionsCommand | PlatformSessionRevocationResult | — | platform.sessions.manage |
 | حساب اپراتور | `GET /api/v1/me` | بدون بدنه | CurrentUserResult | — | فقط حساب جاری؛ کنترل Backend |
 | حساب اپراتور | `PATCH /api/v1/me/profile` | CompleteProfileCommand | CurrentUserResult | — | فقط حساب جاری؛ کنترل Backend |
+| پلتفرم | `GET /api/admin/v1/school-applications` | بدون بدنه | SchoolApplicationPage | status, page, pageSize | platform.school_applications.read |
+| پلتفرم | `GET /api/admin/v1/school-applications/{id}` | بدون بدنه | SchoolApplicationResult | revision | platform.school_applications.read |
+| پلتفرم | `POST /api/admin/v1/school-applications/{id}/review` | SchoolApplicationActionCommand | SchoolApplicationResult | — | platform.school_applications.read + platform.school_applications.review |
+| پلتفرم | `POST /api/admin/v1/school-applications/{id}/decisions` | SchoolApplicationActionCommand | SchoolApplicationResult | — | platform.school_applications.read + platform.school_applications.review |
+| پلتفرم | `POST /api/admin/v1/school-applications/{id}/initial-manager/confirm` | SchoolInitialManagerCommand | SchoolApplicationResult | — | platform.provisioning.manage + platform.school_applications.read + platform.school_applications.review |
+| پلتفرم | `POST /api/admin/v1/school-applications/{id}/provisioning/retry` | SchoolProvisioningRetryCommand | SchoolApplicationResult | — | platform.provisioning.manage + platform.school_applications.read + platform.school_applications.review |
+| پلتفرم | `GET /api/admin/v1/school-applications/{id}/history` | بدون بدنه | SchoolApplicationHistoryPage | page, pageSize | platform.school_applications.read |
+| پلتفرم | `PUT /api/admin/v1/school-applications/offerings/{kind}` | SchoolOfferingCommand | SchoolOfferingResult | — | platform.commerce.manage + platform.school_applications.read + platform.school_applications.review |
+| پلتفرم | `GET /api/admin/v1/school-applications/offerings` | بدون بدنه | array | — | platform.commerce.manage + platform.school_applications.read |
+| پلتفرم | `GET /api/admin/v1/support/tickets` | بدون بدنه | SupportTicketPage | status, page, pageSize | platform.support.read |
+| پلتفرم | `GET /api/admin/v1/support/tickets/{id}` | بدون بدنه | SupportTicketResult | afterMessageVersion | platform.support.read |
+| پلتفرم | `POST /api/admin/v1/support/tickets/{id}/messages` | ReplySupportTicketCommand | SupportTicketResult | — | platform.support.manage + platform.support.read |
+| پلتفرم | `POST /api/admin/v1/support/tickets/{id}/assign` | ManageSupportTicketCommand | SupportTicketResult | — | platform.support.manage + platform.support.read |
+| پلتفرم | `POST /api/admin/v1/support/tickets/{id}/resolve` | ManageSupportTicketCommand | SupportTicketResult | — | platform.support.manage + platform.support.read |
 
 علامت + یعنی همه مجوزهای ذکرشده با هم لازم‌اند. مسیر اختصاصی GET /api/realtime فقط اعلان تغییر access و کلاس شخصی را از جریان حساب دریافت می‌کند؛ محتوای گفتگو، Hub token و جریان خام به مرورگر منتقل نمی‌شوند. رویداد منبع وضعیت نهایی نیست و فقط refetch را راه می‌اندازد.
 

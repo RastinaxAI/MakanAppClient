@@ -10,7 +10,7 @@
   margin: 0;
 }
 .scene :global(.rx-head) {
-  min-height: 76px;
+  min-height: var(--header-height);
   padding: 10px 16px;
   gap: 8px;
 }
@@ -23,7 +23,9 @@
   font-weight: 500;
   line-height: 1.625;
   margin: 0;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   min-height: calc(26px * var(--text-scale, 1));
 }
 .scene :global(.rx-head p) {
@@ -31,6 +33,9 @@
   line-height: 1.6364;
   margin-top: 0;
   min-height: calc(18px * var(--text-scale, 1));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .brandMark {
   flex: none;
@@ -68,7 +73,7 @@
   max-width: var(--scene-content-max-width, none);
 }
 .scene :global(.rx-content) {
-  padding: 24px 32px 32px;
+  padding: 24px;
 }
 .scene :global(.rx-body-grid) {
   gap: var(--v5-layout-gap);
@@ -100,7 +105,8 @@
 .scene :global(.rx-bottom-actions) {
   border-top: 1px solid var(--line);
   background: var(--surface);
-  flex: none;
+  flex: 0 0 auto;
+  min-height: 0;
   justify-content: center;
 }
 .scene :global(.rx-bottom-actions > .button) {
@@ -142,7 +148,7 @@
     padding: 10px 16px;
   }
   .scene :global(.rx-content) {
-    padding: 24px 24px 32px;
+    padding: 16px;
   }
   .scene :global(.rx-workspace[data-with-context]) {
     display: block;
@@ -164,12 +170,11 @@
     --v5-layout-gap: 20px;
   }
   .scene :global(.rx-head) {
-    min-height: 72px;
     padding: 10px 16px;
     gap: 8px;
   }
   .scene :global(.rx-content) {
-    padding: 20px 16px 32px;
+    padding: 16px;
   }
   .scene :global(.rx-head h1) {
     font-size: calc(16px * var(--text-scale, 1));
@@ -221,10 +226,10 @@
 }
 @media (max-width: 359px) {
   .scene :global(.rx-head) {
-    padding-inline: 12px;
+    padding-inline: 16px;
   }
   .scene :global(.rx-content) {
-    padding-inline: 12px;
+    padding-inline: 16px;
   }
 }
 @container content (min-width: 640px) {

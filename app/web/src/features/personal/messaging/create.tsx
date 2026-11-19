@@ -654,97 +654,107 @@ function NewMessage() {
             }
           />
         </form>
-        {!query && !draft && (
-          <V4List>
-            <V4Row
-              title={uiText.v71Ui.newGroup}
-              ariaLabel={uiText.v71Ui.newGroup}
-              description={uiText.liveFigmaConversation.newGroupHint}
-              icon={<Users />}
-              href={'/personal/messages/new?kind=groups&' + from}
-            />
-            <V4Row
-              title={uiText.v71Ui.newChannel}
-              ariaLabel={uiText.v71Ui.newChannel}
-              description={uiText.liveFigmaConversation.newChannelHint}
-              icon={<Megaphone />}
-              href={'/personal/messages/new?kind=channels&' + from}
-            />
-            <V4Row
-              title={uiText.v71Ui.newContact}
-              ariaLabel={uiText.v71Ui.newContact}
-              description={uiText.liveFigmaConversation.newContactHint}
-              icon={<UserPlus />}
-              href={pickerUrl + '&view=add'}
-            />
-          </V4List>
-        )}
-        <h2 className={d.letter}>{uiText.v71Ui.contacts}</h2>
-        {!!error && <ErrorState error={error} />}
-        {status.isError ? (
-          <ErrorState error={status.error} onRetry={() => void status.refetch()} />
-        ) : status.data && !canStart ? (
-          <p role="status">{messagingNextLabels[status.data.nextAction]}</p>
-        ) : null}
-        {contacts.isPending ? (
-          <LoadingSkeleton />
-        ) : contacts.isError ? (
-          <ErrorState error={contacts.error} onRetry={() => void contacts.refetch()} />
-        ) : !rows?.length ? (
-          <>
-            <EmptyState title={uiText.text_c8acf4fa9c84} />
-            <Button variant="outline" asChild>
-              <Link href={pickerUrl + '&view=add'}>
-                <UserPlus size={20} />
-                {uiText.v71Ui.newContact}
-              </Link>
-            </Button>
-          </>
-        ) : (
-          <V4List>
-            {rows.map((row, index) => (
-              <Fragment key={row.profile.userId}>
-                {(index === 0 ||
-                  rows[index - 1].name.trim().charAt(0) !== row.name.trim().charAt(0)) && (
-                  <h3 className="sr-only">{row.name.trim().charAt(0)}</h3>
-                )}
+        <div className={d.composeWorkspace} data-with-tools={!query && !draft}>
+          {!query && !draft && (
+            <aside className={d.composeTools} aria-label={uiText.v71Ui.newMessage}>
+              <V4List>
                 <V4Row
-                  title={row.name}
-                  description={<bdi dir="ltr">@{row.profile.username}</bdi>}
-                  iconClassName={d.recipientAvatar}
-                  icon={
-                    <ProfileAvatar
-                      name={row.name}
-                      photo={row.profile.profilePhoto}
-                      className={d.recipientAvatar}
-                    />
-                  }
-                  disabled={busy || !canStart || !row.profile.canStartDirect}
-                  onClick={() => void start(row.profile)}
+                  title={uiText.v71Ui.newGroup}
+                  ariaLabel={uiText.v71Ui.newGroup}
+                  description={uiText.liveFigmaConversation.newGroupHint}
+                  icon={<Users />}
+                  href={'/personal/messages/new?kind=groups&' + from}
                 />
-              </Fragment>
-            ))}
-          </V4List>
-        )}
-        <div className={d.recipientPaging}>
-          {page > 1 && (
-            <Button
-              variant="ghost"
-              disabled={contacts.isFetching}
-              onClick={() => setPicker((previous) => ({ ...previous, page: previous.page - 1 }))}
-            >
-              {uiText.text_88e65319d694}
-            </Button>
+                <V4Row
+                  title={uiText.v71Ui.newChannel}
+                  ariaLabel={uiText.v71Ui.newChannel}
+                  description={uiText.liveFigmaConversation.newChannelHint}
+                  icon={<Megaphone />}
+                  href={'/personal/messages/new?kind=channels&' + from}
+                />
+                <V4Row
+                  title={uiText.v71Ui.newContact}
+                  ariaLabel={uiText.v71Ui.newContact}
+                  description={uiText.liveFigmaConversation.newContactHint}
+                  icon={<UserPlus />}
+                  href={pickerUrl + '&view=add'}
+                />
+              </V4List>
+            </aside>
           )}
-          {contacts.data?.hasMore && (
-            <Button
-              variant="ghost"
-              disabled={contacts.isFetching}
-              onClick={() => setPicker((previous) => ({ ...previous, page: previous.page + 1 }))}
-            >
-              {uiText.text_12e9b2eceeab}
-            </Button>
-          )}
+          <div className={d.composeContacts}>
+            <h2 className={d.letter}>{uiText.v71Ui.contacts}</h2>
+            {!!error && <ErrorState error={error} />}
+            {status.isError ? (
+              <ErrorState error={status.error} onRetry={() => void status.refetch()} />
+            ) : status.data && !canStart ? (
+              <p role="status">{messagingNextLabels[status.data.nextAction]}</p>
+            ) : null}
+            {contacts.isPending ? (
+              <LoadingSkeleton />
+            ) : contacts.isError ? (
+              <ErrorState error={contacts.error} onRetry={() => void contacts.refetch()} />
+            ) : !rows?.length ? (
+              <>
+                <EmptyState title={uiText.text_c8acf4fa9c84} />
+                <Button variant="outline" asChild>
+                  <Link href={pickerUrl + '&view=add'}>
+                    <UserPlus size={20} />
+                    {uiText.v71Ui.newContact}
+                  </Link>
+                </Button>
+              </>
+            ) : (
+              <V4List>
+                {rows.map((row, index) => (
+                  <Fragment key={row.profile.userId}>
+                    {(index === 0 ||
+                      rows[index - 1].name.trim().charAt(0) !== row.name.trim().charAt(0)) && (
+                      <h3 className="sr-only">{row.name.trim().charAt(0)}</h3>
+                    )}
+                    <V4Row
+                      title={row.name}
+                      description={<bdi dir="ltr">@{row.profile.username}</bdi>}
+                      iconClassName={d.recipientAvatar}
+                      icon={
+                        <ProfileAvatar
+                          name={row.name}
+                          photo={row.profile.profilePhoto}
+                          className={d.recipientAvatar}
+                        />
+                      }
+                      disabled={busy || !canStart || !row.profile.canStartDirect}
+                      onClick={() => void start(row.profile)}
+                    />
+                  </Fragment>
+                ))}
+              </V4List>
+            )}
+            <div className={d.recipientPaging}>
+              {page > 1 && (
+                <Button
+                  variant="ghost"
+                  disabled={contacts.isFetching}
+                  onClick={() =>
+                    setPicker((previous) => ({ ...previous, page: previous.page - 1 }))
+                  }
+                >
+                  {uiText.text_88e65319d694}
+                </Button>
+              )}
+              {contacts.data?.hasMore && (
+                <Button
+                  variant="ghost"
+                  disabled={contacts.isFetching}
+                  onClick={() =>
+                    setPicker((previous) => ({ ...previous, page: previous.page + 1 }))
+                  }
+                >
+                  {uiText.text_12e9b2eceeab}
+                </Button>
+              )}
+            </div>
+          </div>
         </div>
       </section>
     </V5Scene>

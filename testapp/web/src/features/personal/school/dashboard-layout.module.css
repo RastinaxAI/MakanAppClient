@@ -4,7 +4,7 @@
   min-width: 0;
   padding: 18px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-card);
   background: var(--surface);
 }
 .sessionHero {
@@ -61,7 +61,7 @@
   text-align: start;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-card);
 }
 .metric strong {
   display: block;
@@ -147,7 +147,7 @@
   min-height: 96px;
   padding: 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -405,6 +405,28 @@
   }
 }
 @media (min-width: 1200px) {
+  .quickGrid,
+  .quickGrid[data-primary-count='3'] {
+    max-width: none;
+    width: 100%;
+    justify-self: stretch;
+    align-items: stretch;
+  }
+  .quickGrid > a,
+  .quickGrid > button,
+  .quickGrid > [data-secondary-shortcut] {
+    flex: 1 0 0;
+    min-width: 0;
+    width: auto;
+    min-height: 88px;
+    padding-inline: 8px;
+  }
+  .quickGrid b,
+  .quickGrid > [data-secondary-shortcut] b {
+    white-space: normal;
+    font-size: calc(14px * var(--text-scale, 1));
+    line-height: 1.7143;
+  }
   .dayButton {
     flex-basis: calc(104px * var(--text-scale, 1));
     min-width: calc(104px * var(--text-scale, 1));

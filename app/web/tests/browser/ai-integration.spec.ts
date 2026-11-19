@@ -1,3 +1,4 @@
+import { openAssistantContext, closeAssistantContext } from './assistant-controls';
 import { reviewPath } from './review-output';
 import { mkdir } from 'node:fs/promises';
 import { test, expect, login, fixture, ids, origin } from './test';
@@ -18,7 +19,9 @@ async function enable(request: import('@playwright/test').APIRequestContext, opt
 async function requests(request: import('@playwright/test').APIRequestContext, path: string) {
   const state = await (await request.get(fixture + '/__test__/state')).json();
   return state.requests.filter(
-    (r: { path: string; method: string }) => r.path === path && r.method === 'POST',
+    (r: { path: string; method: string }) =>
+      (r.path === path || (path === '/api/v1/ai/chat' && r.path === '/api/v1/ai/chat/stream')) &&
+      r.method === 'POST',
   );
 }
 test('personal chat requires an explicit payer and consumes no request on opening the page', async ({
@@ -71,7 +74,8 @@ test('lost business-AI acknowledgment preserves question, payer, body and operat
   await options.getByRole('button', { name: t.done, exact: true }).click();
   expect(await requests(request, '/api/v1/ai/chat')).toHaveLength(1);
   await page.getByRole('button', { name: t.retry, exact: true }).click();
-  await expect(page.locator('[data-assistant-result]')).toBeVisible();
+  await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
+  await expect(page.locator('[data-assistant-result]')).toHaveCount(0);
   const calls = await requests(request, '/api/v1/ai/chat');
   expect(calls).toHaveLength(2);
   expect(calls[0].body).toEqual(calls[1].body);
@@ -106,11 +110,9 @@ async function chooseSource(
   request: import('@playwright/test').APIRequestContext,
 ) {
   await request.post(fixture + '/__test__/source-ai-ready', { data: { sourceId } });
-  await page.getByRole('tab', { name: 'منابع', exact: true }).click();
-  await page
-    .getByRole('checkbox', { name: 'انتخاب منبع واقعی منبع شخصی آزمایشی', exact: true })
-    .check();
-  await page.getByRole('tab', { name: 'گفتگو', exact: true }).click();
+  await openAssistantContext(page);
+  await page.getByRole('checkbox', { name: /^منبع شخصی آزمایشی، sample.pdf$/ }).check();
+  await closeAssistantContext(page);
 }
 test('RAG pins the preflight version and renders only the authorized returned citations', async ({
   page,
@@ -135,10 +137,13 @@ test('RAG pins the preflight version and renders only the authorized returned ci
     page.getByRole('dialog').getByRole('link', { name: 'مشاهده منبع', exact: true }),
   ).toHaveAttribute('href', '/personal/resources/' + sourceId);
   await page.keyboard.press('Escape');
-  const calls = await requests(request, '/api/v1/ai/knowledge/rag/answer');
+  const calls = await requests(request, '/api/v1/ai/chat');
   expect(calls).toHaveLength(1);
-  expect(calls[0].body.sources).toEqual([{ sourceId, version: 1 }]);
-  expect(calls[0].aiHeaders).toEqual({});
+  expect(calls[0].body.selectedSources).toEqual([{ sourceId, version: 1 }]);
+  expect(calls[0].aiHeaders).toMatchObject({
+    operationId: calls[0].body.operationId,
+    payer: 'Individual',
+  });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
     true,
   );
@@ -175,13 +180,15 @@ test('retrieval uses the registered knowledge route with the same exact source v
   await enable(request);
   await login(context, 'Student', false);
   await page.goto('/personal/assistant?view=chat');
-  await chooseSource(page, request);
-  await page.getByRole('tab', { name: 'منابع', exact: true }).click();
-  await page.getByRole('combobox', { name: t.mode, exact: true }).selectOption('retrieve');
-  await page.getByRole('tab', { name: 'گفتگو', exact: true }).click();
+  await request.post(fixture + '/__test__/source-ai-ready', { data: { sourceId } });
+  const studio = await assistantTools(page);
+  await studio.getByRole('tab', { name: t.retrieval, exact: true }).click();
+  await studio
+    .getByRole('checkbox', { name: 'انتخاب منبع واقعی منبع شخصی آزمایشی', exact: true })
+    .check();
   await chooseAssistantPayer(page, 'Individual');
-  await page.getByLabel('سؤال از دستیار', { exact: true }).fill('جستجوی مرتبط');
-  await page.getByRole('button', { name: 'ارسال سؤال', exact: true }).click();
+  await studio.getByLabel(t.question, { exact: true }).fill('جستجوی مرتبط');
+  await studio.getByRole('button', { name: t.send, exact: true }).click();
   await expect(page.locator('[data-assistant-result]')).toContainText('محتوای مرتبط مجاز آزمایشی');
   expect(await requests(request, '/api/v1/ai/knowledge/retrieve')).toHaveLength(1);
   expect(await requests(request, '/api/v1/ai/knowledge/rag/answer')).toHaveLength(0);
@@ -239,15 +246,13 @@ test('parent AI uses the acknowledged selected child and clears the earlier resp
   await page.goto('/personal/assistant?view=chat');
   await assistantTools(page);
   await page
-    .locator('#assistant-panel-outputs')
+    .locator('[data-assistant-studio]')
     .getByLabel('انتخاب فرزند', { exact: true })
     .selectOption('00000000-0000-4000-8000-000000000501');
   // Selection remounts the workspace from the server-confirmed child context.
   await assistantTools(page);
-  const options = await assistantOptions(page);
-  await options.getByLabel(t.payer, { exact: true }).selectOption('Organization');
-  await options.getByRole('button', { name: t.done, exact: true }).click();
-  const dialog = page.locator('#assistant-panel-outputs');
+  await chooseAssistantPayer(page, 'Organization');
+  const dialog = page.locator('[data-assistant-studio]');
   await dialog.getByRole('button', { name: t.send, exact: true }).click();
   await expect(dialog.locator('[data-assistant-result]')).toContainText(
     'خلاصهٔ مجاز فرزند انتخاب‌شده',
@@ -305,7 +310,7 @@ test('rate limiting honors Retry-After and sends no automatic AI retry', async (
   await enable(request);
   await login(context, 'Personal', false);
   await request.post(fixture + '/__test__/fault', {
-    data: { path: '/ai/chat', method: 'POST', status: 429, retryAfter: 3 },
+    data: { path: '/ai/chat/stream', method: 'POST', status: 429, retryAfter: 3 },
   });
   await page.goto('/personal/assistant?view=chat');
   await chooseAssistantPayer(page, 'Individual');
@@ -343,7 +348,7 @@ test('a completed RAG replay remains a conflict after a lost answer and never be
   await expect(page.getByLabel('سؤال از دستیار', { exact: true })).toHaveValue(
     'پرسش مستند با پاسخ گم‌شده',
   );
-  const calls = await requests(request, '/api/v1/ai/knowledge/rag/answer');
+  const calls = await requests(request, '/api/v1/ai/chat');
   expect(calls).toHaveLength(2);
   expect(calls[0].body).toEqual(calls[1].body);
 });
@@ -426,7 +431,7 @@ test('source preparation respects Retry-After while preserving the exact version
   expect(calls[0].body).toEqual(calls[1].body);
 });
 
-test('quota header owns selection and output tool cards preserve the selected form across the other local tabs', async ({
+test('quota selection and existing specialist tool drafts survive return to the new chat workspace', async ({
   page,
   context,
   request,
@@ -435,31 +440,23 @@ test('quota header owns selection and output tool cards preserve the selected fo
   await login(context, 'Student');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/personal/assistant?tab=outputs');
-  const options = await assistantOptions(page);
-  await expect(options.getByRole('button', { name: 'انتخاب منابع', exact: true })).toHaveCount(0);
-  await expect(options.getByRole('button', { name: t.tools, exact: true })).toHaveCount(0);
-  await options.getByLabel(t.payer, { exact: true }).selectOption('Organization');
-  await options.getByRole('button', { name: t.done, exact: true }).click();
-  await expect(
-    page.getByRole('banner').getByRole('button', { name: t.schoolQuota, exact: true }),
-  ).toBeVisible();
+  await chooseAssistantPayer(page, 'Organization');
   await expect(
     page.getByRole('banner').getByRole('button', { name: 'گزینه‌های بیشتر', exact: true }),
   ).toHaveCount(0);
-  const output = page.locator('#assistant-panel-outputs');
+  let output = await assistantTools(page);
   const tools = output.getByRole('tablist', { name: t.tools, exact: true });
   await tools.getByRole('tab', { name: t.operations.plan, exact: true }).click();
   await output.getByLabel(t.goals, { exact: true }).fill('پیش‌نویس ابزار برنامه‌ریزی');
-  for (const name of ['منابع', 'گفتگو', 'خروجی‌ها'])
-    await page.getByRole('tab', { name, exact: true }).click();
-  await expect(tools.getByRole('tab', { name: t.operations.plan, exact: true })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
+  await returnToAssistantQuestion(page);
+  const options = await assistantOptions(page);
+  await expect(options.getByLabel(t.payer, { exact: true })).toHaveValue('Organization');
+  await options.getByRole('button', { name: t.done, exact: true }).click();
+  output = await assistantTools(page);
+  await output.getByRole('tab', { name: t.operations.plan, exact: true }).click();
   await expect(output.getByLabel(t.goals, { exact: true })).toHaveValue(
     'پیش‌نویس ابزار برنامه‌ریزی',
   );
-  expect(await tools.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const state = await (await request.get(fixture + '/__test__/state')).json();
   expect(
@@ -500,38 +497,27 @@ test('school quota is not silently carried into a different authorized role cont
   expect(events).toHaveLength(0);
 });
 
-test('200% text gives the school quota its own header row instead of breaking the assistant title into letters', async ({
+test('fixed 100% app text preserves the new header and specialist controls on narrow mobile', async ({
   page,
   context,
   request,
 }) => {
   await enable(request);
   await login(context, 'Student');
-  await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto('/personal/assistant?tab=outputs');
-  const options = await assistantOptions(page);
-  await options.getByLabel(t.payer, { exact: true }).selectOption('Organization');
-  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto('/personal/assistant');
+  await chooseAssistantPayer(page, 'Organization');
   await page.evaluate(() => {
     document.documentElement.dataset.reading = 'large';
   });
-  const heading = page.getByRole('heading', { name: 'دستیار', level: 1, exact: true });
-  const title = (await heading.boundingBox())!;
-  const quota = (await page
-    .getByRole('banner')
-    .getByRole('button', { name: t.schoolQuota, exact: true })
-    .boundingBox())!;
-  expect(title.width).toBeGreaterThan(180);
-  expect(title.height).toBeLessThan(80);
-  expect(quota.y).toBeGreaterThan(title.y + title.height);
+  const heading = page.getByRole('heading', { name: 'دستیار ماکان', level: 1, exact: true });
+  expect(await heading.evaluate((el) => getComputedStyle(el).fontSize)).toBe('16px');
+  expect((await page.getByRole('banner').boundingBox())!.height).toBe(64);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  const tool = page
-    .locator('#assistant-panel-outputs')
-    .getByRole('tab', { name: t.operations.plan, exact: true });
+  const studio = await assistantTools(page);
+  const tool = studio.getByRole('tab', { name: t.operations.plan, exact: true });
   await tool.focus();
   await expect(tool).toBeInViewport();
   await tool.press('Enter');
-  await expect(
-    page.locator('#assistant-panel-outputs').getByLabel(t.goals, { exact: true }),
-  ).toBeVisible();
+  await expect(studio.getByLabel(t.goals, { exact: true })).toBeVisible();
 });

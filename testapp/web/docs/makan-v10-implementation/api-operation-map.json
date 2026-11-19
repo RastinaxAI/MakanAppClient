@@ -1132,8 +1132,8 @@
       "observation": "Final RAG evidence uses one actual fixture source and an acknowledged fixture answer; live frame uses two sources and different content. Workspace geometry can be inspected, but answer-body pixel parity is not claimed."
     }
   ],
-  "designRevision": "V10.4",
-  "updatedAt": "2026-11-19T11:56:40.840Z",
+  "designRevision": "V10.5",
+  "updatedAt": "2026-11-19T18:37:13.511520+00:00",
   "v102CapabilityReview": {
     "openApiPaths": 438,
     "operationsUnchanged": true,
@@ -1192,5 +1192,17 @@
       "Owner sibling, physical mobile keyboard and every product state not retested.",
       "Known user-approved contrast failure remains; unified quality is not all green."
     ]
+  },
+  "v105CapabilityReview": {
+    "contractChanged": false,
+    "evidence": "test-results/makan-v10/v10_5/source-delta.json",
+    "liveServiceWrites": 0,
+    "fixtureRegressions": [
+      "tests/browser/integration-6741767.spec.ts",
+      "tests/browser/ai-integration.spec.ts",
+      "tests/browser/messenger-folders.spec.ts",
+      "tests/browser/school-timeline.spec.ts"
+    ],
+    "limits": "History discovery/search, profile storage503 and source ingestion live verification remain the separately recorded backend dependencies. No new endpoint or permission inferred from design."
   }
 }

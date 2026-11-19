@@ -1,6 +1,6 @@
 {
   "source": "MakanApp-Frontend-Backend-Contract.pdf",
-  "reviewedAt": "2026-11-05",
+  "reviewedAt": "2026-11-19",
   "pages": {
     "DELETE /api/admin/v1/organizations/{organizationId}/memberships/{membershipId}": 163,
     "DELETE /api/admin/v1/role-assignments/{assignmentId}": 147,
@@ -252,6 +252,125 @@
       "release": "80c2e61",
       "policySource": "Live OpenAPI x-platform-permissions"
     },
-    "GET /api/admin/v1/personal-classes/{classId}/memberships": "vNext guide pages 11-12; verified live x-platform-permissions 2026-11-05"
+    "GET /api/admin/v1/personal-classes/{classId}/memberships": "vNext guide pages 11-12; verified live x-platform-permissions 2026-11-05",
+    "GET /api/admin/v1/privacy/deletion-requests": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    },
+    "GET /api/admin/v1/privacy/deletion-requests/{requestId}": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    },
+    "POST /api/admin/v1/privacy/deletion-requests/{requestId}/retry": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    },
+    "GET /api/admin/v1/school-applications": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    },
+    "GET /api/admin/v1/school-applications/{id}": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    },
+    "POST /api/admin/v1/school-applications/{id}/review": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    },
+    "POST /api/admin/v1/school-applications/{id}/decisions": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    },
+    "POST /api/admin/v1/school-applications/{id}/initial-manager/confirm": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    },
+    "POST /api/admin/v1/school-applications/{id}/provisioning/retry": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    },
+    "GET /api/admin/v1/school-applications/{id}/history": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    },
+    "PUT /api/admin/v1/school-applications/offerings/{kind}": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    },
+    "GET /api/admin/v1/school-applications/offerings": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    },
+    "GET /api/admin/v1/support/tickets": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    },
+    "GET /api/admin/v1/support/tickets/{id}": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    },
+    "POST /api/admin/v1/support/tickets/{id}/messages": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    },
+    "POST /api/admin/v1/support/tickets/{id}/assign": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    },
+    "POST /api/admin/v1/support/tickets/{id}/resolve": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-11-19",
+      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
+      "release": "484e448"
+    }
   }
 }

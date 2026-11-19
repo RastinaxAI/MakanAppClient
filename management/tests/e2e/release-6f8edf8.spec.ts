@@ -146,7 +146,9 @@ test('library reads independent readiness and permission and leaves null metadat
   });
   await login(page);
   await page.goto('/admin/library');
-  await expect(page.getByText(/استفاده هوش مصنوعی از منابع در این نسخه فعال نیست/)).toHaveCount(0);
+  await expect(
+    page.getByText(/استفاده هوش مصنوعی از کتابخانه در این انتشار غیرفعال است/),
+  ).toBeVisible();
   await page.goto('/admin/library/' + sourceId);
   const panel = page.locator('.panel').filter({
     has: page.getByRole('heading', { name: 'آمادگی استفاده هوش مصنوعی', exact: true }),

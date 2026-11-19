@@ -1,5 +1,4 @@
 'use client';
-import type { CSSProperties } from 'react';
 import { useEffect, useId, useRef, useState, type MutableRefObject } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -51,6 +50,7 @@ import {
   adaptiveUi,
 } from '@/content/fa';
 import appearance from './assistant.module.css';
+import tokens from '../../../design/tokens.json';
 
 const SourceCatalog = dynamic(
   () => import('@/features/personal/sources/catalog').then((module) => module.SourceCatalog),
@@ -283,7 +283,11 @@ function AssistantWorkspace({
   const [bounds, setBounds] = useState({ top: 64, left: 0, width: 0, height: 0 });
   const { preferences, toggle, isDesktop } = useSidebarLayout();
   const contextPaneId = useId();
-  const canInline = bounds.width >= 720;
+  const contextWidth = isDesktop ? tokens.layout.desktopContext : tokens.layout.tabletContext;
+  const workspaceInset = isDesktop ? tokens.layout.desktopGutter : tokens.layout.tabletGutter;
+  const workspaceGap = isDesktop ? tokens.layout.desktopGap : tokens.layout.tabletGap;
+  const canInline =
+    bounds.width >= contextWidth + workspaceInset * 2 + workspaceGap + tokens.layout.chatMinWidth;
   const inlinePanel = canInline && (!isDesktop || preferences.assistantContextExpanded);
   useEffect(() => {
     const node = container.current;
@@ -522,6 +526,15 @@ function AssistantWorkspace({
       onHistorySelect(id);
     }
   }
+  const contextControl = isDesktop ? (
+    <DesktopSidebarToggle
+      pane="assistant"
+      controls={contextPaneId}
+      expanded={preferences.assistantContextExpanded}
+      label={preferences.assistantContextExpanded ? t.collapseContext : t.expandContext}
+      onToggle={() => toggle('assistantContextExpanded')}
+    />
+  ) : null;
   const contextProps = {
     library,
     selected: sources,
@@ -533,6 +546,7 @@ function AssistantWorkspace({
     history,
     conversationId: conversationId ?? initialId,
     onHistorySelect,
+    collapseControl: preferences.assistantContextExpanded ? contextControl : null,
   };
   const quotaRefused =
     request.error instanceof ApiError &&
@@ -557,13 +571,7 @@ function AssistantWorkspace({
     !discoveryPending;
   const header = (
     <header className={appearance.header} role="banner">
-      <DesktopSidebarToggle
-        pane="assistant"
-        controls={contextPaneId}
-        expanded={preferences.assistantContextExpanded}
-        label={preferences.assistantContextExpanded ? t.collapseContext : t.expandContext}
-        onToggle={() => toggle('assistantContextExpanded')}
-      />
+      {!preferences.assistantContextExpanded && contextControl}
       {!canInline && (
         <Button
           ref={contextTrigger}
@@ -966,12 +974,6 @@ function AssistantWorkspace({
         value={{
           content: 'scope',
           overlay: appearance.sourceOverlay,
-          style: {
-            '--assistant-overlay-top': bounds.top + 'px',
-            '--assistant-overlay-left': bounds.left + 'px',
-            '--assistant-overlay-width': bounds.width + 'px',
-            '--assistant-overlay-height': bounds.height + 'px',
-          } as CSSProperties,
         }}
       >
         <Dialog

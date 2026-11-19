@@ -1,24 +1,29 @@
-/* Product shell replaced by the V5 composition. Business state lives in shell.tsx. */
+/* Shared V10.5 canvas and framed workspace. Domain state lives in shell.tsx. */
 .shell {
+  /* Keep workspace margins inside the viewport; no collapsed body scrollbar. */
+  display: flow-root;
   height: 100%;
   min-height: 0;
   --personal-nav: 224px;
-  --personal-header: 76px;
+  --personal-header: var(--header-height);
   --personal-bottom: 0px;
+  --shell-gutter: var(--shell-gutter-desktop);
+  --shell-gap: var(--shell-gap-desktop);
   background: var(--bg);
   color: var(--text);
 }
 .sidebar {
   position: fixed;
-  inset-block: 0;
-  inset-inline-start: 0;
+  inset-block: var(--shell-gutter);
+  inset-inline-start: var(--shell-gutter);
   width: var(--personal-nav);
-  padding: 24px 12px 20px;
+  padding: 12px;
   background: var(--surface);
-  border-inline-end: 1px solid var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-shell);
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
   z-index: 20;
   overflow-y: auto;
 }
@@ -32,15 +37,17 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 0;
-  margin-inline: 12px;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
   min-height: 36px;
   border: 0;
   background: none;
   color: var(--text);
-  font-size: calc(27px * var(--text-scale, 1));
-  font-weight: 800;
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 500;
   text-align: start;
 }
 .brand img {
@@ -139,9 +146,11 @@
   padding: 10px 12px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   min-height: 48px;
-  color: var(--accent);
+  color: var(--muted);
+  background: var(--soft);
+  border-radius: var(--radius-button);
   font-size: calc(14px * var(--text-scale, 1));
 }
 .account > span {
@@ -169,11 +178,17 @@
   flex: none;
 }
 .workspace {
-  height: 100%;
+  height: calc(100% - 2 * var(--shell-gutter));
   display: flex;
   flex-direction: column;
-  margin-inline-start: var(--personal-nav);
+  margin-block: var(--shell-gutter);
+  margin-inline-start: calc(var(--personal-nav) + var(--shell-gutter) + var(--shell-gap));
+  margin-inline-end: var(--shell-gutter);
   min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-shell);
+  /* The border clips rounded panel corners; scrolling belongs to each content region. */
+  overflow: clip;
 }
 .header {
   min-height: var(--personal-header);
@@ -181,7 +196,7 @@
   display: flex;
   gap: 12px;
   align-items: center;
-  padding: 14px 28px;
+  padding: 0 16px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   z-index: 15;
@@ -249,8 +264,8 @@
   min-height: 0;
   min-width: 0;
   width: 100%;
-  padding: 28px 32px;
-  max-width: 1248px;
+  padding: 24px;
+  max-width: none;
   margin-inline: auto;
   overflow: auto;
   overscroll-behavior: contain;
@@ -319,11 +334,15 @@
 @media (min-width: 768px) and (max-width: 1199px) {
   .shell {
     --personal-nav: 72px;
-    --personal-header: 76px;
+    --shell-gutter: var(--shell-gutter-tablet);
+    --shell-gap: var(--shell-gap-tablet);
   }
   .sidebar {
-    padding: 18px 8px;
-    gap: 24px;
+    padding: 16px 8px;
+    gap: 12px;
+  }
+  .brandRow {
+    justify-content: center;
   }
   .brand {
     padding: 0;
@@ -331,6 +350,7 @@
     align-self: center;
     justify-content: center;
     min-height: 36px;
+    flex: none;
   }
   .brand :global(span),
   .workspaceSwitch,
@@ -350,7 +370,7 @@
     padding: 12px;
   }
   .header {
-    padding: 12px 24px;
+    padding: 0 16px;
     gap: 12px;
   }
   .pageTitle {
@@ -359,8 +379,7 @@
     line-height: 1.65;
   }
   .main {
-    padding: 24px;
-    max-width: 1248px;
+    padding: 16px;
   }
   .headerEnd .pageAction {
     display: none;
@@ -369,7 +388,8 @@
 @media (max-width: 767px) {
   .shell {
     --personal-nav: 0px;
-    --personal-header: 72px;
+    --shell-gutter: 0px;
+    --shell-gap: 0px;
     --personal-bottom: 0px;
   }
   .sidebar {
@@ -378,10 +398,13 @@
     gap: 24px;
   }
   .workspace {
+    height: 100%;
     margin: 0;
+    border: 0;
+    border-radius: 0;
   }
   .header {
-    padding: 12px 16px;
+    padding: 0 16px;
     gap: 12px;
   }
   .pageTitle {
@@ -402,8 +425,7 @@
     display: none;
   }
   .main {
-    padding: 18px 16px 24px;
-    max-width: 1248px;
+    padding: 16px;
   }
   .shell .messageMain,
   .shell .assistantMain {
@@ -432,14 +454,11 @@
 }
 @media (max-width: 359px) {
   .header {
-    padding-inline: 12px;
     gap: 12px;
-    padding: 12px;
+    padding: 0 16px;
   }
   .main {
-    padding-inline: 12px;
-    max-width: 1248px;
-    padding: 18px 12px 24px;
+    padding: 16px;
   }
   .pageTitle {
     font-size: calc(17px * var(--text-scale, 1));
@@ -449,7 +468,8 @@
 }
 .shell :global(.v5-shell-actions) {
   display: none;
-  flex: none;
+  flex: 0 0 auto;
+  min-height: 0;
   border-top: 1px solid var(--border);
   background: var(--surface);
   gap: 9px;

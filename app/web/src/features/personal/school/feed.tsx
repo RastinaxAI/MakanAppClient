@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookOpen, ClipboardList, CalendarDays, NotebookPen, UserRoundCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ModuleBanner } from '@/components/ui/module-banner';
+import { FigmaIcon } from '@/components/ui/figma-icon';
 import { Select } from '@/components/ui/input';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { V4List, V4Row } from '@/components/v4/page';
@@ -75,34 +77,12 @@ export function SchoolFeed() {
       />
       {student ? (
         <>
-          <section className={layout.welcome} data-school-welcome>
-            <small>
-              {organization} · {label(role ?? '')}
-            </small>
-            <h2>{uiText.schoolDashboard.greeting(name)}</h2>
-            <p>{uiText.schoolDashboard.greetingHint}</p>
-          </section>
-          <SchoolMetrics
-            items={[
-              {
-                label: uiText.schoolDashboard.remainingTasks,
-                value: number(pending),
-                description: nextAssignment ? nextAssignment.title : uiText.text_d0c8b7c92026,
-              },
-              {
-                label: t.schoolNextSession,
-                value: number(nextSession ? 1 : 0),
-                description: nextSession
-                  ? uiText.schoolDashboard.nextTime(
-                      new Intl.DateTimeFormat('fa-IR', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        hourCycle: 'h23',
-                      }).format(new Date(nextSession.startUtc)),
-                    )
-                  : uiText.v5Product.noUpcomingSession,
-              },
-            ]}
+          <ModuleBanner
+            data-school-welcome
+            eyebrow={organization + ' · ' + label(role ?? '')}
+            title={uiText.schoolDashboard.greeting(name)}
+            description={uiText.schoolDashboard.greetingHint}
+            icon={<FigmaIcon name="school-welcome" size={36} />}
           />
         </>
       ) : (
@@ -128,6 +108,30 @@ export function SchoolFeed() {
             : uiText.schoolDashboard.teacherTimeline)
         }
       />
+      {student && (
+        <SchoolMetrics
+          items={[
+            {
+              label: uiText.schoolDashboard.remainingTasks,
+              value: number(pending),
+              description: nextAssignment ? nextAssignment.title : uiText.text_d0c8b7c92026,
+            },
+            {
+              label: t.schoolNextSession,
+              value: number(nextSession ? 1 : 0),
+              description: nextSession
+                ? uiText.schoolDashboard.nextTime(
+                    new Intl.DateTimeFormat('fa-IR', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      hourCycle: 'h23',
+                    }).format(new Date(nextSession.startUtc)),
+                  )
+                : uiText.v5Product.noUpcomingSession,
+            },
+          ]}
+        />
+      )}
       <section className={nextSession ? layout.sessionHero : layout.sessionEmpty}>
         <h3>{student ? t.schoolNextSession : t.schoolSoonSession}</h3>
         {nextSession ? (

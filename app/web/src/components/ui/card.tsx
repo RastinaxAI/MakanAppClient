@@ -5,8 +5,15 @@ export function Card({
   variant = 'default',
   className,
   ...props
-}: ComponentProps<'section'> & { variant?: 'default' | 'hero' | 'flat' }) {
+}: ComponentProps<'section'> & { variant?: 'default' | 'hero' | 'flat' | 'section' }) {
   return (
-    <section {...props} className={uiClass('card', variant !== 'default' && variant, className)} />
+    <section
+      {...props}
+      className={uiClass(
+        'card',
+        variant === 'section' ? 'card-section' : variant !== 'default' && variant,
+        className,
+      )}
+    />
   );
 }

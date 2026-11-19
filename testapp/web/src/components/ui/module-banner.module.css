@@ -28,6 +28,11 @@
   line-height: 1.625;
   font-weight: 500;
 }
+.banner[data-school-welcome] .copy h2 {
+  font-size: calc(20px * var(--text-scale, 1));
+  line-height: 1.6;
+  font-weight: 700;
+}
 .copy p {
   font-size: calc(13px * var(--text-scale, 1));
   line-height: 1.6923;

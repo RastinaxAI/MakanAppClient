@@ -6,6 +6,7 @@
   min-height: 0;
   min-width: 0;
   background: var(--bg);
+  position: relative;
 }
 .activeChat {
   flex: 1;
@@ -13,13 +14,15 @@
 .sidebar {
   display: none;
   position: relative;
-  flex: 0 0 280px;
-  width: 280px;
+  flex: 0 0 264px;
+  width: 264px;
   height: 100%;
   min-height: 0;
   min-width: 0;
   overscroll-behavior: contain;
-  border-inline-end: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  overflow: clip;
   background: var(--surface);
 }
 .room,
@@ -32,6 +35,14 @@
   min-width: 0;
   min-height: 0;
   background: var(--chat-background);
+  border-radius: var(--radius-card);
+  overflow: clip;
+}
+@media (max-width: 767px) {
+  .room,
+  .roomState {
+    border-radius: 0;
+  }
 }
 .roomState {
   align-items: center;
@@ -44,9 +55,9 @@
   display: flex;
   align-items: center;
   flex: none;
-  min-height: 76px;
-  gap: 10px;
-  padding: 12px 16px;
+  min-height: 64px;
+  gap: 4px;
+  padding: 9px 12px;
   border-bottom: 1px solid var(--line);
   background: var(--surface);
 }
@@ -90,10 +101,10 @@
   text-align: right;
 }
 .identity h1 {
-  font-size: calc(17px * var(--text-scale, 1));
-  line-height: 1.65;
-  font-weight: 700;
-  min-height: calc(29px * var(--text-scale, 1));
+  font-size: calc(16px * var(--text-scale, 1));
+  line-height: 1.625;
+  font-weight: 500;
+  min-height: calc(26px * var(--text-scale, 1));
   margin: 0;
   text-align: right;
   unicode-bidi: isolate;
@@ -104,9 +115,9 @@
 .identitySubtitle {
   display: block;
   font-size: calc(11px * var(--text-scale, 1));
-  line-height: 1.85;
+  line-height: 1.6364;
   color: var(--muted);
-  min-height: calc(21px * var(--text-scale, 1));
+  min-height: calc(18px * var(--text-scale, 1));
   overflow-wrap: anywhere;
 }
 .roomCrumb {
@@ -135,8 +146,8 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  gap: 20px;
-  padding: 20px 16px;
+  gap: 12px;
+  padding: 20px 12px 24px;
   scroll-padding-block: 16px;
 }
 .history > * {
@@ -214,9 +225,9 @@
   position: relative;
   display: flex;
   align-items: flex-end;
-  align-self: flex-start;
+  align-self: flex-end;
   width: fit-content;
-  max-width: 88%;
+  max-width: min(520px, calc(100% - 48px));
   min-width: 0;
   gap: 8px;
   padding: 0;
@@ -224,29 +235,33 @@
   border-radius: 0;
   background: transparent;
   color: var(--msg-body);
-  font-size: calc(14px * var(--text-scale, 1));
-  line-height: 1.95;
+  font-size: calc(16px * var(--text-scale, 1));
+  line-height: 1.625;
   overflow-wrap: anywhere;
   box-shadow: none;
 }
 .own {
-  align-self: flex-end;
+  align-self: flex-start;
   color: var(--chat-outgoing-text);
 }
 .messageContent {
   min-width: min(90px, 100%);
   min-height: 44px;
-  padding: 12px 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 13px 13px 4px 13px;
+  padding: 10px 12px 8px;
+  background: var(--incoming-message);
+  border: 0;
+  border-radius: 14px 14px 14px 4px;
 }
 .own .messageContent {
   background: var(--chat-outgoing);
-  border-radius: 13px 13px 13px 4px;
+  border-radius: 14px 14px 4px 14px;
 }
 .own .senderAvatar,
 .own .authorLine {
+  display: none;
+}
+.room[data-conversation-type='Direct'] .senderAvatar,
+.room[data-conversation-type='Direct'] .authorLine {
   display: none;
 }
 .senderAvatar {
@@ -272,7 +287,7 @@
   margin: 0;
   white-space: pre-wrap;
   text-align: start;
-  line-height: 1.95;
+  line-height: 1.625;
 }
 .bubble blockquote {
   margin: 0 0 8px;
@@ -291,8 +306,8 @@
   gap: 4px;
   justify-content: flex-end;
   margin-top: 6px;
-  font-size: calc(10px * var(--text-scale, 1));
-  line-height: 1.5;
+  font-size: calc(11px * var(--text-scale, 1));
+  line-height: 1.6364;
   color: var(--muted);
 }
 .readTick {
@@ -317,11 +332,12 @@
 .bubble:not([data-message-origin='System']) > .messageOptions {
   position: absolute;
   bottom: 0;
-  inset-inline-start: calc(100% + 4px);
-}
-.own:not([data-message-origin='System']) > .messageOptions {
   inset-inline-start: auto;
   inset-inline-end: calc(100% + 4px);
+}
+.own:not([data-message-origin='System']) > .messageOptions {
+  inset-inline-start: calc(100% + 4px);
+  inset-inline-end: auto;
 }
 .bubble:hover .messageOptions,
 .bubble:focus-within .messageOptions {
@@ -374,16 +390,19 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 64px;
-  background: var(--surface);
-  border-top: 1px solid var(--line);
-  padding: 8px 10px max(8px, env(safe-area-inset-bottom));
+  min-height: 76px;
+  background: var(--chat-background);
+  border: 0;
+  padding: 8px 12px max(12px, env(safe-area-inset-bottom));
 }
 .composer {
   display: flex;
   align-items: flex-end;
-  min-height: 44px;
-  gap: 4px;
+  min-height: 56px;
+  padding: 6px;
+  gap: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
 }
 .composer > :global(.button) {
   border-radius: 12px;
@@ -396,17 +415,17 @@
   align-items: flex-end;
   flex: 1;
   min-width: 0;
-  background: var(--soft);
-  border-radius: 16px;
-  padding-inline: 10px 0;
-  border: 1px solid var(--line);
+  background: transparent;
+  border-radius: 0;
+  padding-inline: 4px 0;
+  border: 0;
 }
 .composer textarea {
   width: 100%;
   min-width: 0;
   height: 44px;
   min-height: max(44px, calc(24.8px * var(--text-scale, 1) + 18px));
-  max-height: min(160px, 30dvh);
+  max-height: min(132px, 30dvh);
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -432,7 +451,7 @@
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 22px;
   background: var(--primary-button);
   color: var(--on-primary);
 }
@@ -443,7 +462,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: -8px -10px 8px;
+  margin: 0 0 8px;
   border-bottom: 1px solid var(--line);
   background: var(--surface);
   padding: 10px 14px;
@@ -484,29 +503,60 @@
   display: none;
 }
 @media (min-width: 768px) {
+  .messenger {
+    /* The selected room fills the framed shell; MSG-01 owns its separate inset. */
+    padding: 0;
+    gap: 0;
+  }
   .sidebar {
     display: flex;
     flex-direction: column;
   }
   .history {
-    padding: 20px 24px;
+    padding: 20px 20px 24px;
   }
   .roomHeader {
-    min-height: 76px;
-    padding-inline: 24px;
+    min-height: 64px;
+    padding-inline: 12px;
   }
   .composerArea {
-    padding-inline: 12px;
+    padding: 8px 20px 16px;
   }
 }
 @media (min-width: 1200px) {
+  .messenger {
+    gap: 0;
+    padding: 0;
+  }
   .roomHeader {
-    min-height: 80px;
-    padding: 14px 28px;
+    min-height: 64px;
+    padding: 9px 12px;
   }
   .sidebar {
-    width: 312px;
-    flex-basis: 312px;
+    width: 320px;
+    flex-basis: 320px;
+    margin-inline-end: 12px;
+    transition:
+      width 180ms ease,
+      flex-basis 180ms ease,
+      margin-inline-end 180ms ease;
+  }
+  .sidebar[data-collapsed] {
+    flex-basis: 0;
+    width: 0;
+    margin-inline-end: 0;
+    border-inline-end-width: 0;
+    visibility: hidden;
+    overflow: clip;
+    border-width: 0;
+  }
+  .messenger[data-list-collapsed] .roomHeader {
+    padding-inline-start: 64px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    transition: none;
   }
 }
 .pinnedMessage {

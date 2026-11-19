@@ -21,6 +21,7 @@ type Props = {
   onAdd: () => void;
   onBrowse: () => void;
   close?: ReactNode;
+  collapseControl?: ReactNode;
   history: ReturnType<typeof useAssistantHistory>;
   conversationId: string | null;
   onHistorySelect: (id: string) => void;
@@ -34,6 +35,7 @@ export function AssistantContextPanel({
   onAdd,
   onBrowse,
   close,
+  collapseControl,
   history,
   conversationId,
   onHistorySelect,
@@ -55,6 +57,7 @@ export function AssistantContextPanel({
             <FigmaIcon name="v103-plus" size={22} />
           </Button>
           {close}
+          {collapseControl}
         </div>
         <div className={s.search}>
           <FigmaIcon name="v103-search" size={24} />
@@ -163,7 +166,9 @@ export function AssistantContextPanel({
                   />
                 </span>
                 <span className={s.copy}>
-                  <strong dir="auto">{source.title}</strong>
+                  <strong dir="auto" title={source.title}>
+                    {source.title}
+                  </strong>
                   <small dir="auto">
                     {kind} · {status}
                   </small>

@@ -34,6 +34,7 @@ type Name =
   | 'v103-picker-text'
   | 'v103-chevron-left'
   | 'v104-collapse'
+  | 'v105-account'
   | 'chevron-right'
   | 'chevron-down'
   | 'info'

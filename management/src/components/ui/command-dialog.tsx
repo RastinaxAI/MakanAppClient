@@ -32,6 +32,24 @@ type CommandProps = {
 export function CommandDialog(props: CommandProps) {
   const { can } = useAccess();
   const [open, setOpen] = useState(false);
+  const key = `${props.method ?? 'POST'} ${props.path}`;
+  const lastOperation = useRef(key);
+  useEffect(() => {
+    if (lastOperation.current !== key) {
+      lastOperation.current = key;
+      setOpen(false);
+    }
+  }, [key]);
+  const [recovery, setRecovery] = useState<{
+    key: string;
+    payload: Record<string, unknown>;
+  } | null>(null);
+  const recoveryPayload = recovery?.key === key ? recovery.payload : null;
+  const rememberPayload = (payload: Record<string, unknown> | null) => {
+    setRecovery((previous) =>
+      payload ? { key, payload } : previous?.key === key ? null : previous,
+    );
+  };
   if (!can(props.path, props.method ?? 'POST')) return null;
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -46,7 +64,13 @@ export function CommandDialog(props: CommandProps) {
       </DialogTrigger>
       {open && (
         <DialogContent title={props.title} description={props.description}>
-          <CommandForm {...props} close={() => setOpen(false)} />
+          <CommandForm
+            key={key}
+            {...props}
+            recoveryPayload={recoveryPayload}
+            rememberPayload={rememberPayload}
+            close={() => setOpen(false)}
+          />
         </DialogContent>
       )}
     </Dialog>
@@ -64,8 +88,14 @@ function CommandForm({
   onReload,
   resultView,
   disabled,
-}: CommandProps & { close: () => void }) {
-  const { guard, session } = useAccess();
+  recoveryPayload,
+  rememberPayload,
+}: CommandProps & {
+  close: () => void;
+  recoveryPayload: Record<string, unknown> | null;
+  rememberPayload: (value: Record<string, unknown> | null) => void;
+}) {
+  const { guard, refreshPermissions } = useAccess();
   const cache = useQueryClient();
   const op = operationFor(method, path);
   const body = resolve(op?.body ?? {});
@@ -74,21 +104,23 @@ function CommandForm({
     Object.fromEntries(
       Object.entries(props).map(([key, value]) => [
         key,
-        key in defaults
-          ? defaults[key]
-          : resolve(value).default !== undefined
-            ? resolve(value).default
-            : key === 'clientOperationId'
-              ? crypto.randomUUID()
-              : resolve(value).nullable
-                ? null
-                : resolve(value).type === 'boolean'
-                  ? false
-                  : resolve(value).type === 'array'
-                    ? []
-                    : resolve(value).type === 'number' || resolve(value).type === 'integer'
-                      ? 0
-                      : (resolve(value).enum?.[0] ?? ''),
+        recoveryPayload && key in recoveryPayload
+          ? recoveryPayload[key]
+          : key in defaults
+            ? defaults[key]
+            : resolve(value).default !== undefined
+              ? resolve(value).default
+              : key === 'clientOperationId'
+                ? crypto.randomUUID()
+                : resolve(value).nullable
+                  ? null
+                  : resolve(value).type === 'boolean'
+                    ? false
+                    : resolve(value).type === 'array'
+                      ? []
+                      : resolve(value).type === 'number' || resolve(value).type === 'integer'
+                        ? 0
+                        : (resolve(value).enum?.[0] ?? ''),
       ]),
     ),
   );
@@ -98,6 +130,12 @@ function CommandForm({
       Record<string, unknown>
     >
   ).superRefine((data, ctx) => {
+    if (path === '/api/v1/me/profile' && typeof data.bio === 'string' && data.bio.length > 500)
+      ctx.addIssue({
+        code: 'custom',
+        message: 'معرفی کوتاه باید حداکثر ۵۰۰ نویسه باشد.',
+        path: ['bio'],
+      });
     for (const [key, value] of Object.entries(data))
       if (
         typeof value === 'string' &&
@@ -118,6 +156,9 @@ function CommandForm({
     [tick, setTick] = useState(Date.now());
   const inFlight = useRef(false);
   const [needsReload, setNeedsReload] = useState(false);
+  const [submittedPayload, setSubmittedPayload] = useState<Record<string, unknown> | null>(
+    recoveryPayload,
+  );
   useEffect(() => {
     if (waitUntil <= Date.now()) return;
     const timer = setInterval(() => setTick(Date.now()), 1000);
@@ -135,12 +176,19 @@ function CommandForm({
     if (disabled || Date.now() < waitUntil || inFlight.current || needsReload) return;
     inFlight.current = true;
     setError(null);
+    const payload = submittedPayload ?? data;
+    if (typeof payload.clientOperationId === 'string') {
+      setSubmittedPayload(structuredClone(payload));
+      rememberPayload(structuredClone(payload));
+    }
     try {
       const result = await request<unknown>(
         '/api/backend' + path,
-        { method, body: op?.body ? JSON.stringify(data) : undefined },
+        { method, body: op?.body ? JSON.stringify(payload) : undefined },
         guard,
       );
+      rememberPayload(null);
+      if (/^\/api\/admin\/v1\/role-assignments(?:\/|$)/.test(path)) await refreshPermissions(true);
       await cache.invalidateQueries();
       onSuccess?.(result);
       if (resultView) {
@@ -152,6 +200,21 @@ function CommandForm({
     } catch (e) {
       const err = e instanceof ApiError ? e : new ApiError(503);
       setError(err);
+      if (err.status === 403) {
+        void cache.invalidateQueries({
+          predicate: (query) => {
+            const resource =
+              typeof query.queryKey[2] === 'string' ? query.queryKey[2].split('?')[0] : '';
+            return !!resource && (path === resource || path.startsWith(resource + '/'));
+          },
+        });
+      }
+      if ([400, 401, 403, 404, 409, 410, 412, 422].includes(err.status)) {
+        setSubmittedPayload(null);
+        rememberPayload(null);
+        if (typeof payload.clientOperationId === 'string')
+          form.setValue('clientOperationId', crypto.randomUUID());
+      }
       if ([409, 412].includes(err.status) && onReload) setNeedsReload(true);
       for (const [key, messages] of Object.entries(err.problem.errors ?? {}))
         form.setError(key, { message: messages.join(' ') });
@@ -180,175 +243,196 @@ function CommandForm({
   return (
     <form className="form-grid" onSubmit={form.handleSubmit(submit)} noValidate>
       {preview}
-      {Object.entries(props)
-        .filter(([key]) => !versions.includes(key))
-        .map(([key, field]) => {
-          const s = resolve(field);
-          const kind = path.startsWith('/api/admin/') ? referenceKind(key) : undefined;
-          const fieldTitle =
-            kind === 'user'
-              ? key === 'initialManagerUserId'
-                ? 'مدیر اولیه'
-                : key === 'actorUserId'
-                  ? 'عامل اقدام'
-                  : 'کاربر'
-              : kind === 'role'
-                ? 'نقش'
-                : kind === 'organization'
-                  ? 'سازمان'
-                  : kind === 'class'
-                    ? 'کلاس'
-                    : (formLabels[key] ?? fieldLabels[key] ?? key);
-          if (s.type === 'array')
+      <fieldset
+        className="command-fields"
+        disabled={!!submittedPayload || form.formState.isSubmitting}
+      >
+        {Object.entries(props)
+          .filter(([key]) => !versions.includes(key))
+          .map(([key, field]) => {
+            const s = resolve(field);
+            const kind = path.startsWith('/api/admin/') ? referenceKind(key) : undefined;
+            const fieldTitle =
+              kind === 'user'
+                ? key === 'initialManagerUserId'
+                  ? 'مدیر اولیه'
+                  : key === 'actorUserId'
+                    ? 'عامل اقدام'
+                    : key === 'assignedStaffUserId'
+                      ? 'کارشناس مسئول'
+                      : 'کاربر'
+                : kind === 'role'
+                  ? 'نقش'
+                  : kind === 'organization'
+                    ? 'سازمان'
+                    : kind === 'class'
+                      ? 'کلاس'
+                      : (formLabels[key] ?? fieldLabels[key] ?? key);
+            if (s.type === 'array')
+              return (
+                <div key={key}>
+                  <span className="field-title">{fieldTitle}</span>
+                  <ArrayEditor name={key} schema={s.items ?? {}} form={form} />
+                  {form.formState.errors[key] && (
+                    <p className="field-error">اطلاعات ردیف‌ها را بررسی کنید.</p>
+                  )}
+                </div>
+              );
+            if (path.startsWith('/api/admin/') && s.format === 'date-time')
+              return (
+                <div key={key}>
+                  <span className="field-title">{fieldTitle}</span>
+                  <Controller
+                    name={key}
+                    control={form.control}
+                    render={({ field: controlled }) => (
+                      <input
+                        aria-label={fieldTitle}
+                        type="datetime-local"
+                        value={localDateTime(
+                          typeof controlled.value === 'string' ? controlled.value : null,
+                        )}
+                        onChange={(e) =>
+                          controlled.onChange(
+                            e.target.value ? utcDateTime(e.target.value) : s.nullable ? null : '',
+                          )
+                        }
+                      />
+                    )}
+                  />
+                  <p className="field-help">
+                    به وقت دستگاه شما؛ برای سرور به UTC تبدیل می‌شود.{s.nullable ? ' اختیاری.' : ''}
+                  </p>
+                  {form.formState.errors[key] && (
+                    <p className="field-error">{String(form.formState.errors[key]?.message)}</p>
+                  )}
+                </div>
+              );
+            if (kind || (path.startsWith('/api/admin/') && key === 'planVersionId'))
+              return (
+                <div key={key}>
+                  <span className="field-title">{fieldTitle}</span>
+                  <Controller
+                    name={key}
+                    control={form.control}
+                    render={({ field: controlled }) =>
+                      kind ? (
+                        <EntityPicker
+                          kind={kind}
+                          value={typeof controlled.value === 'string' ? controlled.value : null}
+                          title={fieldTitle}
+                          nullable={!!s.nullable}
+                          onChange={(c) => controlled.onChange(c?.value ?? null)}
+                        />
+                      ) : (
+                        <PlanVersionPicker
+                          audience={
+                            path.endsWith('/commercial-contracts')
+                              ? path.includes('/commerce/users/')
+                                ? 'Individual'
+                                : 'Organization'
+                              : undefined
+                          }
+                          value={typeof controlled.value === 'string' ? controlled.value : null}
+                          nullable={!!s.nullable}
+                          onChange={(c) => controlled.onChange(c?.value ?? null)}
+                        />
+                      )
+                    }
+                  />
+                  {form.formState.errors[key] && (
+                    <p className="field-error">{String(form.formState.errors[key]?.message)}</p>
+                  )}
+                </div>
+              );
             return (
               <div key={key}>
-                <span className="field-title">{fieldTitle}</span>
-                <ArrayEditor name={key} schema={s.items ?? {}} form={form} />
-                {form.formState.errors[key] && (
-                  <p className="field-error">اطلاعات ردیف‌ها را بررسی کنید.</p>
-                )}
-              </div>
-            );
-          if (path.startsWith('/api/admin/') && s.format === 'date-time')
-            return (
-              <div key={key}>
-                <span className="field-title">{fieldTitle}</span>
-                <Controller
-                  name={key}
-                  control={form.control}
-                  render={({ field: controlled }) => (
-                    <input
+                <label htmlFor={'command-' + key}>
+                  {formLabels[key] ?? fieldLabels[key] ?? key}
+                  {s.enum ? (
+                    <select
+                      id={'command-' + key}
                       aria-label={fieldTitle}
-                      type="datetime-local"
-                      value={localDateTime(
-                        typeof controlled.value === 'string' ? controlled.value : null,
-                      )}
-                      onChange={(e) =>
-                        controlled.onChange(
-                          e.target.value ? utcDateTime(e.target.value) : s.nullable ? null : '',
-                        )
+                      {...form.register(key, {
+                        setValueAs: (v) => (v === '' && s.nullable ? null : v),
+                      })}
+                    >
+                      {s.nullable && <option value="">بدون مقدار</option>}
+                      {s.enum
+                        .filter((v) => typeof v === 'string')
+                        .map((v) => (
+                          <option value={v} key={v}>
+                            {label(v)}
+                          </option>
+                        ))}
+                    </select>
+                  ) : s.type === 'boolean' ? (
+                    <input id={'command-' + key} type="checkbox" {...form.register(key)} />
+                  ) : [
+                      'reason',
+                      'internalNote',
+                      'description',
+                      'body',
+                      'applicantFeedback',
+                      'bio',
+                    ].includes(key) ? (
+                    <textarea
+                      id={'command-' + key}
+                      aria-label={fieldTitle}
+                      maxLength={path === '/api/v1/me/profile' && key === 'bio' ? 500 : undefined}
+                      {...form.register(key, {
+                        setValueAs: (v) => (v === '' && s.nullable ? null : v),
+                      })}
+                    />
+                  ) : (
+                    <input
+                      id={'command-' + key}
+                      aria-label={fieldTitle}
+                      dir={
+                        s.format === 'uuid' ||
+                        s.format === 'date-time' ||
+                        /code|Code|Id|Version|Url/i.test(key)
+                          ? 'ltr'
+                          : undefined
                       }
+                      type={s.type === 'number' || s.type === 'integer' ? 'number' : 'text'}
+                      step={s.type === 'number' ? 'any' : undefined}
+                      autoComplete="off"
+                      {...form.register(key, {
+                        setValueAs: (v) =>
+                          (v == null || v === '') && s.nullable
+                            ? null
+                            : s.type === 'number' || s.type === 'integer'
+                              ? Number(latinDigits(String(v)))
+                              : v,
+                      })}
                     />
                   )}
-                />
-                <p className="field-help">
-                  به وقت دستگاه شما؛ برای سرور به UTC تبدیل می‌شود.{s.nullable ? ' اختیاری.' : ''}
-                </p>
+                  <span className="field-help">
+                    {s.format === 'uuid'
+                      ? 'شناسه را از منبع مرتبط انتخاب یا کپی کنید.'
+                      : s.format === 'date-time'
+                        ? 'زمان UTC با قالب 2026-10-18T10:00:00Z'
+                        : s.nullable
+                          ? 'اختیاری؛ می‌توانید خالی بگذارید.'
+                          : ''}
+                  </span>
+                </label>
                 {form.formState.errors[key] && (
-                  <p className="field-error">{String(form.formState.errors[key]?.message)}</p>
+                  <span className="field-error">
+                    {String(form.formState.errors[key]?.message ?? 'مقدار این فیلد معتبر نیست.')}
+                  </span>
                 )}
               </div>
             );
-          if (kind || (path.startsWith('/api/admin/') && key === 'planVersionId'))
-            return (
-              <div key={key}>
-                <span className="field-title">{fieldTitle}</span>
-                <Controller
-                  name={key}
-                  control={form.control}
-                  render={({ field: controlled }) =>
-                    kind ? (
-                      <EntityPicker
-                        kind={kind}
-                        value={typeof controlled.value === 'string' ? controlled.value : null}
-                        title={fieldTitle}
-                        nullable={!!s.nullable}
-                        onChange={(c) => controlled.onChange(c?.value ?? null)}
-                      />
-                    ) : (
-                      <PlanVersionPicker
-                        audience={
-                          path.endsWith('/commercial-contracts')
-                            ? path.includes('/commerce/users/')
-                              ? 'Individual'
-                              : 'Organization'
-                            : undefined
-                        }
-                        value={typeof controlled.value === 'string' ? controlled.value : null}
-                        nullable={!!s.nullable}
-                        onChange={(c) => controlled.onChange(c?.value ?? null)}
-                      />
-                    )
-                  }
-                />
-                {form.formState.errors[key] && (
-                  <p className="field-error">{String(form.formState.errors[key]?.message)}</p>
-                )}
-              </div>
-            );
-          return (
-            <div key={key}>
-              <label htmlFor={'command-' + key}>
-                {formLabels[key] ?? fieldLabels[key] ?? key}
-                {s.enum ? (
-                  <select
-                    id={'command-' + key}
-                    aria-label={fieldTitle}
-                    {...form.register(key, {
-                      setValueAs: (v) => (v === '' && s.nullable ? null : v),
-                    })}
-                  >
-                    {s.nullable && <option value="">بدون مقدار</option>}
-                    {s.enum
-                      .filter((v) => typeof v === 'string')
-                      .map((v) => (
-                        <option value={v} key={v}>
-                          {label(v)}
-                        </option>
-                      ))}
-                  </select>
-                ) : s.type === 'boolean' ? (
-                  <input id={'command-' + key} type="checkbox" {...form.register(key)} />
-                ) : key === 'reason' || key === 'internalNote' || key === 'description' ? (
-                  <textarea
-                    id={'command-' + key}
-                    aria-label={fieldTitle}
-                    {...form.register(key, {
-                      setValueAs: (v) => (v === '' && s.nullable ? null : v),
-                    })}
-                  />
-                ) : (
-                  <input
-                    id={'command-' + key}
-                    aria-label={fieldTitle}
-                    dir={
-                      s.format === 'uuid' ||
-                      s.format === 'date-time' ||
-                      /code|Code|Id|Version|Url/i.test(key)
-                        ? 'ltr'
-                        : undefined
-                    }
-                    type={s.type === 'number' || s.type === 'integer' ? 'number' : 'text'}
-                    step={s.type === 'number' ? 'any' : undefined}
-                    autoComplete="off"
-                    {...form.register(key, {
-                      setValueAs: (v) =>
-                        (v == null || v === '') && s.nullable
-                          ? null
-                          : s.type === 'number' || s.type === 'integer'
-                            ? Number(latinDigits(String(v)))
-                            : v,
-                    })}
-                  />
-                )}
-                <span className="field-help">
-                  {s.format === 'uuid'
-                    ? 'شناسه را از منبع مرتبط انتخاب یا کپی کنید.'
-                    : s.format === 'date-time'
-                      ? 'زمان UTC با قالب 2026-10-18T10:00:00Z'
-                      : s.nullable
-                        ? 'اختیاری؛ مقدار خالی به صورت null ارسال می‌شود.'
-                        : ''}
-                </span>
-              </label>
-              {form.formState.errors[key] && (
-                <span className="field-error">
-                  {String(form.formState.errors[key]?.message ?? 'مقدار این فیلد معتبر نیست.')}
-                </span>
-              )}
-            </div>
-          );
-        })}
+          })}
+      </fieldset>
+      {submittedPayload && (
+        <p className="notice">
+          اطلاعات این تلاش برای پیگیری نتیجه ثابت مانده‌اند؛ ارسال مجدد با همان شناسه و همان محتوا
+          انجام می‌شود.
+        </p>
+      )}
       {error && (
         <div className="form-message error" role="alert">
           {error.message}
@@ -548,4 +632,8 @@ const formLabels: Record<string, string> = {
   startsAtUtc: 'شروع',
   endsAtUtc: 'پایان',
   enrollmentId: 'شناسه ثبت‌نام',
+  applicantFeedback: 'بازخورد برای متقاضی',
+  body: 'متن پیام',
+  assignedStaffUserId: 'شناسه کارشناس مسئول',
+  bio: 'معرفی کوتاه (حداکثر ۵۰۰ نویسه)',
 };

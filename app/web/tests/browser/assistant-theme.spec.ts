@@ -67,7 +67,7 @@ test('dark theme persists across panels and real assistant request and result st
             }
             return 'transparent';
           }),
-        ).toBe('rgb(16, 24, 36)');
+        ).toBe('rgb(14, 22, 33)');
       }
       if (name === 'profile')
         await expect(page.getByRole('heading', { name: 'سارا احمدی', exact: true })).toBeVisible();
@@ -77,7 +77,7 @@ test('dark theme persists across panels and real assistant request and result st
       await page.screenshot({ path: `test-results/assistant-theme/${name}-dark-${width}.png` });
     }
     await page.goto('/personal/assistant/studio');
-    await expect(page).toHaveURL(/\/personal\/assistant$/);
+    await expect(page).toHaveURL(/\/personal\/assistant\/studio$/);
     await openAssistantChat(page);
     const field = page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true });
     await expect(field).toBeEnabled();
@@ -86,7 +86,7 @@ test('dark theme persists across panels and real assistant request and result st
     await page.getByRole('button', { name: 'ارسال سؤال', exact: true }).click();
     const answer = page.locator('[data-assistant-result]');
     await expect(answer).toContainText('پاسخ واقعی قرارداد در محیط آزمون');
-    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    await expect(page.locator('[data-assistant-response-status]')).toContainText('آماده');
     expect(await answer.evaluate((node) => getComputedStyle(node).backgroundColor)).not.toBe(
       'rgb(255, 255, 255)',
     );
@@ -96,7 +96,7 @@ test('dark theme persists across panels and real assistant request and result st
     await page.screenshot({ path: `test-results/assistant-theme/assistant-dark-${width}.png` });
     await returnToAssistantQuestion(page);
     await expect(field).toHaveValue('');
-    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    await expect(field).toBeInViewport();
     // Personal messaging no longer changes the selected educational workspace.
     await page.goto('/personal/messages');
     await page.goto('/personal/messages/' + ids.chat);

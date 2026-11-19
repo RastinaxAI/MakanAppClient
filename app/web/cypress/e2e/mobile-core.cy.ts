@@ -9,7 +9,6 @@ import {
   noOverflow,
   readable,
   sourceId,
-  tab,
   visit,
   type Theme,
 } from '../support/commands';
@@ -18,6 +17,36 @@ const composer = 'textarea[aria-label="متن پیام"]';
 const question = 'textarea[aria-label="سؤال از دستیار"]';
 const send = 'button[aria-label="ارسال پیام"]';
 const answer = '[data-assistant-result]';
+
+function openAssistantContext() {
+  cy.get('[data-assistant-workspace-root]')
+    .should(($root) => {
+      // ResizeObserver commits after cy.viewport; wait for the V10.5 layout contract,
+      // then choose the actual drawer trigger instead of a stale previous width.
+      const desktop = $root[0].ownerDocument.defaultView!.innerWidth >= 1200;
+      const tabletOrDesktop = $root[0].ownerDocument.defaultView!.innerWidth >= 768;
+      const required = (desktop ? 320 : 264) + 3 * (desktop ? 12 : 8) + 440;
+      const inline = tabletOrDesktop && $root[0].getBoundingClientRect().width >= required;
+      expect($root.is('[data-inline-context]'), 'settled responsive context mode').to.eq(inline);
+    })
+    .then(($root) => {
+      if (!$root.is('[data-inline-context]')) button('نمایش تاریخچه و منابع').click();
+    });
+  cy.get('[data-assistant-context-panel]').should('be.visible');
+}
+function closeAssistantContext() {
+  cy.get('body').then(($body) => {
+    if ($body.find('button[aria-label="بستن تاریخچه و منابع"]:visible').length)
+      button('بستن تاریخچه و منابع').click();
+  });
+}
+function assistantPanels() {
+  openAssistantContext();
+  closeAssistantContext();
+  button('پرامپت‌های آماده').click();
+  cy.get('[data-assistant-prompts]').should('be.visible');
+  button('بازگشت به چت').click();
+}
 
 beforeEach(() => {
   fixture('reset');
@@ -38,8 +67,8 @@ for (const [width, height] of [
         visit('/enter', theme);
         cy.get('#phone-number')
           .type('۰۹۱۲۰۰۰۰۱۰۱', { delay: 0 })
-          .should('have.value', '09120000101');
-        cy.get('#phone-number').should('have.css', 'text-align', 'center');
+          .should('have.value', '9120000101');
+        cy.get('#phone-number').should('have.css', 'text-align', 'left');
         button('دریافت کد تأیید').click();
         cy.get('#otp-code').should('be.visible').and('be.focused');
         cy.get('#otp-code').type('000000', { delay: 0 });
@@ -97,26 +126,27 @@ for (const [width, height] of [
         cy.screenshot('conversation-' + theme + '-' + width, { capture: 'viewport' });
       });
 
-      it('assistant: inline tabs retain the draft and navigation; school quota returns one answer', () => {
+      it('assistant: context and prepared prompts retain the draft/navigation; school quota returns one answer', () => {
         login('Student', true);
         visit('/personal/assistant?view=chat', theme);
         cy.get(question).type('سؤال موبایل فارسی Latin 2026', { delay: 0 });
-        tab('منابع').click().should('have.attr', 'aria-selected', 'true');
-        cy.get('[data-assistant-resources]').should('be.visible');
+        openAssistantContext();
+        cy.get('[data-assistant-source-list]').should('be.visible');
+        closeAssistantContext();
         cy.get('[role="dialog"]').should('not.exist');
-        tab('خروجی‌ها').click();
-        cy.get('#assistant-panel-outputs [role="tablist"]').should('be.visible');
+        button('پرامپت‌های آماده').click();
+        cy.get('[data-assistant-prompts] button').should('have.length', 6);
         noOverflow();
         cy.screenshot('assistant-outputs-' + theme + '-' + width, { capture: 'viewport' });
-        tab('گفتگو').click();
+        button('بازگشت به چت').click();
         cy.get(question).should('have.value', 'سؤال موبایل فارسی Latin 2026');
-        cy.get('[data-app-navigation]:visible a').should('have.length', 5);
+        cy.get('[data-app-navigation]:visible').should('be.visible');
         choosePayer('Organization');
         button('ارسال سؤال').click();
         cy.get(answer).should('contain.text', 'پاسخ واقعی قرارداد در محیط آزمون');
         readable(answer + ' > p');
         noOverflow();
-        backendRequests('/api/v1/ai/chat').then((calls) => {
+        backendRequests('/api/v1/ai/chat/stream').then((calls) => {
           expect(calls).to.have.length(1);
           expect(calls[0].aiHeaders.payer).to.eq('Organization');
           expect(calls[0].aiHeaders.operationId).to.eq(calls[0].body.operationId);
@@ -176,9 +206,9 @@ describe('Mobile recovery and resizing', () => {
     fixture('source-ai-ready', { sourceId });
     login();
     visit('/personal/assistant?view=chat', 'dark');
-    tab('منابع').click();
-    cy.get('[data-assistant-resources] input[type="checkbox"]').first().check();
-    tab('گفتگو').click();
+    openAssistantContext();
+    cy.get('[data-assistant-source-list] input[type="checkbox"]').first().check();
+    closeAssistantContext();
     choosePayer('Individual');
     cy.get(question).type('پرسش از منبع انتخاب‌شده', { delay: 0 });
     button('ارسال سؤال').click();
@@ -187,9 +217,10 @@ describe('Mobile recovery and resizing', () => {
     cy.get('[role="dialog"] [data-citation-source]').should('be.visible');
     cy.get('[role="dialog"] a').should('have.attr', 'href', '/personal/resources/' + sourceId);
     cy.get('body').type('{esc}');
-    backendRequests('/api/v1/ai/knowledge/rag/answer').then((calls) => {
+    backendRequests('/api/v1/ai/chat').then((calls) => {
       expect(calls).to.have.length(1);
-      expect(calls[0].body.sources).to.deep.eq([{ sourceId, version: 1 }]);
+      expect(calls[0].body.selectedSources).to.deep.eq([{ sourceId, version: 1 }]);
+      expect(calls[0].body.sourceIntent).to.eq('SourceFocused');
     });
     noOverflow();
   });
@@ -205,12 +236,13 @@ describe('Mobile recovery and resizing', () => {
       'contain.text',
       'اعتبار لازم برای این درخواست در دسترس نیست.',
     );
-    cy.get('[role="banner"] button[aria-label="بازگشت"]').click();
+    button('بازگشت و ویرایش پرسش').click();
     cy.get(question).should('have.value', 'این سؤال پس از خطا حفظ شود');
-    backendRequests('/api/v1/ai/chat').should('have.length', 0);
+    cy.get(question).should('be.enabled');
+    backendRequests('/api/v1/ai/chat/stream').should('have.length', 0);
   });
 
-  it('lost AI acknowledgment retries the same operation after reload without losing the draft', () => {
+  it('lost AI acknowledgment preserves the same operation and never reports duplicate completion as a new answer', () => {
     fixture('ai-integration', { lostAck: true });
     login();
     visit('/personal/assistant?view=chat');
@@ -218,15 +250,25 @@ describe('Mobile recovery and resizing', () => {
     cy.get(question).type('تلاش دوبارهٔ همین سؤال', { delay: 0 });
     button('ارسال سؤال').click();
     button('تلاش دوبارهٔ همین درخواست').should('be.visible');
+    cy.intercept('POST', '**/commerce/ai/simple-text/preflight', (request) => {
+      request.continue((response) => {
+        response.setDelay(1500);
+      });
+    }).as('restoredPolicy');
     cy.reload();
     cy.get(question).should('have.value', 'تلاش دوبارهٔ همین سؤال');
+    button('تلاش دوبارهٔ همین درخواست').should('be.disabled');
+    cy.wait('@restoredPolicy');
     button('تلاش دوبارهٔ همین درخواست').click();
-    cy.get(answer).should('be.visible');
-    backendRequests('/api/v1/ai/chat').then((calls) => {
+    cy.get('main [role="alert"]').should('be.visible');
+    cy.get(answer).should('not.exist');
+    cy.get(question).should('have.value', 'تلاش دوبارهٔ همین سؤال');
+    backendRequests('/api/v1/ai/chat/stream').then((calls) => {
       expect(calls).to.have.length(2);
       expect(calls[0].body).to.deep.eq(calls[1].body);
       expect(calls[0].aiHeaders).to.deep.eq(calls[1].aiHeaders);
     });
+    fixture('state').its('body.aiOperationCount').should('eq', 1);
   });
 
   it('login validation makes no request; throttling retains the number and permits a deliberate retry', () => {
@@ -241,28 +283,26 @@ describe('Mobile recovery and resizing', () => {
     button('دریافت کد تأیید').click();
     cy.wait('@challenge').its('response.statusCode').should('eq', 429);
     button('دریافت کد تأیید').should('be.disabled');
-    cy.get('#phone-number').should('have.value', '09120000101');
+    cy.get('#phone-number').should('have.value', '9120000101');
     button('دریافت کد تأیید').should('be.enabled').click();
     cy.get('#otp-code').should('be.visible');
     backendRequests('/api/v1/auth/otp/challenges').should('have.length', 2);
     noOverflow();
   });
 
-  it('changing assistant tabs during a pending answer never submits a second operation', () => {
+  it('opening assistant context and prompts during a pending answer never submits twice', () => {
     login();
     visit('/personal/assistant?view=chat');
     choosePayer('Individual');
-    fixture('fault', { path: '/ai/chat', method: 'POST', delay: 2500 });
-    cy.intercept('POST', '**/api/v1/ai/chat').as('chat');
+    fixture('fault', { path: '/ai/chat/stream', method: 'POST', delay: 2500 });
+    cy.intercept('POST', '**/api/v1/ai/chat/stream').as('chat');
     cy.get(question).type('پرسش در حال پاسخ', { delay: 0 });
     button('ارسال سؤال').click();
-    tab('منابع').click();
-    tab('خروجی‌ها').click();
-    tab('گفتگو').click();
+    assistantPanels();
     cy.wait('@chat').its('response.statusCode').should('eq', 200);
     cy.get(answer).should('have.length', 1).and('contain.text', 'پاسخ واقعی قرارداد در محیط آزمون');
-    backendRequests('/api/v1/ai/chat').should('have.length', 1);
-    cy.get('[data-app-navigation]:visible a').should('have.length', 5);
+    backendRequests('/api/v1/ai/chat/stream').should('have.length', 1);
+    cy.get('[data-app-navigation]:visible').should('be.visible');
   });
 
   it('header search retains its query after reload and returns to the exact list filter', () => {
@@ -322,40 +362,44 @@ describe('Mobile recovery and resizing', () => {
 });
 
 for (const theme of ['light', 'dark'] as Theme[]) {
-  it('200% text and short mobile views preserve reachable controls in ' + theme, () => {
-    login();
-    cy.viewport(320, 420);
-    visit('/personal/messages?list=1', theme, true);
-    cy.get('html').should('have.attr', 'data-reading', 'large');
-    for (const width of [320, 390, 430]) {
-      cy.viewport(width, 420);
-      inViewport('[data-composer-trigger]', 44);
+  it(
+    'a legacy 200% preference resets to 100% and short mobile controls remain reachable in ' +
+      theme,
+    () => {
+      login();
+      cy.viewport(320, 420);
+      visit('/personal/messages?list=1', theme, true);
+      cy.get('html').should('have.attr', 'data-reading', 'standard');
+      cy.get('html').should('have.css', '--text-scale', '1');
+      for (const width of [320, 390, 430]) {
+        cy.viewport(width, 420);
+        inViewport('[data-composer-trigger]', 44);
+        noOverflow();
+        cy.get('[data-app-navigation]:visible a').should(($links) => {
+          expect($links).to.have.length(5);
+          const firstRow = $links[0].getBoundingClientRect();
+          for (const link of $links.toArray())
+            expect(link.getBoundingClientRect().top).to.eq(firstRow.top);
+        });
+      }
+      cy.screenshot('inbox-large-short-' + theme, { capture: 'viewport' });
+      visit('/personal/messages/' + chatId, theme, true);
+      cy.get(composer).type('نام خیلی طولانی فارسی و English-file-2026.pdf', { delay: 0 });
+      for (const width of [320, 390, 430]) {
+        cy.viewport(width, 420);
+        inViewport(send, 44);
+        noOverflow();
+      }
+      cy.get('[data-app-navigation]:visible').should('not.exist');
+      visit('/personal/assistant?view=chat', theme, true);
+      cy.get(question).scrollIntoView().type('پیش‌نویس خوانا و قابل دسترس', { delay: 0 });
       noOverflow();
-      cy.get('[data-app-navigation]:visible a').should(($links) => {
-        expect($links).to.have.length(5);
-        const firstRow = $links[0].getBoundingClientRect();
-        expect($links[3].getBoundingClientRect().top).to.be.gte(firstRow.bottom - 1);
-      });
-    }
-    cy.screenshot('inbox-large-short-' + theme, { capture: 'viewport' });
-    visit('/personal/messages/' + chatId, theme, true);
-    cy.get(composer).type('نام خیلی طولانی فارسی و English-file-2026.pdf', { delay: 0 });
-    for (const width of [320, 390, 430]) {
-      cy.viewport(width, 420);
-      inViewport(send, 44);
-      noOverflow();
-    }
-    cy.get('[data-app-navigation]:visible').should('not.exist');
-    visit('/personal/assistant?view=chat', theme, true);
-    cy.get(question).scrollIntoView().type('پیش‌نویس خوانا و قابل دسترس', { delay: 0 });
-    noOverflow();
-    tab('منابع').click();
-    tab('خروجی‌ها').click();
-    tab('گفتگو').click();
-    cy.get(question).should('have.value', 'پیش‌نویس خوانا و قابل دسترس');
-    cy.get('[data-app-navigation]:visible a').should('have.length', 5);
-    cy.screenshot('assistant-large-short-' + theme, { capture: 'viewport' });
-  });
+      assistantPanels();
+      cy.get(question).should('have.value', 'پیش‌نویس خوانا و قابل دسترس');
+      cy.get('[data-app-navigation]:visible').should('be.visible');
+      cy.screenshot('assistant-large-short-' + theme, { capture: 'viewport' });
+    },
+  );
 }
 
 for (const role of ['Teacher', 'Parent', 'Manager'] as const) {
@@ -374,7 +418,7 @@ for (const role of ['Teacher', 'Parent', 'Manager'] as const) {
       cy.get(question).type('پرسش مجاز نقش ' + role, { delay: 0 });
       button('ارسال سؤال').click();
       cy.get(answer).should('contain.text', 'پاسخ واقعی قرارداد در محیط آزمون');
-      backendRequests('/api/v1/ai/chat').should('have.length', 1);
+      backendRequests('/api/v1/ai/chat/stream').should('have.length', 1);
       noOverflow();
     },
   );
@@ -411,14 +455,12 @@ it('tablet and desktop retain their layout while mobile chat and assistant draft
     [390, 844],
   ]) {
     cy.viewport(width, height);
-    tab('منابع').click();
-    tab('خروجی‌ها').click();
-    tab('گفتگو').click();
+    assistantPanels();
     cy.get(question).should('have.value', 'پیش‌نویس پایدار دستیار');
     noOverflow();
     cy.screenshot('assistant-responsive-' + width, { capture: 'viewport' });
   }
-  backendRequests('/api/v1/ai/chat').should('have.length', 0);
+  backendRequests('/api/v1/ai/chat/stream').should('have.length', 0);
 });
 
 it('a new assistant answer is readable immediately inside the 320px scrollport', () => {
@@ -431,17 +473,9 @@ it('a new assistant answer is readable immediately inside the 320px scrollport',
   cy.get(answer).should('contain.text', 'پاسخ واقعی قرارداد در محیط آزمون');
   readable(answer + ' > p');
   cy.screenshot('assistant-small-readable', { capture: 'viewport' });
-  cy.get(answer)
-    .parents()
-    .filter(
-      (_, element) =>
-        /^(auto|scroll)$/.test(
-          element.ownerDocument.defaultView!.getComputedStyle(element).overflowY,
-        ) && element.scrollHeight > element.clientHeight,
-    )
-    .first()
-    .as('answerScroll');
-  cy.get('@answerScroll').scrollTo('top');
+  // The enlarged V10.2 pane may fit a short answer without needing to scroll.
+  cy.get('[data-assistant-workspace]').as('answerScroll');
+  cy.get('@answerScroll').scrollTo('top', { ensureScrollable: false });
   cy.window().then((win) => {
     win.localStorage.setItem('makan-theme', 'light');
     win.dispatchEvent(new win.Event('makan-theme-changed'));

@@ -34,7 +34,13 @@
         "test-results/makan-v10/v10_2/checks/browser-handoff.log"
       ],
       "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
-      "designRevision": "V10.1"
+      "designRevision": "V10.1",
+      "v105Preservation": {
+        "apiAndDomainImplementationChanged": false,
+        "sharedLayoutChanged": true,
+        "evidence": "test-results/makan-v10/v10_5/source-delta.json",
+        "scope": "Existing runtime routes/contracts preserved; scoped fixture regressions are not live backend or every-state certification."
+      }
     },
     {
       "key": "school-context",
@@ -128,7 +134,13 @@
         "test-results/makan-v10/v10_2/checks/browser-handoff.log"
       ],
       "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
-      "designRevision": "V10.1"
+      "designRevision": "V10.1",
+      "v105Preservation": {
+        "apiAndDomainImplementationChanged": false,
+        "sharedLayoutChanged": true,
+        "evidence": "test-results/makan-v10/v10_5/source-delta.json",
+        "scope": "Existing runtime routes/contracts preserved; scoped fixture regressions are not live backend or every-state certification."
+      }
     },
     {
       "key": "school-timeline",
@@ -208,7 +220,13 @@
         "test-results/makan-v10/v10_2/checks/browser-handoff.log"
       ],
       "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
-      "designRevision": "V10.1"
+      "designRevision": "V10.1",
+      "v105Preservation": {
+        "apiAndDomainImplementationChanged": false,
+        "sharedLayoutChanged": true,
+        "evidence": "test-results/makan-v10/v10_5/source-delta.json",
+        "scope": "Existing runtime routes/contracts preserved; scoped fixture regressions are not live backend or every-state certification."
+      }
     },
     {
       "key": "independent-classes",
@@ -256,7 +274,13 @@
         "test-results/makan-v10/v10_2/checks/browser-handoff.log"
       ],
       "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
-      "designRevision": "V10.1"
+      "designRevision": "V10.1",
+      "v105Preservation": {
+        "apiAndDomainImplementationChanged": false,
+        "sharedLayoutChanged": true,
+        "evidence": "test-results/makan-v10/v10_5/source-delta.json",
+        "scope": "Existing runtime routes/contracts preserved; scoped fixture regressions are not live backend or every-state certification."
+      }
     },
     {
       "key": "messenger",
@@ -316,7 +340,13 @@
         "test-results/makan-v10/v10_2/checks/browser-handoff.log"
       ],
       "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
-      "designRevision": "V10.1"
+      "designRevision": "V10.1",
+      "v105Preservation": {
+        "apiAndDomainImplementationChanged": false,
+        "sharedLayoutChanged": true,
+        "evidence": "test-results/makan-v10/v10_5/source-delta.json",
+        "scope": "Existing runtime routes/contracts preserved; scoped fixture regressions are not live backend or every-state certification."
+      }
     },
     {
       "key": "contacts",
@@ -388,7 +418,13 @@
         "test-results/makan-v10/v10_2/checks/browser-handoff.log"
       ],
       "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
-      "designRevision": "V10.1"
+      "designRevision": "V10.1",
+      "v105Preservation": {
+        "apiAndDomainImplementationChanged": false,
+        "sharedLayoutChanged": true,
+        "evidence": "test-results/makan-v10/v10_5/source-delta.json",
+        "scope": "Existing runtime routes/contracts preserved; scoped fixture regressions are not live backend or every-state certification."
+      }
     },
     {
       "key": "assistant",
@@ -490,6 +526,12 @@
           "Owner sibling, physical mobile keyboard and every product state not retested.",
           "Known user-approved contrast failure remains; unified quality is not all green."
         ]
+      },
+      "v105Preservation": {
+        "apiAndDomainImplementationChanged": false,
+        "sharedLayoutChanged": true,
+        "evidence": "test-results/makan-v10/v10_5/source-delta.json",
+        "scope": "Existing runtime routes/contracts preserved; scoped fixture regressions are not live backend or every-state certification."
       }
     },
     {
@@ -529,7 +571,13 @@
         "test-results/makan-v10/v10_2/checks/browser-handoff.log"
       ],
       "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
-      "designRevision": "V10.1"
+      "designRevision": "V10.1",
+      "v105Preservation": {
+        "apiAndDomainImplementationChanged": false,
+        "sharedLayoutChanged": true,
+        "evidence": "test-results/makan-v10/v10_5/source-delta.json",
+        "scope": "Existing runtime routes/contracts preserved; scoped fixture regressions are not live backend or every-state certification."
+      }
     },
     {
       "key": "commerce",
@@ -568,7 +616,13 @@
         "test-results/makan-v10/v10_2/checks/browser-handoff.log"
       ],
       "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
-      "designRevision": "V10.1"
+      "designRevision": "V10.1",
+      "v105Preservation": {
+        "apiAndDomainImplementationChanged": false,
+        "sharedLayoutChanged": true,
+        "evidence": "test-results/makan-v10/v10_5/source-delta.json",
+        "scope": "Existing runtime routes/contracts preserved; scoped fixture regressions are not live backend or every-state certification."
+      }
     },
     {
       "key": "desktop-sidebar-layout",
@@ -582,9 +636,15 @@
         "src/features/personal/messaging/messenger.tsx"
       ],
       "verification": "57 final-build related Playwright tests; visual controls/pane geometry only, not whole-product acceptance.",
-      "evidence": "test-results/makan-v10/v10_4/checks/playwright-final.log"
+      "evidence": "test-results/makan-v10/v10_4/checks/playwright-final.log",
+      "v105Preservation": {
+        "apiAndDomainImplementationChanged": false,
+        "sharedLayoutChanged": true,
+        "evidence": "test-results/makan-v10/v10_5/source-delta.json",
+        "scope": "Existing runtime routes/contracts preserved; scoped fixture regressions are not live backend or every-state certification."
+      }
     }
   ],
-  "updatedAt": "2026-11-19T11:56:40.840Z",
-  "designRevision": "V10.4"
+  "updatedAt": "2026-11-19T18:37:13.511520+00:00",
+  "designRevision": "V10.5"
 }

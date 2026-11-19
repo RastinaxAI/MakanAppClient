@@ -11,18 +11,20 @@
   align-items: center;
   gap: 12px;
   min-height: 48px;
-  padding: 12px 14px;
-  border-radius: 11px;
+  padding: 12px;
+  border-radius: var(--radius-button);
   text-decoration: none;
   color: var(--muted);
   min-width: 0;
   text-align: start;
-  font-size: calc(13px * var(--text-scale, 1));
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: 24px;
 }
 .item[aria-current='page'] {
   background: var(--primary-soft);
   color: var(--primary);
-  font-weight: 700;
+  font-weight: 500;
 }
 .glyph {
   display: grid;
@@ -38,8 +40,8 @@
 }
 .label {
   min-width: 0;
-  font-size: calc(13px * var(--text-scale, 1));
-  line-height: 1.75;
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 24px;
   overflow-wrap: anywhere;
 }
 .item:focus-visible {
@@ -52,33 +54,44 @@
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
+}
+.sidebar .label {
+  flex: 1;
+  text-align: center;
 }
 .dock,
 .adaptive {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  min-height: 66px;
+  min-height: 76px;
   height: auto;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  padding: 4px 5px max(7px, env(safe-area-inset-bottom));
+  padding: 4px 20px max(5px, env(safe-area-inset-bottom));
   gap: 0;
+  border-radius: 16px 16px 0 0;
 }
 .dock .item,
 .adaptive .item {
   flex-direction: column;
   justify-content: center;
-  gap: 3px;
-  min-height: 48px;
-  padding: 5px 1px;
+  gap: 4px;
+  min-height: 56px;
+  padding: 3.5px 1px;
   text-align: center;
   border-radius: 10px;
 }
 .dock .label,
 .adaptive .label {
-  font-size: calc(10px * var(--text-scale, 1));
-  line-height: 1.4;
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 24px;
+  white-space: nowrap;
+}
+.dock .item[aria-current='page'],
+.adaptive .item[aria-current='page'] {
+  background: transparent;
+  font-weight: 500;
 }
 @media (max-width: 767px) {
   :global(:root[data-reading='large']) .dock,
@@ -102,17 +115,23 @@
 }
 .dock .glyph,
 .adaptive .glyph {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
 }
 .dock .glyph svg,
 .adaptive .glyph svg {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
+}
+@media (max-width: 359px) {
+  .dock,
+  .adaptive {
+    padding-inline: 12px;
+  }
 }
 @media (min-width: 768px) and (max-width: 1199px) {
   .sidebar {
-    gap: 8px;
+    gap: 12px;
   }
   .sidebar .item {
     padding: 12px;
@@ -147,10 +166,13 @@
     padding: 12px;
     min-height: 48px;
   }
+  .adaptive .item[aria-current='page'] {
+    background: var(--primary-soft);
+  }
 }
 @media (min-width: 1200px) {
   .adaptive {
-    width: 208px;
+    width: 224px;
     padding: 90px 14px 20px;
     gap: 8px;
   }
@@ -174,4 +196,32 @@
   .item:hover {
     background: var(--soft);
   }
+}
+
+/* V10.4 desktop preference; all destinations remain in their original order. */
+@media (min-width: 1200px) {
+  .compact .item {
+    justify-content: center;
+    padding: 12px;
+  }
+  .compact .label {
+    display: none;
+  }
+}
+.tooltip {
+  position: fixed;
+  z-index: 1200;
+  transform: translate(-100%, -50%);
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--surface);
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 22px;
+  direction: rtl;
+  pointer-events: none;
+  white-space: nowrap;
 }

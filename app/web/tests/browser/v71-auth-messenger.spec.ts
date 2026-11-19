@@ -13,37 +13,37 @@ test.beforeEach(async ({ request }) => {
   await request.post(fixture + '/__test__/design');
 });
 
-test('U71-01 country group and phone are centered and isolated at 320 with 200% text; national OTP validation is preserved', async ({
+test('V10.1 inline phone stays isolated at 320 and saved large-text preferences do not change the requested fixed scale; national OTP validation is preserved', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/enter');
   const phone = page.getByRole('textbox', { name: 'شماره همراه', exact: true });
   await phone.fill('۰۹۱۲۰۰۰۰۱۰۱');
-  await expect(phone).toHaveValue('09120000101');
-  await expect(phone).toHaveCSS('text-align', 'center');
+  await expect(phone).toHaveValue('9120000101');
+  await expect(phone).toHaveCSS('text-align', 'left');
   await expect(phone).toHaveAttribute('dir', 'ltr');
-  await expect(phone).toHaveAttribute('autocomplete', 'tel');
-  const country = page.getByRole('combobox', { name: v6Ui.authCountry, exact: true });
-  await expect(country).toHaveValue('IR');
-  await expect(page.locator('[data-country-value]')).toHaveText(v6Ui.authIran);
-  await page.evaluate(() => (document.documentElement.dataset.reading = 'large'));
+  await expect(phone).toHaveAttribute('autocomplete', 'tel-national');
+  await expect(page.getByRole('combobox', { name: v6Ui.authCountry, exact: true })).toHaveCount(0);
+  await expect(page.locator('[data-ui="phone-field"]')).toContainText('+98');
+  await page.evaluate(() => localStorage.setItem('makan-reading', 'large'));
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
+  await phone.fill('۰۹۱۲۰۰۰۰۱۰۱');
   await noOverflow(page);
-  const geometry = await page.locator('[data-country-value]').evaluate((el) => {
+  const geometry = await page.locator('[data-ui="phone-field"]').evaluate((el) => {
     const r = el.getBoundingClientRect();
-    const child = document.createRange();
-    child.selectNodeContents(el);
-    const c = child.getBoundingClientRect();
+    const prefix = el.firstElementChild!.getBoundingClientRect();
+    const number = el.querySelector('input')!.getBoundingClientRect();
     return {
-      offset: c.left + c.width / 2 - (r.left + r.width / 2),
-      width: r.width,
-      content: c.width,
+      height: r.height,
+      prefixBeforeNumber: prefix.right < number.left,
+      contained: number.right <= r.right,
     };
   });
-  expect(Math.abs(geometry.offset)).toBeLessThan(2);
-  expect(geometry.content).toBeLessThanOrEqual(geometry.width);
-  await country.focus();
-  await expect(country).toBeFocused();
+  expect(geometry).toEqual({ height: 50, prefixBeforeNumber: true, contained: true });
+  await phone.focus();
+  await expect(phone).toBeFocused();
   await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'کد شش‌رقمی', exact: true })).toBeVisible();
 });
@@ -537,7 +537,7 @@ test('foreground use renews a persistent 30-day cookie; passive and cross-origin
   expect(forged.headers()['set-cookie']).toBeUndefined();
   const peer = await context.newPage();
   await peer.goto('/personal/messages?list=1');
-  await expect(peer.getByRole('heading', { name: 'پیام‌ها', exact: true })).toBeVisible();
+  await expect(peer.getByRole('heading', { name: 'گفتگوها', exact: true })).toBeVisible();
 });
 
 test('live inbox conversation filtering and header public search stay distinct; new-message header has no More menu', async ({

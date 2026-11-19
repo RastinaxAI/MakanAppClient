@@ -2,6 +2,31 @@
 import dynamic from 'next/dynamic';
 import { LoadingSkeleton } from '@/components/ui/states';
 
+const SchoolApplicationsPage = dynamic(
+  () => import('@/features/school-applications/pages').then((m) => m.SchoolApplicationsPage),
+  { loading: () => <LoadingSkeleton /> },
+);
+const SchoolApplicationDetail = dynamic(
+  () => import('@/features/school-applications/pages').then((m) => m.SchoolApplicationDetail),
+  { loading: () => <LoadingSkeleton /> },
+);
+const SupportTicketsPage = dynamic(
+  () => import('@/features/support/pages').then((m) => m.SupportTicketsPage),
+  { loading: () => <LoadingSkeleton /> },
+);
+const SupportTicketDetail = dynamic(
+  () => import('@/features/support/pages').then((m) => m.SupportTicketDetail),
+  { loading: () => <LoadingSkeleton /> },
+);
+const PrivacyRequestsPage = dynamic(
+  () => import('@/features/privacy/pages').then((m) => m.PrivacyRequestsPage),
+  { loading: () => <LoadingSkeleton /> },
+);
+const PrivacyRequestDetail = dynamic(
+  () => import('@/features/privacy/pages').then((m) => m.PrivacyRequestDetail),
+  { loading: () => <LoadingSkeleton /> },
+);
+
 const Dashboard = dynamic(() => import('@/features/overview/dashboard').then((m) => m.Dashboard), {
   loading: () => <LoadingSkeleton />,
 });
@@ -89,6 +114,12 @@ const ModerationDetail = dynamic(
 export function AdminView({ section, id }: { section: string; id?: string }) {
   if (id) {
     switch (section) {
+      case 'school-applications':
+        return <SchoolApplicationDetail id={id} />;
+      case 'support':
+        return <SupportTicketDetail id={id} />;
+      case 'privacy':
+        return <PrivacyRequestDetail id={id} />;
       case 'personal-class-requests':
         return <PersonalClassRequestDetail id={id} />;
       case 'personal-classes':
@@ -110,6 +141,12 @@ export function AdminView({ section, id }: { section: string; id?: string }) {
     }
   }
   switch (section) {
+    case 'school-applications':
+      return <SchoolApplicationsPage />;
+    case 'support':
+      return <SupportTicketsPage />;
+    case 'privacy':
+      return <PrivacyRequestsPage />;
     case 'personal-classes':
     case 'personal-class-requests':
       return <PersonalClassesPage />;

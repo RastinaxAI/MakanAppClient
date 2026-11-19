@@ -155,8 +155,25 @@ for (const [scene, role] of [
         const quick = page.getByRole('navigation', { name: 'دسترسی سریع', exact: true });
         await expect(quick).toBeVisible();
         const card = (await quick.locator(':scope > a').first().boundingBox())!;
-        expect(card.width).toBeCloseTo(120, 0);
-        expect(card.height).toBeCloseTo(96, 0);
+        if (width < 1200) {
+          expect(card.width).toBeCloseTo(120, 0);
+          expect(card.height).toBeCloseTo(96, 0);
+        } else {
+          // V10.5 stretches the actual permitted shortcuts equally, including extra entries.
+          const tiles = await quick.locator(':scope > a, :scope > button').evaluateAll((nodes) =>
+            nodes.map((node) => ({
+              width: node.getBoundingClientRect().width,
+              height: node.getBoundingClientRect().height,
+            })),
+          );
+          expect(
+            Math.max(...tiles.map((tile) => tile.width)) -
+              Math.min(...tiles.map((tile) => tile.width)),
+          ).toBeLessThan(1);
+          expect(new Set(tiles.map((tile) => tile.height)).size).toBe(1);
+          expect(card.height).toBeGreaterThanOrEqual(88);
+          expect(await quick.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+        }
         const geometry = await quick.evaluate((rail) => ({
           overflowX: getComputedStyle(rail).overflowX,
           scrollbar: getComputedStyle(rail).scrollbarWidth,

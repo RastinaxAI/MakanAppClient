@@ -720,7 +720,7 @@ test('an empty later device page cannot claim that the account has no registered
   await expect(page.getByText(t.emptyPage, { exact: true })).toBeVisible();
   for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 400 });
-    await page.evaluate(() => (document.documentElement.dataset.reading = 'large'));
+    await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
     const previous = page.getByRole('button', { name: 'قبلی', exact: true });
     await previous.scrollIntoViewIfNeeded();
     expect(
@@ -732,7 +732,7 @@ test('an empty later device page cannot claim that the account has no registered
     await captureExactState(
       page,
       ['MK-348'],
-      'Declared pagination variant: current page2 is empty but the self-scoped service totalCount is10. No global empty-account claim;320/390/430x400,200percent text.',
+      'Declared pagination variant: current page2 is empty but the self-scoped service totalCount is10. No global empty-account claim;320/390/430x400,fixed100percent text.',
     );
   }
 });

@@ -5,10 +5,11 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
+  position: relative;
 }
 .inboxWorkspace {
   max-width: none;
-  padding: 20px 16px 0;
+  padding: 8px;
   background: var(--bg);
 }
 .inboxWorkspace > .sidebar {
@@ -30,6 +31,9 @@
   width: 100%;
   min-width: 0;
   min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  overflow: clip;
 }
 .top {
   flex: none;
@@ -50,7 +54,7 @@
 .folderTop .search {
   margin: 0;
 }
-.folderTop + .list {
+.folderTop ~ .list {
   padding-top: 0;
 }
 .search {
@@ -71,8 +75,8 @@
 .search [data-ui='search'] input {
   min-height: 46px;
   padding: 8px 0;
-  font-size: calc(16px * var(--text-scale, 1));
-  line-height: 1.65;
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1.7143;
 }
 .search [data-ui='search'] > button {
   width: 44px;
@@ -161,8 +165,8 @@
   align-items: center;
   padding: 5px 16px;
   border: 0;
-  border-radius: 22px;
-  background: transparent;
+  border-radius: var(--radius-button);
+  background: var(--soft);
   color: var(--folder-muted);
   font: inherit;
   font-size: calc(14px * var(--text-scale, 1));
@@ -430,6 +434,13 @@
   min-width: 0;
   min-height: 0;
   background: var(--chat-canvas);
+  border-radius: var(--radius-card);
+}
+.restoreToolbar {
+  position: absolute;
+  z-index: 4;
+  top: 10px;
+  inset-inline-start: 12px;
 }
 .noSelection p {
   padding: 4px 12px;
@@ -445,9 +456,9 @@
 @media (min-width: 768px) {
   .unselectedWorkspace {
     display: grid;
-    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
-    gap: 20px;
-    padding: 20px 24px 32px;
+    grid-template-columns: 264px minmax(0, 1fr);
+    gap: var(--shell-gap-tablet);
+    padding: var(--shell-gutter-tablet);
   }
   .unselectedWorkspace > .sidebar {
     height: 100%;
@@ -463,10 +474,11 @@
   .unselectedWorkspace {
     display: flex;
     gap: 0;
+    padding: var(--shell-gutter-desktop);
   }
   .unselectedWorkspace > .sidebar {
-    flex: 0 0 360px;
-    width: 360px;
+    flex: 0 0 320px;
+    width: 320px;
     margin-inline-end: 12px;
     transition:
       width 180ms ease,
@@ -477,6 +489,7 @@
     flex-basis: 0;
     width: 0;
     margin-inline-end: 0;
+    border-width: 0;
     visibility: hidden;
     overflow: clip;
   }

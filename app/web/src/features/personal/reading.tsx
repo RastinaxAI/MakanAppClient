@@ -2,16 +2,15 @@
 import { uiClass } from '@/components/v5/classes';
 
 import { useEffect, useId, useMemo, useState } from 'react';
-import { v4Text as t, v5Product as v5 } from '@/content/fa';
-import { V4Hero, V4List, V4SwitchRow } from '@/components/v4/page';
+import { v4Text as t, v5Product as v5, v6Ui, v10Ui } from '@/content/fa';
+import { V4Hero, V4List, V4Row, V4SwitchRow } from '@/components/v4/page';
 import { V5Scene } from '@/components/v5/scene';
 import { Button } from '@/components/ui/button';
 import { useSceneFormAction, useSceneContextSummary } from '@/components/v5/form-actions';
 import { applyReadingPreference } from '@/lib/reading-preference';
 export function ReadingOptions() {
   const formId = useId();
-  const [large, setLarge] = useState(false),
-    [reduce, setReduce] = useState(false);
+  const [reduce, setReduce] = useState(false);
   const [error, setError] = useState(''),
     [saved, setSaved] = useState(false);
   const action = useMemo(
@@ -24,18 +23,17 @@ export function ReadingOptions() {
   );
   const lifted = useSceneFormAction(action);
   useSceneContextSummary([
-    { label: t.largerText, value: large ? v5.preferenceOn : v5.preferenceOff },
+    { label: v6Ui.textSize, value: v10Ui.fixedTextScale },
     { label: t.reduceMotion, value: reduce ? v5.preferenceOn : v5.preferenceOff },
   ]);
   useEffect(() => {
     applyReadingPreference();
-    setLarge(document.documentElement.dataset.reading === 'large');
     setReduce(document.documentElement.dataset.motion === 'reduce');
   }, []);
-  function change(key: string, value: boolean) {
+  function changeMotion(value: boolean) {
     setSaved(false);
     try {
-      localStorage.setItem(key, value ? (key === 'makan-reading' ? 'large' : 'reduce') : 'system');
+      localStorage.setItem('makan-motion', value ? 'reduce' : 'system');
       applyReadingPreference();
       setError('');
       return true;
@@ -51,24 +49,17 @@ export function ReadingOptions() {
       data-v4-view="MK-340"
       onSubmit={(event) => {
         event.preventDefault();
-        if (change('makan-reading', large) && change('makan-motion', reduce)) setSaved(true);
+        if (changeMotion(reduce)) setSaved(true);
       }}
     >
       <V4List>
-        <V4SwitchRow
-          title={t.largerText}
-          description={v5.readingLargeHint}
-          checked={large}
-          onCheckedChange={(checked) => {
-            if (change('makan-reading', checked)) setLarge(checked);
-          }}
-        />
+        <V4Row title={v6Ui.textSize} description={v10Ui.fixedTextScale} />
         <V4SwitchRow
           title={t.reduceMotion}
           description={v5.readingMotionHint}
           checked={reduce}
           onCheckedChange={(checked) => {
-            if (change('makan-motion', checked)) setReduce(checked);
+            if (changeMotion(checked)) setReduce(checked);
           }}
         />
       </V4List>

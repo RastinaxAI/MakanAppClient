@@ -109,7 +109,11 @@ export function ListView({
       : [];
   const rows = items.filter(isRecord);
   const total =
-    pageData && typeof pageData.totalCount === 'number' ? pageData.totalCount : undefined;
+    pageData && typeof pageData.totalCount === 'number'
+      ? pageData.totalCount
+      : pageData && typeof pageData.total === 'number'
+        ? pageData.total
+        : undefined;
   const pageName = queryNames.includes('Page')
     ? 'Page'
     : queryNames.includes('PageNumber')

@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { readAssistantQuota, checkAssistantQuota } from '@/features/personal/assistant/preflight';
+import {
+  readAssistantQuota,
+  checkAssistantQuota,
+  readAssistantPolicy,
+} from '@/features/personal/assistant/preflight';
 import { ApiError } from '@/lib/api/errors';
 import type { ClientState } from '@/lib/server/client-session';
 import { aiIntegration as t } from '@/content/fa';
@@ -25,6 +29,52 @@ const result = {
 };
 const signal = new AbortController().signal;
 describe('assistant credit preflight', () => {
+  it('discovers Unmetered from the authenticated personal policy independently from the school', async () => {
+    const call = vi.fn().mockResolvedValue({
+      ...result,
+      payer: 'Individual',
+      ownerType: 'Individual',
+      ownerId: user,
+      usageMode: 'Unmetered',
+      allowed: true,
+      remaining: 0,
+    });
+    expect(
+      (await readAssistantPolicy(call as Parameters<typeof readAssistantPolicy>[0], user, signal))
+        .usageMode,
+    ).toBe('Unmetered');
+    expect(JSON.parse(call.mock.calls[0][1].body)).toEqual({
+      contextType: 'Personal',
+      contextId: null,
+      payer: 'Individual',
+    });
+  });
+  it('does not turn an explicit Unmetered policy into a commercial-credit requirement or bypass a denial', async () => {
+    const call = vi.fn().mockResolvedValue({
+      ...result,
+      usageMode: 'Unmetered',
+      allowed: true,
+      requiresExplicitSelection: true,
+      remaining: 0,
+    });
+    await expect(
+      checkAssistantQuota(
+        call as Parameters<typeof checkAssistantQuota>[0],
+        session,
+        'Organization',
+        signal,
+      ),
+    ).resolves.toBeUndefined();
+    call.mockResolvedValue({ ...result, usageMode: 'Unmetered', allowed: false });
+    await expect(
+      checkAssistantQuota(
+        call as Parameters<typeof checkAssistantQuota>[0],
+        session,
+        'Organization',
+        signal,
+      ),
+    ).rejects.toMatchObject({ status: 403 });
+  });
   it('does not reveal a citation excerpt after access, source identity, current version or status changes', () => {
     const citation = { sourceId: org, version: 3 } as components['schemas']['KnowledgeCitation'];
     const source = {

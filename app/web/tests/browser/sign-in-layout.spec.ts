@@ -98,7 +98,7 @@ test('server rate limiting preserves the phone and prevents automatic or Enter-t
   await action.click();
   await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
   await expect(action).toBeDisabled();
-  await expect(phone).toHaveValue('09120000101');
+  await expect(phone).toHaveValue('9120000101');
   await captureExactState(page, ['MK-334']);
   await phone.press('Enter');
   const state = await (await request.get(fixture + '/__test__/state')).json();
@@ -139,7 +139,9 @@ test('live Figma entry action fills mobile and stays compact and centered on lar
       expect(box.width).toBe(width - inset * 2);
     } else {
       expect(box.width).toBe(180);
-      expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1);
+      expect(
+        Math.abs(box.x + box.width / 2 - (width >= 1200 ? (width - 1120) / 2 + 200 : width / 2)),
+      ).toBeLessThan(1);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
@@ -156,7 +158,7 @@ test('mobile phone and OTP reading columns cannot collapse through percentage si
     for (const width of [320, 360, 390, 430, 600, 718, 767, 834, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const box = (await column.boundingBox())!;
-      expect(box.width).toBeGreaterThanOrEqual(Math.min(width - 32, 440));
+      expect(box.width).toBeGreaterThanOrEqual(Math.min(width - 32, 400));
       expect(box.x).toBeGreaterThanOrEqual(12);
       expect(box.x + box.width).toBeLessThanOrEqual(width - 12);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -168,7 +170,7 @@ test('mobile phone and OTP reading columns cannot collapse through percentage si
         await expect(input).toBeEditable();
       } else {
         expect(
-          (await page.getByLabel('شماره همراه', { exact: true }).boundingBox())!.width,
+          (await page.locator('[data-ui="phone-field"]').boundingBox())!.width,
         ).toBeGreaterThanOrEqual(240);
       }
     }

@@ -36,6 +36,10 @@ export function CommercePage() {
           ) : undefined
         }
       />
+      <p className="notice">
+        کاتالوگ و قراردادها برای مدیریت در دسترس‌اند؛ خرید و پرداخت در این انتشار غیرفعال است. هوش
+        مصنوعی بدون سهمیه تجاری و مستقل از اشتراک کار می‌کند.
+      </p>
       <SectionTabs
         defaultTab={defaultTab}
         tabs={[
@@ -142,6 +146,10 @@ export function PlanDetail({ id }: { id: string }) {
           />
         }
       >
+        <p className="notice">
+          این تنظیمات مربوط به کاتالوگ مدیریتی هستند؛ پرداخت در این انتشار غیرفعال است و تنظیم پلن،
+          فروش جاری را فعال نمی‌کند.
+        </p>
         <DataView
           value={q.data}
           fields={['audience', 'catalogVisible', 'newPurchaseAvailable', 'renewalAvailable']}
@@ -166,6 +174,9 @@ export function FinancePage() {
   return (
     <>
       <PageHeader title="مالی" description="پیگیری سفارش‌ها، پرداخت و فعال‌سازی اشتراک" />
+      <p className="notice">
+        پرداخت و درگاه بانکی در این انتشار غیرفعال‌اند؛ این بخش برای مشاهده سوابق است.
+      </p>
       <p className="notice">
         وضعیت پرداخت و اجرای سفارش جداگانه گزارش می‌شوند. پرداخت ثبت‌شده‌ای که اشتراکش در انتظار
         فعال‌سازی است، به پرداخت مجدد نیاز ندارد.
@@ -216,6 +227,9 @@ export function OrderDetail({ id }: { id: string }) {
           )
         }
       />
+      <p className="notice">
+        پرداخت در این انتشار غیرفعال است. وضعیت‌های زیر سوابق گزارش‌شده سرور هستند.
+      </p>
       {q.isPending ? (
         <LoadingSkeleton />
       ) : q.isError ? (

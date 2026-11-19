@@ -1,6 +1,52 @@
 import { test, expect } from './test';
 import { captureExactState } from './exact-state-capture';
 
+test('saved text scales above and below 100% cannot change the public application size', async ({
+  page,
+}) => {
+  await page.goto('/enter');
+  for (const saved of ['comfortable', 'large', '0.5', '50', '90', '110', '150', '200']) {
+    await page.evaluate((value) => localStorage.setItem('makan-reading', value), saved);
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
+    expect(
+      await page
+        .locator('html')
+        .evaluate((el) => getComputedStyle(el).getPropertyValue('--text-scale').trim()),
+    ).toBe('1');
+    expect(await page.locator('body').evaluate((el) => getComputedStyle(el).fontSize)).toBe('16px');
+    expect(await page.evaluate(() => localStorage.getItem('makan-reading'))).toBeNull();
+  }
+  const viewport = await page.locator('meta[name="viewport"]').getAttribute('content');
+  expect(viewport).toContain('initial-scale=1');
+  expect(viewport).toContain('minimum-scale=1');
+  expect(viewport).toContain('maximum-scale=1');
+  expect(viewport).toContain('user-scalable=no');
+});
+
+test('a blocked legacy preference removal does not change fixed text size or the saved theme', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('makan-reading', 'large');
+    localStorage.setItem('makan-theme', 'dark');
+    const remove = Storage.prototype.removeItem;
+    Storage.prototype.removeItem = function (key) {
+      if (key === 'makan-reading')
+        throw new DOMException('Fixture storage denial', 'SecurityError');
+      return remove.call(this, key);
+    };
+  });
+  await page.goto('/enter');
+  await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(
+    await page
+      .locator('html')
+      .evaluate((el) => getComputedStyle(el).getPropertyValue('--text-scale').trim()),
+  ).toBe('1');
+});
+
 test('the public introduction keeps its approved logo, all reading content and the login action reachable at narrow widths, large text and reduced height', async ({
   page,
 }) => {
@@ -23,7 +69,7 @@ test('the public introduction keeps its approved logo, all reading content and t
         { theme, reading },
       );
       await page.reload();
-      await expect(page.locator('html')).toHaveAttribute('data-reading', reading);
+      await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
       for (const width of [320, 360, 390, 430, 768, 834, 1024, 1194, 1280, 1440, 1920]) {
         await page.setViewportSize({
           width,

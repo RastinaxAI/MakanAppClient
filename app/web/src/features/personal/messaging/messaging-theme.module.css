@@ -4,7 +4,7 @@
   --msg-body: var(--text);
   --chat-header: var(--surface);
   --detail-action: var(--surface);
-  --chat-background: var(--bg);
+  --chat-background: var(--chat-canvas);
   --chat-wallpaper: none;
   --chat-selected: var(--primary-soft);
   --chat-badge-text: var(--on-primary);
@@ -139,10 +139,10 @@
 }
 .presenceLabel {
   display: block;
-  min-height: calc(21px * var(--text-scale, 1));
+  min-height: calc(18px * var(--text-scale, 1));
   color: var(--muted);
   font-size: calc(11px * var(--text-scale, 1));
-  line-height: 1.85;
+  line-height: 1.6364;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

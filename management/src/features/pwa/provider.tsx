@@ -1,6 +1,8 @@
 'use client';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { currentRelease } from '@/lib/current-release';
+import { disableLocalPush } from './push-client';
 
 type InstallEvent = Event & {
   prompt: () => Promise<void>;
@@ -59,8 +61,9 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
         .then((reg) => {
           if (!alive) return;
           setRegistration(reg);
-          void navigator.serviceWorker.ready.then(() => {
+          void navigator.serviceWorker.ready.then((active) => {
             if (alive) setReady(true);
+            if (!currentRelease.pushEnabled) void disableLocalPush(active).catch(() => {});
           });
           if (reg.waiting) setWaiting(reg.waiting);
           reg.addEventListener('updatefound', () => {

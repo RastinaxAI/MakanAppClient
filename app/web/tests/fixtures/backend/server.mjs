@@ -27,7 +27,7 @@ import { seedRichMessaging, richMessagingRoute } from './rich-messaging.mjs';
 import { seedParentCase, parentCaseRoute } from './parent-case.mjs';
 import { assignmentDraftRoute } from './assignment-drafts.mjs';
 import { notificationDevicesRoute, seedNotificationDevices } from './notification-devices.mjs';
-import { aiIntegrationRoute, seedAiIntegration } from './ai.mjs';
+import { aiIntegrationRoute, seedAiIntegration, overrideAiStream } from './ai.mjs';
 import { paymentRoute, seedPayments } from './payments.mjs';
 export function fixtureBackend(port = 3457) {
   let state = createState();
@@ -61,6 +61,12 @@ export function fixtureBackend(port = 3457) {
         seedAiIntegration(state, body);
         return send({ configured: true });
       }
+      if (url.pathname === '/__test__/support') {
+        state.supportOptions = { ...state.supportOptions, ...body };
+        if (body.resolve)
+          for (const ticket of state.supportTickets?.values() ?? []) ticket.status = 'Resolved';
+        return send({ configured: true });
+      }
       if (url.pathname === '/__test__/payments') return send(seedPayments(state, body));
       if (url.pathname === '/__test__/notification-devices') {
         seedNotificationDevices(state, body);
@@ -91,6 +97,7 @@ export function fixtureBackend(port = 3457) {
           requests: state.requests,
           attempt: state.attempt,
           lessonCount: state.lessons.size,
+          aiOperationCount: state.aiOperations?.size ?? 0,
         });
       if (url.pathname === '/__test__/profile-roles') {
         state.profileRoles = true;
@@ -262,14 +269,21 @@ export function fixtureBackend(port = 3457) {
       const fault = state.faults.find(
         (f) => url.pathname.endsWith(f.path) && (!f.method || f.method === req.method),
       );
+      let streamOverride;
       if (fault) {
         if (fault.repeat !== true) state.faults.splice(state.faults.indexOf(fault), 1);
         if (fault.delay) await new Promise((r) => setTimeout(r, fault.delay));
         if (Number.isInteger(fault.retryAfter) && fault.retryAfter > 0 && fault.retryAfter <= 3600)
           res.setHeader('Retry-After', String(fault.retryAfter));
-        if (Object.hasOwn(fault, 'testResponseBody'))
+        if (
+          Object.hasOwn(fault, 'testResponseBody') &&
+          url.pathname === '/api/v1/ai/chat/stream' &&
+          (!fault.status || fault.status === 200)
+        )
+          streamOverride = fault.testResponseBody;
+        if (Object.hasOwn(fault, 'testResponseBody') && !streamOverride)
           return send(fault.testResponseBody, fault.status || 200);
-        if (fault.status)
+        if (fault.status && !streamOverride)
           return send(
             { code: fault.code ?? 'FIXTURE_INJECTED_FAILURE', traceId: 'fixture-error' },
             fault.status,
@@ -279,6 +293,7 @@ export function fixtureBackend(port = 3457) {
       if (authRoute(ctx)) return;
       if (!ctx.auth) return;
       currentAuth = ctx.auth;
+      if (streamOverride) return overrideAiStream(ctx, streamOverride);
       if (aiIntegrationRoute(ctx)) return;
       if (assignmentDraftRoute(ctx)) return;
       if (notificationDevicesRoute(ctx)) return;

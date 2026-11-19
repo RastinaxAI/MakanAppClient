@@ -15,6 +15,7 @@ import { contract, validator } from '@/lib/api/contract';
 import { hasVerifiedPermission } from '@/lib/permissions';
 import { isPlatformOwner, ownerPolicyConfigured } from '@/lib/owner-policy';
 import type { components } from '@/generated/api/schema';
+import { deferredOperation } from '@/lib/current-release';
 export function problem(status: number, code?: string) {
   return NextResponse.json({ status, code }, { status, headers: { 'Cache-Control': 'no-store' } });
 }
@@ -138,9 +139,12 @@ export async function safeResponse(
 export async function validateOwnerResponse(response: Response, userId: string | undefined) {
   if (!response.ok) {
     return {
-      error: [401, 403, 404].includes(response.status)
-        ? problem(403, 'PLATFORM_OWNER_REQUIRED')
-        : await safeResponse(response),
+      error:
+        response.status === 401
+          ? problem(401, 'AUTH_REQUIRED')
+          : [403, 404].includes(response.status)
+            ? problem(403, 'PLATFORM_OWNER_REQUIRED')
+            : await safeResponse(response),
     };
   }
   if (!ownerPolicyConfigured(serverConfig().ownerRoleKeys))
@@ -165,7 +169,7 @@ export async function requirePlatformOwner(id: string, session: Session) {
     return { error: problem(503, 'OWNER_ACCESS_NOT_CONFIGURED') };
   const me = await authenticatedFetch(id, session, '/api/admin/v1/me');
   const result = await validateOwnerResponse(me.response, session.userId);
-  if (result.error?.status === 403) {
+  if (result.error && [401, 403].includes(result.error.status)) {
     if (isSessionRead(id)) throw new ExclusiveSessionRequired();
     await removeSession(id);
     result.error.cookies.set(COOKIE, '', { ...cookieOptions(), maxAge: 0 });
@@ -193,8 +197,10 @@ export async function getAuthorizedState(id: string) {
   if (!latest) return null;
   const platform = owner.platform;
   const capabilities = Object.entries(serverConfig().bindings)
-    .filter(([operation]) =>
-      hasVerifiedPermission(serverConfig().bindings, platform?.permissions ?? [], operation),
+    .filter(
+      ([operation]) =>
+        !deferredOperation(operation.split(' ')[0], operation.split(' ')[1]) &&
+        hasVerifiedPermission(serverConfig().bindings, platform?.permissions ?? [], operation),
     )
     .map(([operation]) => operation);
   return {

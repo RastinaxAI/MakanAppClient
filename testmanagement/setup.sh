@@ -36,7 +36,7 @@ if [[ "${EUID}" -ne 0 ]]; then
     exit 1
 fi
 
-DOMAIN=management.makanapp.org
+DOMAIN=testmanagement.makanapp.org
 SSL_EMAIL=rastinaxoffice@gmail.com
 PROJECT_DIR=/var/www/makanapp/management
 ENV_FILE="$PROJECT_DIR/.env.docker"
@@ -551,7 +551,7 @@ if not re.fullmatch(r'[a-fA-F0-9]{64}', secret):
 
 updates = {
     'SESSION_SECRET': secret,
-    'APP_ORIGIN': 'https://management.makanapp.org',
+    'APP_ORIGIN': 'https://testmanagement.makanapp.org',
     'COOKIE_SECURE': 'true',
     'MAKAN_PORT': '3101',
     'COMPOSE_PROJECT_NAME': 'makan-management-panel',

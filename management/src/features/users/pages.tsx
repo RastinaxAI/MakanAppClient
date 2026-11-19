@@ -11,6 +11,7 @@ import { useAccess } from '@/features/access-context/provider';
 import { ApiError } from '@/lib/api/errors';
 import type { components } from '@/generated/api/schema';
 import { CommercialSummary } from '@/features/commerce/commercial-contracts';
+import { ActionConfirmation } from '@/components/ui/action-confirmation';
 export function UsersPage() {
   return (
     <>
@@ -48,6 +49,10 @@ export function UserDetail({ id }: { id: string }) {
   if (q.isPending) return <LoadingSkeleton />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   const user = q.data;
+  async function reloadUser() {
+    await q.refetch({ throwOnError: true });
+    return {};
+  }
   return (
     <>
       <PageHeader
@@ -58,9 +63,33 @@ export function UserDetail({ id }: { id: string }) {
           <>
             <StatusBadge value={user.accountStatus} />
             {user.accountStatus === 'Active' ? (
-              <CommandDialog title="تعلیق حساب" danger path={path + '/suspend'} />
+              <CommandDialog
+                title="تعلیق حساب"
+                danger
+                path={path + '/suspend'}
+                onReload={reloadUser}
+                preview={
+                  <ActionConfirmation
+                    target={user.displayName}
+                    targetId={user.userId}
+                    consequence="حساب هدف تعلیق می‌شود. نتیجه و تعداد نشست‌های باطل‌شده از پاسخ سرور مشخص می‌شوند؛ پیش از ثبت، هویت حساب و دلیل را بررسی کنید."
+                    caution
+                  />
+                }
+              />
             ) : user.accountStatus === 'Suspended' ? (
-              <CommandDialog title="فعال‌سازی حساب" path={path + '/reactivate'} />
+              <CommandDialog
+                title="فعال‌سازی حساب"
+                path={path + '/reactivate'}
+                onReload={reloadUser}
+                preview={
+                  <ActionConfirmation
+                    target={user.displayName}
+                    targetId={user.userId}
+                    consequence="وضعیت تعلیق حساب هدف برای فعال‌سازی دوباره تغییر می‌کند. مجوز نقش‌ها و عضویت‌ها همچنان جداگانه بررسی می‌شوند."
+                  />
+                }
+              />
             ) : null}
           </>
         }
@@ -113,7 +142,20 @@ export function UserDetail({ id }: { id: string }) {
         <Panel
           title="نشست‌های حساب"
           action={
-            <CommandDialog title="ابطال همه نشست‌ها" path={path + '/sessions/revoke'} danger />
+            <CommandDialog
+              title="ابطال همه نشست‌ها"
+              path={path + '/sessions/revoke'}
+              onReload={reloadUser}
+              danger
+              preview={
+                <ActionConfirmation
+                  target={user.displayName}
+                  targetId={user.userId}
+                  consequence="همه نشست‌های مجاز به ابطالِ این حساب خاتمه می‌یابند و ورود دوباره لازم می‌شود. تعداد واقعی ابطال از سرور دریافت می‌شود."
+                  caution
+                />
+              }
+            />
           }
         >
           {user.sessions.map((s) => (
@@ -125,6 +167,15 @@ export function UserDetail({ id }: { id: string }) {
                   path={`${path}/sessions/${s.sessionId}/revoke`}
                   danger
                   disabled={!s.isActive}
+                  onReload={reloadUser}
+                  preview={
+                    <ActionConfirmation
+                      target={`${user.displayName} · نشست انتخاب‌شده`}
+                      targetId={s.sessionId}
+                      consequence="همین نشست حساب هدف باطل می‌شود و برای ادامه کار از آن دستگاه، ورود دوباره لازم است."
+                      caution
+                    />
+                  }
                 />
               </div>
             </div>
@@ -166,7 +217,7 @@ function CommunicationAge({ id }: { id: string }) {
               title="ثبت بررسی سن"
               path={path + '/verifications'}
               onReload={async () => {
-                const r = await q.refetch();
+                const r = await q.refetch({ throwOnError: true });
                 return { expectedVersion: r.data?.version };
               }}
               defaults={{ expectedVersion: q.data?.version }}
@@ -175,6 +226,10 @@ function CommunicationAge({ id }: { id: string }) {
               title="حل وضعیت سن"
               path={path + '/resolve'}
               defaults={{ expectedVersion: q.data?.version }}
+              onReload={async () => {
+                const r = await q.refetch({ throwOnError: true });
+                return { expectedVersion: r.data?.version };
+              }}
             />
           </div>
         </>

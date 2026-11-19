@@ -127,11 +127,11 @@ for (const theme of ['light', 'dark']) {
     await assistant(page).evaluate((node) => (node as HTMLButtonElement).click());
     await expect(assistant(page)).toBeFocused();
     await expect(panel(page)).toBeHidden();
-    await width(page, '[data-assistant-workspace]', 1216);
+    await width(page, '[data-assistant-workspace]', 1154);
     for (const [control, expectedWidth] of [
-      [main(page), 1368],
-      [assistant(page), 1048],
-      [main(page), 896],
+      [main(page), 1306],
+      [assistant(page), 974],
+      [main(page), 822],
     ] as const) {
       await control.click();
       await width(page, '[data-assistant-workspace]', expectedWidth);
@@ -205,12 +205,12 @@ for (const theme of ['light', 'dark']) {
     await messages(page).click();
     await expect(list).toBeHidden();
     await expect(messages(page)).toBeVisible();
-    await width(page, '[data-message-room]', 1112);
+    await width(page, '[data-message-room]', 1178);
     await main(page).click();
-    await width(page, '[data-message-room]', 1264);
+    await width(page, '[data-message-room]', 1330);
     await expect(messages(page)).toHaveAttribute('aria-expanded', 'false');
     await messages(page).click();
-    await width(page, '[data-message-room]', 892);
+    await width(page, '[data-message-room]', 998);
     await expect(list).toHaveAttribute('data-preserved-list', 'true');
     await expect(room).toHaveAttribute('data-preserved-room', 'true');
     await expect(composer).toHaveValue('پیش‌نویس ثابت پیام');
@@ -257,7 +257,7 @@ test('all desktop preferences stay independent of tablet/mobile layout and prese
   ]) {
     await page.setViewportSize({ width: w, height: h });
     await expect(question(page)).toHaveValue('پیش‌نویس بدون تغییر در همهٔ عرض‌ها');
-    await width(page, '[data-assistant-workspace-root]', w - (w >= 768 ? 72 : 0));
+    await width(page, '[data-assistant-workspace-root]', w - (w >= 1200 ? 110 : w >= 768 ? 98 : 0));
     if (w >= 1200) {
       await expect(assistant(page)).toHaveAttribute('aria-expanded', 'false');
       await expect(panel(page)).toBeHidden();
@@ -265,8 +265,8 @@ test('all desktop preferences stay independent of tablet/mobile layout and prese
     } else {
       await expect(main(page)).toBeHidden();
       await expect(assistant(page)).toBeHidden();
-      if (w >= 792) {
-        await width(page, '[data-assistant-context-pane]', 280);
+      if (w >= 826) {
+        await width(page, '[data-assistant-context-pane]', 264);
         await expect(source(page)).toBeChecked();
       } else {
         await page.getByRole('button', { name: v103Ui.openContext, exact: true }).click();
@@ -361,7 +361,7 @@ test('desktop width transitions honor reduced motion and the room consumes relea
     ).toBe('0s');
   await messages(page).click();
   await main(page).click();
-  await width(page, '[data-message-room]', 1744);
+  await width(page, '[data-message-room]', 1810);
   await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toBeInViewport();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   expect(
@@ -370,7 +370,7 @@ test('desktop width transitions honor reduced motion and the room consumes relea
       .evaluate((el) => getComputedStyle(el).transitionDuration),
   ).toBe('0.18s');
   await main(page).click();
-  await width(page, '[data-message-room]', 1592);
+  await width(page, '[data-message-room]', 1658);
   await noOverflow(page);
   await page.setViewportSize({ width: 1440, height: 320 });
   await page

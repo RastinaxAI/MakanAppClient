@@ -18,6 +18,9 @@ export function checkOrigin(request: Request) {
   );
 }
 export async function backendFetch(path: string, init: RequestInit = {}, token?: string) {
+  const timeout = /^\/api\/v1\/ai\/chat(?:\/stream)?$/.test(path)
+    ? network.timeouts.ai
+    : network.timeouts.upstream;
   const headers = new Headers(init.headers);
   if (!headers.has('Accept')) headers.set('Accept', 'application/json');
   if (token) headers.set('Authorization', `Bearer ${token}`);
@@ -27,8 +30,8 @@ export async function backendFetch(path: string, init: RequestInit = {}, token?:
     cache: 'no-store',
     redirect: 'error',
     signal: init.signal
-      ? AbortSignal.any([AbortSignal.timeout(network.timeouts.upstream), init.signal])
-      : AbortSignal.timeout(network.timeouts.upstream),
+      ? AbortSignal.any([AbortSignal.timeout(timeout), init.signal])
+      : AbortSignal.timeout(timeout),
   });
 }
 export async function authenticatedFetch(

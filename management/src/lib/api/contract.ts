@@ -94,12 +94,17 @@ export function validator(input: Schema, utcField = false): z.ZodType {
   } else if (input.type === 'boolean') result = z.boolean();
   return input.nullable ? result.nullable() : result;
 }
-const matchers = contract.operations.map((o) => ({
-  operation: o,
-  pattern: new RegExp(
-    '^' + o.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{[^}]+\\\}/g, '[^/]+') + '$',
-  ),
-}));
+const matchers = contract.operations
+  .map((o) => ({
+    operation: o,
+    pattern: new RegExp(
+      '^' + o.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{[^}]+\\\}/g, '[^/]+') + '$',
+    ),
+  }))
+  .sort(
+    (a, b) =>
+      (a.operation.path.match(/\{/g)?.length ?? 0) - (b.operation.path.match(/\{/g)?.length ?? 0),
+  );
 export function operationFor(method: string, path: string) {
   return matchers.find(
     ({ operation, pattern }) => operation.method === method && pattern.test(path),

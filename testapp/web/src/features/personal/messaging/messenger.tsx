@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { ContextBackLink } from '@/components/navigation/page-back';
 import { DesktopSidebarToggle } from '@/components/navigation/sidebar-toggle';
 import { useSidebarLayout } from '@/components/navigation/sidebar-layout';
-import sidebarControl from '@/components/navigation/sidebar-toggle.module.css';
 import { useMediaQuery } from '@/components/hooks/use-media-query';
 import { revealScrollRailItem, useScrollRail } from '@/components/hooks/use-scroll-rail';
 import { EmptyState, EmptyFolderState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
@@ -388,6 +387,25 @@ function ContextMessenger({
       ? [{ key: 'Personal' as const, label: uiText.v6Ui.personalFilter }]
       : []),
   ];
+  function listToggle() {
+    return (
+      <DesktopSidebarToggle
+        pane="messages"
+        controls={listPaneId}
+        expanded={preferences.messengerListExpanded}
+        label={
+          preferences.messengerListExpanded
+            ? uiText.v104Ui.collapseMessages
+            : uiText.v104Ui.expandMessages
+        }
+        onToggle={() => toggle('messengerListExpanded')}
+      />
+    );
+  }
+  const restoreList =
+    isDesktop && !preferences.messengerListExpanded ? (
+      <div className={inboxStyle.restoreToolbar}>{listToggle()}</div>
+    ) : null;
   const inboxControls = (
     <>
       <div className={inboxStyle.scroll} ref={listScroll} data-inbox-scroll>
@@ -445,6 +463,7 @@ function ContextMessenger({
                 <p>{uiText.liveFigmaMessaging.accountConversations}</p>
               </div>
               {listTools}
+              {isDesktop && preferences.messengerListExpanded && listToggle()}
             </>
           )}
         </header>
@@ -470,7 +489,7 @@ function ContextMessenger({
                 }
                 value={draft}
                 maxLength={100}
-                showEmptyClear
+                showEmptyClear={false}
                 onChange={(event) => setDraft(event.target.value)}
                 onClear={() => {
                   setDraft('');
@@ -711,21 +730,6 @@ function ContextMessenger({
         {inboxControls}
       </section>
     );
-  const listToggle = (
-    <div className={sidebarControl.rail}>
-      <DesktopSidebarToggle
-        pane="messages"
-        controls={listPaneId}
-        expanded={preferences.messengerListExpanded}
-        label={
-          preferences.messengerListExpanded
-            ? uiText.v104Ui.collapseMessages
-            : uiText.v104Ui.expandMessages
-        }
-        onToggle={() => toggle('messengerListExpanded')}
-      />
-    </div>
-  );
   if (!displayId)
     return (
       <V5Scene
@@ -758,7 +762,7 @@ function ContextMessenger({
           data-list-collapsed={!listExpanded || undefined}
           data-messenger-search={searchMode || undefined}
         >
-          {!searchMode && listToggle}
+          {!searchMode && restoreList}
           <section
             id={listPaneId}
             className={inboxStyle.sidebar}
@@ -798,7 +802,7 @@ function ContextMessenger({
         data-messenger-workspace
         data-list-collapsed={!listExpanded || undefined}
       >
-        {listToggle}
+        {restoreList}
         <section
           id={listPaneId}
           className={s.sidebar}

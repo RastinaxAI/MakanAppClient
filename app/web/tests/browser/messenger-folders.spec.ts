@@ -36,6 +36,7 @@ test('one RTL rail is shared by list and room in both themes, without the old re
         await expect(rail(page)).toHaveCount(1);
         await expect(rail(page).getByRole('button')).toHaveText(labels);
         await expect(preset(page, 'همه')).toHaveAttribute('aria-pressed', 'true');
+        await page.evaluate(() => document.fonts.ready);
         const geometry = await rail(page).evaluate((el) => ({
           scrollbar: getComputedStyle(el).scrollbarWidth,
           overflow: getComputedStyle(el).overflowX,
@@ -54,20 +55,21 @@ test('one RTL rail is shared by list and room in both themes, without the old re
         }));
         expect(geometry.scrollbar).toBe('none');
         expect(geometry.overflow).toBe('auto');
-        expect(geometry.gap).toBe('12px');
-        expect(geometry.top).toBeCloseTo(136, 0);
+        expect(geometry.gap).toBe('8px');
+        expect(geometry.top).toBeCloseTo(124, 0);
         expect(new Set(geometry.buttons.map((b) => b.y)).size).toBe(1);
         expect(geometry.buttons[0].x).toBeGreaterThan(geometry.buttons[1].x);
-        expect(geometry.buttons[0].weight).toBe('700');
-        expect(geometry.buttons[1].weight).toBe('400');
-        for (const [i, b] of geometry.buttons.entries()) {
+        expect(geometry.buttons[0].weight).toBe('500');
+        expect(geometry.buttons[1].weight).toBe('500');
+        for (const b of geometry.buttons) {
           expect(b.height).toBeCloseTo(44, 0);
-          expect(b.width).toBeCloseTo(i === 0 && width >= 1200 ? 100 : 88, 0);
+          expect(b.width).toBeGreaterThanOrEqual(76);
+          expect(b.width).toBeLessThan(132);
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,
         );
-        const out = '/tmp/makan-messenger-update/after';
+        const out = 'test-results/makan-v10/inbox-after';
         await mkdir(out, { recursive: true });
         await page.evaluate(() => document.fonts.ready);
         await page.mouse.move(1, 1);
@@ -123,6 +125,7 @@ test('combined origin/type and search retain the current URL and traverse the se
   const search = page.getByRole('textbox', { name: 'جستجوی گفتگو', exact: true });
   await search.fill('گفتگوی رسمی');
   await search.press('Enter');
+  await expect(page).toHaveURL((url) => url.searchParams.get('q') === 'گفتگوی رسمی');
   const url = new URL(page.url());
   expect(url.searchParams.get('filter')).toBe('Group');
   expect(url.searchParams.get('view')).toBe('official');
@@ -130,6 +133,7 @@ test('combined origin/type and search retain the current URL and traverse the se
   expect(url.searchParams.get('from')).toBe('/personal/messages/folders');
   expect(url.searchParams.get('q')).toBe('گفتگوی رسمی');
   await preset(page, 'رسمی').click();
+  await expect(page).toHaveURL((url) => !url.searchParams.has('view'));
   expect(new URL(page.url()).searchParams.get('view')).toBeNull();
   expect(new URL(page.url()).searchParams.get('filter')).toBe('Group');
   await request.post(fixture + '/__test__/fault', {

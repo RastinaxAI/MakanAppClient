@@ -44,7 +44,7 @@ sudo chmod 600 /var/www/makanapp/app/web/.env.docker
 
 پیش‌فرض `config/network.json` همان بک‌اند تست `http://94.184.32.84:8090` است. اگر فایل محیطی قدیمی مقدار دیگری، مثلاً آدرس بدون `:8090` دارد، برای اتصال به همین تست آن را خالی یا برابر `http://94.184.32.84:8090` بگذارید. آدرس باید فقط مبدأ سرور باشد؛ `/swagger/index.html` و `/api/v1` را به آن اضافه نکنید.
 
-`APP_ORIGIN=https://app.makanapp.org` و `COOKIE_SECURE=true` در Compose اصلی تعیین می‌شوند. `APP_ORIGIN` نشانی خود فرانت‌اند است، نه بک‌اند. پس از استقرار از دامنهٔ HTTPS وارد شوید؛ IP، HTTP و آدرس پیش‌نمایش محلی با این تنظیم مبدأ یکسان نیستند. برای این انتشار `compose.local.yaml` استفاده نمی‌شود.
+`APP_ORIGIN=https://testapp.makanapp.org` و `COOKIE_SECURE=true` در Compose اصلی تعیین می‌شوند. `APP_ORIGIN` نشانی خود فرانت‌اند است، نه بک‌اند. پس از استقرار از دامنهٔ HTTPS وارد شوید؛ IP، HTTP و آدرس پیش‌نمایش محلی با این تنظیم مبدأ یکسان نیستند. برای این انتشار `compose.local.yaml` استفاده نمی‌شود.
 
 ## رفتار اسکریپت
 

@@ -6,6 +6,7 @@
   min-height: 0;
   min-width: 0;
   background: var(--bg);
+  position: relative;
 }
 .activeChat {
   flex: 1;
@@ -13,13 +14,15 @@
 .sidebar {
   display: none;
   position: relative;
-  flex: 0 0 320px;
-  width: 320px;
+  flex: 0 0 264px;
+  width: 264px;
   height: 100%;
   min-height: 0;
   min-width: 0;
   overscroll-behavior: contain;
-  border-inline-end: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  overflow: clip;
   background: var(--surface);
 }
 .room,
@@ -32,6 +35,14 @@
   min-width: 0;
   min-height: 0;
   background: var(--chat-background);
+  border-radius: var(--radius-card);
+  overflow: clip;
+}
+@media (max-width: 767px) {
+  .room,
+  .roomState {
+    border-radius: 0;
+  }
 }
 .roomState {
   align-items: center;
@@ -390,7 +401,7 @@
   min-height: 56px;
   padding: 6px;
   gap: 0;
-  border-radius: 28px;
+  border-radius: var(--radius-card);
   background: var(--surface);
 }
 .composer > :global(.button) {
@@ -493,15 +504,16 @@
 }
 @media (min-width: 768px) {
   .messenger {
-    padding: 20px 24px 32px;
-    gap: 20px;
+    /* The selected room fills the framed shell; MSG-01 owns its separate inset. */
+    padding: 0;
+    gap: 0;
   }
   .sidebar {
     display: flex;
     flex-direction: column;
   }
   .history {
-    padding: 40px 20px 20px;
+    padding: 20px 20px 24px;
   }
   .roomHeader {
     min-height: 64px;
@@ -514,14 +526,15 @@
 @media (min-width: 1200px) {
   .messenger {
     gap: 0;
+    padding: 0;
   }
   .roomHeader {
     min-height: 64px;
-    padding: 10px 12px;
+    padding: 9px 12px;
   }
   .sidebar {
-    width: 360px;
-    flex-basis: 360px;
+    width: 320px;
+    flex-basis: 320px;
     margin-inline-end: 12px;
     transition:
       width 180ms ease,
@@ -535,6 +548,10 @@
     border-inline-end-width: 0;
     visibility: hidden;
     overflow: clip;
+    border-width: 0;
+  }
+  .messenger[data-list-collapsed] .roomHeader {
+    padding-inline-start: 64px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

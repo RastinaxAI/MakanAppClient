@@ -400,7 +400,12 @@
         "FIN-14",
         "FIN-15"
       ],
-      "consumptionEvidence": "TypeScript AST static value import/export and literal dynamic-import reachability; conditional runtime visibility is not inferred."
+      "consumptionEvidence": "TypeScript AST static value import/export and literal dynamic-import reachability; conditional runtime visibility is not inferred.",
+      "v105Implementation": {
+        "detail": "12px control radius;44px icon target;tablet/desktop auth action180px centered inside400px form.",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/geometry.json"
+      }
     },
     {
       "key": "icon-button",
@@ -2078,6 +2083,11 @@
         "stateProvider": "src/components/navigation/sidebar-layout.tsx",
         "scope": "This client only; no separate owner app edits.",
         "tooltips": "Keyboard/hover labels and Escape; five existing destinations retained."
+      },
+      "v105Implementation": {
+        "detail": "Shared224/72 navigation;outer gutter/gap12D/8T;mobile76 dock/top corners16;Vazirmatn/RTL.",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/geometry.json"
       }
     },
     {
@@ -2233,7 +2243,12 @@
         "AST-33",
         "AST-40"
       ],
-      "consumptionEvidence": "TypeScript AST static value import/export and literal dynamic-import reachability; conditional runtime visibility is not inferred."
+      "consumptionEvidence": "TypeScript AST static value import/export and literal dynamic-import reachability; conditional runtime visibility is not inferred.",
+      "v105Implementation": {
+        "detail": "School greeting20/32 bold;existing module-specific typography preserved.",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/geometry.json"
+      }
     },
     {
       "key": "conversation-row",
@@ -3318,7 +3333,12 @@
         "FIN-14",
         "FIN-15"
       ],
-      "consumptionEvidence": "TypeScript AST static value import/export and literal dynamic-import reachability; conditional runtime visibility is not inferred."
+      "consumptionEvidence": "TypeScript AST static value import/export and literal dynamic-import reachability; conditional runtime visibility is not inferred.",
+      "v105Implementation": {
+        "detail": "Viewport-centered portal;source picker480px or viewport-32;focus/Escape retained.",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/geometry.json"
+      }
     },
     {
       "key": "assistant-workspace",
@@ -3415,6 +3435,11 @@
           "Owner sibling, physical mobile keyboard and every product state not retested.",
           "Known user-approved contrast failure remains; unified quality is not all green."
         ]
+      },
+      "v105Implementation": {
+        "detail": "320D/264T context;inline only with>=440px chat;768 drawer;no old hero or tab replacement.",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/geometry.json"
       }
     },
     {
@@ -3657,7 +3682,12 @@
         "STA-05"
       ],
       "propMapping": "Separate explicit --scene-content-max-width from historical1040 token. Shared available-width workspace; owned form layouts avoid generic grid override.",
-      "designRevision": "V10.1"
+      "designRevision": "V10.1",
+      "v105Implementation": {
+        "detail": "20px framed shell;64px header;24D/16T-M ordinary padding;selected messenger exception fills shell.",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/geometry.json"
+      }
     },
     {
       "key": "profile-columns",
@@ -3672,7 +3702,12 @@
         "PRO-01"
       ],
       "propMapping": "Inner664 breakpoint,360px desktop identity column, full details column; mobile20/tablet-desktop24 gap; retain logout.",
-      "designRevision": "V10.1"
+      "designRevision": "V10.1",
+      "v105Implementation": {
+        "detail": "345px tablet context /360px desktop context;single mobile column;50px HUG role action.",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/geometry.json"
+      }
     },
     {
       "key": "assistant-independent-context",
@@ -4168,9 +4203,14 @@
         "FIN-15",
         "STA-05"
       ],
-      "consumptionEvidence": "Shared PersonalShell imports the control; assistant and messenger import it for independent inner panes. This is implementation reachability, not per-scene visual acceptance."
+      "consumptionEvidence": "Shared PersonalShell imports the control; assistant and messenger import it for independent inner panes. This is implementation reachability, not per-scene visual acceptance.",
+      "v105Implementation": {
+        "detail": "44px control inside own header;restore survives outside closed pane;focus handoff;no empty44px rail.",
+        "build": "V5RUOKHbmJ8rOazNHS4x2",
+        "evidence": "test-results/makan-v10/v10_5/comparison/geometry.json"
+      }
     }
   ],
-  "updatedAt": "2026-11-19T11:56:40.840Z",
-  "designRevision": "V10.4"
+  "updatedAt": "2026-11-19T18:37:13.511520+00:00",
+  "designRevision": "V10.5"
 }

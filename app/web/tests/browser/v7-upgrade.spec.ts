@@ -110,8 +110,8 @@ test('V7 assistant has source navigation instead of a people inbox and preserves
       await page.setViewportSize({ width, height });
       await page.evaluate((theme) => {
         document.documentElement.dataset.theme = theme;
-        document.documentElement.dataset.reading = innerWidth === 320 ? 'large' : 'standard';
       }, theme);
+      await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
       await expect(composer).toHaveValue('پرسش از منبع با پیش‌نویس فارسی Latin 2026');
       await expect(composer).toBeInViewport();
       await expect(page.locator('[data-chat-list]')).toHaveCount(0);

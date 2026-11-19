@@ -7,6 +7,7 @@ import { cloneElement, isValidElement, useId, type ReactNode, type ReactElement 
 import { Check, ChevronLeft, Info } from 'lucide-react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
+import { FigmaIcon } from '@/components/ui/figma-icon';
 
 /** Compatibility exports for connected flows; all rendering is V5. */
 export { V5Scene as V4Page } from '@/components/v5/scene';
@@ -26,6 +27,7 @@ export function V4Row({
   description,
   icon,
   iconClassName = 'tile-icon',
+  iconVariant = 'tile',
   end,
   endInteractive = true,
   href,
@@ -34,11 +36,13 @@ export function V4Row({
   testId,
   disabled = false,
   pressed,
+  showChevron = true,
 }: {
   title: string;
   description?: ReactNode;
   icon?: ReactNode;
   iconClassName?: string;
+  iconVariant?: 'tile' | 'bare';
   end?: ReactNode;
   /** A decorative status may remain inside the single row button. */
   endInteractive?: boolean;
@@ -48,11 +52,15 @@ export function V4Row({
   testId?: string;
   disabled?: boolean;
   pressed?: boolean;
+  showChevron?: boolean;
 }) {
   const content = (
     <>
       {icon && (
-        <span className={uiClass(iconClassName)} aria-hidden="true">
+        <span
+          className={uiClass(iconVariant === 'bare' ? 'v5-row-icon-bare' : iconClassName)}
+          aria-hidden="true"
+        >
           {icon}
         </span>
       )}
@@ -61,7 +69,7 @@ export function V4Row({
         {description && <small>{description}</small>}
       </span>
       {end ??
-        ((href || onClick) && (
+        (showChevron && (href || onClick) && (
           <span className={uiClass('chev')}>
             <ChevronLeft size={18} />
           </span>
@@ -150,10 +158,16 @@ export function V4SwitchRow({
     />
   );
 }
-export function V4Note({ children }: { children: ReactNode }) {
+export function V4Note({ children, tone }: { children: ReactNode; tone?: 'warning' }) {
   return (
-    <div className={uiClass('v5-note alert')}>
-      <Info size={18} />
+    <div className={uiClass('v5-note alert')} data-tone={tone}>
+      {tone === 'warning' ? (
+        <span data-note-icon>
+          <FigmaIcon name="alert-triangle" size={18} />
+        </span>
+      ) : (
+        <Info size={18} />
+      )}
       <p>{children}</p>
     </div>
   );

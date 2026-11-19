@@ -23,7 +23,7 @@
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-dialog);
   padding: 0;
   z-index: 61;
   display: flex;
@@ -178,7 +178,7 @@
     max-width: 520px;
     height: auto;
     max-height: calc(var(--app-visual-height, 100dvh) - 48px);
-    border-radius: 12px;
+    border-radius: var(--radius-dialog);
     padding: 0;
   }
 }

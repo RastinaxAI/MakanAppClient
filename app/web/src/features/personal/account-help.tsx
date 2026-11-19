@@ -11,6 +11,25 @@ import { PageLead } from '@/components/ui/page-lead';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import { ageCategoryLabels, ageVerificationLabels, messagingNextLabels } from './status-labels';
 import type { components } from '@/generated/api/schema';
+import { useEffect, useState } from 'react';
+import { usePersonal } from './provider';
+import { useResourceCommand } from './use-resource-command';
+import { useViewState } from '@/components/hooks/use-view-state';
+import { PhoneField, Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import {
+  iranPhoneInput,
+  iranPhoneForAuth,
+  validLoginPhone,
+  normalizeAuthDigits,
+  validLoginOtp,
+} from '@/lib/auth-identifiers';
+import { clientValidator } from '@/lib/api/client-contract';
+import { uiClass } from '@/components/v5/classes';
+import dynamic from 'next/dynamic';
+const SupportTickets = dynamic(() => import('./support').then((module) => module.SupportTickets), {
+  loading: () => <LoadingSkeleton />,
+});
 export type AccountHelpSection =
   | 'help'
   | 'phone'
@@ -21,7 +40,191 @@ export type AccountHelpSection =
   | 'messaging';
 export function AccountHelp({ section }: { section: AccountHelpSection }) {
   if (section === 'messaging') return <MessengerSettings />;
+  if (section === 'phone') return <PhoneChange />;
+  if (section === 'help' || section === 'support') return <SupportTickets />;
   return <AccountHelpContent section={section} />;
+}
+
+function PhoneChange() {
+  const { session, reload } = usePersonal();
+  const command = useResourceCommand('phone-change', 'account');
+  const [phone, setPhone] = useState(''),
+    [code, setCode] = useState(''),
+    [done, setDone] = useState(false);
+  const [now, setNow] = useState(Date.now());
+  type Pending = { phone: string; receipt: components['schemas']['PhoneChangeResult'] };
+  const [pending, setPending, restored] = useViewState<Pending | null>(
+    `makan:draft:phone-change:${session.user.id}:account`,
+    null,
+    (value): value is Pending | null =>
+      value === null ||
+      (!!value &&
+        typeof value === 'object' &&
+        typeof (value as Pending).phone === 'string' &&
+        validLoginPhone((value as Pending).phone) &&
+        clientValidator({ $ref: '#/components/schemas/PhoneChangeResult' }).safeParse(
+          (value as Pending).receipt,
+        ).success),
+  );
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [pending]);
+  const expired = !!pending && Date.parse(pending.receipt.expiresAtUtc) <= now;
+  const resendReady = !!pending && Date.parse(pending.receipt.resendAvailableAtUtc) <= now;
+  async function requestCode() {
+    const newPhoneNumber = pending?.phone ?? iranPhoneForAuth(phone);
+    if (!validLoginPhone(newPhoneNumber)) return;
+    const result = await command.run<components['schemas']['PhoneChangeResult']>(
+      '/api/v1/me/phone-change/requests',
+      { newPhoneNumber },
+      {
+        idempotent: true,
+        expectedStatus: 200,
+        acceptResult: (result) =>
+          !result.completedAtUtc && Date.parse(result.expiresAtUtc) > Date.now(),
+      },
+    );
+    if (result) {
+      setPending({ phone: newPhoneNumber, receipt: result.value });
+      setCode('');
+      setNow(Date.now());
+    }
+  }
+  return (
+    <V4Page
+      id="MK-440"
+      title={t.phoneChange}
+      back="/personal/settings"
+      kind="form"
+      contentWidth={680}
+      headerTools={<NotificationLink />}
+      actions={
+        !done ? (
+          <Button
+            form="phone-change-form"
+            type="submit"
+            disabled={
+              command.busy ||
+              !restored ||
+              (pending
+                ? expired || !validLoginOtp(code)
+                : !validLoginPhone(iranPhoneForAuth(phone)))
+            }
+          >
+            <FigmaIcon name="arrow-left" />
+            {pending ? uiText.auth_verify : uiText.v101Ui.phoneChangeAction}
+          </Button>
+        ) : undefined
+      }
+    >
+      {done ? (
+        <p role="status">{uiText.v101Ui.phoneChanged}</p>
+      ) : (
+        <form
+          id="phone-change-form"
+          className={uiClass('v5-native-form')}
+          onSubmit={async (event) => {
+            event.preventDefault();
+            if (command.busy || !restored) return;
+            if (!pending) {
+              await requestCode();
+              return;
+            }
+            if (!validLoginOtp(code) || expired) return;
+            const result = await command.run<components['schemas']['PhoneChangeResult']>(
+              `/api/v1/me/phone-change/requests/${pending.receipt.requestId}/verify`,
+              { code: normalizeAuthDigits(code) },
+              {
+                expectedStatus: 200,
+                acceptResult: (result) =>
+                  result.requestId === pending.receipt.requestId && !!result.completedAtUtc,
+              },
+            );
+            if (result) {
+              setPending(null);
+              setCode('');
+              setDone(true);
+              await reload();
+            }
+          }}
+        >
+          <PageLead
+            title={uiText.v101Ui.phoneChangeLead}
+            description={uiText.v101Ui.phoneIdentityHint}
+            descriptionVariant="body"
+          />
+          {!pending ? (
+            <label className={uiClass('field')}>
+              <span>
+                {uiText.v101Ui.newPhone} <span aria-hidden="true">*</span>
+              </span>
+              <PhoneField
+                aria-label={uiText.v101Ui.newPhone}
+                required
+                value={phone}
+                placeholder={uiText.v101Ui.phonePlaceholder}
+                disabled={command.busy || !restored}
+                onChange={(event) => setPhone(iranPhoneInput(event.target.value))}
+              />
+              <small>{uiText.v101Ui.phoneVerifyHint}</small>
+            </label>
+          ) : (
+            <>
+              <p role="status">{uiText.v101Ui.codeSent}</p>
+              <label className={uiClass('field')}>
+                {uiText.auth_codeLabel}
+                <Input
+                  aria-label={uiText.auth_codeLabel}
+                  data-ui="otp-input"
+                  required
+                  dir="ltr"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={code}
+                  maxLength={6}
+                  minLength={6}
+                  pattern="[0-9]{6}"
+                  disabled={command.busy || expired}
+                  onChange={(event) =>
+                    setCode(normalizeAuthDigits(event.target.value).replace(/[^0-9]/g, ''))
+                  }
+                />
+                {expired && <small role="alert">{uiText.v101Ui.codeExpired}</small>}
+              </label>
+              <div className={uiClass('confirm-actions')}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={command.busy}
+                  onClick={() => {
+                    setPhone(iranPhoneInput(pending.phone));
+                    setPending(null);
+                    setCode('');
+                    command.clearFeedback();
+                  }}
+                >
+                  {uiText.text_8ec609305663}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={command.busy || !resendReady}
+                  onClick={() => void requestCode()}
+                >
+                  {uiText.text_cbe0e1ea7c4c}
+                </Button>
+              </div>
+            </>
+          )}
+          <V4Note tone="warning">{uiText.v101Ui.phoneTransferPolicy}</V4Note>
+          {pending && <p className={uiClass('policy')}>{uiText.v101Ui.phoneChangeHint}</p>}
+        </form>
+      )}
+      {command.feedback}
+    </V4Page>
+  );
 }
 function AccountHelpContent({ section }: { section: Exclude<AccountHelpSection, 'messaging'> }) {
   const ids = {

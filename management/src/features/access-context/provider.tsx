@@ -4,12 +4,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import type { components } from '@/generated/api/schema';
 import { request, type ContextGuard } from '@/lib/api/client';
-import { ApiError } from '@/lib/api/errors';
+import { ApiError, isRecord } from '@/lib/api/errors';
 import { operationFor, operationKey } from '@/lib/api/contract';
 import { hasCapability } from '@/lib/permissions';
 import { LoadingSkeleton, ErrorState } from '@/components/ui/states';
-import { alignPushIdentity, disablePush } from '@/features/pwa/push-client';
+import { alignPushIdentity, disablePush, disableLocalPush } from '@/features/pwa/push-client';
 import { AdminRealtime } from './realtime';
+import { currentRelease, deferredOperation } from '@/lib/current-release';
+import { sameAuthorization } from '@/lib/authorization-state';
 export type SessionState = {
   user: components['schemas']['CurrentUserResult'];
   platform: components['schemas']['PlatformMeResult'] | null;
@@ -23,6 +25,7 @@ type Access = {
   guard: ContextGuard;
   can: (path: string, method?: string) => boolean;
   reload: () => Promise<void>;
+  refreshPermissions: (notifyOtherTabs?: boolean) => Promise<void>;
   switchWorkspace: (body: components['schemas']['SelectWorkspaceCommand']) => Promise<void>;
   logout: () => Promise<void>;
   changing: boolean;
@@ -34,11 +37,14 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<unknown>();
   const [changing, setChanging] = useState(false);
   const permissionReloads = useRef(new Map<string, number>());
+  const tabId = useRef(crypto.randomUUID());
+  const permissionRefresh = useRef<Promise<void> | null>(null);
   const current = useRef<SessionState | null>(null),
     generation = useRef(0),
     loadAbort = useRef<AbortController | null>(null);
   useEffect(() => {
-    if (session) void alignPushIdentity(session.user.id).catch(() => {});
+    if (session && currentRelease.pushEnabled)
+      void alignPushIdentity(session.user.id).catch(() => {});
   }, [session?.user.id]);
   const [cache] = useState(
     () =>
@@ -77,10 +83,57 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
       if (epoch === generation.current) setChanging(false);
     }
   }, [cache]);
+  const refreshPermissions = useCallback(
+    function synchronizePermissions(notifyOtherTabs = false): Promise<void> {
+      if (notifyOtherTabs) {
+        const channel = new BroadcastChannel('makan-session');
+        channel.postMessage({ type: 'changed', source: tabId.current });
+        channel.close();
+      }
+      if (permissionRefresh.current) {
+        // An IAM write needs a read started after its success. A check that was
+        // already in flight may contain the authority from before the write.
+        return notifyOtherTabs
+          ? permissionRefresh.current.then(
+              () => synchronizePermissions(),
+              () => synchronizePermissions(),
+            )
+          : permissionRefresh.current;
+      }
+      const before = current.current;
+      const epoch = generation.current;
+      if (!before) return Promise.resolve();
+      const isCurrent = () => current.current === before && generation.current === epoch;
+      const pending = (async () => {
+        try {
+          const next = await request<SessionState>(
+            '/api/session',
+            {},
+            { revision: before.revision, isCurrent },
+          );
+          if (isCurrent() && !sameAuthorization(before, next)) await reload();
+        } catch {
+          // Re-enter the guarded bootstrap if current authority cannot be verified.
+          // This retries a read and never replays the action which already finished.
+          if (isCurrent()) await reload();
+        }
+      })();
+      permissionRefresh.current = pending;
+      const clear = () => {
+        if (permissionRefresh.current === pending) permissionRefresh.current = null;
+      };
+      void pending.then(clear, clear);
+      return pending;
+    },
+    [reload],
+  );
   useEffect(() => {
     void reload();
     const channel = new BroadcastChannel('makan-session');
-    const refresh = () => void reload();
+    const refresh = (event: MessageEvent) => {
+      if (isRecord(event.data) && event.data.source === tabId.current) return;
+      void reload();
+    };
     channel.onmessage = refresh;
     const focus = () => {
       if (document.visibilityState === 'visible') void reload();
@@ -108,7 +161,7 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
   }, [reload, cache, router]);
   const broadcast = () => {
     const c = new BroadcastChannel('makan-session');
-    c.postMessage('changed');
+    c.postMessage({ type: 'changed', source: tabId.current });
     c.close();
   };
   if (error)
@@ -129,16 +182,22 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
     isCurrent: () => current.current === session && renderedEpoch === generation.current,
     onContextChanged: () => void reload(),
     onPermissionDenied: (path) => {
-      const key = session.user.id + ':' + path + ':' + [...(session.platform?.permissions??[])].sort().join('|');
+      const key =
+        session.user.id +
+        ':' +
+        path +
+        ':' +
+        [...(session.platform?.permissions ?? [])].sort().join('|');
       const last = permissionReloads.current.get(key);
       if (last !== undefined && Date.now() - last < 30000) return;
       permissionReloads.current.set(key, Date.now());
       if (permissionReloads.current.size > 64)
         permissionReloads.current.delete(permissionReloads.current.keys().next().value!);
-      void reload();
+      void refreshPermissions();
     },
   };
   function can(path: string, method = 'GET') {
+    if (deferredOperation(method, path)) return false;
     const op = operationFor(method, path);
     if (!op) return false;
     if (path === '/api/admin/v1/me') return !!session?.platform;
@@ -171,7 +230,8 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
     setChanging(true);
     try {
       await cache.cancelQueries();
-      await disablePush(session!.user.id, guard).catch(() => {});
+      if (currentRelease.pushEnabled) await disablePush(session!.user.id, guard).catch(() => {});
+      else await disableLocalPush().catch(() => {});
       await request('/api/auth/logout', { method: 'POST' });
       generation.current++;
       loadAbort.current?.abort();
@@ -186,7 +246,7 @@ export function AccessProvider({ children }: { children: React.ReactNode }) {
   }
   return (
     <AccessContext.Provider
-      value={{ session, guard, can, reload, switchWorkspace, logout, changing }}
+      value={{ session, guard, can, reload, refreshPermissions, switchWorkspace, logout, changing }}
     >
       <QueryClientProvider client={cache}>
         <AdminRealtime />

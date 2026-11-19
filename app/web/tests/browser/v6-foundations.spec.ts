@@ -29,7 +29,7 @@ test('phone contact validates before resolving, keeps the draft after rejection 
   });
   await page.getByRole('button', { name: t.saveContact, exact: true }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'اطلاعات دریافت نشد' })).toBeVisible();
-  await expect(phone).toHaveValue('۰۹۱۲۰۰۰۰۱۰۲');
+  await expect(phone).toHaveValue('9120000102');
   await expect(page.getByLabel(t.contactName, { exact: true })).toHaveValue('مخاطب تست شماره');
   await page.getByRole('button', { name: t.saveContact, exact: true }).click();
   await expect(page.getByText('مخاطب تست شماره', { exact: true })).toBeVisible();
@@ -45,7 +45,7 @@ test('phone contact validates before resolving, keeps the draft after rejection 
     });
 });
 
-test('contact form stays usable at 200% text, reduced height and each foundation breakpoint without discarding its values', async ({
+test('contact form stays usable at fixed 100%, reduced height and each foundation breakpoint without discarding its values', async ({
   page,
   context,
 }) => {
@@ -63,19 +63,20 @@ test('contact form stays usable at 200% text, reduced height and each foundation
       await page.evaluate((theme) => {
         localStorage.setItem('makan-theme', theme);
         window.dispatchEvent(new Event('makan-theme-changed'));
-        document.documentElement.dataset.reading = 'large';
       }, theme);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
       await expect(page.getByLabel(t.contactName, { exact: true })).toHaveValue(
         'نام بلند مخاطب برای آزمون چیدمان فارسی Latin 2026',
       );
-      await expect(page.getByLabel(t.contactPhone, { exact: true })).toHaveValue('09120000102');
+      await expect(page.getByLabel(t.contactPhone, { exact: true })).toHaveValue('9120000102');
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2),
       ).toBe(true);
       for (const control of await page
         .locator('form[data-contact-phone-form] input,form[data-contact-phone-form] select')
         .all()) {
+        await expect(control).toBeVisible();
         const rect = (await control.boundingBox())!;
         expect(rect.height).toBeGreaterThanOrEqual(48);
         expect(rect.x).toBeGreaterThanOrEqual(0);
@@ -84,7 +85,7 @@ test('contact form stays usable at 200% text, reduced height and each foundation
       const save = page.getByRole('button', { name: t.saveContact, exact: true });
       await expect(save).toBeInViewport();
       expect((await save.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      await page.screenshot({ path: `${evidence}/contact-${theme}-${width}-large.png` });
+      await page.screenshot({ path: `${evidence}/contact-${theme}-${width}-fixed100.png` });
     }
 });
 
@@ -102,20 +103,19 @@ test('chat keeps its draft while reflowing and its composer remains outside the 
     await page.setViewportSize({ width, height: 540 });
     await page.evaluate(() => {
       document.documentElement.dataset.theme = 'dark';
-      document.documentElement.dataset.reading = 'large';
     });
     const inbox = page.locator('[data-chat-list]');
     if (width < 768) await expect(inbox).toBeHidden();
     else {
       await expect(inbox).toBeVisible();
-      expect((await inbox.boundingBox())!.width).toBe(width >= 1200 ? 312 : 280);
+      expect((await inbox.boundingBox())!.width).toBe(width >= 1200 ? 360 : 320);
       if (width < 1200) {
         const destinations = page
           .getByRole('navigation', { name: 'ناوبری حساب شخصی', exact: true })
           .getByRole('link');
         const first = (await destinations.first().boundingBox())!;
         const last = (await destinations.last().boundingBox())!;
-        expect(Math.abs(last.y - first.y - 224)).toBeLessThan(2);
+        expect(Math.abs(last.y - first.y - 256)).toBeLessThan(2);
       }
     }
     await expect(composer).toHaveValue('پیش‌نویس گفتگو با نام فایل example-long-file.pdf');
