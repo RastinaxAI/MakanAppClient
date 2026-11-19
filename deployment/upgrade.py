@@ -108,6 +108,23 @@ def input_files(root):
         yield name, path
 
 
+def validate_client_routing(files):
+    """Catch copied test settings before publishing or installing an upgrade."""
+    for folder in CLIENTS:
+        application = folder.split("/")[0]
+        expected_backend = "http://94.184.32.84" + (":8090" if application == "testapp" else "")
+        expected_origin = f"https://{application}.makanapp.org"
+        name = folder + "/config/network.json"
+        try:
+            settings = json.loads(files[name])
+        except (KeyError, ValueError, UnicodeError) as error:
+            raise ValueError("Invalid client network configuration: " + name) from error
+        if (not isinstance(settings, dict) or settings.get("backendOrigin") != expected_backend
+                or settings.get("appOrigin", expected_origin) != expected_origin):
+            raise ValueError(f"Client routing mismatch in {name}; expected backend {expected_backend} "
+                             f"and app origin {expected_origin}.")
+
+
 def make_package(root, output):
     records, contents = {}, {}
     for name, path in input_files(root):
@@ -115,6 +132,7 @@ def make_package(root, output):
         records[name] = {"sha256": hashlib.sha256(body).hexdigest(), "size": len(body),
                          "mode": 0o755 if path.stat().st_mode & 0o111 else 0o644}
         contents[name] = body
+    validate_client_routing(contents)
     try:
         commit = subprocess.check_output(["git", "-C", str(root), "rev-parse", "--short", "HEAD"], text=True, stderr=subprocess.DEVNULL).strip()
         dirty = bool(subprocess.check_output(["git", "-C", str(root), "status", "--porcelain"], text=True))
@@ -183,6 +201,7 @@ def read_bundle(bundle, checksum):
             files[name] = body
         if any(not any(name.startswith(tree + "/") for name in records) for tree in TREES):
             raise ValueError("Upgrade is missing a source or public directory.")
+    validate_client_routing(files)
     return manifest, files
 
 

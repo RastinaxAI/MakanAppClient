@@ -6,6 +6,98 @@ const labels = ['همه', 'نخوانده', 'رسمی', 'مستقیم', 'گرو�
 const rail = (page: Page) => page.locator('[data-conversation-folders]:visible');
 const preset = (page: Page, name: string) => rail(page).getByRole('button', { name, exact: true });
 
+for (const width of [390, 834, 1440])
+  for (const theme of ['light', 'dark'])
+    test(`messenger headers never flash the shell or a second room header while loading: ${width} ${theme}`, async ({
+      page,
+      context,
+      request,
+    }) => {
+      await request.post(fixture + '/__test__/design');
+      await login(context, 'Student', false);
+      await page.setViewportSize({ width, height: 900 });
+      await page.addInitScript((theme) => {
+        localStorage.setItem('makan-theme', theme);
+        const frames: { shell: number; scene: number; inboxY: number | null }[] = [];
+        Object.assign(window, { messengerHeaderFrames: frames });
+        const visible = (element: Element | null) =>
+          element &&
+          element.getBoundingClientRect().height > 0 &&
+          getComputedStyle(element).visibility !== 'hidden';
+        function sample() {
+          const inbox = document.querySelector('[data-inbox-header]');
+          frames.push({
+            shell: visible(
+              document.querySelector('[data-reference-shell] > div:last-child > header'),
+            )
+              ? 1
+              : 0,
+            scene: visible(document.querySelector('.layout-messenger .rx-head')) ? 1 : 0,
+            inboxY: visible(inbox) ? inbox!.getBoundingClientRect().y : null,
+          });
+          requestAnimationFrame(sample);
+        }
+        requestAnimationFrame(sample);
+      }, theme);
+      await page.route('**/api/client/backend/api/v1/conversations/*/summary', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        await route.continue().catch(() => {});
+      });
+      const paths = [
+        '/personal/messages',
+        '/personal/messages/new',
+        '/personal/messages/invitations',
+        '/personal/messages/folders',
+        `/personal/messages/${ids.chat}`,
+        `/personal/messages/${ids.chat}/info`,
+        `/personal/messages/${ids.chat}/media`,
+      ];
+      for (const path of paths) {
+        await page.goto(path);
+        if (path.endsWith(ids.chat)) await expect(page.locator('[data-chat-header]')).toBeVisible();
+        else await expect(page.getByRole('banner').filter({ visible: true }).first()).toBeVisible();
+        const frames = await page.evaluate(
+          () =>
+            (
+              window as unknown as {
+                messengerHeaderFrames: { shell: number; scene: number; inboxY: number | null }[];
+              }
+            ).messengerHeaderFrames,
+        );
+        expect(frames.length, path).toBeGreaterThan(0);
+        expect(
+          frames.some((frame) => frame.shell || frame.scene),
+          path,
+        ).toBe(false);
+        if (path.endsWith(ids.chat) && width >= 768) {
+          const top = frames.flatMap((frame) => (frame.inboxY === null ? [] : [frame.inboxY]));
+          expect(top.length).toBeGreaterThan(0);
+          expect(
+            Math.max(...top) - Math.min(...top),
+            'inbox must not jump by a header height',
+          ).toBeLessThanOrEqual(1);
+        }
+      }
+    });
+
+test('conversation loading failures retain back/retry without revealing the hidden shell header', async ({
+  page,
+  context,
+}) => {
+  await login(context, 'Student', false);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/api/client/backend/api/v1/conversations/*/summary', (route) =>
+    route.fulfill({ status: 503, json: { code: 'SERVICE_UNAVAILABLE' } }),
+  );
+  await page.goto(`/personal/messages/${ids.chat}/info`);
+  await expect(page.getByRole('button', { name: 'دریافت دوباره', exact: true })).toBeVisible();
+  const back = page.getByRole('link', { name: 'بازگشت', exact: true }).filter({ visible: true });
+  await expect(back).toBeVisible();
+  await expect(page.locator('[data-reference-shell] > div:last-child > header')).toBeHidden();
+  await back.click();
+  await expect(page).toHaveURL(new RegExp(`/personal/messages/${ids.chat}$`));
+});
+
 test('one RTL rail is shared by list and room in both themes, without the old reserved space', async ({
   page,
   context,

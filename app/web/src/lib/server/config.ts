@@ -22,9 +22,7 @@ export function serverConfig() {
     throw new Error('Set SESSION_SECRET to a random 32-byte hex value');
   const origin = new URL(
     process.env.APP_ORIGIN ??
-      (process.env.NODE_ENV === 'production'
-        ? 'https://app.makanapp.org'
-        : 'http://127.0.0.1:3000'),
+      (process.env.NODE_ENV === 'production' ? network.appOrigin : 'http://127.0.0.1:3000'),
   );
   return {
     backend: backend.origin,

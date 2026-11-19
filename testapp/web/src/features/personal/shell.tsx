@@ -100,6 +100,11 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
   useThemePreference();
   const messageLayout = pathname === '/personal/messages' || isMessageRoom(pathname);
   const messagingPage = pathname.startsWith('/personal/messages/') && search.get('view') !== 'add';
+  // Decide before async page data/chunks arrive; these routes render their own header.
+  // Join keeps the shared shell header and its existing standalone content.
+  const messagingHeaderOwned =
+    messageLayout ||
+    (pathname.startsWith('/personal/messages/') && pathname !== '/personal/messages/join');
   const educationLayout = pathname.startsWith('/personal/education') || pathname === '/personal';
   const [picker, setPicker] = useState(false);
   const pickerTrigger = useRef<HTMLElement | null>(null);
@@ -220,6 +225,7 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
       data-focused={isFocusedPage(pathname) || undefined}
       data-messaging={messageLayout || undefined}
       data-messaging-page={messagingPage || undefined}
+      data-messaging-header-owned={messagingHeaderOwned || undefined}
       data-assistant={
         pathname.startsWith('/personal/assistant') || pathname === '/personal/ai' || undefined
       }

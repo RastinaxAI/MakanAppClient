@@ -437,10 +437,6 @@
   padding: 9px 0;
   resize: none;
 }
-.composeInput:focus-within {
-  outline: 2px solid var(--focus);
-  outline-offset: 1px;
-}
 .composeInput textarea:focus-visible {
   outline: none;
 }

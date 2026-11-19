@@ -71,6 +71,26 @@ function shortTime(value: string | null) {
     : '';
 }
 
+function ConversationRoomState({
+  children,
+  back = '/personal/messages',
+}: {
+  children: React.ReactNode;
+  back?: string;
+}) {
+  return (
+    <div className={uiClass(s.roomState)}>
+      <PageBack href={back} />
+      <Button asChild size="icon" variant="ghost">
+        <ContextBackLink href={back} aria-label={uiText.common_back}>
+          <ChevronRight size={20} />
+        </ContextBackLink>
+      </Button>
+      {children}
+    </div>
+  );
+}
+
 export function ConversationRoom({
   id,
   summary,
@@ -98,7 +118,12 @@ export function ConversationRoom({
   const resolved = summary ?? lookup.data;
   if (resolved && conversationNeedsWorkspace(resolved, session.context))
     return <ConversationWorkspaceNotice id={id} summary={resolved} />;
-  if (changing && resolved?.scope === 'Organization') return <LoadingSkeleton />;
+  if (changing && resolved?.scope === 'Organization')
+    return (
+      <ConversationRoomState>
+        <LoadingSkeleton />
+      </ConversationRoomState>
+    );
   if (!resolved && lookup.error instanceof ApiError && lookup.error.status === 404)
     return (
       <ConversationWorkspaceNotice
@@ -109,14 +134,13 @@ export function ConversationRoom({
     );
   if (!resolved)
     return (
-      <div className={uiClass(s.roomState)}>
-        <PageBack href="/personal/messages" />
+      <ConversationRoomState>
         {lookup.isError ? (
           <ErrorState error={lookup.error} onRetry={() => void lookup.refetch()} />
         ) : (
           <LoadingSkeleton />
         )}
-      </div>
+      </ConversationRoomState>
     );
   return (
     <ResolvedConversationRoom
@@ -577,32 +601,30 @@ function ResolvedConversationRoom({
     (officialAccess.declared && !officialAccess.ready && !officialAccess.error)
   )
     return (
-      <div className={uiClass(s.roomState)}>
-        <PageBack
-          href={
-            summary.scope === 'Organization'
-              ? '/personal/messages?view=organization'
-              : '/personal/messages'
-          }
-        />
+      <ConversationRoomState
+        back={
+          summary.scope === 'Organization'
+            ? '/personal/messages?view=organization'
+            : '/personal/messages'
+        }
+      >
         <LoadingSkeleton />
-      </div>
+      </ConversationRoomState>
     );
   if ((managed && metadata.isError) || forbidden || messageDenied || officialAccess.error)
     return (
-      <div className={uiClass(s.roomState)}>
-        <PageBack
-          href={
-            summary.scope === 'Organization'
-              ? '/personal/messages?view=organization'
-              : '/personal/messages'
-          }
-        />
+      <ConversationRoomState
+        back={
+          summary.scope === 'Organization'
+            ? '/personal/messages?view=organization'
+            : '/personal/messages'
+        }
+      >
         <ErrorState
           error={officialAccess.error ?? metadata.error ?? history.error ?? new ApiError(403)}
           onRetry={() => void refresh()}
         />
-      </div>
+      </ConversationRoomState>
     );
   if (!conversation) return null;
   return (

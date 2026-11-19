@@ -5,8 +5,18 @@ import { createHash } from 'node:crypto';
 import { recordExactStates } from './exact-evidence';
 import { v4_more } from '../../src/content/fa';
 export { expect };
-export const origin = 'http://127.0.0.1:3132';
-export const fixture = 'http://127.0.0.1:3457';
+function loopbackOrigin(value: string) {
+  const url = new URL(value);
+  if (
+    !['http:', 'https:'].includes(url.protocol) ||
+    !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
+    url.origin !== value
+  )
+    throw new Error('Browser tests require an HTTP(S) loopback origin');
+  return url.origin;
+}
+export const origin = loopbackOrigin(process.env.MAKAN_BROWSER_ORIGIN ?? 'http://127.0.0.1:3132');
+export const fixture = loopbackOrigin(process.env.MAKAN_FIXTURE_ORIGIN ?? 'http://127.0.0.1:3457');
 /** Main school destinations live in quick access; deep editors retain their section sheet. */
 export async function schoolSections(page: import('@playwright/test').Page) {
   await page

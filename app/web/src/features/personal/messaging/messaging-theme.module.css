@@ -11,9 +11,6 @@
   color: var(--text);
   background: var(--bg);
 }
-.shell:global(.rx-root):has([data-message-room]) :global(.layout-messenger .rx-head) {
-  display: none;
-}
 .shell:global(.rx-root) :global(.layout-messenger .rx-content) {
   padding: 0;
 }

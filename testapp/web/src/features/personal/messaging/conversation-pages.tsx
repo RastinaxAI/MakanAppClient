@@ -5,6 +5,7 @@ import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
 import { V5Scene } from '@/components/v5/scene';
+import { PageBack, ContextBackLink } from '@/components/navigation/page-back';
 import { ViewTabs } from '@/components/ui/tabs';
 import { useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
@@ -30,6 +31,7 @@ import {
   Files,
   BellOff,
   UserPlus,
+  ChevronRight,
 } from 'lucide-react';
 import { NotificationLink } from '@/components/navigation/notification-link';
 import { FigmaIcon } from '@/components/ui/figma-icon';
@@ -120,9 +122,31 @@ function ConversationPageContent({ id, section }: { id: string; section: Convers
     retry: false,
     refetchInterval: 15000,
   });
-  if (q.isPending) return <LoadingSkeleton />;
-  if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
+  if (q.isPending || q.isError)
+    return (
+      <ConversationPageState id={id}>
+        {q.isPending ? (
+          <LoadingSkeleton />
+        ) : (
+          <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+        )}
+      </ConversationPageState>
+    );
   return <ResolvedConversationPage id={id} section={section} summary={q.data} />;
+}
+/** Keep back/retry available while the page-owned header waits for authorized data. */
+function ConversationPageState({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <MessagingSurface className={uiClass(c.page)}>
+      <PageBack href={route(id)} />
+      <Button asChild size="icon" variant="ghost">
+        <ContextBackLink href={route(id)} aria-label={uiText.common_back}>
+          <ChevronRight size={20} />
+        </ContextBackLink>
+      </Button>
+      {children}
+    </MessagingSurface>
+  );
 }
 function ResolvedConversationPage({
   id,
@@ -157,8 +181,17 @@ function ResolvedConversationPage({
         )
       : undefined;
   if (access.error)
-    return <ErrorState error={access.error} onRetry={() => void access.refetch()} />;
-  if (!access.ready) return <LoadingSkeleton />;
+    return (
+      <ConversationPageState id={id}>
+        <ErrorState error={access.error} onRetry={() => void access.refetch()} />
+      </ConversationPageState>
+    );
+  if (!access.ready)
+    return (
+      <ConversationPageState id={id}>
+        <LoadingSkeleton />
+      </ConversationPageState>
+    );
   if (['poll-new', 'quiz-new', 'checklist-new', 'scheduled'].includes(section))
     return <ConversationRichTools id={id} summary={summary} section={section as RichSection} />;
   const channel = summary.type === 'Channel';

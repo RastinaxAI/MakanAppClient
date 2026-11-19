@@ -36,6 +36,12 @@ class UpgradeTests(unittest.TestCase):
             path.write_text("new source\n")
         for name in ("deployment/upgrade.py", "deployment/config.py", ".env.production.example"):
             shutil.copy2(ROOT / name, self.source / name)
+        for folder in upgrade.CLIENTS:
+            application = folder.split("/")[0]
+            (self.source / folder / "config/network.json").write_text(json.dumps({
+                "backendOrigin": "http://94.184.32.84" + (":8090" if application == "testapp" else ""),
+                "appOrigin": f"https://{application}.makanapp.org",
+            }))
         (self.source / "deploy.sh").write_text("""#!/bin/bash
 set -euo pipefail
 [[ "$1" == update ]]
@@ -70,13 +76,19 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
         return subprocess.run(["bash", str(self.bundle), "--directory", str(self.target)],
                               env=environment, capture_output=True, text=True, timeout=30)
 
-    def mutated_archive(self, extra=None, tamper=False, symlink=False):
+    def mutated_archive(self, extra=None, tamper=False, symlink=False, crossed_route=False):
         manifest, files = upgrade.read_bundle(self.bundle, self.checksum)
         if extra:
             files[extra] = b"must not escape"
             manifest["files"][extra] = {"sha256": hashlib.sha256(files[extra]).hexdigest(), "size": len(files[extra]), "mode": 0o644}
         if tamper:
             files["deploy.sh"] = b"changed after manifest creation"
+        if crossed_route:
+            name = "app/web/config/network.json"
+            values = json.loads(files[name])
+            values["backendOrigin"] = "http://94.184.32.84:8090"
+            files[name] = json.dumps(values).encode()
+            manifest["files"][name].update(sha256=hashlib.sha256(files[name]).hexdigest(), size=len(files[name]))
         files[upgrade.MANIFEST] = json.dumps(manifest).encode()
         buffer = io.BytesIO()
         with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
@@ -148,6 +160,31 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
         bundle, checksum = self.mutated_archive(tamper=True)
         with self.assertRaisesRegex(ValueError, "integrity"):
             upgrade.read_bundle(bundle, checksum)
+
+    def test_packaging_crossed_client_settings_retains_the_previous_valid_bundle(self):
+        original_bundle = self.bundle.read_bytes()
+        for application, other in (("app", "testapp"), ("testapp", "app")):
+            path = self.source / application / "web/config/network.json"
+            original_settings = path.read_text()
+            for key, value in (("backendOrigin", "http://94.184.32.84" + (":8090" if other == "testapp" else "")),
+                               ("appOrigin", f"https://{other}.makanapp.org")):
+                with self.subTest(application=application, key=key):
+                    values = json.loads(original_settings)
+                    values[key] = value
+                    path.write_text(json.dumps(values))
+                    try:
+                        with self.assertRaisesRegex(ValueError, "Client routing mismatch"):
+                            upgrade.make_package(self.source, self.bundle)
+                        self.assertEqual(original_bundle, self.bundle.read_bytes())
+                    finally:
+                        path.write_text(original_settings)
+
+    def test_a_valid_checksum_cannot_admit_crossed_client_routing(self):
+        bundle, checksum = self.mutated_archive(crossed_route=True)
+        with self.assertRaisesRegex(ValueError, "Client routing mismatch"):
+            upgrade.read_bundle(bundle, checksum)
+        self.assertEqual(self.credentials, self.env_file.read_bytes())
+        self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
 
     def test_component_specs_stay_local_and_cannot_enter_an_upgrade(self):
         for extension in (".cy.ts", ".cy.tsx"):

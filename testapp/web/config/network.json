@@ -1,5 +1,6 @@
 {
   "backendOrigin": "http://94.184.32.84:8090",
+  "appOrigin": "https://testapp.makanapp.org",
   "clientApiPrefix": "/api/client",
   "timeouts": {
     "upstream": 25000,

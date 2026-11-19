@@ -289,7 +289,7 @@
   display: none;
 }
 .shell:has([data-v5-scene]) .header,
-.shell[data-messaging] .header,
+.shell[data-messaging-header-owned] .header,
 .shell:has([data-exam-room]) .header {
   display: none;
 }

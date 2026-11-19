@@ -794,6 +794,7 @@ function ContextMessenger({
       }
       kind="list"
       layout="messenger"
+      header={<></>}
       deep
     >
       <div
