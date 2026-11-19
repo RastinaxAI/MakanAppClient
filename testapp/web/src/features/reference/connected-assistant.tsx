@@ -34,15 +34,22 @@ import {
   useAssistantPolicy,
   useAssistantContext,
 } from '@/features/personal/assistant/payer';
-import { AssistantResult } from '@/features/personal/assistant/result';
+import { AssistantResult, AssistantText } from '@/features/personal/assistant/result';
+import { useAssistantHistory } from '@/features/personal/assistant/history';
 import { useAssistantRequest } from '@/features/personal/assistant/use-assistant-request';
 import { checkAssistantQuota } from '@/features/personal/assistant/preflight';
 import { sourceVersions, validGuid, type AiPayer } from '@/features/personal/assistant/model';
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
+import { aiConversationId } from '@/lib/api/ai-stream';
 import { contextSignature } from '@/lib/client-surface';
 import * as uiText from '@/content/fa';
-import { v103Ui as t, aiIntegration as ai, assistantPreparedPrompts } from '@/content/fa';
+import {
+  v103Ui as t,
+  aiIntegration as ai,
+  assistantPreparedPrompts,
+  adaptiveUi,
+} from '@/content/fa';
 import appearance from './assistant.module.css';
 
 const SourceCatalog = dynamic(
@@ -56,6 +63,8 @@ const SourceUpload = dynamic(
 );
 type Prompt = (typeof assistantPreparedPrompts)[number];
 type Turn = {
+  scope: string;
+  reveal: boolean;
   question: string;
   result: Record<string, unknown>;
   receivedAt: string;
@@ -65,7 +74,8 @@ type Turn = {
 export function ReferenceAssistant() {
   const { session } = usePersonal();
   const params = useSearchParams();
-  const rawId = params.get('conversationId') ?? params.get('conversation');
+  const queryId = params.get('conversationId') ?? params.get('conversation');
+  const rawId = aiConversationId(queryId) ?? queryId;
   const localAck = useRef<{ id: string; owner: string; initialId: string | null } | null>(null);
   const [draftSession, setDraftSession, restored] = useViewState(
     'makan:draft:view:' + session.user.id + ':account:assistant:v103:new-session',
@@ -122,6 +132,15 @@ export function ReferenceAssistant() {
         next.set('conversationId', id);
         window.history.replaceState(null, '', '/personal/assistant?' + next);
       }}
+      onHistorySelect={(id) => {
+        localAck.current = null;
+        setFocusFresh(false);
+        const next = new URLSearchParams(params);
+        next.delete('tab');
+        next.set('view', 'chat');
+        next.set('conversationId', id);
+        window.history.replaceState(null, '', '/personal/assistant?' + next);
+      }}
     />
   );
 }
@@ -133,6 +152,7 @@ function AssistantWorkspace({
   onNew,
   autoFocus,
   onAcknowledged,
+  onHistorySelect,
 }: {
   owner: string;
   initialId: string | null;
@@ -140,6 +160,7 @@ function AssistantWorkspace({
   onNew: () => void;
   autoFocus: boolean;
   onAcknowledged: (id: string) => void;
+  onHistorySelect: (id: string) => void;
 }) {
   const { session, call } = usePersonal();
   const params = useSearchParams();
@@ -206,31 +227,35 @@ function AssistantWorkspace({
     (value): value is string | null => value === null || typeof value === 'string',
   );
   const selectedPayer = request.pending?.payer ?? (policy.unmetered ? 'Individual' : payer);
-  const contextVersion = policy.unmetered
-    ? (assistantContext.data?.version ?? 'personal')
+  const activeContext = assistantContext.data;
+  const historyScope = policy.unmetered
+    ? JSON.stringify([
+        activeContext?.kind ?? 'Personal',
+        activeContext?.organizationId,
+        activeContext?.membershipId,
+        activeContext?.role,
+        activeContext?.subjectOrganizationPersonId,
+        activeContext?.classId,
+      ])
     : contextKey;
-  const [remembered, setRemembered, handleRestored] = useViewState<{
-    id: string;
-    contextKey: string;
-  } | null>(
-    'makan:draft:view:' + session.user.id + ':account:assistant:server-conversation',
-    null,
-    (value): value is { id: string; contextKey: string } | null =>
-      value === null ||
-      (!!value &&
-        typeof value === 'object' &&
-        validGuid((value as { id?: unknown }).id) &&
-        typeof (value as { contextKey?: unknown }).contextKey === 'string'),
+  const history = useAssistantHistory(initialId, historyScope, !discoveryPending);
+  const visibleTurns = turns.filter(
+    (turn) =>
+      turn.scope === historyScope && (turn.result.conversationId ?? null) === conversationId,
   );
   const contextMismatch =
     !policy.unmetered &&
     !!selectedContext &&
     selectedContext !== contextKey &&
     (selectedPayer === 'Organization' || sources.length > 0);
-  const deepLinkUnavailable = initialId !== null;
   const deepLinkBlocked =
-    deepLinkUnavailable &&
-    (!handleRestored || remembered?.id !== initialId || remembered.contextKey !== contextVersion);
+    initialId !== null && (!validGuid(initialId) || !history.data || history.isError);
+  useEffect(() => {
+    if (history.data) {
+      setConversationId(history.data.conversationId);
+      setConversationContext(historyScope);
+    }
+  }, [history.data, historyScope]);
   useEffect(() => {
     if (!conversationId) return;
     try {
@@ -282,15 +307,19 @@ function AssistantWorkspace({
     if (canInline) setDrawerOpen(false);
   }, [canInline]);
   useEffect(() => {
-    const last = turns[turns.length - 1];
+    const current = turns.filter(
+      (turn) =>
+        turn.scope === historyScope && (turn.result.conversationId ?? null) === conversationId,
+    );
+    const last = current[current.length - 1];
     if (promptsOpen || !last || lastReveal.current === last.operationId) return;
-    if (!followResponse.current) {
+    if (!last.reveal) {
       lastReveal.current = last.operationId;
       return;
     }
     const frame = requestAnimationFrame(() => {
       if (!scroll.current) return;
-      if (turns.length === 1) scroll.current.scrollTop = 0;
+      if (current.length === 1 && !history.data?.turns.length) scroll.current.scrollTop = 0;
       else
         scroll.current
           .querySelector<HTMLElement>('[data-assistant-turn]:last-of-type')
@@ -298,10 +327,17 @@ function AssistantWorkspace({
       lastReveal.current = last.operationId;
     });
     return () => cancelAnimationFrame(frame);
-  }, [promptsOpen, turns]);
+  }, [promptsOpen, turns, historyScope, conversationId, history.data?.turns.length]);
   useEffect(() => {
     if (!promptsOpen && scroll.current) scroll.current.scrollTop = readPosition.current;
   }, [promptsOpen]);
+  useEffect(() => {
+    if (!request.streamProgress || promptsOpen || !followResponse.current) return;
+    const frame = requestAnimationFrame(() => {
+      if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [request.streamProgress, promptsOpen]);
   const chooseSources = (items: AssistantSourceChoice[]) => {
     setSources(items);
     if (items.length || selectedPayer === 'Organization') setSelectedContext(contextKey);
@@ -364,7 +400,7 @@ function AssistantWorkspace({
         : typeof frozen?.query === 'string'
           ? frozen.query
           : draft.trim();
-    if (!request.pending && !question) return;
+    if (!request.pending && (!question || question.length > 4000)) return;
     const billing = policy.unmetered ? 'Individual' : payer;
     if (!request.pending && !billing) {
       setWaitingQuestion(question);
@@ -373,7 +409,7 @@ function AssistantWorkspace({
     }
     if (scroll.current)
       followResponse.current =
-        !turns.length ||
+        !visibleTurns.length ||
         scroll.current.scrollHeight - scroll.current.scrollTop - scroll.current.clientHeight < 96;
     let operationId = request.pending?.operationId ?? '';
     const value = await request.run(async (signal) => {
@@ -400,36 +436,38 @@ function AssistantWorkspace({
         await checkAssistantQuota(call, session, billing, signal);
         operationId = crypto.randomUUID();
         return {
-          path: '/api/v1/ai/knowledge/rag/answer',
+          path: '/api/v1/ai/chat',
           operationId,
           payer: billing,
           sources: versions,
           body: {
-            clientOperationId: operationId,
-            query: question,
-            sources: versions,
-            maxResults: 8,
-            includeQuotePreview: true,
-            language: 'fa',
-            payer: billing,
+            operationId,
+            message: question,
+            conversationId: conversationContext === historyScope ? conversationId : null,
+            mode: 'SourcesOnly',
+            sourceIntent: 'SourceFocused',
+            selectedSourceIds: sources.map((item) => item.id),
+            selectedSources: versions,
           },
         };
       }
       await checkAssistantQuota(call, session, billing, signal);
       operationId = crypto.randomUUID();
       return {
-        path: '/api/v1/ai/chat',
+        path: '/api/v1/ai/chat/stream',
         operationId,
         payer: billing,
         body: {
           message: question,
           conversationId:
-            conversationContext === contextVersion
+            conversationContext === historyScope
               ? conversationId
               : !deepLinkBlocked && validGuid(initialId)
                 ? initialId
                 : null,
           selectedSourceIds: [],
+          mode: 'General',
+          sourceIntent: 'General',
           operationId,
         },
       };
@@ -440,18 +478,48 @@ function AssistantWorkspace({
           ? previous
           : [
               ...previous,
-              { question, result: value, operationId, receivedAt: new Date().toISOString() },
+              {
+                scope: historyScope,
+                reveal: followResponse.current,
+                question,
+                result: value,
+                operationId,
+                receivedAt: new Date().toISOString(),
+              },
             ],
       );
       setDraft((current) => (current.trim() === question.trim() ? '' : current));
       if ('conversationId' in value) {
         setConversationId(validGuid(value.conversationId) ? value.conversationId : null);
-        setConversationContext(contextVersion);
+        setConversationContext(historyScope);
         if (validGuid(value.conversationId)) {
-          setRemembered({ id: value.conversationId, contextKey: contextVersion });
+          history.remember(value.conversationId);
           onAcknowledged(value.conversationId);
         }
       }
+    }
+  }
+  async function recoverHistory() {
+    const id = request.pending?.streamConversationId;
+    if (request.busy || !validGuid(id)) return;
+    if (id === initialId) {
+      const result = await history.refetch();
+      if (result.isSuccess) {
+        setTurns([]);
+        request.reset();
+      }
+    } else {
+      try {
+        sessionStorage.setItem(
+          'makan:draft:view:' +
+            session.user.id +
+            ':account:assistant:v103:server:' +
+            id +
+            ':question',
+          JSON.stringify(draft),
+        );
+      } catch {}
+      onHistorySelect(id);
     }
   }
   const contextProps = {
@@ -462,6 +530,9 @@ function AssistantWorkspace({
     onNew: startNew,
     onAdd: () => openAdd(),
     onBrowse: () => setBrowseOpen(true),
+    history,
+    conversationId: conversationId ?? initialId,
+    onHistorySelect,
   };
   const quotaRefused =
     request.error instanceof ApiError &&
@@ -480,6 +551,7 @@ function AssistantWorkspace({
     !blocked &&
     !deepLinkBlocked &&
     !!draft.trim() &&
+    draft.trim().length <= 4000 &&
     request.restored &&
     !request.waiting &&
     !discoveryPending;
@@ -529,7 +601,13 @@ function AssistantWorkspace({
   return (
     <DialogStyleContext.Provider value={{ content: 'scope', overlay: '' }}>
       <V5Scene
-        id={promptsOpen ? 'AST-24' : turns.length ? 'AST-02' : 'AST-01'}
+        id={
+          promptsOpen
+            ? 'AST-24'
+            : visibleTurns.length || history.data?.turns.length
+              ? 'AST-02'
+              : 'AST-01'
+        }
         title={t.title}
         back="/personal"
         header={header}
@@ -559,12 +637,28 @@ function AssistantWorkspace({
               ref={scroll}
               className={appearance.body}
               data-assistant-workspace
+              onWheel={() => {
+                followResponse.current = false;
+              }}
+              onTouchMove={() => {
+                followResponse.current = false;
+              }}
+              onPointerDown={(event) => {
+                if (event.target === event.currentTarget) followResponse.current = false;
+              }}
+              onKeyDown={(event) => {
+                if (
+                  ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)
+                )
+                  followResponse.current = false;
+              }}
               onScroll={(event) => {
                 if (!promptsOpen) {
                   const node = event.currentTarget;
                   readPosition.current = node.scrollTop;
-                  followResponse.current =
-                    node.scrollHeight - node.scrollTop - node.clientHeight < 96;
+                  if (!request.busy || !followResponse.current)
+                    followResponse.current =
+                      node.scrollHeight - node.scrollTop - node.clientHeight < 96;
                 }
               }}
             >
@@ -601,15 +695,52 @@ function AssistantWorkspace({
                 </section>
               ) : (
                 <>
-                  {deepLinkUnavailable && (
+                  {initialId && deepLinkBlocked && (
                     <div role="status" data-history-unavailable className={appearance.notice}>
-                      <p>{t.deepLinkUnavailable}</p>
+                      <p>
+                        {history.isFetching ? adaptiveUi.historyLoading : adaptiveUi.historyFailed}
+                      </p>
+                      {history.isError && (
+                        <Button onClick={() => void history.refetch()}>{ai.retry}</Button>
+                      )}
                       <Button onClick={startNew}>{t.newConversation}</Button>
                     </div>
                   )}
+                  {!deepLinkBlocked &&
+                    history.data?.turns.map((turn, index) =>
+                      turn.role.toLowerCase() === 'user' ? (
+                        <div
+                          className={appearance.turn}
+                          key={'history-' + index}
+                          data-assistant-history-turn="user"
+                        >
+                          <div className="bubble mine">
+                            <b className={appearance.you}>{uiText.v102Ui.you}</b>
+                            <p className="message" dir="auto">
+                              {turn.text}
+                            </p>
+                          </div>
+                        </div>
+                      ) : (
+                        <div
+                          className={appearance.turn}
+                          key={'history-' + index}
+                          data-assistant-history-turn="assistant"
+                        >
+                          <section className="bubble v5-native-form" data-assistant-result>
+                            <header data-assistant-response-header>
+                              <FigmaIcon name="assistant-response" size={21} />
+                              <b>{uiText.v102Ui.assistantAnswer}</b>
+                            </header>
+                            <AssistantText text={turn.text} />
+                          </section>
+                        </div>
+                      ),
+                    )}
                   {policy.isError && <p role="status">{ai.creditCheckFailed}</p>}
+                  {draft.trim().length > 4000 && <p role="status">{adaptiveUi.questionTooLong}</p>}
                   {contextMismatch && <p role="status">{uiText.v6Ui.assistantSchoolContext}</p>}
-                  {turns.map((turn) => (
+                  {visibleTurns.map((turn) => (
                     <div className={appearance.turn} key={turn.operationId} data-assistant-turn>
                       <div className="bubble mine">
                         <b className={appearance.you}>{uiText.v102Ui.you}</b>
@@ -639,6 +770,21 @@ function AssistantWorkspace({
                       </Button>
                     </div>
                   )}
+                  {!!request.streamProgress?.text && (
+                    <section
+                      className="bubble v5-native-form"
+                      data-assistant-partial
+                      aria-label={adaptiveUi.receiving}
+                    >
+                      <AssistantText text={request.streamProgress.text} />
+                      <p role="status">
+                        {request.busy ? adaptiveUi.receiving : adaptiveUi.interrupted}
+                      </p>
+                    </section>
+                  )}
+                  {request.retryBlocked && !request.busy && !request.streamProgress?.text && (
+                    <p role="status">{adaptiveUi.interrupted}</p>
+                  )}
                   {!!request.error && (
                     <div role="alert" className={appearance.notice}>
                       <p>
@@ -651,6 +797,11 @@ function AssistantWorkspace({
                   {request.cancelled && <p role="status">{uiText.v7Ui.locallyStopped}</p>}
                   {(request.pending || request.error) && !request.busy && (
                     <div className={appearance.recovery}>
+                      {request.retryBlocked && validGuid(request.pending?.streamConversationId) && (
+                        <Button variant="outline" onClick={() => void recoverHistory()}>
+                          {adaptiveUi.recoverHistory}
+                        </Button>
+                      )}
                       {request.pending && (
                         <>
                           <p>{t.previousRequest}</p>
@@ -662,7 +813,12 @@ function AssistantWorkspace({
                         </>
                       )}
                       <Button
-                        disabled={request.waiting || discoveryPending || deepLinkBlocked}
+                        disabled={
+                          request.retryBlocked ||
+                          request.waiting ||
+                          discoveryPending ||
+                          deepLinkBlocked
+                        }
                         onClick={() => void send()}
                       >
                         {ai.retry}
@@ -728,7 +884,7 @@ function AssistantWorkspace({
                   rows={1}
                   className={appearance.composeInput}
                   value={draft}
-                  maxLength={sources.length ? 4000 : 20000}
+                  maxLength={4000}
                   disabled={deepLinkBlocked || !request.restored}
                   aria-label={uiText.text_c3fd8e948061}
                   placeholder={t.placeholder}

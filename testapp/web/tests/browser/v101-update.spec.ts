@@ -61,7 +61,7 @@ test('Unmetered handles an unset 204 context, sends without a billing choice and
   expect(
     state.requests.filter(
       (row: { path: string; method: string }) =>
-        row.path === '/api/v1/ai/chat' && row.method === 'POST',
+        row.path === '/api/v1/ai/chat/stream' && row.method === 'POST',
     ),
   ).toHaveLength(1);
   expect(errors).toEqual([]);
@@ -144,12 +144,14 @@ test('V10.1 profile uses the available workspace and independent columns in both
       }, theme);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       const profile = page.locator('[data-v6-profile]');
-      const box = (await profile.boundingBox())!;
       const expectedWidth =
         width -
         (width < 768 ? 0 : width < 1200 ? 72 : 224) -
         (width < 360 ? 24 : width < 768 ? 32 : width < 1200 ? 48 : 64);
-      expect(Math.abs(box.width - expectedWidth)).toBeLessThan(1);
+      await expect
+        .poll(async () => Math.abs((await profile.boundingBox())!.width - expectedWidth))
+        .toBeLessThan(1);
+      const box = (await profile.boundingBox())!;
       const identity = (await page
         .getByRole('link', { name: text_7f941e8233a2, exact: true })
         .boundingBox())!;

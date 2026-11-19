@@ -12,7 +12,8 @@ async function writes(request: APIRequestContext) {
   const state = await (await request.get(fixture + '/__test__/state')).json();
   return state.requests.filter(
     (r: { method: string; path: string }) =>
-      r.method === 'POST' && /^\/api\/v1\/ai\/(chat|knowledge\/rag\/answer)$/.test(r.path),
+      r.method === 'POST' &&
+      /^\/api\/v1\/ai\/(chat(?:\/stream)?|knowledge\/rag\/answer)$/.test(r.path),
   );
 }
 async function readySource(page: Page, request: APIRequestContext) {
@@ -126,12 +127,12 @@ test('unchecking the last source sends an explicit empty selection without chang
   await expect(citation).toBeVisible();
   const calls = await writes(request);
   expect(calls.map((r: { path: string }) => r.path)).toEqual([
-    '/api/v1/ai/knowledge/rag/answer',
     '/api/v1/ai/chat',
+    '/api/v1/ai/chat/stream',
   ]);
-  expect(calls[0].body.sources).toEqual([{ sourceId, version: 1 }]);
+  expect(calls[0].body.selectedSources).toEqual([{ sourceId, version: 1 }]);
   expect(calls[1].body.selectedSourceIds).toEqual([]);
-  expect(calls[1].body.conversationId).toBeNull();
+  expect(calls[1].body.conversationId).toMatch(/^[\da-f-]{36}$/);
 });
 
 test('multiple authorized scopes remain selected when the visible catalog page changes and pin exact versions', async ({
@@ -165,7 +166,7 @@ test('multiple authorized scopes remain selected when the visible catalog page c
   await expect(page.locator('[data-assistant-result]')).toHaveCount(1);
   const calls = await writes(request);
   expect(calls).toHaveLength(1);
-  expect(calls[0].body.sources).toEqual([
+  expect(calls[0].body.selectedSources).toEqual([
     { sourceId, version: 1 },
     { sourceId: '00000000-0000-4000-8000-000000001501', version: 1 },
   ]);
@@ -201,7 +202,7 @@ test('retry keeps the frozen question and operation while preserving a newly typ
   await login(context, 'Student', false);
   await page.goto('/personal/assistant');
   await request.post(fixture + '/__test__/fault', {
-    data: { path: '/api/v1/ai/chat', method: 'POST', status: 503 },
+    data: { path: '/api/v1/ai/chat/stream', method: 'POST', status: 503 },
   });
   await question(page).fill('پرسش نخست ناتمام');
   await send(page).click();
@@ -225,7 +226,7 @@ test('a pending response cannot cross a new-entry boundary; a confirmed fresh ch
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/personal/assistant');
   await request.post(fixture + '/__test__/fault', {
-    data: { path: '/api/v1/ai/chat', method: 'POST', delay: 900 },
+    data: { path: '/api/v1/ai/chat/stream', method: 'POST', delay: 900 },
   });
   await question(page).fill('درخواست در حال پاسخ');
   await send(page).click();
@@ -235,7 +236,7 @@ test('a pending response cannot cross a new-entry boundary; a confirmed fresh ch
     .click();
   await expect(page.getByText(t.requestBusy, { exact: true })).toBeVisible();
   await expect(page.locator('[data-assistant-result]')).toHaveCount(1);
-  await expect(page).toHaveURL(new RegExp(ids.chat));
+  expect(new URL(page.url()).searchParams.get('conversationId')).toMatch(/^[\da-f-]{36}$/);
   await question(page).fill('پیش‌نویس گفتگوی قبلی');
   await page
     .locator('[data-navigation-presentation="dock"]')

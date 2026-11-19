@@ -1,6 +1,7 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
 import { Info } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/layout/page-header';
 import { Panel, DataView, IdCopy } from '@/components/ui/data-view';
 import { CommandDialog } from '@/components/ui/command-dialog';
@@ -12,11 +13,24 @@ import { useAccess } from '@/features/access-context/provider';
 import { ApiError } from '@/lib/api/errors';
 import type { components } from '@/generated/api/schema';
 import { NotificationSettings } from '@/features/pwa/notifications';
+import { ActionConfirmation } from '@/components/ui/action-confirmation';
 export function RolesPage() {
   const { can } = useAccess();
   const defaultTab = can('/api/admin/v1/roles') ? 'catalog' : 'assignments';
   const tab = useSearchParams().get('tab') ?? defaultTab;
   const q = useApi<components['schemas']['PlatformRoleCatalogItem'][]>('/api/admin/v1/roles');
+  const cache = useQueryClient();
+  async function reloadAssignments() {
+    await cache.refetchQueries(
+      {
+        predicate: (query) =>
+          typeof query.queryKey[2] === 'string' &&
+          /^\/api\/admin\/v1\/(?:roles|role-assignments)(?:\?|$)/.test(query.queryKey[2]),
+      },
+      { throwOnError: true },
+    );
+    return {};
+  }
   if (!can('/api/admin/v1/roles') && tab === 'catalog')
     return <ErrorState error={new ApiError(403)} />;
   return (
@@ -25,7 +39,18 @@ export function RolesPage() {
         title="نقش‌ها و دسترسی‌ها"
         description="کاتالوگ نقش‌های Backend و انتساب‌های مجاز پلتفرم"
         action={
-          <CommandDialog title="انتساب نقش" path="/api/admin/v1/role-assignments" resultView />
+          <CommandDialog
+            title="انتساب نقش"
+            path="/api/admin/v1/role-assignments"
+            resultView
+            onReload={reloadAssignments}
+            preview={
+              <ActionConfirmation
+                target="کاربر و نقش انتخاب‌شده در همین فرم"
+                consequence="نقش پلتفرم برای حساب انتخاب‌شده ثبت می‌شود. نام کاربر، نقش و دلیل را پیش از تأیید بررسی کنید. تغییر نقش مدرسه از بخش اعضای سازمان انجام می‌شود."
+              />
+            }
+          />
         }
       />
       <SectionTabs
@@ -72,6 +97,15 @@ export function RolesPage() {
               path={'/api/admin/v1/role-assignments/' + row.assignmentId}
               disabled={row.isActive !== true}
               danger
+              onReload={reloadAssignments}
+              preview={
+                <ActionConfirmation
+                  target={`${String(row.displayName)} · ${String(row.roleDisplayName)}`}
+                  targetId={String(row.userId)}
+                  consequence="این انتساب نقش پلتفرم پایان می‌یابد و دسترسی‌های وابسته طبق مجوزهای تازه سرور دوباره بررسی می‌شوند."
+                  caution
+                />
+              }
             />
           )}
         />
@@ -80,7 +114,7 @@ export function RolesPage() {
   );
 }
 export function AccountPage() {
-  const { session, logout } = useAccess();
+  const { session, logout, reload } = useAccess();
   const requestedTab = useSearchParams().get('tab');
   const tab = ['profile', 'sessions', 'notifications', 'permissions'].includes(requestedTab ?? '')
     ? requestedTab
@@ -105,11 +139,14 @@ export function AccountPage() {
               title="ویرایش پروفایل مجاز"
               path="/api/v1/me/profile"
               method="PATCH"
+              onSuccess={() => void reload()}
               defaults={{
                 firstName: session.user.firstName,
                 lastName: session.user.lastName,
                 displayName: session.user.displayName,
                 username: session.user.username,
+                bio: session.user.bio ?? null,
+                dateOfBirth: session.user.dateOfBirth ?? null,
               }}
             />
           </div>

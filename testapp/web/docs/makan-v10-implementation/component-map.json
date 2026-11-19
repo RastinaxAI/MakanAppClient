@@ -3392,7 +3392,30 @@
         "AST-33",
         "AST-40"
       ],
-      "consumptionEvidence": "TypeScript AST static value import/export and literal dynamic-import reachability; conditional runtime visibility is not inferred."
+      "consumptionEvidence": "TypeScript AST static value import/export and literal dynamic-import reachability; conditional runtime visibility is not inferred.",
+      "integration6741767": {
+        "revision": "6741767",
+        "recordedAt": "2026-11-19T11:56:40.840Z",
+        "build": "573r_QdQ11x7Q_H--sXu4",
+        "status": "connected_with_documented_discovery_limit",
+        "operations": [
+          "POST /api/v1/ai/chat/stream",
+          "GET /api/v1/ai/conversations/{conversationId}/history",
+          "POST /api/v1/ai/chat"
+        ],
+        "evidence": "test-results/integration-6741767/checks/results.json",
+        "liveEvidence": "test-results/integration-6741767/live-approved/verified/report.json",
+        "browserPassed": 39,
+        "cypressPassed": 42,
+        "actualQuestionCount": 1,
+        "limits": [
+          "No server AI conversation-list/search endpoint; device-known GUID index only.",
+          "History DTO has no timestamps/turn IDs/citations/source snapshots; restored text only.",
+          "Live source upload/ingestion and grounded provider response not retested.",
+          "Owner sibling, physical mobile keyboard and every product state not retested.",
+          "Known user-approved contrast failure remains; unified quality is not all green."
+        ]
+      }
     },
     {
       "key": "inline-phone-field",
@@ -3761,7 +3784,30 @@
       "evidence": [
         "test-results/makan-v10/v10_2/comparison/review.json",
         "test-results/makan-v10/v10_2/checks/browser-handoff.log"
-      ]
+      ],
+      "integration6741767": {
+        "revision": "6741767",
+        "recordedAt": "2026-11-19T11:56:40.840Z",
+        "build": "573r_QdQ11x7Q_H--sXu4",
+        "status": "connected_with_documented_discovery_limit",
+        "operations": [
+          "POST /api/v1/ai/chat/stream",
+          "GET /api/v1/ai/conversations/{conversationId}/history",
+          "POST /api/v1/ai/chat"
+        ],
+        "evidence": "test-results/integration-6741767/checks/results.json",
+        "liveEvidence": "test-results/integration-6741767/live-approved/verified/report.json",
+        "browserPassed": 39,
+        "cypressPassed": 42,
+        "actualQuestionCount": 1,
+        "limits": [
+          "No server AI conversation-list/search endpoint; device-known GUID index only.",
+          "History DTO has no timestamps/turn IDs/citations/source snapshots; restored text only.",
+          "Live source upload/ingestion and grounded provider response not retested.",
+          "Owner sibling, physical mobile keyboard and every product state not retested.",
+          "Known user-approved contrast failure remains; unified quality is not all green."
+        ]
+      }
     },
     {
       "key": "assistant-start",
@@ -3824,7 +3870,30 @@
         "AST-24"
       ],
       "visualStatus": "reviewed_with_limits",
-      "designRevision": "V10.3"
+      "designRevision": "V10.3",
+      "integration6741767": {
+        "revision": "6741767",
+        "recordedAt": "2026-11-19T11:56:40.840Z",
+        "build": "573r_QdQ11x7Q_H--sXu4",
+        "status": "connected_with_documented_discovery_limit",
+        "operations": [
+          "POST /api/v1/ai/chat/stream",
+          "GET /api/v1/ai/conversations/{conversationId}/history",
+          "POST /api/v1/ai/chat"
+        ],
+        "evidence": "test-results/integration-6741767/checks/results.json",
+        "liveEvidence": "test-results/integration-6741767/live-approved/verified/report.json",
+        "browserPassed": 39,
+        "cypressPassed": 42,
+        "actualQuestionCount": 1,
+        "limits": [
+          "No server AI conversation-list/search endpoint; device-known GUID index only.",
+          "History DTO has no timestamps/turn IDs/citations/source snapshots; restored text only.",
+          "Live source upload/ingestion and grounded provider response not retested.",
+          "Owner sibling, physical mobile keyboard and every product state not retested.",
+          "Known user-approved contrast failure remains; unified quality is not all green."
+        ]
+      }
     },
     {
       "key": "assistant-v103-prepared",
@@ -4102,6 +4171,6 @@
       "consumptionEvidence": "Shared PersonalShell imports the control; assistant and messenger import it for independent inner panes. This is implementation reachability, not per-scene visual acceptance."
     }
   ],
-  "updatedAt": "2026-11-19T01:39:33.947063+00:00",
+  "updatedAt": "2026-11-19T11:56:40.840Z",
   "designRevision": "V10.4"
 }

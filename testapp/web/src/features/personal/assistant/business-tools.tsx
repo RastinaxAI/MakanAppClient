@@ -396,7 +396,13 @@ function BusinessForm({
         .replace('{examId}', resourceId);
       const body =
         kind === 'chat'
-          ? { message: values.question.trim(), conversationId: null, operationId }
+          ? {
+              message: values.question.trim(),
+              conversationId: null,
+              operationId,
+              mode: 'General',
+              sourceIntent: 'General',
+            }
           : kind === 'plan'
             ? {
                 goals: lines(values.goals),

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Bell, BellOff, RefreshCw } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from '@/components/ui/app-link';
@@ -14,6 +15,8 @@ import type { components } from '@/generated/api/schema';
 import { usePwa } from './provider';
 import { InstallPanel } from './install';
 import { currentDevice, enablePush, disablePush, type Device } from './push-client';
+import { currentRelease } from '@/lib/current-release';
+import { adminNotificationDestination } from '@/lib/notification-target';
 
 const configurationPath = '/api/v1/notifications/devices/web-push/configuration';
 function useUnreadCount() {
@@ -52,6 +55,24 @@ export function NotificationBell() {
   );
 }
 export function NotificationSettings() {
+  if (!currentRelease.pushEnabled)
+    return (
+      <>
+        <Panel title="نصب پنل روی دستگاه">
+          <InstallPanel />
+        </Panel>
+        <Panel title="اعلان‌های این مرورگر">
+          <p className="notice">
+            ارسال Push در این انتشار غیرفعال است. اعلان‌های داخل برنامه از بخش «اعلان‌های من» قابل
+            پیگیری‌اند و به اجازه اعلان مرورگر نیاز ندارند.
+          </p>
+        </Panel>
+        <NotificationInbox />
+      </>
+    );
+  return <EnabledNotificationSettings />;
+}
+function EnabledNotificationSettings() {
   const { session, guard } = useAccess();
   const { registration, ready, secure, error: workerError } = usePwa();
   const config = useApi<components['schemas']['WebPushClientConfiguration']>(configurationPath);
@@ -266,16 +287,40 @@ export function NotificationSettings() {
   );
 }
 function NotificationInbox() {
-  const { guard } = useAccess();
+  const { guard, can } = useAccess();
+  const router = useRouter();
   const cache = useQueryClient();
   const [page, setPage] = useState(1);
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<unknown>();
+  const [message, setMessage] = useState('');
   const q = useApi<components['schemas']['NotificationPage']>(
     `/api/v1/notifications?Page=${page}&PageSize=10&UnreadOnly=${unreadOnly}`,
   );
   const unread = useUnreadCount();
+  async function openTarget(id: string) {
+    setBusy(id);
+    setError(undefined);
+    setMessage('');
+    try {
+      const target = await request<components['schemas']['NotificationTargetResult']>(
+        '/api/backend/api/v1/notifications/' + id + '/target',
+        {},
+        guard,
+      );
+      const destination = adminNotificationDestination(target, can);
+      if (destination) router.push(destination);
+      else
+        setMessage(
+          'مقصد این اعلان در محدوده مجاز این پنل مدیریتی نیست. آن را از برنامه کاربری پیگیری کنید.',
+        );
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(null);
+    }
+  }
   async function markRead(id: string) {
     setBusy(id);
     setError(undefined);
@@ -338,16 +383,26 @@ function NotificationInbox() {
                   <p>{item.body}</p>
                   <small>{date(item.createdAtUtc, true)}</small>
                 </div>
-                {!item.readAtUtc && (
+                <div className="row-actions">
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled={busy === item.id}
-                    onClick={() => void markRead(item.id)}
+                    disabled={busy !== null}
+                    onClick={() => void openTarget(item.id)}
                   >
-                    {busy === item.id ? 'در حال ثبت…' : 'خواندم'}
+                    مشاهده مقصد اعلان
                   </Button>
-                )}
+                  {!item.readAtUtc && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={busy !== null}
+                      onClick={() => void markRead(item.id)}
+                    >
+                      {busy === item.id ? 'در حال ثبت…' : 'خواندم'}
+                    </Button>
+                  )}
+                </div>
               </article>
             ))}
           </div>
@@ -375,6 +430,11 @@ function NotificationInbox() {
       {error instanceof Error && (
         <p role="alert" className="form-message error mt-4">
           {error.message}
+        </p>
+      )}
+      {message && (
+        <p role="status" className="notice">
+          {message}
         </p>
       )}
     </Panel>

@@ -1,7 +1,7 @@
 'use client';
 import { uiClass } from '@/components/v5/classes';
 import Link from 'next/link';
-import { aiIntegration as t, v102Ui } from '@/content/fa';
+import { aiIntegration as t, v102Ui, adaptiveUi } from '@/content/fa';
 import { clientValidator } from '@/lib/api/client-contract';
 import { isRecord } from '@/lib/api/errors';
 import { number } from '@/lib/formatting';
@@ -163,7 +163,7 @@ function CitationSource({ citation }: { citation: Citation }) {
   );
 }
 /** Preserve ordinary RTL text; fenced code uses its own LTR horizontal scrollport. */
-function AssistantText({ text }: { text: string }) {
+export function AssistantText({ text }: { text: string }) {
   return text
     .split(/(```[\s\S]*?```|\$\$[\s\S]*?\$\$)/g)
     .map((part) => part.trim())
@@ -241,6 +241,9 @@ export function AssistantResult({
       )}
       {value.status === 'Empty' && <p role="status">{t.empty}</p>}
       {value.status === 'InsufficientEvidence' && <p role="status">{t.insufficient}</p>}
+      {isRecord(value.provenance) && value.provenance.kind === 'GeneralFallback' && (
+        <p role="status">{adaptiveUi.generalFallback}</p>
+      )}
       {['summary', 'academicSummary', 'explanation', 'answer'].map((key) => {
         const v = value[key];
         const text =

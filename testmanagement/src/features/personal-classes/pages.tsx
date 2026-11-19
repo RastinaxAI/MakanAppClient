@@ -27,8 +27,12 @@ export function PersonalClassesPage() {
     <>
       <PageHeader
         title="کلاس‌های شخصی"
-        description="بررسی تشکیل کلاس، روند آماده‌سازی و مجوزهای آموزشی مستقل"
+        description="بررسی تشکیل کلاس، روند آماده‌سازی، اعضا و سوابق"
       />
+      <p className="notice">
+        تکلیف و آزمون کلاس شخصی در این انتشار غیرفعال‌اند. بررسی تشکیل کلاس و مدیریت مجوزهای سایر
+        بخش‌ها مستقل است.
+      </p>
       <Panel title="رفتن به پرونده کلاس">
         <form
           className="filter-bar"
@@ -180,6 +184,10 @@ export function PersonalClassDetail({ id }: { id: string }) {
         parent={{ href: '/admin/personal-classes', label: 'کلاس‌های شخصی' }}
       />
       <IdCopy value={id} />
+      <p className="notice">
+        تکلیف و آزمون کلاس شخصی در این انتشار غیرفعال‌اند. سوابق مجوزهای آموزشی فقط برای مشاهده
+        نگه‌داری می‌شوند و مجوز جدیدی ثبت نمی‌شود.
+      </p>
       <SectionTabs
         defaultTab={permissions ? 'permissions' : 'history'}
         tabs={[

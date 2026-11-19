@@ -78,6 +78,12 @@ function OperationPanel({ tab }: { tab: OperationTab }) {
       ) : (
         <>
           <p className="notice">{operationNotices[tab]}</p>
+          {tab === 'notifications' && (
+            <p className="notice">
+              ارسال Push در این انتشار غیرفعال است؛ وضعیت Push به معنی شکست اعلان‌های داخل برنامه
+              نیست.
+            </p>
+          )}
           <DataView
             value={
               'dependencies' in q.data

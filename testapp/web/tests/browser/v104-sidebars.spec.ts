@@ -86,7 +86,7 @@ for (const theme of ['light', 'dark']) {
     await expect(source(page)).toBeEnabled();
     await request.post(fixture + '/__test__/fault', {
       data: {
-        path: '/api/v1/ai/chat',
+        path: '/api/v1/ai/chat/stream',
         method: 'POST',
         status: 200,
         testResponseBody: {
@@ -160,7 +160,9 @@ for (const theme of ['light', 'dark']) {
     );
     expect(
       after.filter(
-        (r) => r.method === 'POST' && /\/api\/v1\/ai\/(chat|knowledge\/rag\/answer)/.test(r.path),
+        (r) =>
+          r.method === 'POST' &&
+          /\/api\/v1\/ai\/(chat(?:\/stream)?|knowledge\/rag\/answer)/.test(r.path),
       ),
     ).toHaveLength(1);
   });
@@ -293,7 +295,9 @@ test('all desktop preferences stay independent of tablet/mobile layout and prese
   await expect(page.locator('[data-chat-list]')).toBeVisible();
   expect(
     (await calls(request)).filter(
-      (r) => r.method === 'POST' && /\/api\/v1\/ai\/(chat|knowledge\/rag\/answer)/.test(r.path),
+      (r) =>
+        r.method === 'POST' &&
+        /\/api\/v1\/ai\/(chat(?:\/stream)?|knowledge\/rag\/answer)/.test(r.path),
     ),
   ).toHaveLength(0);
 });

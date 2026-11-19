@@ -121,94 +121,55 @@ test('offline navigation never restores cached account or API data', async ({ pa
   await context.setOffline(false);
 });
 
-test('permission is requested only on enable, registration uses the real API contract and disable revokes it', async ({
+test('deferred Push never requests browser permission or device configuration even when server is configured', async ({
   page,
   request,
 }) => {
   await browserPushStub(page);
   await settings(page);
+  await expect(page.getByText(/ارسال Push در این انتشار غیرفعال است/)).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'فعال‌سازی اعلان مرورگر', exact: true }),
+  ).toHaveCount(0);
   expect(await page.evaluate(() => (window as any).__pushCalls.permission)).toBe(0);
-  await page.getByRole('button', { name: 'فعال‌سازی اعلان مرورگر', exact: true }).click();
-  await expect(page.getByText('اعلان‌ها روی این مرورگر فعال‌اند.', { exact: true })).toBeVisible();
-  expect(await page.evaluate(() => (window as any).__pushCalls.permission)).toBe(1);
   const state = await (await request.get('http://127.0.0.1:4100/__inspect')).json();
-  const event = state.events.find((e: any) => e.path === '/api/v1/notifications/devices/web-push');
-  expect(event.body).toMatchObject({
-    endpoint: 'https://push.example.invalid/authorized-test-subscription',
-    expectedVersion: null,
-  });
-  await page.getByRole('button', { name: 'آزمون نمایش روی این دستگاه', exact: true }).click();
-  await expect(
-    page.getByRole('status').filter({ hasText: 'ارسال Push از سرور را بررسی نمی‌کند' }),
-  ).toBeVisible();
-  expect(await page.evaluate(() => (window as any).__pushCalls.localTest)).toBe(1);
-  await page.getByRole('button', { name: 'خاموش کردن اعلان‌ها', exact: true }).click();
-  await expect(
-    page.getByText('اعلان‌های این حساب روی این مرورگر خاموش شدند.', { exact: true }),
-  ).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('makan-push-device'))).toBeNull();
-  expect(await page.evaluate(() => (window as any).__pushCalls.unsubscribe)).toBe(1);
+  expect(state.reads.some((path: string) => path.includes('/notifications/devices'))).toBe(false);
+  expect(state.events.some((event: any) => event.path.includes('/notifications/devices'))).toBe(
+    false,
+  );
 });
 
-test('missing server configuration never opens a browser permission prompt', async ({
+test('unavailable Push does not prevent in-app notifications and marking them read', async ({
   page,
   request,
 }) => {
-  await request.post('http://127.0.0.1:4100/__control', { data: { pushConfigured: false } });
+  await request.post('http://127.0.0.1:4100/__control', {
+    data: { pushConfigured: false, failPath: '/devices', status: 503 },
+  });
   await browserPushStub(page);
   await settings(page);
   await expect(
-    page.getByText('سرویس ارسال اعلان در سرور هنوز آماده نیست. با پشتیبانی سامانه تماس بگیرید.'),
+    page.getByRole('heading', { name: 'اعلان حساب آزمایشی', exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'فعال‌سازی اعلان مرورگر', exact: true }),
-  ).toBeDisabled();
+  await page.getByRole('button', { name: 'خواندم', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'خواندم', exact: true })).toHaveCount(0);
+  await expect(page.locator('main [role="alert"]')).toHaveCount(0);
   expect(await page.evaluate(() => (window as any).__pushCalls.permission)).toBe(0);
 });
 
-test('backend registration failure cleans the new subscription and does not claim activation', async ({
+test('logout ends the owner session while deferred Push requires no device registration or revocation', async ({
   page,
   request,
 }) => {
   await browserPushStub(page);
   await settings(page);
-  await expect(
-    page.getByRole('button', { name: 'فعال‌سازی اعلان مرورگر', exact: true }),
-  ).toBeEnabled();
-  await request.post('http://127.0.0.1:4100/__control', {
-    data: {
-      failPath: '/devices/web-push',
-      failMethod: 'POST',
-      status: 503,
-      code: 'PROVIDER_UNAVAILABLE',
-      errorOnce: true,
-    },
-  });
-  await page.getByRole('button', { name: 'فعال‌سازی اعلان مرورگر', exact: true }).click();
-  await expect(page.locator('.form-message.error[role="alert"]')).toBeVisible();
-  await expect(page.getByText('اعلان‌ها روی این مرورگر فعال‌اند.', { exact: true })).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem('makan-push-device'))).toBeNull();
-  await expect.poll(() => page.evaluate(() => (window as any).__pushCalls.unsubscribe)).toBe(1);
-});
-
-test('logout revokes the push device and unsubscribes before the owner session ends', async ({
-  page,
-  request,
-}) => {
-  await browserPushStub(page);
-  await settings(page);
-  await page.getByRole('button', { name: 'فعال‌سازی اعلان مرورگر', exact: true }).click();
-  await expect(page.getByText('اعلان‌ها روی این مرورگر فعال‌اند.', { exact: true })).toBeVisible();
   await page.locator('.account-trigger').click();
   await page.getByText('خروج از حساب', { exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
   const state = await (await request.get('http://127.0.0.1:4100/__inspect')).json();
-  expect(state.pushDevices).toEqual([]);
-  expect(
-    state.events.some(
-      (e: any) => e.method === 'DELETE' && e.path.endsWith('/00000000-0000-4000-8000-000000000012'),
-    ),
-  ).toBe(true);
+  expect(state.events.some((event: any) => event.path.includes('/notifications/devices'))).toBe(
+    false,
+  );
 });
 
 test('personal notifications can be marked read and remain usable on narrow phones', async ({
@@ -226,5 +187,8 @@ test('personal notifications can be marked read and remain usable on narrow phon
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
     true,
   );
-  await page.screenshot({ path: 'maintenance/generated/screenshots/pwa-notifications-mobile.png', fullPage: true });
+  await page.screenshot({
+    path: 'maintenance/generated/screenshots/pwa-notifications-mobile.png',
+    fullPage: true,
+  });
 });

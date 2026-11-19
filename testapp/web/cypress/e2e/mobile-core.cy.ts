@@ -136,7 +136,7 @@ for (const [width, height] of [
         cy.get(answer).should('contain.text', 'پاسخ واقعی قرارداد در محیط آزمون');
         readable(answer + ' > p');
         noOverflow();
-        backendRequests('/api/v1/ai/chat').then((calls) => {
+        backendRequests('/api/v1/ai/chat/stream').then((calls) => {
           expect(calls).to.have.length(1);
           expect(calls[0].aiHeaders.payer).to.eq('Organization');
           expect(calls[0].aiHeaders.operationId).to.eq(calls[0].body.operationId);
@@ -207,9 +207,10 @@ describe('Mobile recovery and resizing', () => {
     cy.get('[role="dialog"] [data-citation-source]').should('be.visible');
     cy.get('[role="dialog"] a').should('have.attr', 'href', '/personal/resources/' + sourceId);
     cy.get('body').type('{esc}');
-    backendRequests('/api/v1/ai/knowledge/rag/answer').then((calls) => {
+    backendRequests('/api/v1/ai/chat').then((calls) => {
       expect(calls).to.have.length(1);
-      expect(calls[0].body.sources).to.deep.eq([{ sourceId, version: 1 }]);
+      expect(calls[0].body.selectedSources).to.deep.eq([{ sourceId, version: 1 }]);
+      expect(calls[0].body.sourceIntent).to.eq('SourceFocused');
     });
     noOverflow();
   });
@@ -228,10 +229,10 @@ describe('Mobile recovery and resizing', () => {
     button('بازگشت و ویرایش پرسش').click();
     cy.get(question).should('have.value', 'این سؤال پس از خطا حفظ شود');
     cy.get(question).should('be.enabled');
-    backendRequests('/api/v1/ai/chat').should('have.length', 0);
+    backendRequests('/api/v1/ai/chat/stream').should('have.length', 0);
   });
 
-  it('lost AI acknowledgment retries the same operation after reload without losing the draft', () => {
+  it('lost AI acknowledgment preserves the same operation and never reports duplicate completion as a new answer', () => {
     fixture('ai-integration', { lostAck: true });
     login();
     visit('/personal/assistant?view=chat');
@@ -249,12 +250,15 @@ describe('Mobile recovery and resizing', () => {
     button('تلاش دوبارهٔ همین درخواست').should('be.disabled');
     cy.wait('@restoredPolicy');
     button('تلاش دوبارهٔ همین درخواست').click();
-    cy.get(answer).should('be.visible');
-    backendRequests('/api/v1/ai/chat').then((calls) => {
+    cy.get('main [role="alert"]').should('be.visible');
+    cy.get(answer).should('not.exist');
+    cy.get(question).should('have.value', 'تلاش دوبارهٔ همین سؤال');
+    backendRequests('/api/v1/ai/chat/stream').then((calls) => {
       expect(calls).to.have.length(2);
       expect(calls[0].body).to.deep.eq(calls[1].body);
       expect(calls[0].aiHeaders).to.deep.eq(calls[1].aiHeaders);
     });
+    fixture('state').its('body.aiOperationCount').should('eq', 1);
   });
 
   it('login validation makes no request; throttling retains the number and permits a deliberate retry', () => {
@@ -280,14 +284,14 @@ describe('Mobile recovery and resizing', () => {
     login();
     visit('/personal/assistant?view=chat');
     choosePayer('Individual');
-    fixture('fault', { path: '/ai/chat', method: 'POST', delay: 2500 });
-    cy.intercept('POST', '**/api/v1/ai/chat').as('chat');
+    fixture('fault', { path: '/ai/chat/stream', method: 'POST', delay: 2500 });
+    cy.intercept('POST', '**/api/v1/ai/chat/stream').as('chat');
     cy.get(question).type('پرسش در حال پاسخ', { delay: 0 });
     button('ارسال سؤال').click();
     assistantPanels();
     cy.wait('@chat').its('response.statusCode').should('eq', 200);
     cy.get(answer).should('have.length', 1).and('contain.text', 'پاسخ واقعی قرارداد در محیط آزمون');
-    backendRequests('/api/v1/ai/chat').should('have.length', 1);
+    backendRequests('/api/v1/ai/chat/stream').should('have.length', 1);
     cy.get('[data-app-navigation]:visible').should('be.visible');
   });
 
@@ -404,7 +408,7 @@ for (const role of ['Teacher', 'Parent', 'Manager'] as const) {
       cy.get(question).type('پرسش مجاز نقش ' + role, { delay: 0 });
       button('ارسال سؤال').click();
       cy.get(answer).should('contain.text', 'پاسخ واقعی قرارداد در محیط آزمون');
-      backendRequests('/api/v1/ai/chat').should('have.length', 1);
+      backendRequests('/api/v1/ai/chat/stream').should('have.length', 1);
       noOverflow();
     },
   );
@@ -446,7 +450,7 @@ it('tablet and desktop retain their layout while mobile chat and assistant draft
     noOverflow();
     cy.screenshot('assistant-responsive-' + width, { capture: 'viewport' });
   }
-  backendRequests('/api/v1/ai/chat').should('have.length', 0);
+  backendRequests('/api/v1/ai/chat/stream').should('have.length', 0);
 });
 
 it('a new assistant answer is readable immediately inside the 320px scrollport', () => {

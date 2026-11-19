@@ -21,6 +21,7 @@ import { hasVerifiedPermission } from '@/lib/permissions';
 import { validPersonalClassCommand } from '@/lib/personal-class-policy';
 import { libraryActionAllowed, type LibrarySource } from '@/lib/library-policy';
 import type { components } from '@/generated/api/schema';
+import { deferredOperation } from '@/lib/current-release';
 export const runtime = 'nodejs';
 async function handler(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   if (request.method !== 'GET' && !checkOrigin(request)) return problem(403, 'ORIGIN_REJECTED');
@@ -60,6 +61,17 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
           )
         )
           return problem(403, 'PERMISSION_DENIED');
+      }
+      const deferred = deferredOperation(request.method, path);
+      if (deferred) return problem(422, deferred);
+      const templateParts = op.path.split('/');
+      for (const param of op.parameters.filter((p) => p.in === 'path')) {
+        const value = path.split('/')[templateParts.indexOf('{' + param.name + '}')];
+        const input = ['integer', 'number'].includes(param.schema.type ?? '')
+          ? Number(value)
+          : value;
+        if (!validator(param.schema).safeParse(input).success)
+          return problem(400, 'INVALID_PATH_PARAMETER');
       }
       if (
         /^\/api\/v1\/(organization\/|academic\/|reports\/manager|dashboards\/manager)/.test(path)
@@ -101,6 +113,11 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
           parsedValue < 1
         )
           return problem(400, 'INVALID_PAGINATION');
+        if (
+          (key === 'revision' && Number(value) < 1) ||
+          (key === 'afterMessageVersion' && Number(value) < 0)
+        )
+          return problem(400, 'INVALID_QUERY_PARAMETER');
         query.append(key, value);
       }
       for (const param of op.parameters.filter((p) => p.in === 'query' && p.required))
@@ -161,6 +178,12 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
           if (value.scope !== 'Library' || value.classId !== null)
             return problem(400, 'LIBRARY_SCOPE_REQUIRED');
         }
+        if (
+          path === '/api/v1/me/profile' &&
+          typeof (valid.data as Record<string, unknown>).bio === 'string' &&
+          ((valid.data as Record<string, unknown>).bio as string).length > 500
+        )
+          return problem(400, 'PROFILE_BIO_TOO_LONG');
         body = JSON.stringify(valid.data);
       }
       const latest = await readSession(id);

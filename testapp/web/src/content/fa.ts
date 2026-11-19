@@ -9143,3 +9143,17 @@ export const v104Ui = {
   collapseMessages: 'جمع‌کردن فهرست گفتگوها',
   expandMessages: 'بازکردن فهرست گفتگوها',
 };
+export const adaptiveUi = {
+  alreadyProcessed: 'این درخواست قبلاً پردازش شده است. دوباره ارسال نشد و پرسشت حفظ شده است.',
+  receiving: 'در حال دریافت پاسخ…',
+  interrupted: 'پاسخ کامل نشد. پرسشت حفظ شده و دوباره ارسال نشده است.',
+  generalFallback: 'این پاسخ عمومی است و از منابع انتخاب‌شده استخراج نشده است.',
+  historyEmpty: 'هنوز گفتگویی در این دستگاه نیست.',
+  historyDevice: 'گفتگوهای این دستگاه',
+  historyLoading: 'در حال دریافت گفتگو…',
+  historyFailed: 'دریافت گفتگو انجام نشد. می‌توانی دوباره تلاش کنی.',
+  conversation: 'گفتگو',
+  historyOpen: 'بازکردن گفتگو',
+  recoverHistory: 'بازخوانی گفتگو',
+  questionTooLong: 'پرسش باید حداکثر ۴۰۰۰ نویسه داشته باشد.',
+};

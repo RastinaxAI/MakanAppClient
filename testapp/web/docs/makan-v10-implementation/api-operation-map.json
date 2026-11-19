@@ -485,7 +485,7 @@
       "path": "/api/v1/ai/chat",
       "existsInClientContract": true,
       "existsInLiveOpenAPI": true,
-      "contractUnchanged": true,
+      "contractUnchanged": false,
       "consumerPaths": [
         "src/features/reference/connected-assistant.tsx",
         "src/features/personal/assistant/model.ts"
@@ -495,7 +495,30 @@
       ],
       "verification": "static contract and existing code; related fixture regressions separately recorded; actual 8090 business operation not run",
       "proposedEndpointAssumed": false,
-      "v103ContractUnchanged": true
+      "v103ContractUnchanged": true,
+      "integration6741767": {
+        "revision": "6741767",
+        "recordedAt": "2026-11-19T11:56:40.840Z",
+        "build": "573r_QdQ11x7Q_H--sXu4",
+        "status": "connected_with_documented_discovery_limit",
+        "operations": [
+          "POST /api/v1/ai/chat/stream",
+          "GET /api/v1/ai/conversations/{conversationId}/history",
+          "POST /api/v1/ai/chat"
+        ],
+        "evidence": "test-results/integration-6741767/checks/results.json",
+        "liveEvidence": "test-results/integration-6741767/live-approved/verified/report.json",
+        "browserPassed": 39,
+        "cypressPassed": 42,
+        "actualQuestionCount": 1,
+        "limits": [
+          "No server AI conversation-list/search endpoint; device-known GUID index only.",
+          "History DTO has no timestamps/turn IDs/citations/source snapshots; restored text only.",
+          "Live source upload/ingestion and grounded provider response not retested.",
+          "Owner sibling, physical mobile keyboard and every product state not retested.",
+          "Known user-approved contrast failure remains; unified quality is not all green."
+        ]
+      }
     },
     {
       "key": "POST /api/v1/ai/knowledge/retrieve",
@@ -1008,6 +1031,88 @@
       "verification": "Live contract/SDK allowlist only; complete UI migration not claimed.",
       "proposedEndpointAssumed": false,
       "revision": "8090 live 2026-11-18"
+    },
+    {
+      "key": "POST /api/v1/ai/chat/stream",
+      "family": "assistant",
+      "method": "POST",
+      "path": "/api/v1/ai/chat/stream",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/features/reference/connected-assistant.tsx",
+        "src/features/personal/assistant/use-assistant-request.ts",
+        "src/lib/api/ai-stream.ts"
+      ],
+      "scenePrefixes": [
+        "AST"
+      ],
+      "verification": "test-results/integration-6741767/checks/results.json",
+      "proposedEndpointAssumed": false,
+      "integration6741767": {
+        "revision": "6741767",
+        "recordedAt": "2026-11-19T11:56:40.840Z",
+        "build": "573r_QdQ11x7Q_H--sXu4",
+        "status": "connected_with_documented_discovery_limit",
+        "operations": [
+          "POST /api/v1/ai/chat/stream",
+          "GET /api/v1/ai/conversations/{conversationId}/history",
+          "POST /api/v1/ai/chat"
+        ],
+        "evidence": "test-results/integration-6741767/checks/results.json",
+        "liveEvidence": "test-results/integration-6741767/live-approved/verified/report.json",
+        "browserPassed": 39,
+        "cypressPassed": 42,
+        "actualQuestionCount": 1,
+        "limits": [
+          "No server AI conversation-list/search endpoint; device-known GUID index only.",
+          "History DTO has no timestamps/turn IDs/citations/source snapshots; restored text only.",
+          "Live source upload/ingestion and grounded provider response not retested.",
+          "Owner sibling, physical mobile keyboard and every product state not retested.",
+          "Known user-approved contrast failure remains; unified quality is not all green."
+        ]
+      }
+    },
+    {
+      "key": "GET /api/v1/ai/conversations/{conversationId}/history",
+      "family": "assistant",
+      "method": "GET",
+      "path": "/api/v1/ai/conversations/{conversationId}/history",
+      "existsInClientContract": true,
+      "existsInLiveOpenAPI": true,
+      "contractUnchanged": false,
+      "consumerPaths": [
+        "src/features/personal/assistant/history.ts"
+      ],
+      "scenePrefixes": [
+        "AST"
+      ],
+      "verification": "test-results/integration-6741767/checks/results.json",
+      "proposedEndpointAssumed": false,
+      "integration6741767": {
+        "revision": "6741767",
+        "recordedAt": "2026-11-19T11:56:40.840Z",
+        "build": "573r_QdQ11x7Q_H--sXu4",
+        "status": "connected_with_documented_discovery_limit",
+        "operations": [
+          "POST /api/v1/ai/chat/stream",
+          "GET /api/v1/ai/conversations/{conversationId}/history",
+          "POST /api/v1/ai/chat"
+        ],
+        "evidence": "test-results/integration-6741767/checks/results.json",
+        "liveEvidence": "test-results/integration-6741767/live-approved/verified/report.json",
+        "browserPassed": 39,
+        "cypressPassed": 42,
+        "actualQuestionCount": 1,
+        "limits": [
+          "No server AI conversation-list/search endpoint; device-known GUID index only.",
+          "History DTO has no timestamps/turn IDs/citations/source snapshots; restored text only.",
+          "Live source upload/ingestion and grounded provider response not retested.",
+          "Owner sibling, physical mobile keyboard and every product state not retested.",
+          "Known user-approved contrast failure remains; unified quality is not all green."
+        ]
+      }
     }
   ],
   "coverageNote": "362 self/client operations in generated allowlist; this map covers UI families and newly added self operations, not a claim every SDK endpoint has a finished screen. Live OpenAPI438paths/788schemas; generated client624schemas. Owner/admin outside client.",
@@ -1028,7 +1133,7 @@
     }
   ],
   "designRevision": "V10.4",
-  "updatedAt": "2026-11-19T01:39:33.947063+00:00",
+  "updatedAt": "2026-11-19T11:56:40.840Z",
   "v102CapabilityReview": {
     "openApiPaths": 438,
     "operationsUnchanged": true,
@@ -1064,5 +1169,28 @@
     "serverStoredLayoutPreferenceRequired": false,
     "newLiveAiQuestions": 0,
     "note": "Layout-only revision. Existing assistant history/storage/API blockers remain in prior revision entries; no backend success or endpoint invented."
+  },
+  "integration6741767": {
+    "revision": "6741767",
+    "recordedAt": "2026-11-19T11:56:40.840Z",
+    "build": "573r_QdQ11x7Q_H--sXu4",
+    "status": "connected_with_documented_discovery_limit",
+    "operations": [
+      "POST /api/v1/ai/chat/stream",
+      "GET /api/v1/ai/conversations/{conversationId}/history",
+      "POST /api/v1/ai/chat"
+    ],
+    "evidence": "test-results/integration-6741767/checks/results.json",
+    "liveEvidence": "test-results/integration-6741767/live-approved/verified/report.json",
+    "browserPassed": 39,
+    "cypressPassed": 42,
+    "actualQuestionCount": 1,
+    "limits": [
+      "No server AI conversation-list/search endpoint; device-known GUID index only.",
+      "History DTO has no timestamps/turn IDs/citations/source snapshots; restored text only.",
+      "Live source upload/ingestion and grounded provider response not retested.",
+      "Owner sibling, physical mobile keyboard and every product state not retested.",
+      "Known user-approved contrast failure remains; unified quality is not all green."
+    ]
   }
 }

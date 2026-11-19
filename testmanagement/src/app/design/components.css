@@ -1105,3 +1105,10 @@
 .quick-link > span {
   color: var(--primary);
 }
+.command-fields {
+  display: contents;
+}
+.support-message-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

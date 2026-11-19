@@ -112,7 +112,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description زمینهٔ Personal با Actor رسمی Personal و scope تهی به سرویس AI v1 ارسال می‌شود؛ نقش سازمانی لازم نیست. در Unmetered ورود و Context معتبر لازم است؛ Subscription/Entitlement تجاری، سهمیه، Trial روزانه و سقف محلی ai-chat اعمال نمی‌شوند. رکورد عملیات پایدار پیش از AI ثبت می‌شود و مصرف تجاری ندارد. برای منابع شخصی آماده از APIهای موجود Knowledge Retrieve/RAG استفاده شود؛ selectedSourceIds در Chat هنوز AI_SOURCE_RETRIEVAL_NOT_AVAILABLE می‌دهد. */
+        /** @description زمینهٔ Personal با Actor رسمی Personal و scope تهی به سرویس AI v1 ارسال می‌شود؛ نقش سازمانی لازم نیست. در Unmetered ورود و Context معتبر لازم است؛ Subscription/Entitlement تجاری، سهمیه، Trial روزانه و سقف محلی ai-chat اعمال نمی‌شوند. رکورد عملیات پایدار پیش از AI ثبت می‌شود و مصرف تجاری ندارد. Profile اختیاری فقط سبک پاسخ را تغییر می‌دهد. History از SQL متعلق به مالک و Context جاری ساخته می‌شود؛ history کلاینت مجوز یا حافظهٔ معتبر نیست. ConversationId پاسخ canonical است. Mode=General بدون Knowledge، Auto با SourceIntent صریح General مجاز به fallback شفاف، SourcesOnly بدون fallback است. selectedSources نسخهٔ دقیق و selectedSourceIds انتخاب اولیه را pin می‌کنند؛ تغییر نسخهٔ گفت‌وگوی grounded به گفت‌وگوی تازه نیاز دارد. */
         post: operations["post_api_v1_ai_chat"];
         delete?: never;
         options?: never;
@@ -290,6 +290,40 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["post_api_v1_ai_managers_classes_by_classId_students_by_studentId_insight"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/conversations/{conversationId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description پنجرهٔ تاریخچهٔ کاملِ خود مالک در Assistant Context جاری؛ حداکثر ۲۰ turn و ۱۲۰۰۰ کاراکتر. مالک/بافت نامنطبق 404؛ revoke دسترسی آینده را قطع می‌کند. هیچ مسیر Admin یا تاریخچهٔ Messenger ندارد. */
+        get: operations["get_api_v1_ai_conversations_by_conversationId_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/chat/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description زمینهٔ Personal با Actor رسمی Personal و scope تهی به سرویس AI v1 ارسال می‌شود؛ نقش سازمانی لازم نیست. در Unmetered ورود و Context معتبر لازم است؛ Subscription/Entitlement تجاری، سهمیه، Trial روزانه و سقف محلی ai-chat اعمال نمی‌شوند. رکورد عملیات پایدار پیش از AI ثبت می‌شود و مصرف تجاری ندارد. Profile اختیاری فقط سبک پاسخ را تغییر می‌دهد. History از SQL متعلق به مالک و Context جاری ساخته می‌شود؛ history کلاینت مجوز یا حافظهٔ معتبر نیست. ConversationId پاسخ canonical است. Mode=General بدون Knowledge، Auto با SourceIntent صریح General مجاز به fallback شفاف، SourcesOnly بدون fallback است. selectedSources نسخهٔ دقیق و selectedSourceIds انتخاب اولیه را pin می‌کنند؛ تغییر نسخهٔ گفت‌وگوی grounded به گفت‌وگوی تازه نیاز دارد. SSE واقعی: start یک‌بار، delta با sequence متوالی از ۱، done موفق بدون متن تکراری، error شکست نهایی. EOF بدون terminal شکست است؛ قطع Client به upstream می‌رسد. RAG جریان رسمی ندارد و AI_SOURCE_STREAMING_NOT_SUPPORTED نیاز به chat غیرجریانی را اعلام می‌کند. پس از آغاز HTTP، error event معیار شکست است حتی با HTTP 200. */
+        post: operations["post_api_v1_ai_chat_stream"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5952,6 +5986,7 @@ export interface components {
             /** Format: int32 */
             number: number;
         };
+        /** @description History را Backend می‌خواند؛ ورودی history authority نیست. پیش‌فرض بدون Source برابر General و با Source برابر Auto/SourceFocused است. SourceIntent.General فقط در Auto اجازهٔ fallback با provenance می‌دهد. SourcesOnly بدون fallback است. */
         SendAiChatCommand: {
             message: string;
             /** Format: uuid */
@@ -5959,6 +5994,35 @@ export interface components {
             selectedSourceIds?: string[] | null;
             /** Format: uuid */
             operationId?: string | null;
+            assistantProfile?: components["schemas"]["AiAssistantProfile"];
+            mode?: components["schemas"]["NullableOfAiChatMode"];
+            sourceIntent?: components["schemas"]["NullableOfAiSourceIntent"];
+            selectedSources?: components["schemas"]["KnowledgeSourceVersion"][] | null;
+        };
+        /** @description اختیاری و مستقل از Authorization؛ grade عدد صحیح سخت‌گیرانه، proficiency با حروف دقیق، goals حداکثر ۸ متن غیرخالی با سقف ۸۰ Unicode code point. null goals به آرایهٔ خالی wire تبدیل می‌شود. */
+        AiAssistantProfile: {
+            /**
+             * Format: int32
+             * @default null
+             */
+            gradeLevel: number | null;
+            /**
+             * @default null
+             * @enum {string|null}
+             */
+            proficiency: "Beginner" | "Intermediate" | "Advanced" | null;
+            /** @default null */
+            goals: string[] | null;
+        } | null;
+        /** @enum {string|null} */
+        NullableOfAiChatMode: "General" | "Auto" | "SourcesOnly" | null;
+        /** @enum {string|null} */
+        NullableOfAiSourceIntent: "General" | "SourceFocused" | null;
+        KnowledgeSourceVersion: {
+            /** Format: uuid */
+            sourceId: string;
+            /** Format: int32 */
+            version: number;
         };
         AiChatResult: {
             requestId: string;
@@ -5969,6 +6033,8 @@ export interface components {
             risks: unknown[];
             recommendations: components["schemas"]["AiRecommendation"][];
             sources: components["schemas"]["AiSourceReference"][];
+            provenance?: components["schemas"]["AiChatProvenance"];
+            citations?: components["schemas"]["KnowledgeCitation"][];
         };
         AiMessage: {
             text: string;
@@ -5994,6 +6060,27 @@ export interface components {
         AiSourceReference: {
             type: string;
             id: string;
+        };
+        AiChatProvenance: {
+            kind: components["schemas"]["AiChatProvenanceKind"];
+            /** @default null */
+            reason: string | null;
+        };
+        /** @enum {string} */
+        AiChatProvenanceKind: "General" | "GeneralFallback" | "KnowledgeRag";
+        KnowledgeCitation: {
+            /** Format: uuid */
+            sourceId: string;
+            /** Format: int32 */
+            version: number;
+            chunkId: string;
+            title: string;
+            /** Format: int32 */
+            pageStart: number | null;
+            /** Format: int32 */
+            pageEnd: number | null;
+            sectionTitle: string | null;
+            quotePreview: string | null;
         };
         AiStudentAnalysisResponse: {
             requestId: string;
@@ -6130,6 +6217,14 @@ export interface components {
             steps: string[];
             /** Format: int32 */
             estimatedMinutes: number | null;
+        };
+        AiConversationHistoryResult: {
+            conversationId: string;
+            turns: components["schemas"]["AiHistoryTurn"][];
+        };
+        AiHistoryTurn: {
+            role: string;
+            text: string;
         };
         AssignmentResult: {
             /** Format: uuid */
@@ -9384,12 +9479,6 @@ export interface components {
             language: string;
             payer?: components["schemas"]["NullableOfAiPayerSelection2"];
         };
-        KnowledgeSourceVersion: {
-            /** Format: uuid */
-            sourceId: string;
-            /** Format: int32 */
-            version: number;
-        };
         /**
          * @description در Unmetered اختیاری و فقط برای سازگاری enum است؛ پرداخت، Subscription، سهمیه و انتخاب Payer لازم نیست.
          * @default null
@@ -9413,20 +9502,6 @@ export interface components {
             chunkId: string;
             text: string;
             citation: components["schemas"]["KnowledgeCitation"];
-        };
-        KnowledgeCitation: {
-            /** Format: uuid */
-            sourceId: string;
-            /** Format: int32 */
-            version: number;
-            chunkId: string;
-            title: string;
-            /** Format: int32 */
-            pageStart: number | null;
-            /** Format: int32 */
-            pageEnd: number | null;
-            sectionTitle: string | null;
-            quotePreview: string | null;
         };
         KnowledgeRagResponse: {
             requestId: string;
@@ -13229,6 +13304,110 @@ export interface operations {
                     "text/plain": components["schemas"]["AiRoleInsightResponse"];
                     "application/json": components["schemas"]["AiRoleInsightResponse"];
                     "text/json": components["schemas"]["AiRoleInsightResponse"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود. */
+            409: {
+                headers: {
+                    /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
+                    "X-AI-Operation-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_v1_ai_conversations_by_conversationId_history: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["AiConversationHistoryResult"];
+                    "application/json": components["schemas"]["AiConversationHistoryResult"];
+                    "text/json": components["schemas"]["AiConversationHistoryResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    post_api_v1_ai_chat_stream: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد. */
+                "X-AI-Operation-Id"?: string;
+                /** @description در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند. */
+                "X-AI-Payer"?: "Organization" | "Individual" | "FreeTrial";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendAiChatCommand"];
+                "text/json": components["schemas"]["SendAiChatCommand"];
+                "application/*+json": components["schemas"]["SendAiChatCommand"];
+            };
+        };
+        responses: {
+            /** @description text/event-stream؛ موفقیت فقط با done معتبر است. */
+            200: {
+                headers: {
+                    /** @description شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز. */
+                    "X-AI-Operation-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
                 };
             };
             /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */

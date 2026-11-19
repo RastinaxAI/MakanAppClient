@@ -35,6 +35,18 @@ export async function workerPreference(
 ) {
   reg.active?.postMessage({ type: enabled ? 'PUSH_ENABLED' : 'PUSH_DISABLED', userId });
 }
+// Retire subscriptions from earlier releases without requiring a device API or
+// asking for browser permission while Push is deferred.
+export async function disableLocalPush(registration?: ServiceWorkerRegistration) {
+  const reg =
+    registration ??
+    ('serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration('/') : undefined);
+  if (reg) {
+    await workerPreference(reg, false);
+    await (await reg.pushManager?.getSubscription())?.unsubscribe();
+  }
+  localStorage.removeItem(DEVICE_KEY);
+}
 export async function alignPushIdentity(userId: string) {
   const stored = currentDevice();
   if (

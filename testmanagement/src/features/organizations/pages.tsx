@@ -1,5 +1,6 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Info } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { ListView, type ListColumn } from '@/components/ui/list-view';
@@ -17,6 +18,7 @@ import { subscriptionReady } from './provisioning-state';
 import { CheckCircle2, Circle } from 'lucide-react';
 import Link from '@/components/ui/app-link';
 import { CommercialSummary } from '@/features/commerce/commercial-contracts';
+import { ActionConfirmation } from '@/components/ui/action-confirmation';
 export const organizationColumns: ListColumn[] = [
   { key: 'name', title: 'سازمان', link: (r) => '/admin/organizations/' + r.id },
   { key: 'status', title: 'وضعیت' },
@@ -49,6 +51,19 @@ export function OrganizationDetail({ id }: { id: string }) {
   const endpoint = '/api/admin/v1/organizations/' + id;
   const { can } = useAccess();
   const q = useApi<components['schemas']['PlatformOrganizationDetail']>(endpoint);
+  const cache = useQueryClient();
+  async function reloadOrganization() {
+    await q.refetch({ throwOnError: true });
+    await cache.refetchQueries(
+      {
+        predicate: (query) =>
+          typeof query.queryKey[2] === 'string' &&
+          query.queryKey[2].split('?')[0] === endpoint + '/memberships',
+      },
+      { throwOnError: true },
+    );
+    return {};
+  }
   const tab = useSearchParams().get('tab') ?? 'overview';
   if (!can(endpoint)) return <ErrorState error={new ApiError(403)} />;
   if (q.isPending) return <LoadingSkeleton />;
@@ -64,9 +79,20 @@ export function OrganizationDetail({ id }: { id: string }) {
           <>
             <StatusBadge value={org.status} />
             {org.status === 'Active' ? (
-              <SuspendOrganization id={id} />
+              <SuspendOrganization id={id} name={org.name} />
             ) : org.status === 'Suspended' ? (
-              <CommandDialog title="فعال‌سازی دوباره" path={endpoint + '/reactivate'} />
+              <CommandDialog
+                title="فعال‌سازی دوباره"
+                path={endpoint + '/reactivate'}
+                onReload={reloadOrganization}
+                preview={
+                  <ActionConfirmation
+                    target={org.name}
+                    targetId={org.id}
+                    consequence="تعلیق سازمان هدف برای فعال‌سازی دوباره تغییر می‌کند. وضعیت نهایی، اشتراک و عضویت مدیر را از پاسخ تازه سرور بررسی کنید."
+                  />
+                }
+              />
             ) : null}
           </>
         }
@@ -116,6 +142,15 @@ export function OrganizationDetail({ id }: { id: string }) {
                   title="تغییر مجاز اشتراک"
                   path={`/api/admin/v1/commerce/organizations/${id}/subscription-override`}
                   resultView
+                  onReload={reloadOrganization}
+                  preview={
+                    <ActionConfirmation
+                      target={org.name}
+                      targetId={org.id}
+                      consequence="اشتراک همین سازمان طبق پلن، زمان‌ها و دلیل انتخاب‌شده تغییر می‌کند. این اقدام، پرداخت ثبت‌شده یا عضویت آموزشی ایجاد نمی‌کند."
+                      caution
+                    />
+                  }
                 />
               </div>
             </Panel>
@@ -140,6 +175,13 @@ export function OrganizationDetail({ id }: { id: string }) {
               path={endpoint + '/invitations'}
               defaults={{ expiresAtUtc: new Date(Date.now() + 7 * 86400000).toISOString() }}
               resultView
+              preview={
+                <ActionConfirmation
+                  target={org.name}
+                  targetId={org.id}
+                  consequence="دعوت با نقش مدرسه انتخاب‌شده برای حساب مقصد در این سازمان ثبت می‌شود. پذیرش دعوت با خود حساب مقصد است."
+                />
+              }
             />
           </div>
           <ListView
@@ -157,15 +199,32 @@ export function OrganizationDetail({ id }: { id: string }) {
                   title="تغییر نقش"
                   path={`${endpoint}/memberships/${row.membershipId}/role`}
                   method="PUT"
+                  onReload={reloadOrganization}
                   defaults={{
                     fromRole: Array.isArray(row.activeRoles) ? row.activeRoles[0] : undefined,
                   }}
+                  preview={
+                    <ActionConfirmation
+                      target={`${String(row.displayName)} · ${org.name}`}
+                      targetId={String(row.membershipId)}
+                      consequence="نقش مدرسه در همین دوره عضویت تغییر می‌کند. نقش فعلی و نقش جدید را پیش از ثبت بررسی کنید."
+                    />
+                  }
                 />
                 <CommandDialog
                   title="پایان عضویت"
                   path={`${endpoint}/memberships/${row.membershipId}`}
                   method="DELETE"
+                  onReload={reloadOrganization}
                   danger
+                  preview={
+                    <ActionConfirmation
+                      target={`${String(row.displayName)} · ${org.name}`}
+                      targetId={String(row.membershipId)}
+                      consequence="همین دوره عضویت پایان می‌یابد و دسترسی‌های وابسته به آن طبق سیاست سرور قطع می‌شوند."
+                      caution
+                    />
+                  }
                 />
               </>
             )}
@@ -273,7 +332,7 @@ function OrganizationReadiness({
     </Panel>
   );
 }
-function SuspendOrganization({ id }: { id: string }) {
+function SuspendOrganization({ id, name }: { id: string; name?: string }) {
   const { can } = useAccess();
   const endpoint = `/api/admin/v1/organizations/${id}/suspension-impact`;
   const q = useApi<components['schemas']['PlatformOrganizationImpactPreview']>(
@@ -288,13 +347,20 @@ function SuspendOrganization({ id }: { id: string }) {
       disabled={!q.data || q.isError}
       description="ابتدا اثر تعلیق را بررسی کنید. دلیل این اقدام ثبت می‌شود."
       preview={
-        <div className="notice warning">
-          <AlertTriangle size={19} />
+        <ActionConfirmation
+          target={name || 'سازمان انتخاب‌شده'}
+          targetId={id}
+          consequence="سازمان هدف تعلیق می‌شود. اثر گزارش‌شده بر اعضا، کلاس‌ها و اشتراک را پیش از ثبت دلیل بررسی کنید."
+          caution
+        >
           <div>
-            <h3>اثر تعلیق سازمان</h3>
-            {q.data && <DataView value={q.data} hide={['organizationId']} />}
+            <AlertTriangle size={19} />
+            <div>
+              <h3>اثر تعلیق سازمان</h3>
+              {q.data && <DataView value={q.data} hide={['organizationId']} />}
+            </div>
           </div>
-        </div>
+        </ActionConfirmation>
       }
     />
   );

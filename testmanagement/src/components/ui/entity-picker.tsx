@@ -20,7 +20,8 @@ const references = {
 } as const;
 
 export function referenceKind(field: string): ReferenceKind | undefined {
-  if (['userId', 'initialManagerUserId', 'actorUserId'].includes(field)) return 'user';
+  if (['userId', 'initialManagerUserId', 'actorUserId', 'assignedStaffUserId'].includes(field))
+    return 'user';
   if (field === 'organizationId') return 'organization';
   if (field === 'classId') return 'class';
   if (field === 'roleKey') return 'role';

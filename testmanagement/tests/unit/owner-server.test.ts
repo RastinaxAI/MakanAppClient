@@ -29,11 +29,14 @@ describe('Authoritative owner gate response', () => {
       403,
     );
   });
-  it.each([401, 403, 404])('denies platform status %i', async (status) => {
-    expect((await validateOwnerResponse(Response.json({}, { status }), id)).error?.status).toBe(
-      403,
-    );
-  });
+  it.each([401, 403, 404])(
+    'preserves session expiry and denies unavailable platform status %i',
+    async (status) => {
+      expect((await validateOwnerResponse(Response.json({}, { status }), id)).error?.status).toBe(
+        status === 401 ? 401 : 403,
+      );
+    },
+  );
   it('treats malformed JSON and missing role fields as contract errors', async () => {
     expect((await validateOwnerResponse(new Response('invalid'), id)).error?.status).toBe(502);
     expect((await validateOwnerResponse(Response.json({ userId: id }), id)).error?.status).toBe(

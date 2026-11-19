@@ -1,13 +1,87 @@
 // Isolated acceptance data. No provider, live backend, or billed request is used.
 import { make, ids } from './state.mjs';
+import { randomUUID } from 'node:crypto';
 import { seedSources } from './sources.mjs';
+function historyScope(state, auth) {
+  const context = state.assistantContexts?.get(auth.user.id);
+  return JSON.stringify(
+    context
+      ? [
+          context.kind,
+          context.organizationId,
+          context.membershipId,
+          context.role,
+          context.subjectOrganizationPersonId,
+          context.classId,
+        ]
+      : ['Personal', null, null, null, null, null],
+  );
+}
+/** A successful injected result still travels over real SSE and commits only on done. */
+export function overrideAiStream(ctx, value) {
+  const { state, auth, body } = ctx;
+  return sendAiStream(ctx, value, {}, () => {
+    if (!value.answer?.text?.trim() || typeof value.conversationId !== 'string') return;
+    state.aiConversations ??= new Map();
+    state.aiOperations ??= new Map();
+    const previous = state.aiConversations.get(value.conversationId);
+    const row = previous ?? { owner: auth.user.id, scope: historyScope(state, auth), turns: [] };
+    row.turns.push(
+      { role: 'user', text: body.message },
+      { role: 'assistant', text: value.answer.text },
+    );
+    state.aiConversations.set(value.conversationId, row);
+    state.aiOperations.set(auth.user.id + ':adaptive:' + body.operationId, { body, value });
+  });
+}
 export function seedAiIntegration(state, options = {}) {
   state.aiIntegration = { enabled: true, ...state.aiIntegration, ...options };
   state.aiOperations ??= new Map();
   state.knowledgeOperations ??= new Map();
   state.knowledgeStates ??= new Map();
 }
-export function aiIntegrationRoute({ state, auth, url, req, body, send }) {
+export function sendAiStream({ res }, value, options = {}, completed = () => {}) {
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream; charset=utf-8',
+    'Cache-Control': 'no-store',
+  });
+  const identity = {
+    requestId: value.requestId,
+    correlationId: value.correlationId ?? null,
+    conversationId: value.conversationId?.replaceAll('-', ''),
+    modelAlias: 'isolated-fixture',
+  };
+  const event = (name, data) => res.write(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`);
+  event('start', { ...identity, provenance: value.provenance ?? { kind: 'General' } });
+  const text = value.answer?.text ?? '',
+    chunks = text.match(/.{1,24}/gs) ?? [];
+  let index = 0;
+  const timer = setInterval(() => {
+    if (res.destroyed) return clearInterval(timer);
+    if (index < chunks.length) {
+      event('delta', { sequence: options.badSequence ? 7 : index + 1, text: chunks[index++] });
+      if (options.partial && index === 1) {
+        clearInterval(timer);
+        res.end();
+      }
+      return;
+    }
+    clearInterval(timer);
+    if (options.streamError)
+      event('error', { code: 'AI_PROVIDER_UNAVAILABLE', requestId: identity.requestId });
+    else {
+      event('done', {
+        ...identity,
+        metadata: { modelAlias: 'isolated-fixture', processingTimeMs: 1 },
+      });
+      completed();
+    }
+    res.end();
+  }, options.streamDelay ?? 4);
+  res.on('close', () => clearInterval(timer));
+  return true;
+}
+export function aiIntegrationRoute({ state, auth, url, req, res, body, send }) {
   const path = url.pathname;
   const lifecycle =
     /^\/api\/v1\/sources\/([^/]+)\/versions\/(\d+)\/knowledge\/(status|ingest|delete|supersede|reindex)$/.exec(
@@ -18,6 +92,17 @@ export function aiIntegrationRoute({ state, auth, url, req, body, send }) {
   const quota = path === '/api/v1/commerce/ai/simple-text/preflight';
   if (!lifecycle && !ai && !quota) return false;
   const options = state.aiIntegration;
+  state.aiConversations ??= new Map();
+  const conversationScope = historyScope(state, auth);
+  const history = /^\/api\/v1\/ai\/conversations\/([^/]+)\/history$/.exec(path);
+  if (history && req.method === 'GET') {
+    const row = state.aiConversations.get(history[1]);
+    if (!row || row.owner !== auth.user.id || row.scope !== conversationScope)
+      return send({ code: 'AI_CONVERSATION_NOT_FOUND' }, 404);
+    const turns = row.turns.slice(-20);
+    while (turns.reduce((n, t) => n + [...t.text].length, 0) > 12000) turns.shift();
+    return send({ conversationId: history[1].replaceAll('-', ''), turns });
+  }
   if (!options?.enabled)
     return send(
       {
@@ -122,6 +207,77 @@ export function aiIntegrationRoute({ state, auth, url, req, body, send }) {
       },
       options.status,
     );
+  if (path === '/api/v1/ai/chat' || path === '/api/v1/ai/chat/stream') {
+    const operation = req.headers['x-ai-operation-id'];
+    if (!operation || operation !== body.operationId)
+      return send({ code: 'AI_OPERATION_ID_MISMATCH' }, 400);
+    const opKey = auth.user.id + ':adaptive:' + operation;
+    if (state.aiOperations.has(opKey)) return send({ code: 'AI_OPERATION_ALREADY_COMPLETED' }, 409);
+    let conversationId = body.conversationId;
+    const previous = conversationId && state.aiConversations.get(conversationId);
+    if (
+      conversationId &&
+      (!previous || previous.owner !== auth.user.id || previous.scope !== conversationScope)
+    )
+      return send({ code: 'AI_CONVERSATION_NOT_FOUND' }, 404);
+    if (!conversationId) conversationId = randomUUID();
+    const versions = body.selectedSources ?? [];
+    const sourceRows = versions.map((v) => state.sources.get(v.sourceId));
+    if (
+      versions.some(
+        (v, i) =>
+          !sourceAllowed(sourceRows[i]) ||
+          sourceRows[i].revision !== v.version ||
+          !sourceRows[i].aiReady,
+      )
+    )
+      return send({ code: 'SOURCE_ACCESS_DENIED' }, 403);
+    const row = sourceRows[0],
+      selected = versions[0];
+    const citation = selected
+      ? {
+          sourceId: selected.sourceId,
+          version: selected.version,
+          chunkId: 'fixture-chunk-1',
+          title: row.title,
+          pageStart: 2,
+          pageEnd: 2,
+          sectionTitle: null,
+          quotePreview: 'نقل مجاز از دادهٔ آزمون',
+        }
+      : null;
+    if (citation && options.foreignCitation) citation.sourceId = options.foreignCitation;
+    const value = make('AiChatResult', {
+      requestId: 'fixture-business-' + operation,
+      correlationId: 'fixture-ai',
+      conversationId,
+      answer: {
+        text: selected
+          ? 'پاسخ مستند آزمایشی از نسخهٔ انتخاب‌شده'
+          : 'پاسخ واقعی قرارداد در محیط آزمون',
+        language: 'fa',
+      },
+      provenance: { kind: selected ? 'KnowledgeRag' : 'General' },
+      citations: citation ? [citation] : [],
+    });
+    const record = previous ?? { owner: auth.user.id, scope: conversationScope, turns: [] };
+    const complete = () => {
+      record.turns.push(
+        { role: 'user', text: body.message },
+        { role: 'assistant', text: value.answer.text },
+      );
+      state.aiConversations.set(conversationId, record);
+    };
+    state.aiOperations.set(opKey, { body, value });
+    if (options.lostAck) {
+      options.lostAck = false;
+      complete();
+      return send({ code: 'UPSTREAM_UNAVAILABLE' }, 503);
+    }
+    if (path.endsWith('/stream')) return sendAiStream({ res }, value, options, complete);
+    complete();
+    return send(value);
+  }
   if (knowledge) {
     const allowed = (body.sources ?? []).every((source) => {
       const row = state.sources.get(source.sourceId);

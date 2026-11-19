@@ -5,11 +5,13 @@ import { useViewState } from '@/components/hooks/use-view-state';
 import { ApiError } from '@/lib/api/errors';
 import { usePersonal } from '../provider';
 import { contextSignature } from '@/lib/client-surface';
+import { readAiStream, type AiStreamProgress } from '@/lib/api/ai-stream';
 import {
   acceptAssistantResult,
   assistantRequestScope,
   isAssistantIntent,
   type AssistantIntent,
+  validGuid,
 } from './model';
 
 /** Requests may consume quota. Persist the exact intent before a single send;
@@ -36,9 +38,11 @@ export function useAssistantRequest(slot: string, assistantContextVersion?: stri
     [retryAt, setRetryAt] = useState(0),
     [waiting, setWaiting] = useState(false);
   const [cancelled, setCancelled] = useState(false);
+  const [streamProgress, setStreamProgress] = useState<AiStreamProgress>();
   const lock = useRef(false),
     alive = useRef(true),
     controller = useRef<AbortController | null>(null);
+  const activeIntent = useRef<AssistantIntent | null>(null);
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -55,6 +59,7 @@ export function useAssistantRequest(slot: string, assistantContextVersion?: stri
     }
   }, [retryAt]);
   async function run(prepare: (signal: AbortSignal) => Promise<AssistantIntent>) {
+    if (pending?.streamReceived) return;
     if (lock.current || !restored || retryAt > Date.now()) return;
     lock.current = true;
     setBusy(true);
@@ -88,14 +93,38 @@ export function useAssistantRequest(slot: string, assistantContextVersion?: stri
       )
         throw new ApiError(409, { code: 'AI_CONTEXT_RESELECT_REQUIRED' });
       sessionStorage.setItem(key, JSON.stringify(intent));
+      activeIntent.current = intent;
       if (!alive.current) return;
       setPending(intent);
-      const knowledge = !!intent.sources;
+      const knowledge = intent.path.startsWith('/api/v1/ai/knowledge/');
+      const streaming = intent.path === '/api/v1/ai/chat/stream';
+      setStreamProgress(undefined);
       const value = await call<unknown>(intent.path, {
         scope: assistantRequestScope(intent),
         method: 'POST',
         expectedStatus: 200,
         signal: controller.current.signal,
+        ...(streaming
+          ? {
+              responseReader: (response: Response, ensureCurrent: () => void) =>
+                readAiStream(
+                  response,
+                  (progress) => {
+                    ensureCurrent();
+                    if (intent.contextOwner === 'assistant' && intent.contextKey !== boundContext())
+                      throw new DOMException('Assistant context changed.', 'AbortError');
+                    if (!intent.streamReceived) {
+                      intent.streamReceived = true;
+                      intent.streamConversationId = progress.conversationId;
+                      sessionStorage.setItem(key, JSON.stringify(intent));
+                      setPending({ ...intent });
+                    }
+                    if (alive.current) setStreamProgress(progress);
+                  },
+                  ensureCurrent,
+                ),
+            }
+          : {}),
         headers: knowledge
           ? undefined
           : { 'X-AI-Operation-Id': intent.operationId, 'X-AI-Payer': intent.payer },
@@ -109,10 +138,27 @@ export function useAssistantRequest(slot: string, assistantContextVersion?: stri
       sessionStorage.removeItem(legacy.current);
       if (!alive.current) return;
       setPending(null);
+      setStreamProgress(undefined);
       setResult(accepted);
       setRetryAt(0);
       return accepted;
     } catch (e) {
+      const intent = activeIntent.current;
+      if (
+        intent?.path.startsWith('/api/v1/ai/chat') &&
+        e instanceof ApiError &&
+        [
+          'AI_OPERATION_ALREADY_COMPLETED',
+          'AI_OPERATION_OUTCOME_UNKNOWN',
+          'AI_OPERATION_PREVIOUSLY_FAILED',
+        ].includes(e.problem.code ?? '')
+      ) {
+        intent.streamReceived = true;
+        if (validGuid(intent.body?.conversationId))
+          intent.streamConversationId = intent.body.conversationId;
+        sessionStorage.setItem(key, JSON.stringify(intent));
+        if (alive.current) setPending({ ...intent });
+      }
       if (e instanceof ApiError && [403, 409, 412].includes(e.status))
         void cache.invalidateQueries({ queryKey: ['personal', session.user.id] });
       if (alive.current && !(e instanceof Error && e.name === 'AbortError')) {
@@ -133,11 +179,25 @@ export function useAssistantRequest(slot: string, assistantContextVersion?: stri
     setError(undefined);
     setResult(undefined);
     setCancelled(false);
+    setStreamProgress(undefined);
   }
   function cancelLocal() {
     if (!lock.current) return;
     setCancelled(true);
     controller.current?.abort();
   }
-  return { run, reset, cancelLocal, cancelled, pending, restored, busy, error, result, waiting };
+  return {
+    run,
+    reset,
+    cancelLocal,
+    cancelled,
+    pending,
+    restored,
+    busy,
+    error,
+    result,
+    waiting,
+    streamProgress,
+    retryBlocked: !!pending?.streamReceived,
+  };
 }

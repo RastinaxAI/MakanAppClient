@@ -1,10 +1,12 @@
 'use client';
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Button } from '@/components/ui/button';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import { Input } from '@/components/ui/input';
-import { v102Ui, v103Ui as t, v7Ui, aiIntegration } from '@/content/fa';
+import { v102Ui, v103Ui as t, v7Ui, aiIntegration, adaptiveUi } from '@/content/fa';
+import { number } from '@/lib/formatting';
+import type { useAssistantHistory } from './history';
 import { sourceAiSelectable } from '../sources/model';
 import type { AssistantSourceChoice, useAssistantSources } from '../sources/assistant-connection';
 import s from './context-panel.module.css';
@@ -19,6 +21,9 @@ type Props = {
   onAdd: () => void;
   onBrowse: () => void;
   close?: ReactNode;
+  history: ReturnType<typeof useAssistantHistory>;
+  conversationId: string | null;
+  onHistorySelect: (id: string) => void;
 };
 export function AssistantContextPanel({
   library,
@@ -29,8 +34,12 @@ export function AssistantContextPanel({
   onAdd,
   onBrowse,
   close,
+  history,
+  conversationId,
+  onHistorySelect,
 }: Props) {
   const invalid = library.isError;
+  const [search, setSearch] = useState('');
   return (
     <div className={s.panel} data-assistant-context-panel>
       <section className={s.history} aria-label={v102Ui.history}>
@@ -49,10 +58,42 @@ export function AssistantContextPanel({
         </div>
         <div className={s.search}>
           <FigmaIcon name="v103-search" size={24} />
-          <input aria-label={v102Ui.historySearch} placeholder={v102Ui.historySearch} disabled />
+          <input
+            aria-label={v102Ui.historySearch}
+            placeholder={v102Ui.historySearch}
+            disabled={!history.references.length}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
         </div>
-        <div className={s.historyScroll} data-history-unavailable role="status">
-          <p>{v102Ui.historyUnavailable}</p>
+        <div className={s.historyScroll} data-assistant-history-list>
+          {!history.references.length ? (
+            <p role="status">{adaptiveUi.historyEmpty}</p>
+          ) : (
+            <>
+              <p>{adaptiveUi.historyDevice}</p>
+              {history.references
+                .map((item, index) => ({
+                  item,
+                  label: adaptiveUi.conversation + ' ' + number(index + 1),
+                }))
+                .filter((row) => row.label.includes(search.trim()))
+                .map(({ item, label }) => (
+                  <button
+                    type="button"
+                    className={s.historyRow}
+                    key={item.id}
+                    disabled={disabled}
+                    aria-current={conversationId === item.id ? 'page' : undefined}
+                    aria-label={adaptiveUi.historyOpen + ' ' + label}
+                    onClick={() => onHistorySelect(item.id)}
+                  >
+                    <span>{label}</span>
+                    <FigmaIcon name="history-clock" size={20} />
+                  </button>
+                ))}
+            </>
+          )}
         </div>
       </section>
       <section className={s.sources} aria-label={v7Ui.sources}>

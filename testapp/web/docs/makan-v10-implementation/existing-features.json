@@ -454,19 +454,43 @@
         "test-results/makan-v10/v10_1/before/manifest.json"
       ],
       "status": "fixture_regression_checked_scope_limited",
-      "realBackendVerification": "One newly authorized Student question on V10.3 build8NW-tQFtS9TIaA4vQ3lUZ, before the final desktop-width-only CSS change:200, actual answer visible in6device/theme combinations, selectedSourceIds=[]; null conversationId and no answer after reload. No further question, source mutation or owner operation.",
+      "realBackendVerification": "Exactly one approved Student question reached8090:200,start/delta/done,answer۴ and persistent Guid N. Initial compact-GUID UI rejection fixed through canonical conversion. Final-build captured-wire replay and6real SQL-history GET size/theme checks passed; no additional provider call. Live grounded ingestion and second-question semantic memory not claimed.",
       "regressionEvidence": [
         "test-results/makan-v10/checks/fixed-scale-full-browser-results.json",
         "test-results/makan-v10/checks/final-related-browser-results.json",
         "test-results/makan-v10/checks/cypress-final-wave.log",
         "test-results/makan-v10/v10_2/checks/browser-handoff.log",
         "test-results/makan-v10/v10_3/checks/browser-delivery.log",
-        "test-results/makan-v10/v10_3/checks/cypress-delivery.log"
+        "test-results/makan-v10/v10_3/checks/cypress-delivery.log",
+        "test-results/integration-6741767/checks/results.json"
       ],
       "regressionScope": "V10.1 related fixture regression and real four-role read checks recorded separately. Full earlier suite not rerun; not all visual states verified.",
       "designRevision": "V10.1",
       "v102Limit": "Two approved live answers displayed; six size/theme combinations retained2turns/draft. Live conversationId null and provider context/history incomplete. No fake room/history; fixture retries and later failures covered.",
-      "v103Limit": "History/read/search/reopen and actual text/plain ingestion remain separately documented backend/unverified dependencies."
+      "v103Limit": "History/read/search/reopen and actual text/plain ingestion remain separately documented backend/unverified dependencies.",
+      "integration6741767": {
+        "revision": "6741767",
+        "recordedAt": "2026-11-19T11:56:40.840Z",
+        "build": "573r_QdQ11x7Q_H--sXu4",
+        "status": "connected_with_documented_discovery_limit",
+        "operations": [
+          "POST /api/v1/ai/chat/stream",
+          "GET /api/v1/ai/conversations/{conversationId}/history",
+          "POST /api/v1/ai/chat"
+        ],
+        "evidence": "test-results/integration-6741767/checks/results.json",
+        "liveEvidence": "test-results/integration-6741767/live-approved/verified/report.json",
+        "browserPassed": 39,
+        "cypressPassed": 42,
+        "actualQuestionCount": 1,
+        "limits": [
+          "No server AI conversation-list/search endpoint; device-known GUID index only.",
+          "History DTO has no timestamps/turn IDs/citations/source snapshots; restored text only.",
+          "Live source upload/ingestion and grounded provider response not retested.",
+          "Owner sibling, physical mobile keyboard and every product state not retested.",
+          "Known user-approved contrast failure remains; unified quality is not all green."
+        ]
+      }
     },
     {
       "key": "profile",
@@ -561,6 +585,6 @@
       "evidence": "test-results/makan-v10/v10_4/checks/playwright-final.log"
     }
   ],
-  "updatedAt": "2026-11-19T01:39:33.947063+00:00",
+  "updatedAt": "2026-11-19T11:56:40.840Z",
   "designRevision": "V10.4"
 }

@@ -61,6 +61,12 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
       for (const definition of op.parameters.filter((p) => p.in === 'query' && p.required))
         if (!query.has(definition.name)) return problem(400, 'MISSING_QUERY_PARAMETER');
       const headers = new Headers();
+      if (op.path === '/api/v1/ai/chat' || op.path === '/api/v1/ai/chat/stream') {
+        const version = request.headers.get('X-AI-Contract-Version');
+        if (version && version !== 'v1') return problem(400, 'INVALID_REQUEST_HEADER');
+        headers.set('X-AI-Contract-Version', 'v1');
+        if (op.path.endsWith('/stream')) headers.set('Accept', 'text/event-stream');
+      }
       // Only contract-declared headers cross the BFF. In particular, bodyless AI
       // operations need their original operation ID on an explicit retry.
       for (const definition of op.parameters.filter((p) => p.in === 'header')) {
@@ -110,7 +116,10 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
         if (after)
           await writeSession(id, { ...after, revision: randomUUID(), contextSignature: undefined });
       }
-      const result = await safeResponse(response, op.response, validator);
+      const result =
+        op.path === '/api/v1/ai/chat/stream' && response.ok
+          ? await streamResponse(response, state.revision)
+          : await safeResponse(response, op.response, validator);
       if (
         process.env.NODE_ENV === 'development' &&
         [
@@ -148,5 +157,34 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
       error instanceof ApiError ? error.problem.code : 'UPSTREAM_UNAVAILABLE',
     );
   }
+}
+async function streamResponse(response: Response, revision: string) {
+  if (
+    !/^text\/event-stream(?:;|$)/i.test(response.headers.get('content-type') ?? '') ||
+    !response.body
+  ) {
+    await response.body?.cancel();
+    return problem(502, 'CONTRACT_MISMATCH');
+  }
+  let bytes = 0;
+  const bounded = response.body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        bytes += chunk.byteLength;
+        if (bytes > 2097152) throw Error('AI stream exceeds transport limit');
+        controller.enqueue(chunk);
+      },
+    }),
+  );
+  return new NextResponse(bounded, {
+    status: response.status,
+    headers: {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-store, private',
+      Vary: 'Cookie',
+      'X-Accel-Buffering': 'no',
+      'X-Makan-Context': revision,
+    },
+  });
 }
 export { handler as GET, handler as POST, handler as PUT, handler as PATCH, handler as DELETE };

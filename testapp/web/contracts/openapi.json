@@ -1736,7 +1736,7 @@
         "tags": [
           "Ai"
         ],
-        "description": " زمینهٔ Personal با Actor رسمی Personal و scope تهی به سرویس AI v1 ارسال می‌شود؛ نقش سازمانی لازم نیست. در Unmetered ورود و Context معتبر لازم است؛ Subscription/Entitlement تجاری، سهمیه، Trial روزانه و سقف محلی ai-chat اعمال نمی‌شوند. رکورد عملیات پایدار پیش از AI ثبت می‌شود و مصرف تجاری ندارد. برای منابع شخصی آماده از APIهای موجود Knowledge Retrieve/RAG استفاده شود؛ selectedSourceIds در Chat هنوز AI_SOURCE_RETRIEVAL_NOT_AVAILABLE می‌دهد.",
+        "description": " زمینهٔ Personal با Actor رسمی Personal و scope تهی به سرویس AI v1 ارسال می‌شود؛ نقش سازمانی لازم نیست. در Unmetered ورود و Context معتبر لازم است؛ Subscription/Entitlement تجاری، سهمیه، Trial روزانه و سقف محلی ai-chat اعمال نمی‌شوند. رکورد عملیات پایدار پیش از AI ثبت می‌شود و مصرف تجاری ندارد. Profile اختیاری فقط سبک پاسخ را تغییر می‌دهد. History از SQL متعلق به مالک و Context جاری ساخته می‌شود؛ history کلاینت مجوز یا حافظهٔ معتبر نیست. ConversationId پاسخ canonical است. Mode=General بدون Knowledge، Auto با SourceIntent صریح General مجاز به fallback شفاف، SourcesOnly بدون fallback است. selectedSources نسخهٔ دقیق و selectedSourceIds انتخاب اولیه را pin می‌کنند؛ تغییر نسخهٔ گفت‌وگوی grounded به گفت‌وگوی تازه نیاز دارد.",
         "operationId": "post_api_v1_ai_chat",
         "parameters": [
           {
@@ -3203,6 +3203,206 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AiRoleInsightResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "تعارض عملیات؛ AI_OPERATION_ALREADY_COMPLETED / IN_PROGRESS / OUTCOME_UNKNOWN / PREVIOUSLY_FAILED. پاسخ خصوصی AI cache نمی‌شود و Provider دوباره صدا زده نمی‌شود.",
+            "headers": {
+              "X-AI-Operation-Id": {
+                "description": "شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/ai/conversations/{conversationId}/history": {
+      "get": {
+        "tags": [
+          "Ai"
+        ],
+        "description": "پنجرهٔ تاریخچهٔ کاملِ خود مالک در Assistant Context جاری؛ حداکثر ۲۰ turn و ۱۲۰۰۰ کاراکتر. مالک/بافت نامنطبق 404؛ revoke دسترسی آینده را قطع می‌کند. هیچ مسیر Admin یا تاریخچهٔ Messenger ندارد.",
+        "operationId": "get_api_v1_ai_conversations_by_conversationId_history",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiConversationHistoryResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiConversationHistoryResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiConversationHistoryResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/ai/chat/stream": {
+      "post": {
+        "tags": [
+          "Ai"
+        ],
+        "description": " زمینهٔ Personal با Actor رسمی Personal و scope تهی به سرویس AI v1 ارسال می‌شود؛ نقش سازمانی لازم نیست. در Unmetered ورود و Context معتبر لازم است؛ Subscription/Entitlement تجاری، سهمیه، Trial روزانه و سقف محلی ai-chat اعمال نمی‌شوند. رکورد عملیات پایدار پیش از AI ثبت می‌شود و مصرف تجاری ندارد. Profile اختیاری فقط سبک پاسخ را تغییر می‌دهد. History از SQL متعلق به مالک و Context جاری ساخته می‌شود؛ history کلاینت مجوز یا حافظهٔ معتبر نیست. ConversationId پاسخ canonical است. Mode=General بدون Knowledge، Auto با SourceIntent صریح General مجاز به fallback شفاف، SourcesOnly بدون fallback است. selectedSources نسخهٔ دقیق و selectedSourceIds انتخاب اولیه را pin می‌کنند؛ تغییر نسخهٔ گفت‌وگوی grounded به گفت‌وگوی تازه نیاز دارد. SSE واقعی: start یک‌بار، delta با sequence متوالی از ۱، done موفق بدون متن تکراری، error شکست نهایی. EOF بدون terminal شکست است؛ قطع Client به upstream می‌رسد. RAG جریان رسمی ندارد و AI_SOURCE_STREAMING_NOT_SUPPORTED نیاز به chat غیرجریانی را اعلام می‌کند. پس از آغاز HTTP، error event معیار شکست است حتی با HTTP 200.",
+        "operationId": "post_api_v1_ai_chat_stream",
+        "parameters": [
+          {
+            "name": "X-AI-Operation-Id",
+            "in": "header",
+            "description": "شناسهٔ ثابت intent برای Retry؛ در صورت وجود OperationId در body باید یکسان باشد. حذف Header برای هر درخواست شناسهٔ تازه می‌سازد.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-AI-Payer",
+            "in": "header",
+            "description": "در Unmetered این Header اختیاری فقط از نظر syntax/enum بررسی می‌شود؛ Subscription، پرداخت، سهمیه یا انتخاب Payer لازم نیست و اثر تجاری ندارد. مجوز نشست، نقش، Context و Source مستقل باقی‌اند.",
+            "schema": {
+              "enum": [
+                "Organization",
+                "Individual",
+                "FreeTrial"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendAiChatCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendAiChatCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendAiChatCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "text/event-stream؛ موفقیت فقط با done معتبر است.",
+            "headers": {
+              "X-AI-Operation-Id": {
+                "description": "شناسهٔ intent پذیرفته‌شده؛ کلید پیگیری است، نه credential یا مجوز.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "event: start|delta|done|error و data: JSON؛ پس از هر event flush می‌شود."
                 }
               }
             }
@@ -85940,6 +86140,43 @@
           }
         }
       },
+      "AiAssistantProfile": {
+        "type": "object",
+        "properties": {
+          "gradeLevel": {
+            "maximum": 12,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "default": null,
+            "nullable": true
+          },
+          "proficiency": {
+            "enum": [
+              "Beginner",
+              "Intermediate",
+              "Advanced"
+            ],
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "goals": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "default": null,
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "اختیاری و مستقل از Authorization؛ grade عدد صحیح سخت‌گیرانه، proficiency با حروف دقیق، goals حداکثر ۸ متن غیرخالی با سقف ۸۰ Unicode code point. null goals به آرایهٔ خالی wire تبدیل می‌شود.",
+        "nullable": true
+      },
       "AiAttentionArea": {
         "required": [
           "title",
@@ -85968,6 +86205,30 @@
             "nullable": true
           }
         }
+      },
+      "AiChatProvenance": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AiChatProvenanceKind"
+          },
+          "reason": {
+            "type": "string",
+            "default": null,
+            "nullable": true
+          }
+        }
+      },
+      "AiChatProvenanceKind": {
+        "enum": [
+          "General",
+          "GeneralFallback",
+          "KnowledgeRag"
+        ],
+        "type": "string"
       },
       "AiChatResult": {
         "required": [
@@ -86016,6 +86277,33 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AiSourceReference"
+            }
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/AiChatProvenance"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeCitation"
+            }
+          }
+        }
+      },
+      "AiConversationHistoryResult": {
+        "required": [
+          "conversationId",
+          "turns"
+        ],
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string"
+          },
+          "turns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiHistoryTurn"
             }
           }
         }
@@ -86076,6 +86364,21 @@
           },
           "metadata": {
             "$ref": "#/components/schemas/AiResponseMetadata"
+          }
+        }
+      },
+      "AiHistoryTurn": {
+        "required": [
+          "role",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
           }
         }
       },
@@ -96526,6 +96829,16 @@
           }
         }
       },
+      "NullableOfAiChatMode": {
+        "enum": [
+          "General",
+          "Auto",
+          "SourcesOnly",
+          null
+        ],
+        "type": "string",
+        "nullable": true
+      },
       "NullableOfAiPayerSelection": {
         "enum": [
           "Individual",
@@ -96547,6 +96860,15 @@
         "type": "string",
         "description": "در Unmetered اختیاری و فقط برای سازگاری enum است؛ پرداخت، Subscription، سهمیه و انتخاب Payer لازم نیست.",
         "default": null,
+        "nullable": true
+      },
+      "NullableOfAiSourceIntent": {
+        "enum": [
+          "General",
+          "SourceFocused",
+          null
+        ],
+        "type": "string",
         "nullable": true
       },
       "NullableOfBillingCalendar": {
@@ -105538,6 +105860,8 @@
         "type": "object",
         "properties": {
           "message": {
+            "maxLength": 4000,
+            "minLength": 1,
             "type": "string"
           },
           "conversationId": {
@@ -105546,6 +105870,7 @@
             "nullable": true
           },
           "selectedSourceIds": {
+            "maxItems": 32,
             "type": "array",
             "items": {
               "type": "string",
@@ -105557,8 +105882,26 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
+          },
+          "assistantProfile": {
+            "$ref": "#/components/schemas/AiAssistantProfile"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/NullableOfAiChatMode"
+          },
+          "sourceIntent": {
+            "$ref": "#/components/schemas/NullableOfAiSourceIntent"
+          },
+          "selectedSources": {
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeSourceVersion"
+            },
+            "nullable": true
           }
-        }
+        },
+        "description": "History را Backend می‌خواند؛ ورودی history authority نیست. پیش‌فرض بدون Source برابر General و با Source برابر Auto/SourceFocused است. SourceIntent.General فقط در Auto اجازهٔ fallback با provenance می‌دهد. SourcesOnly بدون fallback است."
       },
       "SendMessageCommand": {
         "type": "object",
@@ -109284,7 +109627,7 @@
     }
   ],
   "x-makan-snapshot": {
-    "date": "2026-11-18",
+    "date": "2026-11-19",
     "origin": "http://94.184.32.84:8090"
   }
 }

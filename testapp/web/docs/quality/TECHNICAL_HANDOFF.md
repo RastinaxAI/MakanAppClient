@@ -143,3 +143,16 @@ Final related Playwright57passed. Cypress status: passed (42). Build/lint/typech
 No API, auth/BFF, dependency/lockfile, owner sibling, gate, secret/session-volume change or deployment. No additional live AI question or real messaging write. Existing history API blocker, open-nav label/account glyph alignment and messenger sample colors/content remain outside focused sidebar acceptance.208-state overall client design completion is not claimed. Preview3130 uses backend8090. New files are only the shared state/control, exact two SVGs and one focused browser suite; evidence stays outside Docker context.
 
 <!-- END V10.4 HANDOFF -->
+
+
+## Contract6741767 integration — 2026-11-19
+
+Final build `573r_QdQ11x7Q_H--sXu4`: adaptive General POST SSE and owned SQL turn history are connected to8090. Selected exact source versions use adaptive JSON SourcesOnly/SourceFocused; legacy studio/role operations remain. POST SSE is accepted only after done, bounded and cancelled on context/account changes; no automatic provider replay or payer fallback after start. Transport timeout180s applies only to chat paths.
+
+The single approved live question returned۴ with a32hex Guid N; strict request/path UUID validation requires Guid D. Client boundary normalization fixes stream/history/adaptive JSON without weakening the BFF. Start provenance is retained. Initial UI rejection on eZ51AAr3keBc8L7TgExHy and exact-wire replay on the final build are distinct evidence. No second real question was sent. Real protected GET readback returned2turns and rendered in6size/theme combinations on the final build. Reopened history has no invented timestamps/citations.
+
+The opening history window is static for the current view to avoid generic realtime invalidation duplicating newly acknowledged local turns. Reopening or explicit observer refetch reads the server again; account change clears the cache, context/id keys isolate reads, gcTime0 avoids retained inactive snapshots, and API failures remain failures. The installed TanStack behavior was checked against its source and [official defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults). The new browser test emits a real fixture replay event, observes policy invalidation and checks that the baseline history remains stable.
+
+Remaining backend gaps: no AI conversation-list/search API; device-local index stores only known server GUID/scope (max50), not transcripts. History DTO role/text only: no turn IDs/times/citations/source snapshots. Real source ingestion/provider grounding and second-turn semantic memory were not retested. The server commit hash itself was not exposed. No auth/owner/dependency/gate/production deployment change.
+
+Final related browser39pass; Cypress42pass; unit580pass/1known exact-color contrast failure retained unchanged. Broad106pass belongs to DcTy5M9WGe1jLNbgFINws before the last history-only fix. Build/static/generated checks pass. Final30fixture images plus7live-read/replay images have0pageerrors/document overflow; no full-design pixel-perfect claim. See `test-results/integration-6741767/checks/results.json`, `live-approved/verified/report.json` and docs/PROGRESS.md.

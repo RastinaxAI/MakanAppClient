@@ -4,6 +4,10 @@ import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 
 const root = process.cwd();
+const args = process.argv.slice(2);
+if (args.length > 1 || (args.length && !/^--label=[a-z0-9][a-z0-9-]{0,39}$/.test(args[0])))
+  throw new Error('Usage: npm run release:package -- [--label=release-id]');
+const label = args[0]?.slice('--label='.length);
 const date = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Tehran',
   year: 'numeric',
@@ -13,7 +17,7 @@ const date = new Intl.DateTimeFormat('en-CA', {
   .format(new Date())
   .replaceAll('-', '');
 const destination = path.join(root, 'release');
-const filename = `MakanManagement-server-${date}.tar.gz`;
+const filename = `MakanManagement-server-${date}${label ? '-' + label : ''}.tar.gz`;
 const files = [
   '.dockerignore',
   '.env.docker.example',
@@ -41,6 +45,8 @@ const files = [
   'docs/INTEGRATION-VNEXT.md',
   'docs/INTEGRATION-6f8edf8.md',
   'docs/INTEGRATION-e5bd3ea.md',
+  'docs/INTEGRATION-484e448.md',
+  'docs/INTEGRATION-6741767.md',
   'docs/PERSONAL-CLASSES.md',
 ];
 async function collect(directory) {
@@ -81,14 +87,14 @@ if (result.error || result.status !== 0)
 const archive = await fs.readFile(path.join(destination, filename));
 const hash = crypto.createHash('sha256').update(archive).digest('hex');
 await fs.writeFile(path.join(destination, `${filename}.sha256`), `${hash}  ${filename}\n`);
-await fs.writeFile(
-  path.join(destination, 'manifest.json'),
+const manifestJson =
   JSON.stringify(
     { archive: filename, bytes: archive.length, sha256: hash, files: manifest },
     null,
     2,
-  ) + '\n',
-);
+  ) + '\n';
+await fs.writeFile(path.join(destination, `${filename}.manifest.json`), manifestJson);
+await fs.writeFile(path.join(destination, 'manifest.json'), manifestJson);
 console.log(
   JSON.stringify({
     archive: `release/${filename}`,

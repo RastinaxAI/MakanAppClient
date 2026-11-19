@@ -15,14 +15,14 @@
   ],
   "completedWaves": [],
   "currentWork": [
-    "V10.4 desktop sidebar controls implemented and production preview refreshed; account-scoped main/assistant/messenger preferences are independent.",
-    "V10.3 assistant, auth/BFF, routes, APIs and real domain state preserved. Tablet/mobile do not inherit desktop collapsed layout.",
-    "Focused sidebar acceptance is recorded separately from the incomplete208-state client design scope and backend history blockers."
+    "Contract6741767 connected in the existing Next.js client; owned SQL history and adaptive POST SSE implemented.",
+    "Final wire replay and real server-history GET are verified separately from the single authorized provider call.",
+    "Overall V10 design tracker remains incomplete; no owner or production deployment change."
   ],
   "nextActions": [
-    "Backend: durable conversation GUID, owned conversation list/search and paginated turn read with source snapshots.",
-    "Verify actual authorized text/plain upload/ingestion after server MIME and processing support is confirmed.",
-    "Continue unverified states of the larger design tracker separately; keep extracurricular assignment/exam gates disabled."
+    "Backend: server-side AI conversation discovery/search and full history metadata/citations/source snapshots.",
+    "Verify real source upload/ingestion separately with authorized access.",
+    "Continue unverified design states separately; keep extracurricular assignment/exam gates disabled."
   ],
   "blockers": [
     {
@@ -32,9 +32,10 @@
       "evidence": "test-results/makan-v10/v10_1/live/profile-media-diagnosis.json"
     },
     {
-      "type": "ai_history_contract_missing",
-      "detail": "Live8090 OpenAPI438paths has chat and assistant-context, but no AI room/turn list/read. Both explicitly approved retest responses had conversationId:null; follow-up had no prior-message context. Rendering is verified separately.",
-      "evidence": "test-results/makan-v10/v10_2/live-approved-retest/report.json"
+      "type": "ai_conversation_discovery_missing",
+      "recordedAt": "2026-11-19T11:56:40.840Z",
+      "detail": "No server AI conversation-list/search endpoint; device-known GUID index only. History DTO has no timestamps/turn IDs/citations/source snapshots; restored text only.",
+      "evidence": "test-results/integration-6741767/checks/results.json"
     }
   ],
   "commands": [
@@ -283,11 +284,11 @@
       "supersedes": "Earlier requirement to offer 150%/200% in-app text settings. Historical large-text screenshots remain evidence of their own builds, not the fixed-size release."
     }
   ],
-  "lastCheckpoint": "2026-11-18T21:32:19.626833+00:00",
+  "lastCheckpoint": "2026-11-19T11:56:40.840Z",
   "preview": {
     "url": "http://127.0.0.1:3130/enter",
     "backend": "http://94.184.32.84:8090",
-    "build": "D7itrNtCZyc0_5HCMdsTB",
+    "build": "573r_QdQ11x7Q_H--sXu4",
     "mode": "production preview; no deployment"
   },
   "designRevision": "V10.4",
@@ -316,6 +317,14 @@
       "evidence": "test-results/makan-v10/v10_2/live-approved-retest/report.json",
       "resolvedAt": "2026-11-18T21:32:19.626833+00:00",
       "resolution": "User explicitly authorized exactly2additional test questions; both HTTP200 answers displayed in all6size/theme combinations. No further provider calls."
+    },
+    {
+      "type": "ai_history_contract_missing",
+      "detail": "Live8090 OpenAPI438paths has chat and assistant-context, but no AI room/turn list/read. Both explicitly approved retest responses had conversationId:null; follow-up had no prior-message context. Rendering is verified separately.",
+      "evidence": "test-results/makan-v10/v10_2/live-approved-retest/report.json",
+      "resolvedAt": "2026-11-19T11:56:40.840Z",
+      "resolution": "Owned SQL turn-read and non-null server Guid now deployed and integrated; full conversation discovery remains a separate blocker.",
+      "currentEvidence": "test-results/integration-6741767/live-approved/verified/report.json"
     }
   ],
   "v101Implementation": {
@@ -378,7 +387,7 @@
       "benchmarkClaim": false
     }
   },
-  "updatedAt": "2026-11-19T01:39:33.947063+00:00",
+  "updatedAt": "2026-11-19T11:56:40.840Z",
   "sharedAffectedTargets": [
     "AUT-01",
     "AUT-02",
@@ -734,5 +743,28 @@
     "ownerSiblingChanged": false,
     "dependencyChanges": false,
     "deployed": false
+  },
+  "integration6741767": {
+    "revision": "6741767",
+    "recordedAt": "2026-11-19T11:56:40.840Z",
+    "build": "573r_QdQ11x7Q_H--sXu4",
+    "status": "connected_with_documented_discovery_limit",
+    "operations": [
+      "POST /api/v1/ai/chat/stream",
+      "GET /api/v1/ai/conversations/{conversationId}/history",
+      "POST /api/v1/ai/chat"
+    ],
+    "evidence": "test-results/integration-6741767/checks/results.json",
+    "liveEvidence": "test-results/integration-6741767/live-approved/verified/report.json",
+    "browserPassed": 39,
+    "cypressPassed": 42,
+    "actualQuestionCount": 1,
+    "limits": [
+      "No server AI conversation-list/search endpoint; device-known GUID index only.",
+      "History DTO has no timestamps/turn IDs/citations/source snapshots; restored text only.",
+      "Live source upload/ingestion and grounded provider response not retested.",
+      "Owner sibling, physical mobile keyboard and every product state not retested.",
+      "Known user-approved contrast failure remains; unified quality is not all green."
+    ]
   }
 }

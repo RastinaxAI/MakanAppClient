@@ -19,7 +19,9 @@ async function enable(request: import('@playwright/test').APIRequestContext, opt
 async function requests(request: import('@playwright/test').APIRequestContext, path: string) {
   const state = await (await request.get(fixture + '/__test__/state')).json();
   return state.requests.filter(
-    (r: { path: string; method: string }) => r.path === path && r.method === 'POST',
+    (r: { path: string; method: string }) =>
+      (r.path === path || (path === '/api/v1/ai/chat' && r.path === '/api/v1/ai/chat/stream')) &&
+      r.method === 'POST',
   );
 }
 test('personal chat requires an explicit payer and consumes no request on opening the page', async ({
@@ -72,7 +74,8 @@ test('lost business-AI acknowledgment preserves question, payer, body and operat
   await options.getByRole('button', { name: t.done, exact: true }).click();
   expect(await requests(request, '/api/v1/ai/chat')).toHaveLength(1);
   await page.getByRole('button', { name: t.retry, exact: true }).click();
-  await expect(page.locator('[data-assistant-result]')).toBeVisible();
+  await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
+  await expect(page.locator('[data-assistant-result]')).toHaveCount(0);
   const calls = await requests(request, '/api/v1/ai/chat');
   expect(calls).toHaveLength(2);
   expect(calls[0].body).toEqual(calls[1].body);
@@ -134,10 +137,13 @@ test('RAG pins the preflight version and renders only the authorized returned ci
     page.getByRole('dialog').getByRole('link', { name: 'مشاهده منبع', exact: true }),
   ).toHaveAttribute('href', '/personal/resources/' + sourceId);
   await page.keyboard.press('Escape');
-  const calls = await requests(request, '/api/v1/ai/knowledge/rag/answer');
+  const calls = await requests(request, '/api/v1/ai/chat');
   expect(calls).toHaveLength(1);
-  expect(calls[0].body.sources).toEqual([{ sourceId, version: 1 }]);
-  expect(calls[0].aiHeaders).toEqual({});
+  expect(calls[0].body.selectedSources).toEqual([{ sourceId, version: 1 }]);
+  expect(calls[0].aiHeaders).toMatchObject({
+    operationId: calls[0].body.operationId,
+    payer: 'Individual',
+  });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
     true,
   );
@@ -304,7 +310,7 @@ test('rate limiting honors Retry-After and sends no automatic AI retry', async (
   await enable(request);
   await login(context, 'Personal', false);
   await request.post(fixture + '/__test__/fault', {
-    data: { path: '/ai/chat', method: 'POST', status: 429, retryAfter: 3 },
+    data: { path: '/ai/chat/stream', method: 'POST', status: 429, retryAfter: 3 },
   });
   await page.goto('/personal/assistant?view=chat');
   await chooseAssistantPayer(page, 'Individual');
@@ -342,7 +348,7 @@ test('a completed RAG replay remains a conflict after a lost answer and never be
   await expect(page.getByLabel('سؤال از دستیار', { exact: true })).toHaveValue(
     'پرسش مستند با پاسخ گم‌شده',
   );
-  const calls = await requests(request, '/api/v1/ai/knowledge/rag/answer');
+  const calls = await requests(request, '/api/v1/ai/chat');
   expect(calls).toHaveLength(2);
   expect(calls[0].body).toEqual(calls[1].body);
 });

@@ -9,6 +9,7 @@ import { useAccess } from '@/features/access-context/provider';
 import { money, number } from '@/lib/formatting';
 import { ApiError } from '@/lib/api/errors';
 import type { components } from '@/generated/api/schema';
+import { currentRelease } from '@/lib/current-release';
 
 type Summary = components['schemas']['CommercialSummaryDto'];
 const root = '/api/admin/v1/commerce';
@@ -155,7 +156,9 @@ export function CommercialSummary({
         </p>
       </Panel>
       <Panel title="سهمیه‌ها و مصرف">
-        {data.quotas.length ? (
+        {data.quotas.filter(
+          (q) => currentRelease.aiUsageMode !== 'Unmetered' || q.key !== 'AiTextRequests',
+        ).length ? (
           <div className="table-scroll" role="region" aria-label="جدول سهمیه‌ها" tabIndex={0}>
             <table className="data-table">
               <thead>
@@ -175,48 +178,56 @@ export function CommercialSummary({
                 </tr>
               </thead>
               <tbody>
-                {data.quotas.map((quota) => (
-                  <tr key={quota.key}>
-                    <td>{label(quota.key)}</td>
-                    <td>{label(quota.kind)}</td>
-                    <td>{quota.unit}</td>
-                    <td>
-                      {quota.isUnlimited === true
-                        ? 'نامحدود'
-                        : quota.limit === null
-                          ? 'نامشخص'
-                          : number(quota.limit)}
-                    </td>
-                    <td>
-                      {quota.isUsageAvailable === false ? 'در دسترس نیست' : number(quota.consumed)}
-                    </td>
-                    <td>
-                      {quota.isUsageAvailable === false ? 'در دسترس نیست' : number(quota.reserved)}
-                    </td>
-                    <td>
-                      {quota.isUsageAvailable === false
-                        ? 'در دسترس نیست'
-                        : quota.remaining === null
-                          ? 'نامشخص'
-                          : number(quota.remaining)}
-                    </td>
-                    <td>
-                      {quota.isOverQuota
-                        ? 'عبور از سهمیه'
-                        : quota.warningLevel
-                          ? label(quota.warningLevel)
-                          : '—'}
-                      <p className="field-help">
-                        هشدار:{' '}
-                        {quota.warningPercent == null ? '—' : number(quota.warningPercent) + '٪'}؛
-                        بحرانی:{' '}
-                        {quota.criticalWarningPercent == null
-                          ? '—'
-                          : number(quota.criticalWarningPercent) + '٪'}
-                      </p>
-                    </td>
-                  </tr>
-                ))}
+                {data.quotas
+                  .filter(
+                    (q) => currentRelease.aiUsageMode !== 'Unmetered' || q.key !== 'AiTextRequests',
+                  )
+                  .map((quota) => (
+                    <tr key={quota.key}>
+                      <td>{label(quota.key)}</td>
+                      <td>{label(quota.kind)}</td>
+                      <td>{quota.unit}</td>
+                      <td>
+                        {quota.isUnlimited === true
+                          ? 'نامحدود'
+                          : quota.limit === null
+                            ? 'نامشخص'
+                            : number(quota.limit)}
+                      </td>
+                      <td>
+                        {quota.isUsageAvailable === false
+                          ? 'در دسترس نیست'
+                          : number(quota.consumed)}
+                      </td>
+                      <td>
+                        {quota.isUsageAvailable === false
+                          ? 'در دسترس نیست'
+                          : number(quota.reserved)}
+                      </td>
+                      <td>
+                        {quota.isUsageAvailable === false
+                          ? 'در دسترس نیست'
+                          : quota.remaining === null
+                            ? 'نامشخص'
+                            : number(quota.remaining)}
+                      </td>
+                      <td>
+                        {quota.isOverQuota
+                          ? 'عبور از سهمیه'
+                          : quota.warningLevel
+                            ? label(quota.warningLevel)
+                            : '—'}
+                        <p className="field-help">
+                          هشدار:{' '}
+                          {quota.warningPercent == null ? '—' : number(quota.warningPercent) + '٪'}؛
+                          بحرانی:{' '}
+                          {quota.criticalWarningPercent == null
+                            ? '—'
+                            : number(quota.criticalWarningPercent) + '٪'}
+                        </p>
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </div>
@@ -224,8 +235,9 @@ export function CommercialSummary({
           <EmptyState title="سهمیه‌ای گزارش نشده است" />
         )}
         <p className="field-help">
-          سهمیه هوش مصنوعی و منابع در مدل تجاری وجود دارد؛ اجرای هوش مصنوعی و چرخه کامل منابع در این
-          انتشار فعال نیست.
+          هوش مصنوعی در این انتشار بدون سهمیه تجاری فعال است و به خرید یا اشتراک نیاز ندارد. مجوز
+          نقش، محدوده داده و محدودیت نرخ درخواست همچنان بررسی می‌شوند. سهمیه‌های سایر منابع
+          مستقل‌اند؛ مقادیر AI در کاتالوگ پلن، محدودیت مصرف جاری ایجاد نمی‌کنند.
         </p>
       </Panel>
       <CommercialHistory id={id} />

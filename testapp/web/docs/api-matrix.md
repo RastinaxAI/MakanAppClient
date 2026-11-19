@@ -67,6 +67,7 @@
 | `GET /api/v1/academic/submission-attempts/{attemptId}/result` | — | StudentReleasedResult |
 | `GET /api/v1/address-book/delta` | — | ContactDeltaResult |
 | `GET /api/v1/ai/assistant-context` | — | AssistantContextResult |
+| `GET /api/v1/ai/conversations/{conversationId}/history` | — | AiConversationHistoryResult |
 | `GET /api/v1/commerce/catalog` | — | array |
 | `GET /api/v1/commerce/orders` | — | OrderListResult |
 | `GET /api/v1/commerce/orders/{orderId}` | — | OrderDto |
@@ -236,6 +237,7 @@
 | `POST /api/v1/academic/submission-attempts/{attemptId}/submit` | FinalSubmitAssignmentCommand | SubmissionReceipt |
 | `POST /api/v1/address-book/sync` | ContactSyncCommand | ContactSyncResult |
 | `POST /api/v1/ai/chat` | SendAiChatCommand | AiChatResult |
+| `POST /api/v1/ai/chat/stream` | SendAiChatCommand | بدون JSON |
 | `POST /api/v1/ai/exams/{examId}/prepare` | — | AiExamPreparationResponse |
 | `POST /api/v1/ai/homeworks/{assignmentId}/explain` | ExplainHomeworkCommand | AiHomeworkExplanationResponse |
 | `POST /api/v1/ai/knowledge/rag/answer` | KnowledgeQueryCommand | KnowledgeRagResponse |

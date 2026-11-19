@@ -3,6 +3,7 @@
   "clientApiPrefix": "/api/client",
   "timeouts": {
     "upstream": 25000,
+    "ai": 180000,
     "authentication": 10000,
     "cleanup": 2000
   },

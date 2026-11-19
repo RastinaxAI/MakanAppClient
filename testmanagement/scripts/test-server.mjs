@@ -9,14 +9,17 @@ const bindings = Object.fromEntries(
     .filter(
       (o) =>
         o.path.startsWith('/api/admin/') &&
-        !/\/library\/sources|\/personal-class|\/operations\/|\/finance\/|\/expanded-context$|\/enforce-content-removal$/.test(
+        !/^\/api\/admin\/v1\/(?:roles|role-assignments|users|organizations|education|audit-logs|moderation)(?:\/|$)/.test(
+          o.path,
+        ) &&
+        !/\/library\/sources|\/personal-class|\/school-applications|\/support\/|\/privacy\/|\/operations\/|\/finance\/|\/expanded-context$|\/enforce-content-removal$/.test(
           o.path,
         ),
     )
     .map((o) => [o.method + ' ' + o.path, 'fixture.manage']),
 );
 // Exercise the shipped build, avoiding dev watcher/HMR invalidation of active dialogs.
-if (!process.argv.includes('--skip-build')) {
+if (!process.argv.includes('--skip-build') && process.env.MAKAN_TEST_SKIP_BUILD !== 'true') {
   const builder = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'build'], {
     stdio: 'inherit',
     windowsHide: true,

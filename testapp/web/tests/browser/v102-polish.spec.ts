@@ -1,6 +1,6 @@
 import { test, expect, fixture, login, ids } from './test';
 import { openAssistantContext, closeAssistantContext } from './assistant-controls';
-import { v103Ui, v102Ui as t } from '../../src/content/fa';
+import { v103Ui, v102Ui as t, adaptiveUi } from '../../src/content/fa';
 
 const question = (page: import('@playwright/test').Page) =>
   page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true });
@@ -130,18 +130,20 @@ test('a no-file question sends once and context/prompt pickers preserve the curr
   await expect(send(page)).toBeDisabled();
   await expect(page.locator('[data-assistant-start]')).toHaveCount(0);
   await request.post(fixture + '/__test__/fault', {
-    data: { path: '/api/v1/ai/chat', method: 'POST', delay: 1000 },
+    data: { path: '/api/v1/ai/chat/stream', method: 'POST', delay: 1000 },
   });
   await question(page).fill('پرسش بدون فایل');
   await send(page).click();
   await openAssistantContext(page);
-  await expect(page.locator('[data-history-unavailable]')).toBeVisible();
+  await expect(page.locator('[data-assistant-history-list]')).toBeVisible();
   await closeAssistantContext(page);
   await expect(page.locator('[data-assistant-result]')).toBeVisible();
   await question(page).fill('پیش‌نویس سؤال بعدی');
   await openAssistantContext(page);
-  await expect(page.locator('[data-history-unavailable]')).toContainText(t.historyUnavailable);
-  await expect(page.getByRole('textbox', { name: t.historySearch, exact: true })).toBeDisabled();
+  await expect(page.locator('[data-assistant-history-list]')).toContainText(
+    adaptiveUi.historyDevice,
+  );
+  await expect(page.getByRole('textbox', { name: t.historySearch, exact: true })).toBeEnabled();
   await closeAssistantContext(page);
   await expect(page.locator('[data-assistant-result]')).toBeVisible();
   await expect(question(page)).toHaveValue('پیش‌نویس سؤال بعدی');
@@ -164,22 +166,23 @@ test('a no-file question sends once and context/prompt pickers preserve the curr
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
   await expect(question(page)).toHaveValue('پیش‌نویس سؤال بعدی');
-  await expect(page.getByText(v103Ui.deepLinkUnavailable, { exact: true })).toBeVisible();
+  await expect(page.locator('[data-assistant-history-turn]')).toHaveCount(2);
   await send(page).click();
-  await expect(page.locator('[data-assistant-result]')).toBeVisible();
+  await expect(page.locator('[data-assistant-result]')).toHaveCount(2);
   const state = await (await request.get(fixture + '/__test__/state')).json();
   const calls = state.requests.filter(
-    (r: { path: string; method: string }) => r.path === '/api/v1/ai/chat' && r.method === 'POST',
+    (r: { path: string; method: string }) =>
+      r.path === '/api/v1/ai/chat/stream' && r.method === 'POST',
   );
   expect(calls).toHaveLength(2);
   expect(calls[0].body.conversationId).toBeNull();
   expect(calls[0].body).not.toHaveProperty('files');
-  expect(calls[1].body.conversationId).toBe(ids.chat);
+  expect(calls[1].body.conversationId).toMatch(/^[\da-f-]{36}$/);
   expect(
     state.requests.filter((r: { path: string }) =>
       /\/ai\/(conversations|rooms)|\/messages$/.test(r.path),
     ),
-  ).toHaveLength(0);
+  ).toHaveLength(1);
 });
 
 test('long answers keep both real turns and code scrolls without moving a reader away from earlier text', async ({
@@ -198,7 +201,7 @@ test('long answers keep both real turns and code scrolls without moving a reader
     '";\n```\nآخرین بخش پاسخ';
   await request.post(fixture + '/__test__/fault', {
     data: {
-      path: '/api/v1/ai/chat',
+      path: '/api/v1/ai/chat/stream',
       method: 'POST',
       status: 200,
       testResponseBody: {
@@ -233,7 +236,7 @@ test('long answers keep both real turns and code scrolls without moving a reader
   await expect(send(page)).toBeInViewport();
 });
 
-test('a failed later answer keeps an earlier valid no-room-id turn visible', async ({
+test('a failed later stream keeps the previously acknowledged canonical turn visible', async ({
   page,
   context,
   request,
@@ -244,7 +247,7 @@ test('a failed later answer keeps an earlier valid no-room-id turn visible', asy
   const valid = {
     requestId: 'no-room-response',
     correlationId: null,
-    conversationId: null,
+    conversationId: ids.chat,
     answer: { text: 'نام مثال آرش است.', language: 'fa' },
     insights: [],
     risks: [],
@@ -252,14 +255,14 @@ test('a failed later answer keeps an earlier valid no-room-id turn visible', asy
     sources: [],
   };
   await request.post(fixture + '/__test__/fault', {
-    data: { path: '/api/v1/ai/chat', method: 'POST', status: 200, testResponseBody: valid },
+    data: { path: '/api/v1/ai/chat/stream', method: 'POST', status: 200, testResponseBody: valid },
   });
   await question(page).fill('نام دوست مثال آرش است');
   await send(page).click();
   await expect(page.locator('[data-assistant-result]')).toContainText(valid.answer.text);
   await request.post(fixture + '/__test__/fault', {
     data: {
-      path: '/api/v1/ai/chat',
+      path: '/api/v1/ai/chat/stream',
       method: 'POST',
       status: 200,
       testResponseBody: { ...valid, answer: { text: '', language: 'fa' } },
@@ -272,13 +275,14 @@ test('a failed later answer keeps an earlier valid no-room-id turn visible', asy
   await expect(page.locator('[data-assistant-result]')).toContainText(valid.answer.text);
   await expect(question(page)).toHaveValue('نام مثال قبلی چه بود؟');
   const calls = (await (await request.get(fixture + '/__test__/state')).json()).requests.filter(
-    (r: { path: string; method: string }) => r.path === '/api/v1/ai/chat' && r.method === 'POST',
+    (r: { path: string; method: string }) =>
+      r.path === '/api/v1/ai/chat/stream' && r.method === 'POST',
   );
   expect(calls).toHaveLength(2);
-  expect(calls[1].body.conversationId).toBeNull();
+  expect(calls[1].body.conversationId).toBe(ids.chat);
 });
 
-test('a 200 response with empty answer is not accepted and retry keeps the exact intent', async ({
+test('a 200 stream with an empty answer is never accepted or resent after start', async ({
   page,
   context,
   request,
@@ -288,13 +292,13 @@ test('a 200 response with empty answer is not accepted and retry keeps the exact
   await page.goto('/personal/assistant?view=chat');
   await request.post(fixture + '/__test__/fault', {
     data: {
-      path: '/api/v1/ai/chat',
+      path: '/api/v1/ai/chat/stream',
       method: 'POST',
       status: 200,
       testResponseBody: {
         requestId: 'empty',
         correlationId: null,
-        conversationId: null,
+        conversationId: ids.chat,
         answer: { text: '  ', language: 'fa' },
         insights: [],
         risks: [],
@@ -307,12 +311,14 @@ test('a 200 response with empty answer is not accepted and retry keeps the exact
   await send(page).click();
   await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
   await expect(page.locator('[data-assistant-result]')).toHaveCount(0);
-  await page.getByRole('button', { name: 'تلاش دوبارهٔ همین درخواست', exact: true }).click();
-  await expect(page.locator('[data-assistant-result]')).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'تلاش دوبارهٔ همین درخواست', exact: true }),
+  ).toBeDisabled();
+  await expect(question(page)).toHaveValue('سؤال حفظ‌شده پس از پاسخ خالی');
   const state = await (await request.get(fixture + '/__test__/state')).json();
   const calls = state.requests.filter(
-    (r: { path: string; method: string }) => r.path === '/api/v1/ai/chat' && r.method === 'POST',
+    (r: { path: string; method: string }) =>
+      r.path === '/api/v1/ai/chat/stream' && r.method === 'POST',
   );
-  expect(calls).toHaveLength(2);
-  expect(calls[0].body).toEqual(calls[1].body);
+  expect(calls).toHaveLength(1);
 });

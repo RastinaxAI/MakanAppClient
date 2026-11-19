@@ -5,6 +5,7 @@ import {
   disablePush,
   alignPushIdentity,
   enablePush,
+  disableLocalPush,
 } from '@/features/pwa/push-client';
 const userId = 'd3700000-0000-0000-0000-000000000005';
 const id = '00000000-0000-4000-8000-000000000012';
@@ -18,6 +19,21 @@ beforeEach(() => {
   });
 });
 afterEach(() => vi.unstubAllGlobals());
+it('retires an earlier subscription locally without contacting the deferred provider API', async () => {
+  store.set('makan-push-device', JSON.stringify({ userId, id, version: 'v1' }));
+  const fetch = vi.fn(),
+    unsubscribe = vi.fn().mockResolvedValue(true),
+    postMessage = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  await disableLocalPush({
+    active: { postMessage },
+    pushManager: { getSubscription: vi.fn().mockResolvedValue({ unsubscribe }) },
+  } as unknown as ServiceWorkerRegistration);
+  expect(unsubscribe).toHaveBeenCalledOnce();
+  expect(postMessage).toHaveBeenCalledWith({ type: 'PUSH_DISABLED', userId: undefined });
+  expect(currentDevice()).toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
+});
 it('accepts a URL-safe uncompressed VAPID key and rejects a malformed one', () => {
   const key = Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 7)]).toString('base64url');
   expect(applicationKey(key)).toHaveLength(65);
@@ -36,12 +52,10 @@ it('revokes the matching device, disables local push and unsubscribes on logout'
     postMessage = vi.fn();
   vi.stubGlobal('navigator', {
     serviceWorker: {
-      getRegistration: vi
-        .fn()
-        .mockResolvedValue({
-          active: { postMessage },
-          pushManager: { getSubscription: vi.fn().mockResolvedValue({ unsubscribe }) },
-        }),
+      getRegistration: vi.fn().mockResolvedValue({
+        active: { postMessage },
+        pushManager: { getSubscription: vi.fn().mockResolvedValue({ unsubscribe }) },
+      }),
     },
   });
   const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
@@ -59,12 +73,10 @@ it('still disables the browser when the server revocation fails and retains meta
     postMessage = vi.fn();
   vi.stubGlobal('navigator', {
     serviceWorker: {
-      getRegistration: vi
-        .fn()
-        .mockResolvedValue({
-          active: { postMessage },
-          pushManager: { getSubscription: vi.fn().mockResolvedValue({ unsubscribe }) },
-        }),
+      getRegistration: vi.fn().mockResolvedValue({
+        active: { postMessage },
+        pushManager: { getSubscription: vi.fn().mockResolvedValue({ unsubscribe }) },
+      }),
     },
   });
   vi.stubGlobal(
@@ -82,12 +94,10 @@ it('switching account unsubscribes the previous device without revoking a differ
   vi.stubGlobal('fetch', fetch);
   vi.stubGlobal('navigator', {
     serviceWorker: {
-      getRegistration: vi
-        .fn()
-        .mockResolvedValue({
-          active: { postMessage: vi.fn() },
-          pushManager: { getSubscription: vi.fn().mockResolvedValue({ unsubscribe }) },
-        }),
+      getRegistration: vi.fn().mockResolvedValue({
+        active: { postMessage: vi.fn() },
+        pushManager: { getSubscription: vi.fn().mockResolvedValue({ unsubscribe }) },
+      }),
     },
   });
   await alignPushIdentity('00000000-0000-4000-8000-000000000001');
@@ -101,15 +111,13 @@ it('cleans up a new browser subscription when backend registration fails', async
     active: { postMessage: vi.fn() },
     pushManager: {
       getSubscription: vi.fn().mockResolvedValue(null),
-      subscribe: vi
-        .fn()
-        .mockResolvedValue({
-          unsubscribe,
-          toJSON: () => ({
-            endpoint: 'https://push.example/sub',
-            keys: { p256dh: 'public-key', auth: 'auth-key' },
-          }),
+      subscribe: vi.fn().mockResolvedValue({
+        unsubscribe,
+        toJSON: () => ({
+          endpoint: 'https://push.example/sub',
+          keys: { p256dh: 'public-key', auth: 'auth-key' },
         }),
+      }),
     },
   };
   vi.stubGlobal(

@@ -13428,7 +13428,11 @@
         "src/features/personal/assistant/context-panel.module.css",
         "src/features/personal/sources/assistant-connection.tsx"
       ],
-      "operationKeys": [],
+      "operationKeys": [
+        "POST /api/v1/ai/chat/stream",
+        "GET /api/v1/ai/conversations/{conversationId}/history",
+        "POST /api/v1/ai/chat"
+      ],
       "componentKeys": [
         "button",
         "icon-button",
@@ -13448,7 +13452,8 @@
         "Route/component mapping carried from the existing project and paths checked; previous screenshots are not V10 verification.",
         "Live V10 context retrieval and final app visual approval are tracked separately; global token changes alone do not verify this scene.",
         "Focused V10.2 implementation; captures, behavior and actual backend capability are separate evidence. No entire-scene fidelity approval inferred from shared layout changes.",
-        "V10.3 replaces the old Assistant shell. Visual/reference data differences, live null conversationId, scoped regressions and limits are recorded in docs/PROGRESS.md and test-results/makan-v10/v10_3/comparison/review.json. Not blanket whole-scene approval."
+        "V10.3 replaces the old Assistant shell. Visual/reference data differences, live null conversationId, scoped regressions and limits are recorded in docs/PROGRESS.md and test-results/makan-v10/v10_3/comparison/review.json. Not blanket whole-scene approval.",
+        "Contract6741767 current backend capability supersedes historical missing-history notes; existing visual reviews remain tied to their original builds."
       ],
       "productApprovalEvidence": null,
       "behavior": {
@@ -13861,6 +13866,29 @@
         "example": "test-results/makan-v10/v10_4/after/assistant-desktop-dark-both-collapsed.png",
         "visual": "focused_geometry_passed_with_preserved_out_of_scope_differences",
         "behavior": "related_final_build_tests_passed"
+      },
+      "integration6741767": {
+        "revision": "6741767",
+        "recordedAt": "2026-11-19T11:56:40.840Z",
+        "build": "573r_QdQ11x7Q_H--sXu4",
+        "status": "connected_with_documented_discovery_limit",
+        "operations": [
+          "POST /api/v1/ai/chat/stream",
+          "GET /api/v1/ai/conversations/{conversationId}/history",
+          "POST /api/v1/ai/chat"
+        ],
+        "evidence": "test-results/integration-6741767/checks/results.json",
+        "liveEvidence": "test-results/integration-6741767/live-approved/verified/report.json",
+        "browserPassed": 39,
+        "cypressPassed": 42,
+        "actualQuestionCount": 1,
+        "limits": [
+          "No server AI conversation-list/search endpoint; device-known GUID index only.",
+          "History DTO has no timestamps/turn IDs/citations/source snapshots; restored text only.",
+          "Live source upload/ingestion and grounded provider response not retested.",
+          "Owner sibling, physical mobile keyboard and every product state not retested.",
+          "Known user-approved contrast failure remains; unified quality is not all green."
+        ]
       }
     },
     {
@@ -13883,8 +13911,8 @@
       ],
       "operationKeys": [
         "POST /api/v1/ai/sources/preflight",
-        "POST /api/v1/ai/knowledge/rag/answer",
-        "POST /api/v1/ai/chat"
+        "POST /api/v1/ai/chat",
+        "GET /api/v1/ai/conversations/{conversationId}/history"
       ],
       "componentKeys": [
         "button",
@@ -13905,7 +13933,8 @@
         "Route/component mapping carried from the existing project and paths checked; previous screenshots are not V10 verification.",
         "Live V10 context retrieval and final app visual approval are tracked separately; global token changes alone do not verify this scene.",
         "Focused V10.2 implementation; captures, behavior and actual backend capability are separate evidence. No entire-scene fidelity approval inferred from shared layout changes.",
-        "V10.3 replaces the old Assistant shell. Visual/reference data differences, live null conversationId, scoped regressions and limits are recorded in docs/PROGRESS.md and test-results/makan-v10/v10_3/comparison/review.json. Not blanket whole-scene approval."
+        "V10.3 replaces the old Assistant shell. Visual/reference data differences, live null conversationId, scoped regressions and limits are recorded in docs/PROGRESS.md and test-results/makan-v10/v10_3/comparison/review.json. Not blanket whole-scene approval.",
+        "Contract6741767 current backend capability supersedes historical missing-history notes; existing visual reviews remain tied to their original builds."
       ],
       "productApprovalEvidence": null,
       "behavior": {
@@ -14295,7 +14324,30 @@
       "verificationLimit": "Focused layout/behavior verified; sample/real metadata, unsupported history/feedback and unreviewed old states prevent whole-scene fidelity approval.",
       "sharedNavigationRevision": "V10.4-desktop-sidebars",
       "v103BackendLimit": "438-path live8090 OpenAPI has no AI conversation/turn list/read. One explicitly approved Student question returned200 and conversationId:null; after reload no answer could be read back.",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "integration6741767": {
+        "revision": "6741767",
+        "recordedAt": "2026-11-19T11:56:40.840Z",
+        "build": "573r_QdQ11x7Q_H--sXu4",
+        "status": "connected_with_documented_discovery_limit",
+        "operations": [
+          "POST /api/v1/ai/chat/stream",
+          "GET /api/v1/ai/conversations/{conversationId}/history",
+          "POST /api/v1/ai/chat"
+        ],
+        "evidence": "test-results/integration-6741767/checks/results.json",
+        "liveEvidence": "test-results/integration-6741767/live-approved/verified/report.json",
+        "browserPassed": 39,
+        "cypressPassed": 42,
+        "actualQuestionCount": 1,
+        "limits": [
+          "No server AI conversation-list/search endpoint; device-known GUID index only.",
+          "History DTO has no timestamps/turn IDs/citations/source snapshots; restored text only.",
+          "Live source upload/ingestion and grounded provider response not retested.",
+          "Owner sibling, physical mobile keyboard and every product state not retested.",
+          "Known user-approved contrast failure remains; unified quality is not all green."
+        ]
+      }
     },
     {
       "scene": "AST-05",
@@ -14452,7 +14504,11 @@
         "src/features/personal/assistant/context-panel.module.css",
         "src/features/personal/sources/assistant-connection.tsx"
       ],
-      "operationKeys": [],
+      "operationKeys": [
+        "POST /api/v1/ai/chat/stream",
+        "GET /api/v1/ai/conversations/{conversationId}/history",
+        "POST /api/v1/ai/chat"
+      ],
       "componentKeys": [
         "button",
         "icon-button",
@@ -14473,7 +14529,8 @@
         "Previously recorded dependency; not retested in V10: Live provider/subscription/ingest availability must be verified separately from fixture success. Local cancel does not claim provider cancellation or quota refund.",
         "Live V10 context retrieval and final app visual approval are tracked separately; global token changes alone do not verify this scene.",
         "Focused V10.2 implementation; captures, behavior and actual backend capability are separate evidence. No entire-scene fidelity approval inferred from shared layout changes.",
-        "V10.3 replaces the old Assistant shell. Visual/reference data differences, live null conversationId, scoped regressions and limits are recorded in docs/PROGRESS.md and test-results/makan-v10/v10_3/comparison/review.json. Not blanket whole-scene approval."
+        "V10.3 replaces the old Assistant shell. Visual/reference data differences, live null conversationId, scoped regressions and limits are recorded in docs/PROGRESS.md and test-results/makan-v10/v10_3/comparison/review.json. Not blanket whole-scene approval.",
+        "Contract6741767 current backend capability supersedes historical missing-history notes; existing visual reviews remain tied to their original builds."
       ],
       "productApprovalEvidence": null,
       "behavior": {
@@ -14863,7 +14920,30 @@
       "implementationRevision": "V10.2",
       "verificationLimit": "Focused layout/behavior verified; sample/real metadata, unsupported history/feedback and unreviewed old states prevent whole-scene fidelity approval.",
       "v103BackendLimit": "438-path live8090 OpenAPI has no AI conversation/turn list/read. One explicitly approved Student question returned200 and conversationId:null; after reload no answer could be read back.",
-      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance."
+      "v104SidebarDependency": "Shared PersonalShell implementation; this is not per-scene visual/behavior acceptance.",
+      "integration6741767": {
+        "revision": "6741767",
+        "recordedAt": "2026-11-19T11:56:40.840Z",
+        "build": "573r_QdQ11x7Q_H--sXu4",
+        "status": "connected_with_documented_discovery_limit",
+        "operations": [
+          "POST /api/v1/ai/chat/stream",
+          "GET /api/v1/ai/conversations/{conversationId}/history",
+          "POST /api/v1/ai/chat"
+        ],
+        "evidence": "test-results/integration-6741767/checks/results.json",
+        "liveEvidence": "test-results/integration-6741767/live-approved/verified/report.json",
+        "browserPassed": 39,
+        "cypressPassed": 42,
+        "actualQuestionCount": 1,
+        "limits": [
+          "No server AI conversation-list/search endpoint; device-known GUID index only.",
+          "History DTO has no timestamps/turn IDs/citations/source snapshots; restored text only.",
+          "Live source upload/ingestion and grounded provider response not retested.",
+          "Owner sibling, physical mobile keyboard and every product state not retested.",
+          "Known user-approved contrast failure remains; unified quality is not all green."
+        ]
+      }
     },
     {
       "scene": "AST-20",
@@ -33271,7 +33351,7 @@
     }
   ],
   "designRevision": "V10.4",
-  "updatedAt": "2026-11-19T01:39:33.947063+00:00",
+  "updatedAt": "2026-11-19T11:56:40.840Z",
   "additionalStates": [
     {
       "scene": "MSG-FOLDER-EMPTY",
@@ -33368,10 +33448,10 @@
     {
       "scene": "AST-HISTORY",
       "scope": "in_repo",
-      "route": "/personal/assistant?view=history",
-      "state": "Backend history capability unavailable; no sample rows",
+      "route": "/personal/assistant?conversationId=<server-guid>",
+      "state": "Owned SQL window; device-known server GUID index; full conversation discovery unavailable",
       "designRevision": "V10.3",
-      "status": "blocked_backend",
+      "status": "implemented_with_backend_limit",
       "views": [
         {
           "id": "425:11906",
@@ -33453,8 +33533,32 @@
         }
       ],
       "notes": [
-        "V10.3 direct workspace/context panel. History and server room replay are unavailable, not simulated. See test-results/makan-v10/v10_3/comparison/review.json"
-      ]
+        "V10.3 direct workspace/context panel. History and server room replay are unavailable, not simulated. See test-results/makan-v10/v10_3/comparison/review.json",
+        "Earlier blocked screenshots are historical. Current read/replay and device-index limits are in integration6741767; no new full Figma fidelity claim."
+      ],
+      "integration6741767": {
+        "revision": "6741767",
+        "recordedAt": "2026-11-19T11:56:40.840Z",
+        "build": "573r_QdQ11x7Q_H--sXu4",
+        "status": "connected_with_documented_discovery_limit",
+        "operations": [
+          "POST /api/v1/ai/chat/stream",
+          "GET /api/v1/ai/conversations/{conversationId}/history",
+          "POST /api/v1/ai/chat"
+        ],
+        "evidence": "test-results/integration-6741767/checks/results.json",
+        "liveEvidence": "test-results/integration-6741767/live-approved/verified/report.json",
+        "browserPassed": 39,
+        "cypressPassed": 42,
+        "actualQuestionCount": 1,
+        "limits": [
+          "No server AI conversation-list/search endpoint; device-known GUID index only.",
+          "History DTO has no timestamps/turn IDs/citations/source snapshots; restored text only.",
+          "Live source upload/ingestion and grounded provider response not retested.",
+          "Owner sibling, physical mobile keyboard and every product state not retested.",
+          "Known user-approved contrast failure remains; unified quality is not all green."
+        ]
+      }
     },
     {
       "scene": "AST-GENERAL-START",
