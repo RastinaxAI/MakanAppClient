@@ -37,20 +37,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.brandMark {
-  flex: none;
-}
 .headingLink {
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-height: 44px;
-}
-.brandMark img {
-  display: block;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
 }
 .scene .contextToggle {
   display: grid;

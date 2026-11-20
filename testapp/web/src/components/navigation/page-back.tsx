@@ -17,6 +17,7 @@ import {
   defaultBackTarget,
   readNavigationVisits,
   previousNavigationVisit,
+  navigationPageKey,
   type NavigationVisit,
 } from '@/config/navigation';
 import { safeAuthReturnPath } from '@/lib/auth-return';
@@ -120,9 +121,7 @@ export function PageBackProvider({
       const old =
         (tag?.scope === namespace && visits.current.find((visit) => visit.id === tag.id)) ||
         current.current;
-      const samePage =
-        old &&
-        new URL(old.href, location.origin).pathname === new URL(path, location.origin).pathname;
+      const samePage = old && navigationPageKey(old.href) === navigationPageKey(path);
       const visit: NavigationVisit =
         method === 'replace' && old
           ? { ...old, href: path }

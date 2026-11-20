@@ -48,6 +48,23 @@ export const routes = {
   profileEdit: '/personal/profile/edit',
   settings: '/personal/settings',
 } as const;
+/** Main destinations are peers; entering one never makes its header a back action. */
+export function isPrimaryNavigationPage(path: string) {
+  return (
+    path === routes.personal ||
+    path === '/personal/ai' ||
+    navigation.some((item) => item.href === path)
+  );
+}
+/** Filters/tabs share a page; opening messenger search creates a child page. */
+export function navigationPageKey(href: string) {
+  const { pathname, searchParams } = new URL(href, 'https://makan.invalid');
+  const messageSearch =
+    pathname === routes.messages &&
+    (searchParams.get('search') === '1' ||
+      (!!searchParams.get('q') && !searchParams.has('filter') && !searchParams.has('view')));
+  return pathname + (messageSearch ? '?search=1' : '');
+}
 export const roleLabels = {
   Manager: uiText.text_330525bbfa1f,
   Teacher: uiText.text_2000c11f322c,

@@ -16,11 +16,12 @@ import {
   type CSSProperties,
 } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { isPrimaryNavigationPage } from '@/config/navigation';
 import { currentLayouts, currentDeepViews } from '@/design/v5-layouts';
 import { useScrollMemory } from '@/components/navigation/scroll-memory';
 import { ContextBackLink } from '@/components/navigation/page-back';
-import { ChevronRight, MoreHorizontal, PanelRight } from 'lucide-react';
-import { BrandMark } from '@/components/ui/brand';
+import { ChevronDown, ChevronRight, MoreHorizontal, PanelRight } from 'lucide-react';
 import frameStyles from './frame.module.css';
 import sceneStyles from './scene.module.css';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -108,6 +109,8 @@ export function V5Scene({
   /** Let a dense workspace share the existing short-height page scroller. */
   scrollHeaderOnCompactHeight?: boolean;
 }) {
+  const pathname = usePathname();
+  const showBack = backWithinPage || overlayActive || !isPrimaryNavigationPage(pathname);
   const sceneKind = overlayActive ? 'modal' : kind || currentLayouts[id] || 'form';
   const [formAction, setFormAction] = useState<ReactNode>();
   const [contextOpen, setContextOpen] = useState(false);
@@ -181,39 +184,35 @@ export function V5Scene({
       <div className={uiClass('rx-page-scroll-region')} ref={compactScroll}>
         {header ?? (
           <header className={uiClass('rx-head', headerClassName)} role="banner">
-            {!deep && back === '/personal' && !backWithinPage ? (
-              onBack ? (
+            {showBack &&
+              (onBack ? (
                 <button
                   type="button"
-                  className={uiClass('rx-icon-button', sceneStyles.brandMark)}
+                  className={uiClass('rx-icon-button rx-back')}
+                  aria-label={uiText.common_back}
+                  data-navigation-target={backWithinPage ? undefined : back}
                   onClick={onBack}
-                  aria-label={uiText.text_e357d20c5ae7}
                 >
-                  <BrandMark />
+                  <ChevronRight />
                 </button>
               ) : (
-                <span className={sceneStyles.brandMark} aria-hidden="true">
-                  <BrandMark />
-                </span>
-              )
-            ) : onBack ? (
+                <ContextBackLink
+                  className={uiClass('rx-icon-button rx-back')}
+                  href={back}
+                  aria-label={uiText.common_back}
+                >
+                  <ChevronRight />
+                </ContextBackLink>
+              ))}
+            {!showBack && onBack && (
               <button
                 type="button"
-                className={uiClass('rx-icon-button rx-back')}
-                aria-label={uiText.common_back}
-                data-navigation-target={backWithinPage ? undefined : back}
+                className={uiClass('rx-icon-button')}
                 onClick={onBack}
+                aria-label={uiText.text_e357d20c5ae7}
               >
-                <ChevronRight />
+                <ChevronDown />
               </button>
-            ) : (
-              <ContextBackLink
-                className={uiClass('rx-icon-button rx-back')}
-                href={back}
-                aria-label={uiText.common_back}
-              >
-                <ChevronRight />
-              </ContextBackLink>
             )}
             <div className={uiClass('grow')}>
               <div className={uiClass('rx-crumb')}>

@@ -32,10 +32,9 @@ import {
 import { AuthLayout } from './auth-layout';
 import { Button } from '@/components/ui/button';
 import { BrandMark } from '@/components/ui/brand';
-import { LoaderCircle } from 'lucide-react';
+import { CircleHelp, LoaderCircle } from 'lucide-react';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import s from './login.module.css';
-import { PageLead } from '@/components/ui/page-lead';
 import { network } from '@/config/network';
 type LoginValues = { phoneNumber: string; code: string };
 export function LoginForm({ returnPath = null }: { returnPath?: string | null } = {}) {
@@ -209,6 +208,7 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
           className={uiClass('rx-main ' + s.form)}
           onSubmit={form.handleSubmit(submit)}
           noValidate
+          data-auth-step={challenge ? 'code' : 'phone'}
           aria-label={challenge ? uiText.text_7f02906d0bda : uiText.text_a307da4d1ec4}
         >
           <header className={uiClass('rx-head ' + s.header)}>
@@ -223,25 +223,81 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
             >
               <FigmaIcon name="chevron-right" />
             </Button>
-            <div className={uiClass('grow')}>
-              <div className={uiClass('rx-crumb')}>{uiText.brand_name}</div>
-              <h1>{challenge ? uiText.auth_codeTitle : uiText.v6Ui.authPhoneTitle}</h1>
-              <p>{uiText.v6Ui.authWelcomeTitle}</p>
-            </div>
+            <span className={s.headerHint}>{uiText.loginPresentation.headerHint}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className={s.helpButton}
+              onClick={(event) => {
+                helpTrigger.current = event.currentTarget;
+                setHelp(true);
+              }}
+            >
+              <CircleHelp size={18} />
+              {uiText.text_a0f446ea0a11}
+            </Button>
           </header>
           <div className={uiClass('rx-content')}>
             <div className={uiClass('rx-workspace')}>
               <div className={uiClass('rx-body-grid')}>
                 <div className={s.column}>
                   <div className={s.identity}>
-                    <div className={s.authMark} data-auth-mark>
-                      <BrandMark size={80} />
+                    <div className={s.brandLockup}>
+                      <div className={s.authMark} data-auth-mark>
+                        <BrandMark size={80} />
+                      </div>
+                      <div>
+                        <p className={s.wordmark}>{uiText.loginPresentation.name}</p>
+                        <p className={s.brandCaption}>{uiText.loginPresentation.brandCaption}</p>
+                      </div>
                     </div>
-                    <PageLead
-                      align="center"
-                      title={challenge ? uiText.v6Ui.authCodeLead : uiText.v6Ui.authPhoneLead}
-                      description={
-                        challenge ? (
+                    <div className={s.heroDetails}>
+                      <h2>{uiText.loginPresentation.heroTitle}</h2>
+                      <p>{uiText.loginPresentation.heroDescription}</p>
+                      <ul className={s.features}>
+                        {(
+                          [
+                            [
+                              'school',
+                              uiText.navigation_education,
+                              uiText.loginPresentation.educationFeature,
+                            ],
+                            [
+                              'message-circle',
+                              uiText.navigation_messages,
+                              uiText.loginPresentation.messagesFeature,
+                            ],
+                            [
+                              'sparkles',
+                              uiText.navigation_assistant,
+                              uiText.loginPresentation.assistantFeature,
+                            ],
+                          ] as const
+                        ).map(([icon, title, description]) => (
+                          <li key={icon}>
+                            <span className={s.featureIcon}>
+                              <FigmaIcon name={icon} size={22} />
+                            </span>
+                            <div>
+                              <strong>{title}</strong>
+                              <p>{description}</p>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                  <div className={s.controls}>
+                    <div className={s.formIntro}>
+                      <span>{uiText.loginPresentation.accountLabel}</span>
+                      <h1>
+                        {challenge
+                          ? uiText.loginPresentation.codeTitle
+                          : uiText.loginPresentation.phoneTitle}
+                      </h1>
+                      <p>
+                        {challenge ? (
                           <>
                             {uiText.liveFigmaAuth.destinationPrefix}
                             <bdi dir="ltr">
@@ -252,12 +308,23 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
                             {uiText.liveFigmaAuth.destinationSuffix}
                           </>
                         ) : (
-                          uiText.v6Ui.authPhoneIntro
-                        )
-                      }
-                    />
-                  </div>
-                  <div className={s.controls}>
+                          uiText.loginPresentation.phoneIntro
+                        )}
+                      </p>
+                    </div>
+                    <ol className={s.steps} aria-label={uiText.loginPresentation.steps}>
+                      <li
+                        aria-current={!challenge ? 'step' : undefined}
+                        data-complete={!!challenge}
+                      >
+                        <span aria-hidden="true">{uiText.loginPresentation.phoneStepNumber}</span>
+                        {uiText.loginPresentation.phoneStep}
+                      </li>
+                      <li aria-current={challenge ? 'step' : undefined}>
+                        <span aria-hidden="true">{uiText.loginPresentation.codeStepNumber}</span>
+                        {uiText.loginPresentation.codeStep}
+                      </li>
+                    </ol>
                     <section className={s.loginCard}>
                       <div className={uiClass(s.field)}>
                         <label htmlFor={challenge ? 'otp-code' : 'phone-number'}>

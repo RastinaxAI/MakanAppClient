@@ -7,7 +7,7 @@ import { AUTH_RETURN_COOKIE, safeAuthReturnPath } from '@/lib/auth-return';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: { absolute: uiText.text_b11c67f6d491 } };
+export const metadata: Metadata = { title: { absolute: uiText.loginPresentation.documentTitle } };
 export default async function Enter() {
   const canonical = canonicalLocalLoginUrl((await headers()).get('host'), serverConfig().origin);
   if (canonical) {

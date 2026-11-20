@@ -537,18 +537,6 @@
       flex-basis 180ms ease,
       margin-inline-end 180ms ease;
   }
-  .sidebar[data-collapsed] {
-    flex-basis: 0;
-    width: 0;
-    margin-inline-end: 0;
-    border-inline-end-width: 0;
-    visibility: hidden;
-    overflow: clip;
-    border-width: 0;
-  }
-  .messenger[data-list-collapsed] .roomHeader {
-    padding-inline-start: 64px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .sidebar {

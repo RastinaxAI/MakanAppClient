@@ -54,10 +54,6 @@
   text-align: left;
   unicode-bidi: isolate;
 }
-.phoneField:focus-within {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
 .phoneField > .phoneNumber:focus-visible {
   outline: 0;
 }
@@ -88,7 +84,7 @@
   text-align: center;
   unicode-bidi: isolate;
 }
-.control:focus {
+.select:focus {
   border-color: var(--primary);
 }
 .control[aria-invalid='true'] {
@@ -139,10 +135,6 @@
   flex: none;
   margin-inline: 6px 0;
   color: var(--muted);
-}
-.search:focus-within {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
 }
 .search > .searchInput {
   display: block;
@@ -243,11 +235,6 @@
   font-size: calc(12px * var(--text-scale, 1));
   line-height: 1.85;
   color: var(--danger);
-}
-.scope :global(.input.focused),
-.scope :global(.v5-field input:focus-visible) {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
 }
 .scope :global(.field .counter) {
   font-size: calc(12px * var(--text-scale, 1));

@@ -578,7 +578,7 @@
 }
 .page a:focus-visible,
 .page button:focus-visible,
-.page input:focus-visible {
+.page :is(input[type='checkbox'], input[type='radio'], input[type='range']):focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 3px;
 }

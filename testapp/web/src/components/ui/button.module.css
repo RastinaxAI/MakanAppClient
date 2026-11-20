@@ -18,8 +18,15 @@
   text-align: center;
   white-space: normal;
   overflow-wrap: anywhere;
-  transition: background 0.18s;
+  transition:
+    background-color var(--motion-fast) ease,
+    color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    opacity var(--motion-fast) ease;
   box-shadow: none;
+}
+.button:active:not(:disabled) {
+  opacity: 0.82;
 }
 .primary {
   background: var(--primary-button);

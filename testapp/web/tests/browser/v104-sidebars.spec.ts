@@ -167,7 +167,7 @@ for (const theme of ['light', 'dark']) {
     ).toHaveLength(1);
   });
 
-  test(`messenger list preserves the active room, reply, filter, search and draft independently: ${theme}`, async ({
+  test(`messenger list stays visible and preserves room, reply, filter, search and draft through main sidebar changes: ${theme}`, async ({
     page,
     context,
     request,
@@ -202,15 +202,14 @@ for (const theme of ['light', 'dark']) {
     await list.evaluate((node) => node.setAttribute('data-preserved-list', 'true'));
     const history = await page.getByLabel('پیام‌های گفتگو', { exact: true }).textContent();
     const path = page.url();
-    await messages(page).click();
-    await expect(list).toBeHidden();
-    await expect(messages(page)).toBeVisible();
-    await width(page, '[data-message-room]', 1178);
+    await expect(messages(page)).toHaveCount(0);
+    await expect(list).toBeVisible();
+    await width(page, '[data-message-room]', 846);
     await main(page).click();
-    await width(page, '[data-message-room]', 1330);
-    await expect(messages(page)).toHaveAttribute('aria-expanded', 'false');
-    await messages(page).click();
     await width(page, '[data-message-room]', 998);
+    await expect(list).toBeVisible();
+    await main(page).click();
+    await width(page, '[data-message-room]', 846);
     await expect(list).toHaveAttribute('data-preserved-list', 'true');
     await expect(room).toHaveAttribute('data-preserved-room', 'true');
     await expect(composer).toHaveValue('پیش‌نویس ثابت پیام');
@@ -278,20 +277,19 @@ test('all desktop preferences stay independent of tablet/mobile layout and prese
     await noOverflow(page);
   }
   await page.goto('/personal/messages/' + ids.chat);
-  await messages(page).click();
+  await expect(messages(page)).toHaveCount(0);
   const composer = page.getByRole('textbox', { name: 'متن پیام', exact: true });
   await composer.fill('پیش‌نویس پیام در تغییر اندازه');
   for (const w of [834, 390, 1024, 1440]) {
     await page.setViewportSize({ width: w, height: 900 });
     await expect(composer).toHaveValue('پیش‌نویس پیام در تغییر اندازه');
-    if (w >= 1200 || w < 768) await expect(page.locator('[data-chat-list]')).toBeHidden();
+    if (w < 768) await expect(page.locator('[data-chat-list]')).toBeHidden();
     else await expect(page.locator('[data-chat-list]')).toBeVisible();
     await noOverflow(page);
   }
   await page.goto('/personal/messages?list=1');
-  await expect(messages(page)).toHaveAttribute('aria-expanded', 'false');
+  await expect(messages(page)).toHaveCount(0);
   await expect(page.locator('[data-no-conversation-selected]')).toBeVisible();
-  await messages(page).click();
   await expect(page.locator('[data-chat-list]')).toBeVisible();
   expect(
     (await calls(request)).filter(
@@ -359,9 +357,9 @@ test('desktop width transitions honor reduced motion and the room consumes relea
     expect(
       await page.locator(selector).evaluate((el) => getComputedStyle(el).transitionDuration),
     ).toBe('0s');
-  await messages(page).click();
+  await expect(messages(page)).toHaveCount(0);
   await main(page).click();
-  await width(page, '[data-message-room]', 1810);
+  await width(page, '[data-message-room]', 1478);
   await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toBeInViewport();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   expect(
@@ -370,7 +368,7 @@ test('desktop width transitions honor reduced motion and the room consumes relea
       .evaluate((el) => getComputedStyle(el).transitionDuration),
   ).toBe('0.18s');
   await main(page).click();
-  await width(page, '[data-message-room]', 1658);
+  await width(page, '[data-message-room]', 1326);
   await noOverflow(page);
   await page.setViewportSize({ width: 1440, height: 320 });
   await page

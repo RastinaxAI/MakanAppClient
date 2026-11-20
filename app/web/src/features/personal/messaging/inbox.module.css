@@ -436,12 +436,6 @@
   background: var(--chat-canvas);
   border-radius: var(--radius-card);
 }
-.restoreToolbar {
-  position: absolute;
-  z-index: 4;
-  top: 10px;
-  inset-inline-start: 12px;
-}
 .noSelection p {
   padding: 4px 12px;
   border-radius: 999px;
@@ -484,14 +478,6 @@
       width 180ms ease,
       flex-basis 180ms ease,
       margin-inline-end 180ms ease;
-  }
-  .unselectedWorkspace > .sidebar[data-collapsed] {
-    flex-basis: 0;
-    width: 0;
-    margin-inline-end: 0;
-    border-width: 0;
-    visibility: hidden;
-    overflow: clip;
   }
   .noSelection {
     flex: 1;

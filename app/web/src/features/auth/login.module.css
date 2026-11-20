@@ -1,7 +1,5 @@
-/* V10.1 AUT-02 / AUT-03. One form, with its identity panel beside it on desktop. */
+/* One phone/OTP form, with a compact mobile identity and a desktop product panel. */
 .form {
-  --auth-notice: #e7f0ff;
-  --auth-notice-line: #dee6f4;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -9,42 +7,38 @@
   min-width: 0;
   min-height: 0;
   margin: 0;
-  background: var(--surface);
-}
-:global(:root[data-theme='dark']) .form {
-  --auth-notice: #20395e;
-  --auth-notice-line: #2b3e5d;
+  background: var(--bg);
 }
 .form .header {
-  min-height: var(--header-height);
-  padding: 10px 16px;
+  justify-content: space-between;
+  align-self: center;
+  width: calc(100% - 32px);
+  max-width: 1120px;
+  min-height: 64px;
+  padding: 10px 0;
   gap: 8px;
   border: 0;
-  text-align: start;
-}
-.header h1 {
-  font-size: calc(16px * var(--text-scale, 1));
-  font-weight: 500;
-  line-height: 1.625;
-}
-.form .header p {
-  margin: 0;
-  font-size: calc(11px * var(--text-scale, 1));
-  line-height: 1.6364;
-}
-.header :global(.rx-crumb) {
-  display: none;
+  background: transparent;
 }
 .header :global(.rx-back) {
   display: grid;
+}
+.headerHint {
+  flex: 1;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.8;
+}
+.helpButton {
+  color: var(--muted);
 }
 .form :global(.rx-content) {
   display: flex;
   justify-content: center;
   min-height: 0;
   overflow: auto;
-  padding: 16px;
-  background: var(--surface);
+  padding: 12px 16px 32px;
+  background: transparent;
 }
 .form :global(.rx-workspace),
 .form :global(.rx-body-grid) {
@@ -58,32 +52,127 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 28px;
   width: 100%;
 }
 .identity,
 .controls {
   display: flex;
   flex-direction: column;
-  align-items: center;
   width: 100%;
   min-width: 0;
 }
-.controls {
-  max-width: var(--form-max-width);
-}
 .identity {
-  gap: 24px;
+  align-items: center;
+  padding-block: 8px;
+  gap: 28px;
 }
-.controls {
-  gap: 24px;
+.brandLockup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.wordmark {
+  color: var(--text);
+  font-size: calc(32px * var(--text-scale, 1));
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.5px;
+}
+.brandCaption {
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.85;
+  margin-top: 3px;
 }
 .authMark {
   flex: none;
-  width: 80px;
-  height: 80px;
-  border-radius: 24px;
+  width: 60px;
+  height: 60px;
+  border-radius: 19px;
   overflow: clip;
+}
+.authMark :global(.brand-mark) {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.heroDetails {
+  display: none;
+}
+.controls {
+  align-items: stretch;
+  max-width: var(--form-max-width);
+  gap: 24px;
+  padding: 28px 24px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 12px 40px #10182805;
+}
+.formIntro {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.formIntro > span {
+  color: var(--primary);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: 1.8;
+}
+.formIntro h1 {
+  font-size: calc(24px * var(--text-scale, 1));
+  font-weight: 700;
+  line-height: 1.5;
+}
+.formIntro p {
+  color: var(--muted);
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1.85;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  padding: 0 0 20px;
+  margin: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.7;
+  transition: color var(--motion-normal) ease;
+}
+.steps li > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--muted);
+  transition:
+    color var(--motion-normal) ease,
+    background-color var(--motion-normal) ease;
+}
+.steps li[aria-current='step'],
+.steps li[data-complete='true'] {
+  color: var(--primary);
+}
+.steps li[aria-current='step'] > span,
+.steps li[data-complete='true'] > span {
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 .loginCard {
   display: flex;
@@ -103,20 +192,23 @@
   font-size: calc(14px * var(--text-scale, 1));
   font-weight: 500;
   line-height: 1.7143;
-  color: var(--primary);
+  color: var(--text);
 }
 .field input {
   font-variant-numeric: tabular-nums;
-  font-weight: 400;
+  font-weight: 500;
 }
 .field .codeValue {
   text-align: center;
   unicode-bidi: isolate;
+  letter-spacing: 6px;
+  font-size: calc(20px * var(--text-scale, 1));
+  padding-inline: 16px 10px;
 }
 .hint,
 .error {
-  font-size: calc(13px * var(--text-scale, 1));
-  line-height: 1.6923;
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: 1.85;
   font-weight: 400;
   margin: 0;
 }
@@ -133,24 +225,27 @@
   align-items: center;
   width: 100%;
   min-height: 52px;
+  margin-top: auto;
   border: 0;
   padding: 0;
   background: transparent;
 }
 .form .actions > :global(.button) {
-  flex: none;
+  flex: 1;
   width: 100%;
+  min-height: 52px;
 }
 .codeActions {
-  min-height: 52px;
+  min-height: 44px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 8px;
 }
 .edit {
   min-width: 0;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 .spinner {
   animation: spin 900ms linear infinite;
@@ -161,27 +256,35 @@
   }
 }
 .required {
-  color: inherit;
+  color: var(--muted);
 }
 .privacyNotice {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: flex-start;
   min-height: 48px;
-  border: 1px solid var(--auth-notice-line);
-  border-radius: 11px;
-  background: var(--auth-notice);
-  color: var(--text);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
   font: inherit;
-  font-size: calc(16px * var(--text-scale, 1));
-  line-height: 1.625;
-  padding: 12px 14px;
-  text-align: center;
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: 1.9;
+  padding: 8px 0;
+  text-align: start;
+  cursor: default;
+}
+button.privacyNotice {
   cursor: pointer;
+  transition: color var(--motion-fast) ease;
+}
+button.privacyNotice:hover {
+  color: var(--text);
 }
 .privacyNotice > :first-child {
   flex: none;
-  margin-top: 3px;
+  margin-top: 2px;
+  color: var(--primary);
 }
 .privacyNotice > :last-child {
   flex: 1;
@@ -189,29 +292,26 @@
 }
 @media (min-width: 768px) {
   .form :global(.rx-content) {
-    padding: 16px;
+    padding: 24px 24px 40px;
   }
-  .form .header {
-    min-height: var(--header-height);
+  .form :global(.rx-workspace) {
+    margin-block: auto;
   }
-  .column,
-  .controls,
-  .loginCard {
-    gap: 24px;
+  .column {
+    gap: 32px;
   }
-  .form .actions > :global(.button) {
-    width: auto;
-    min-width: 180px;
+  .controls {
+    padding: 32px;
   }
 }
 @media (min-width: 1200px) {
   .form :global(.rx-content) {
-    padding-inline: 32px;
+    padding: 32px;
   }
   .form :global(.rx-workspace) {
     display: flex;
     align-items: center;
-    max-width: 1120px;
+    max-width: 1080px;
     margin-block: auto;
   }
   .form :global(.rx-body-grid) {
@@ -219,24 +319,124 @@
   }
   .column {
     display: grid;
-    grid-template-columns: minmax(0, var(--form-max-width)) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
     grid-template-areas: 'controls identity';
     align-items: center;
-    gap: 48px;
+    gap: 80px;
     direction: ltr;
   }
   .identity {
     grid-area: identity;
+    align-items: flex-start;
     justify-content: center;
-    min-height: 360px;
-    padding: 48px 32px;
-    border-radius: var(--radius-card);
-    background: var(--primary-soft);
+    min-height: 520px;
+    padding: 20px 0;
     direction: rtl;
+  }
+  .wordmark {
+    font-size: calc(36px * var(--text-scale, 1));
   }
   .controls {
     grid-area: controls;
+    min-height: 520px;
     direction: rtl;
+  }
+  .heroDetails {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 440px;
+  }
+  .heroDetails > h2 {
+    font-size: calc(28px * var(--text-scale, 1));
+    font-weight: 700;
+    line-height: 1.6;
+  }
+  .heroDetails > p {
+    color: var(--muted);
+    font-size: calc(15px * var(--text-scale, 1));
+    line-height: 1.95;
+  }
+  .features {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+  }
+  .features li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .featureIcon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--primary);
+    background: var(--surface);
+  }
+  .features strong {
+    font-size: calc(14px * var(--text-scale, 1));
+    font-weight: 500;
+    line-height: 1.85;
+  }
+  .features p {
+    color: var(--muted);
+    font-size: calc(12px * var(--text-scale, 1));
+    line-height: 1.9;
+  }
+}
+@media (max-width: 767px) {
+  .headerHint {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .controls {
+    padding: 24px 18px;
+    gap: 20px;
+  }
+  .formIntro h1 {
+    font-size: calc(22px * var(--text-scale, 1));
+  }
+  .steps li {
+    gap: 6px;
+    font-size: calc(12px * var(--text-scale, 1));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root:not([data-motion='reduce'])) .identity {
+    animation: login-reveal var(--motion-slow) var(--motion-ease);
+  }
+  :global(:root:not([data-motion='reduce'])) .controls {
+    animation: login-reveal var(--motion-normal) var(--motion-ease);
+  }
+  :global(:root:not([data-motion='reduce'])) .field input {
+    animation: login-field-enter var(--motion-normal) ease;
+  }
+}
+@keyframes login-reveal {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes login-field-enter {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {

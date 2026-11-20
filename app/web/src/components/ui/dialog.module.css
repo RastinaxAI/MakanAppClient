@@ -33,6 +33,46 @@
   overscroll-behavior: contain;
   box-shadow: 0 16px 56px #06172926;
 }
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root:not([data-motion='reduce'])) .dialog-overlay[data-state='open'] {
+    animation: dialog-fade-in var(--motion-normal) ease;
+  }
+  :global(:root:not([data-motion='reduce'])) .dialog-overlay[data-state='closed'] {
+    animation: dialog-fade-out var(--motion-fast) ease;
+  }
+  :global(:root:not([data-motion='reduce'])) .dialog-content[data-state='open'] {
+    animation: dialog-enter var(--motion-normal) var(--motion-ease);
+  }
+  :global(:root:not([data-motion='reduce'])) .dialog-content[data-state='closed'] {
+    animation: dialog-fade-out var(--motion-fast) ease;
+  }
+}
+@keyframes dialog-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dialog-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes dialog-enter {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
 .dialog-heading {
   display: flex;
   align-items: center;

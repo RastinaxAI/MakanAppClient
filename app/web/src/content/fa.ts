@@ -949,6 +949,26 @@ export const liveFigmaAuth = {
   codeHint: 'کد پس از پایان اعتبار قابل استفاده نیست.',
   resendHint: 'ارسال دوباره پس از پایان شمارش معکوس فعال می‌شود.',
 };
+export const loginPresentation = {
+  name: 'ماکان اپ',
+  phoneTitle: 'ورود به ماکان اپ',
+  documentTitle: 'ورود | ماکان اپ',
+  headerHint: 'حساب کاربری ماکان اپ',
+  accountLabel: 'حساب کاربری',
+  codeTitle: 'تأیید شماره همراه',
+  phoneIntro: 'شماره همراه خود را وارد کنید تا کد ورود را دریافت کنید.',
+  brandCaption: 'فضای آموزش و ارتباط',
+  heroTitle: 'یادگیری و ارتباط، در کنار هم',
+  heroDescription: 'کلاس‌ها و آموزشگاه خود را دنبال کنید، گفتگو کنید و از دستیار ماکان کمک بگیرید.',
+  educationFeature: 'برنامه‌ها و فعالیت‌های آموزشگاه و کلاس‌ها',
+  messagesFeature: 'گفتگوهای مستقیم، گروه‌ها و کانال‌های شما',
+  assistantFeature: 'پرسش‌ها، منابع و گفتگوهای دستیار',
+  steps: 'مراحل ورود',
+  phoneStep: 'شماره همراه',
+  codeStep: 'تأیید کد',
+  phoneStepNumber: '۱',
+  codeStepNumber: '۲',
+};
 export const liveFigmaMessaging = {
   inboxOptions: 'گزینه‌های پیام‌رسان',
   files: 'فایل',

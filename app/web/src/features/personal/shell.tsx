@@ -7,7 +7,7 @@ import { FigmaIcon } from '@/components/ui/figma-icon';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTrigger, DialogStyleContext } from '@/components/ui/dialog';
 import { LoadingSkeleton, label } from '@/components/ui/states';
-import { isFocusedPage, isMessageRoom } from '@/config/navigation';
+import { isFocusedPage, isMessageRoom, isPrimaryNavigationPage } from '@/config/navigation';
 import type { components } from '@/generated/api/schema';
 import { ChevronDown, Bell, Search, ChevronRight, Settings, MoreHorizontal } from 'lucide-react';
 import Link from 'next/link';
@@ -96,6 +96,26 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const search = useSearchParams();
   const mainScroll = useRef<HTMLElement | null>(null);
+  const motionPath = useRef(pathname);
+  useEffect(() => {
+    if (motionPath.current === pathname) return;
+    motionPath.current = pathname;
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const element = mainScroll.current;
+    if (!element?.animate || media.matches || document.documentElement.dataset.motion === 'reduce')
+      return;
+    const motion = getComputedStyle(element);
+    const animation = element.animate([{ opacity: 0.65 }, { opacity: 1 }], {
+      duration: parseFloat(motion.getPropertyValue('--motion-normal')) || 240,
+      easing: motion.getPropertyValue('--motion-ease').trim() || 'ease-out',
+    });
+    const cancel = () => animation.cancel();
+    media.addEventListener('change', cancel);
+    return () => {
+      cancel();
+      media.removeEventListener('change', cancel);
+    };
+  }, [pathname]);
   useScrollMemory(mainScroll, 'shell');
   useThemePreference();
   const messageLayout = pathname === '/personal/messages' || isMessageRoom(pathname);
@@ -146,7 +166,7 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
   );
   const home = pathname === '/personal' || pathname === '/personal/education';
   const assistantRoot = pathname === '/personal/assistant' || pathname === '/personal/ai';
-  const peerRoot = home || pathname === '/personal/profile' || assistantRoot;
+  const peerRoot = isPrimaryNavigationPage(pathname);
   const HeaderHeading = assistantRoot || heading ? 'h1' : 'h2';
   const conversationSection = pathname.match(
     /^\/personal\/messages\/[^/]+\/(info|edit|settings|members|media|invites|topics)$/,

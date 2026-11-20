@@ -1,6 +1,116 @@
 import { reviewPath } from './review-output';
-import { test, expect, login, ids } from './test';
+import { test, expect, login, ids, fixture } from './test';
 import { mkdir } from 'node:fs/promises';
+
+for (const width of [320, 390, 834, 1440])
+  for (const theme of ['light', 'dark'])
+    test(`page headers omit logos, keep main destinations free of back arrows and preserve contextual return: ${width} ${theme}`, async ({
+      page,
+      context,
+      request,
+    }) => {
+      await request.post(fixture + '/__test__/design');
+      const session = await login(context, 'Student', false);
+      await context.addInitScript(
+        ({ theme, accountId }) => {
+          localStorage.setItem('makan-theme', theme);
+          localStorage.setItem(
+            'makan:layout:sidebars:' + accountId,
+            JSON.stringify({
+              mainExpanded: true,
+              assistantContextExpanded: true,
+              messengerListExpanded: false,
+            }),
+          );
+        },
+        { theme, accountId: session.user.id },
+      );
+      await page.setViewportSize({ width, height: 900 });
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.goto('/personal/profile');
+      const banners = page.getByRole('banner').filter({ visible: true });
+      const back = () => banners.locator(':is(a,button)[aria-label="بازگشت"]');
+      const verifyHeaders = async () => {
+        await expect(banners.first()).toBeVisible();
+        for (const header of await banners.all()) {
+          const logo = header.locator('img[src="/brand/makan-logo-v2.webp"]');
+          await expect(logo).toHaveCount(0);
+        }
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+        ).toBeLessThanOrEqual(1);
+      };
+      for (const name of ['فوق‌برنامه', 'آموزشگاه', 'دستیار', 'پیام‌ها', 'پروفایل', 'پیام‌ها']) {
+        const destination = page
+          .locator('[data-app-navigation]:visible')
+          .getByRole('link', { name, exact: true });
+        const target = await destination.getAttribute('href');
+        await destination.click();
+        await expect(page).toHaveURL(new URL(target!, page.url()).href);
+        await expect(banners.getByRole('heading').first()).toBeVisible();
+        await verifyHeaders();
+        await expect(back()).toHaveCount(0);
+      }
+      await expect(banners.getByRole('heading', { name: 'پیام‌رسان', exact: true })).toBeVisible();
+      await expect(page.locator('[data-sidebar-toggle="messages"]')).toHaveCount(0);
+      await expect(page.locator('[data-chat-list]')).toBeVisible();
+      await page
+        .locator('[data-conversation-folders]')
+        .getByRole('button', { name: 'نخوانده', exact: true })
+        .click();
+      await expect(page).toHaveURL(/filter=Unread/);
+      const inbox = page.url();
+      await page.locator('[data-inbox-tools] > a').click();
+      await expect(back()).toHaveAttribute('href', new URL(inbox).pathname + new URL(inbox).search);
+      await verifyHeaders();
+      const search = page.url();
+      await page.reload();
+      await back().click();
+      await expect(page).toHaveURL(inbox);
+      await expect(
+        page
+          .locator('[data-conversation-folders]')
+          .getByRole('button', { name: 'نخوانده', exact: true }),
+      ).toHaveAttribute('aria-pressed', 'true');
+      await page.goForward();
+      await expect(page).toHaveURL(search);
+      await back().click();
+      await expect(page).toHaveURL(inbox);
+      for (const path of [
+        '/personal/messages/new',
+        `/personal/messages/${ids.chat}`,
+        `/personal/messages/${ids.chat}/info`,
+        `/personal/messages/${ids.chat}/media`,
+        '/personal/profile/edit',
+        '/personal/settings/privacy',
+        '/personal/education/search',
+      ]) {
+        await page.goto(path);
+        if (path.endsWith(ids.chat)) await expect(page.locator('[data-chat-header]')).toBeVisible();
+        else await expect(banners.getByRole('heading').first()).toBeVisible();
+        await verifyHeaders();
+        await expect(back()).toHaveCount(1);
+      }
+      await mkdir('test-results/header-navigation/screenshots', { recursive: true });
+      for (const [label, path] of [
+        ['messages', '/personal/messages'],
+        ['assistant', '/personal/assistant'],
+        ['extracurricular', '/personal/extracurricular'],
+        ['conversation', `/personal/messages/${ids.chat}`],
+      ]) {
+        await page.goto(path);
+        if (label === 'conversation')
+          await expect(page.locator('[data-chat-header]')).toBeVisible();
+        else await expect(banners.getByRole('heading').first()).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        await page.screenshot({
+          path: `test-results/header-navigation/screenshots/${width}-${theme}-${label}.png`,
+        });
+      }
+      expect(errors).toEqual([]);
+    });
+
 test('V4 class row opens the class and lesson direct entry has one contextual back arrow in the header', async ({
   page,
   context,

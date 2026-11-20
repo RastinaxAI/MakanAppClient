@@ -13,11 +13,6 @@
   line-height: 1.7;
   cursor: text;
 }
-.control:focus-within {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
-  border-color: var(--primary);
-}
 .control:has([aria-invalid='true']) {
   border-color: var(--danger);
 }

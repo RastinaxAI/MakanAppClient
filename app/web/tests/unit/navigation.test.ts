@@ -11,8 +11,32 @@ import {
   schoolRoutes,
   workspaceDestination,
   defaultBackTarget,
+  isPrimaryNavigationPage,
+  navigationPageKey,
 } from '@/config/navigation';
 describe('client navigation contract', () => {
+  it('treats all five main destinations as peers while keeping their subpages distinct', () => {
+    for (const { href } of navigation) expect(isPrimaryNavigationPage(href)).toBe(true);
+    expect(isPrimaryNavigationPage('/personal')).toBe(true);
+    expect(isPrimaryNavigationPage('/personal/ai')).toBe(true);
+    for (const path of [
+      '/personal/messages/new',
+      '/personal/settings',
+      '/personal/education/search',
+    ])
+      expect(isPrimaryNavigationPage(path)).toBe(false);
+  });
+  it('records search as a child of the exact inbox without adding back steps for filters or search tabs', () => {
+    const inbox = '/personal/messages?filter=Unread&view=personal#position';
+    const search = '/personal/messages?search=1&from=' + encodeURIComponent(inbox);
+    expect(navigationPageKey(inbox)).toBe(navigationPageKey('/personal/messages?filter=Group'));
+    expect(navigationPageKey(search)).not.toBe(navigationPageKey(inbox));
+    expect(navigationPageKey(search + '&tab=people&q=Test')).toBe(navigationPageKey(search));
+    expect(navigationPageKey('/personal/messages?q=Test')).toBe(navigationPageKey(search));
+    expect(navigationPageKey('/personal/assistant?tab=sources')).toBe(
+      navigationPageKey('/personal/assistant?tab=outputs'),
+    );
+  });
   it('provides valid in-app back destinations for direct entry instead of relying on external browser history', () => {
     const id = '00000000-0000-4000-8000-000000000002';
     expect(defaultBackTarget('/personal/education/classes')).toBe('/personal/education');

@@ -6,8 +6,6 @@ import { uiClass } from '@/components/v5/classes';
 import * as uiText from '@/content/fa';
 import { Button } from '@/components/ui/button';
 import { ContextBackLink } from '@/components/navigation/page-back';
-import { DesktopSidebarToggle } from '@/components/navigation/sidebar-toggle';
-import { useSidebarLayout } from '@/components/navigation/sidebar-layout';
 import { useMediaQuery } from '@/components/hooks/use-media-query';
 import { revealScrollRailItem, useScrollRail } from '@/components/hooks/use-scroll-rail';
 import { EmptyState, EmptyFolderState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
@@ -30,7 +28,7 @@ import { MoreHorizontal, BellOff, Pin, Search } from './messenger-icons';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ProfileAvatar } from '../profile-photo';
 import { ConversationAvatar } from './conversation-photo';
 import { usePersonal, usePersonalApi } from '../provider';
@@ -101,8 +99,6 @@ function ContextMessenger({
   sidebarOnly: boolean;
 }) {
   const { last, remember } = useConversationSelection();
-  const { preferences, toggle, isDesktop } = useSidebarLayout();
-  const listPaneId = useId();
   const wide = useMediaQuery('(min-width:768px)');
   const live = useMessagingLive();
   const { session, call } = usePersonal(),
@@ -122,7 +118,6 @@ function ContextMessenger({
   const searchMode =
     !sidebarOnly &&
     (search.get('search') === '1' || (!!q && !search.has('filter') && !search.has('view')));
-  const listExpanded = !isDesktop || searchMode || preferences.messengerListExpanded;
   const searchTarget: MessageSearchTab = [
     'people',
     'groups',
@@ -387,86 +382,68 @@ function ContextMessenger({
       ? [{ key: 'Personal' as const, label: uiText.v6Ui.personalFilter }]
       : []),
   ];
-  function listToggle() {
-    return (
-      <DesktopSidebarToggle
-        pane="messages"
-        controls={listPaneId}
-        expanded={preferences.messengerListExpanded}
-        label={
-          preferences.messengerListExpanded
-            ? uiText.v104Ui.collapseMessages
-            : uiText.v104Ui.expandMessages
-        }
-        onToggle={() => toggle('messengerListExpanded')}
-      />
-    );
-  }
-  const restoreList =
-    isDesktop && !preferences.messengerListExpanded ? (
-      <div className={inboxStyle.restoreToolbar}>{listToggle()}</div>
-    ) : null;
   const inboxControls = (
     <>
       <div className={inboxStyle.scroll} ref={listScroll} data-inbox-scroll>
-        <header className={inboxStyle.header} role="banner" data-inbox-header>
-          {searchMode ? (
-            <>
-              <ContextBackLink
-                href={messagingReturnPath(search.get('from'))}
-                className={inboxStyle.tool}
-                aria-label={uiText.common_back}
-              >
-                <ChevronRight size={22} aria-hidden="true" />
-              </ContextBackLink>
-              <h1 className={uiClass('sr-only')}>{uiText.v6Ui.publicSearch}</h1>
-              <form
-                className={uiClass(listStyle.search + ' ' + inboxStyle.headerSearch)}
-                role="search"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  update(filter, draft.trim());
-                }}
-              >
-                <SearchField
-                  showEmptyClear
-                  aria-label={uiText.text_b5159abdeeb1}
-                  placeholder={uiText.v6Ui.mainSearch}
-                  maxLength={100}
-                  value={draft}
-                  autoFocus={searchMode && !q}
-                  onChange={(event) => setDraft(event.target.value)}
-                  onClear={() => {
-                    setDraft('');
-                    update(filter, '');
+        {(searchMode || displayId || sidebarOnly) && (
+          <header className={inboxStyle.header} role="banner" data-inbox-header>
+            {searchMode ? (
+              <>
+                <ContextBackLink
+                  href={messagingReturnPath(search.get('from'))}
+                  className={inboxStyle.tool}
+                  aria-label={uiText.common_back}
+                >
+                  <ChevronRight size={22} aria-hidden="true" />
+                </ContextBackLink>
+                <h1 className={uiClass('sr-only')}>{uiText.v6Ui.publicSearch}</h1>
+                <form
+                  className={uiClass(listStyle.search + ' ' + inboxStyle.headerSearch)}
+                  role="search"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    update(filter, draft.trim());
                   }}
-                  action={
-                    <button
-                      type="submit"
-                      aria-label={uiText.text_3fb47eb71ac7}
-                      className={uiClass(listStyle.searchSubmit)}
-                    >
-                      <Search size={displayId ? 20 : 19} />
-                    </button>
-                  }
-                />
-              </form>
-            </>
-          ) : (
-            <>
-              <div className={inboxStyle.heading}>
-                {compactSidebar ? (
-                  <h2>{uiText.v5Product.conversations}</h2>
-                ) : (
-                  <h1>{uiText.v5Product.conversations}</h1>
-                )}
-                <p>{uiText.liveFigmaMessaging.accountConversations}</p>
-              </div>
-              {listTools}
-              {isDesktop && preferences.messengerListExpanded && listToggle()}
-            </>
-          )}
-        </header>
+                >
+                  <SearchField
+                    showEmptyClear
+                    aria-label={uiText.text_b5159abdeeb1}
+                    placeholder={uiText.v6Ui.mainSearch}
+                    maxLength={100}
+                    value={draft}
+                    autoFocus={searchMode && !q}
+                    onChange={(event) => setDraft(event.target.value)}
+                    onClear={() => {
+                      setDraft('');
+                      update(filter, '');
+                    }}
+                    action={
+                      <button
+                        type="submit"
+                        aria-label={uiText.text_3fb47eb71ac7}
+                        className={uiClass(listStyle.searchSubmit)}
+                      >
+                        <Search size={displayId ? 20 : 19} />
+                      </button>
+                    }
+                  />
+                </form>
+              </>
+            ) : (
+              <>
+                <div className={inboxStyle.heading}>
+                  {compactSidebar ? (
+                    <h2>{uiText.text_f6aa82db3906}</h2>
+                  ) : (
+                    <h1>{uiText.text_f6aa82db3906}</h1>
+                  )}
+                  <p>{uiText.liveFigmaMessaging.accountConversations}</p>
+                </div>
+                {listTools}
+              </>
+            )}
+          </header>
+        )}
         <div
           className={`${inboxStyle.top} ${searchMode ? inboxStyle.searchTop : inboxStyle.folderTop}`}
           data-inbox-controls
@@ -749,7 +726,19 @@ function ContextMessenger({
         layout="messenger"
         deep={searchMode}
         headerTools={searchMode ? <></> : listTools}
-        header={<></>}
+        header={
+          searchMode ? (
+            <></>
+          ) : (
+            <header className={inboxStyle.header} role="banner" data-inbox-header>
+              <div className={inboxStyle.heading}>
+                <h1>{uiText.text_f6aa82db3906}</h1>
+                <p>{uiText.liveFigmaMessaging.accountConversations}</p>
+              </div>
+              {listTools}
+            </header>
+          )
+        }
         summary={(inbox.isSuccess || keepCachedInbox ? rows : []).slice(0, 4).map((row) => ({
           label: conversationTitle(row),
           value: row.lastMessagePreview ?? uiText.text_8253c0eeba70,
@@ -759,19 +748,13 @@ function ContextMessenger({
           className={`${inboxStyle.workspace} ${searchMode ? inboxStyle.searchWorkspace : `${inboxStyle.inboxWorkspace} ${inboxStyle.unselectedWorkspace}`}`}
           data-inbox-root
           data-messenger-workspace
-          data-list-collapsed={!listExpanded || undefined}
           data-messenger-search={searchMode || undefined}
         >
-          {!searchMode && restoreList}
           <section
-            id={listPaneId}
             className={inboxStyle.sidebar}
             data-messenger
             data-chat-list
             aria-label={uiText.text_bf3af9311de4}
-            aria-hidden={!listExpanded || undefined}
-            inert={!listExpanded}
-            data-collapsed={!listExpanded || undefined}
           >
             {inboxControls}
           </section>
@@ -801,18 +784,8 @@ function ContextMessenger({
         className={uiClass(`${t.theme} ${s.messenger} ${s.activeChat}`)}
         data-messenger
         data-messenger-workspace
-        data-list-collapsed={!listExpanded || undefined}
       >
-        {restoreList}
-        <section
-          id={listPaneId}
-          className={s.sidebar}
-          data-chat-list
-          aria-label={uiText.text_bf3af9311de4}
-          aria-hidden={!listExpanded || undefined}
-          inert={!listExpanded}
-          data-collapsed={!listExpanded || undefined}
-        >
+        <section className={s.sidebar} data-chat-list aria-label={uiText.text_bf3af9311de4}>
           {inboxControls}
         </section>
         <ConversationRoom

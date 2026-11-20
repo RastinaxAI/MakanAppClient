@@ -5,12 +5,10 @@ import { useMediaQuery } from '@/components/hooks/use-media-query';
 type Preferences = {
   mainExpanded: boolean;
   assistantContextExpanded: boolean;
-  messengerListExpanded: boolean;
 };
 const defaults: Preferences = {
   mainExpanded: true,
   assistantContextExpanded: true,
-  messengerListExpanded: true,
 };
 const LayoutContext = createContext<
   | {
@@ -43,10 +41,6 @@ export function SidebarLayoutProvider({
           assistantContextExpanded:
             typeof candidate.assistantContextExpanded === 'boolean'
               ? candidate.assistantContextExpanded
-              : true,
-          messengerListExpanded:
-            typeof candidate.messengerListExpanded === 'boolean'
-              ? candidate.messengerListExpanded
               : true,
         });
       }

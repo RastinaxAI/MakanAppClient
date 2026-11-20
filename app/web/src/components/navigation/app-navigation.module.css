@@ -20,6 +20,9 @@
   font-size: calc(14px * var(--text-scale, 1));
   font-weight: 500;
   line-height: 24px;
+  transition:
+    background-color var(--motion-normal) ease,
+    color var(--motion-fast) ease;
 }
 .item[aria-current='page'] {
   background: var(--primary-soft);
@@ -50,6 +53,24 @@
 }
 .item:active {
   background: var(--soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root:not([data-motion='reduce'])) .item[aria-current='page'] .glyph {
+    animation: navigation-select var(--motion-slow) var(--motion-ease);
+  }
+}
+@keyframes navigation-select {
+  0% {
+    translate: 0 3px;
+    opacity: 0.55;
+  }
+  55% {
+    translate: 0 -2px;
+    opacity: 1;
+  }
+  100% {
+    translate: 0 0;
+  }
 }
 .sidebar {
   display: flex;
