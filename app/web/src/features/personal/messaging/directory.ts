@@ -5,6 +5,18 @@ import { ApiError } from '@/lib/api/errors';
 import type { ApiRequestInit } from '@/lib/api/client';
 import type { ClientRequestScope } from '@/lib/client-surface';
 
+export function groupContactsByInitial<T extends { name: string }>(rows: readonly T[]) {
+  const groups = new Map<string, T[]>();
+  for (const row of rows) {
+    const first = Array.from(row.name.trim().normalize('NFC'))[0] ?? '#';
+    const letter = /\p{L}/u.test(first) ? first.toLocaleUpperCase('fa-IR') : '#';
+    const group = groups.get(letter) ?? [];
+    group.push(row);
+    groups.set(letter, group);
+  }
+  return [...groups].map(([letter, contacts]) => ({ letter, contacts }));
+}
+
 /** Both the contact profile and the new-message picker use this account-scoped command. */
 export async function startPersonalConversation(
   call: <T>(path: string, init?: ApiRequestInit & { scope?: ClientRequestScope }) => Promise<T>,

@@ -425,7 +425,7 @@
   min-width: 0;
   height: 44px;
   min-height: max(44px, calc(24.8px * var(--text-scale, 1) + 18px));
-  max-height: min(132px, 30dvh);
+  max-height: min(260px, calc(var(--app-viewport-height, 100dvh) * 0.38));
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -436,6 +436,7 @@
   line-height: 1.55;
   padding: 9px 0;
   resize: none;
+  overflow-wrap: anywhere;
 }
 .composeInput textarea:focus-visible {
   outline: none;

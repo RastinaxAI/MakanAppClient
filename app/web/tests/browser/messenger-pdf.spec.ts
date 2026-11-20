@@ -213,11 +213,22 @@ test('edit, conflict, cancel, pin and explicit deletion keep the original draft 
   await own.getByRole('button', { name: /گزینه‌های پیام/ }).click();
   await page.getByRole('button', { name: copy.editMessage, exact: true }).click();
   await input.fill('متن ویرایش شده');
+  await input.press('End');
+  await input.press('Enter');
+  await expect(input).toHaveValue('متن ویرایش شده\n');
+  const beforeSave = await (await request.get(fixture + '/__test__/state')).json();
+  expect(
+    beforeSave.requests.filter(
+      (row: { path: string; method: string }) =>
+        row.path.endsWith('/messages/' + id) && row.method === 'PATCH',
+    ),
+  ).toHaveLength(0);
+  await input.fill('متن ویرایش شده');
   await request.post(fixture + '/__test__/fault', {
     data: { path: '/messages/' + id, method: 'PATCH', status: 409 },
   });
   await page.getByRole('button', { name: fa.text_51dd685556b8, exact: true }).click();
-  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
   await expect(input).toHaveValue('متن ویرایش شده');
   await capture(page, 'edit-conflict-light-390', 'Light/Dark 43; real 409 preserves edit');
   await page.getByRole('button', { name: copy.cancelEdit, exact: true }).click();
@@ -649,7 +660,7 @@ for (const theme of ['light', 'dark'])
     await page.setViewportSize({ width: 375, height: 728 });
     await page.goto('/personal/messages');
     await expect(
-      page.getByRole('heading', { name: copy.emptyPersonal, exact: true }),
+      page.getByRole('status', { name: fa.v102Ui.emptyFolder, exact: true }),
     ).toBeVisible();
     await capture(
       page,
@@ -663,7 +674,7 @@ for (const theme of ['light', 'dark'])
         .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label'))),
     ).toEqual([fa.text_9f3597ff2f66, fa.v71Ui.archive, fa.v71Ui.folders, fa.text_feab3764e510]);
     await page.keyboard.press('Escape');
-    await page.getByRole('link', { name: copy.addNewMessage, exact: true }).click();
+    await page.getByRole('link', { name: fa.v71Ui.newMessage, exact: true }).click();
     await expect(page.getByRole('heading', { name: copy.newMessage, exact: true })).toBeVisible();
   });
 

@@ -8,9 +8,9 @@ import {
 import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
-import { Users, Megaphone, ArrowLeft, UserPlus, Search } from 'lucide-react';
+import { ContactRound, Users, Megaphone, ArrowLeft, UserPlus, Search } from 'lucide-react';
 import { readCreationDraft, creationWasRejected } from './creation-draft';
-import { startPersonalConversation } from './directory';
+import { startPersonalConversation, groupContactsByInitial } from './directory';
 import { ProfileAvatar } from '../profile-photo';
 import { V5Scene } from '@/components/v5/scene';
 import { V4Field, V4List, V4Note, V4Row } from '@/components/v4/page';
@@ -32,9 +32,10 @@ import { messagingReturnPath } from './inbox-model';
 const ContactPhoneForm = dynamic(() =>
   import('./contact-form').then((module) => module.ContactPhoneForm),
 );
+const DeviceContactsDialog = dynamic(() => import('./device-contacts'));
 import { useRouter, useSearchParams } from 'next/navigation';
 import { NotificationLink } from '@/components/navigation/notification-link';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import s from '../personal.module.css';
 import { usePersonal, usePersonalApi } from '../provider';
 import { messagingNextLabels } from '../status-labels';
@@ -561,6 +562,7 @@ function NewMessage() {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>();
   const lock = useRef(false);
+  const [deviceContactsOpen, setDeviceContactsOpen] = useState(false);
   const returnPath = messagingReturnPath(search.get('from'));
   const from = new URLSearchParams({ from: returnPath });
   const pickerUrl = '/personal/messages/new?kind=direct&' + from;
@@ -683,7 +685,18 @@ function NewMessage() {
             </aside>
           )}
           <div className={d.composeContacts}>
-            <h2 className={d.letter}>{uiText.v71Ui.contacts}</h2>
+            <div className={d.contactHeading}>
+              <h2 className={d.letter}>{uiText.v71Ui.contacts}</h2>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setDeviceContactsOpen(true)}
+              >
+                <ContactRound size={18} />
+                {uiText.deviceContacts.title}
+              </Button>
+            </div>
             {!!error && <ErrorState error={error} />}
             {status.isError ? (
               <ErrorState error={status.error} onRetry={() => void status.refetch()} />
@@ -705,30 +718,34 @@ function NewMessage() {
                 </Button>
               </>
             ) : (
-              <V4List>
-                {rows.map((row, index) => (
-                  <Fragment key={row.profile.userId}>
-                    {(index === 0 ||
-                      rows[index - 1].name.trim().charAt(0) !== row.name.trim().charAt(0)) && (
-                      <h3 className="sr-only">{row.name.trim().charAt(0)}</h3>
-                    )}
-                    <V4Row
-                      title={row.name}
-                      description={<bdi dir="ltr">@{row.profile.username}</bdi>}
-                      iconClassName={d.recipientAvatar}
-                      icon={
-                        <ProfileAvatar
-                          name={row.name}
-                          photo={row.profile.profilePhoto}
-                          className={d.recipientAvatar}
+              <div className={d.contactGroups}>
+                {groupContactsByInitial(rows).map((group) => (
+                  <section className={d.contactGroup} key={group.letter}>
+                    <h3 className={d.contactLetter}>
+                      <bdi>{group.letter}</bdi>
+                    </h3>
+                    <V4List>
+                      {group.contacts.map((row) => (
+                        <V4Row
+                          key={row.profile.userId}
+                          title={row.name}
+                          description={<bdi dir="ltr">@{row.profile.username}</bdi>}
+                          iconClassName={d.recipientAvatar}
+                          icon={
+                            <ProfileAvatar
+                              name={row.name}
+                              photo={row.profile.profilePhoto}
+                              className={d.recipientAvatar}
+                            />
+                          }
+                          disabled={busy || !canStart || !row.profile.canStartDirect}
+                          onClick={() => void start(row.profile)}
                         />
-                      }
-                      disabled={busy || !canStart || !row.profile.canStartDirect}
-                      onClick={() => void start(row.profile)}
-                    />
-                  </Fragment>
+                      ))}
+                    </V4List>
+                  </section>
                 ))}
-              </V4List>
+              </div>
             )}
             <div className={d.recipientPaging}>
               {page > 1 && (
@@ -756,6 +773,12 @@ function NewMessage() {
             </div>
           </div>
         </div>
+        {deviceContactsOpen && (
+          <DeviceContactsDialog
+            onClose={() => setDeviceContactsOpen(false)}
+            onAddManually={() => router.push(pickerUrl + '&view=add')}
+          />
+        )}
       </section>
     </V5Scene>
   );

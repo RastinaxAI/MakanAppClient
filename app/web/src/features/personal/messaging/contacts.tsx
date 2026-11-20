@@ -39,6 +39,7 @@ import { messagingNextLabels } from '../status-labels';
 const ContactPhoneForm = dynamic(() => import('./contact-form').then((m) => m.ContactPhoneForm), {
   loading: () => <LoadingSkeleton />,
 });
+const DeviceContactsDialog = dynamic(() => import('./device-contacts'));
 type Person = components['schemas']['MessagingPublicProfileResult'];
 type ContactRow = {
   profile: Person;
@@ -498,16 +499,17 @@ export function ContactsPage({
             <RefreshCw size={22} />
           </span>
           <span>
-            <strong>{text.syncContacts}</strong>
-            <small>{text.syncHint}</small>
+            <strong>{uiText.deviceContacts.title}</strong>
+            <small>{uiText.deviceContacts.hint}</small>
           </span>
           <ChevronLeft size={18} />
         </button>
-        <Dialog open={sync} onOpenChange={setSync}>
-          <DialogContent title={text.syncContacts}>
-            <p>{text.syncUnavailable}</p>
-          </DialogContent>
-        </Dialog>
+        {sync && (
+          <DeviceContactsDialog
+            onClose={() => setSync(false)}
+            onAddManually={() => changeTab('add')}
+          />
+        )}
       </div>
     </V5Scene>
   );

@@ -263,13 +263,13 @@
 .composer {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
   max-width: 780px;
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  padding: 16px 16px 12px;
+  padding: 10px 12px 8px;
   background: var(--surface);
 }
 .composer .composeInput {
@@ -277,10 +277,9 @@
   min-width: 0;
   min-height: 44px;
   height: 44px;
-  max-height: 180px;
-  field-sizing: content;
+  max-height: min(240px, calc(var(--app-viewport-height, 100dvh) * 0.32));
   resize: none;
-  margin-block: -9px;
+  margin: 0;
   padding: 9px 0;
   border: 0;
   border-radius: 0;
@@ -288,6 +287,7 @@
   color: var(--text);
   font-size: 16px;
   line-height: 26px;
+  overflow-wrap: anywhere;
 }
 .composeControls {
   display: flex;

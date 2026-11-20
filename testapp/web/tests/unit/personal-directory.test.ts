@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { resolvePersonInput } from '@/features/personal/messaging/directory';
+import {
+  groupContactsByInitial,
+  resolvePersonInput,
+} from '@/features/personal/messaging/directory';
 describe('migrated directory normalization', () => {
   it('normalizes Persian digits and national phone notation without inventing an account id', () => {
     expect(resolvePersonInput('۰۹۱۲ ۰۰۰ ۰۱۰۱')).toEqual({
@@ -19,4 +22,16 @@ describe('migrated directory normalization', () => {
   it.each(['09', '<script>', 'a b', '+1abc'])('rejects malformed lookup %s', (input) =>
     expect(() => resolvePersonInput(input)).toThrow(),
   );
+  it('keeps one alphabet heading for lowercase/uppercase names without changing saved names', () => {
+    const rows = [{ name: '  Development Teacher' }, { name: 'dev.Student' }, { name: 'علی' }];
+    expect(groupContactsByInitial(rows)).toEqual([
+      { letter: 'D', contacts: [rows[0], rows[1]] },
+      { letter: 'ع', contacts: [rows[2]] },
+    ]);
+    expect(rows[0].name).toBe('  Development Teacher');
+  });
+  it('puts missing names, numbers and emoji in a separate nonalphabetic group', () => {
+    const rows = [{ name: '' }, { name: '123' }, { name: '🙂 دوست' }];
+    expect(groupContactsByInitial(rows)).toEqual([{ letter: '#', contacts: rows }]);
+  });
 });

@@ -1,9 +1,34 @@
 import { test, expect, login, fixture, ids } from './test';
-import { v71Ui as t, v6Ui, messagingInvitations as invites } from '../../src/content/fa';
-import type { Page } from '@playwright/test';
+import {
+  v71Ui as t,
+  v6Ui,
+  messagingInvitations as invites,
+  deviceContacts as phoneContacts,
+} from '../../src/content/fa';
+import type { BrowserContext, Page } from '@playwright/test';
+import { chooseAssistantPayer } from './assistant-controls';
 
 const from = '/personal/messages?filter=Direct&list=1';
 const picker = '/personal/messages/new?kind=direct&' + new URLSearchParams({ from });
+async function nativeContacts(context: BrowserContext, selection: unknown[], failure = '') {
+  await context.addInitScript(
+    ({ selection, failure }) => {
+      const calls: unknown[] = [];
+      Object.assign(window, { __makanContactPickerCalls: calls });
+      Object.defineProperty(navigator, 'contacts', {
+        configurable: true,
+        value: {
+          select: async (fields: string[], options: { multiple: boolean }) => {
+            calls.push({ fields, options });
+            if (failure) throw new DOMException('Synthetic permission result', failure);
+            return selection;
+          },
+        },
+      });
+    },
+    { selection, failure },
+  );
+}
 async function noOverflow(page: Page) {
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
@@ -68,12 +93,24 @@ test('U71-02/05/10 floating pencil belongs to list, respects actual navigation a
     await page.setViewportSize({ width, height });
     const fab = page.getByRole('link', { name: t.newMessage, exact: true });
     await expect(fab).toBeInViewport();
-    const box = (await fab.boundingBox())!,
-      pane = (await page.locator('[data-chat-list]').boundingBox())!;
+    // Read both rectangles in one frame while responsive navigation may still be animating.
+    const { box, pane } = await fab.evaluate((el) => {
+      const panel = el.closest<HTMLElement>('[data-chat-list]')!;
+      return {
+        box: el.getBoundingClientRect().toJSON(),
+        pane: {
+          ...panel.getBoundingClientRect().toJSON(),
+          borderLeft: parseFloat(getComputedStyle(panel).borderLeftWidth),
+          borderBottom: parseFloat(getComputedStyle(panel).borderBottomWidth),
+        },
+      };
+    });
     expect(box.width).toBe(56);
     expect(box.height).toBe(56);
-    expect(Math.abs(box.x - pane.x - 16)).toBeLessThan(1);
-    expect(Math.abs(pane.y + pane.height - box.y - box.height - 16)).toBeLessThan(1);
+    expect(Math.abs(box.x - pane.x - pane.borderLeft - 16)).toBeLessThan(1);
+    expect(
+      Math.abs(pane.y + pane.height - pane.borderBottom - box.y - box.height - 16),
+    ).toBeLessThan(1);
     if (width < 768)
       expect(box.y + box.height).toBeLessThanOrEqual(
         (await page.locator('[data-app-navigation]:visible').boundingBox())!.y - 16,
@@ -457,7 +494,7 @@ test('U71-06 folders retain their selected name and back destination without bec
   await expect(page).toHaveURL(new RegExp('filter=Direct&list=1$'));
 });
 
-test('U71-11 keyboard focus clears the measured sticky header, including 200% text and a scrolling short-screen header', async ({
+test('U71-11 keyboard focus clears the inbox header, including 200% text and a short screen', async ({
   page,
   context,
   request,
@@ -481,13 +518,11 @@ test('U71-11 keyboard focus clears the measured sticky header, including 200% te
     await expect
       .poll(() =>
         page.locator('[data-inbox-scroll]').evaluate((scroll) => {
-          const header = scroll.querySelector<HTMLElement>('[data-inbox-header]')!;
-          return getComputedStyle(header).position === 'static'
-            ? parseFloat(getComputedStyle(scroll).scrollPaddingBlockStart) === 0
-            : Math.abs(
-                parseFloat(getComputedStyle(scroll).scrollPaddingBlockStart) -
-                  header.getBoundingClientRect().height,
-              ) < 1;
+          const header = scroll.querySelector<HTMLElement>('[data-inbox-header]');
+          const overlay = header && getComputedStyle(header).position === 'sticky';
+          // Root inbox uses the shared page header outside this scroll container.
+          const inset = overlay ? header.getBoundingClientRect().height : 0;
+          return Math.abs(parseFloat(getComputedStyle(scroll).scrollPaddingBlockStart) - inset) < 1;
         }),
       )
       .toBe(true);
@@ -537,7 +572,9 @@ test('foreground use renews a persistent 30-day cookie; passive and cross-origin
   expect(forged.headers()['set-cookie']).toBeUndefined();
   const peer = await context.newPage();
   await peer.goto('/personal/messages?list=1');
-  await expect(peer.getByRole('heading', { name: 'گفتگوها', exact: true })).toBeVisible();
+  await expect(
+    peer.getByRole('banner').getByRole('heading', { name: 'پیام‌رسان', exact: true }),
+  ).toBeVisible();
 });
 
 test('live inbox conversation filtering and header public search stay distinct; new-message header has no More menu', async ({
@@ -645,3 +682,372 @@ for (const type of ['Group', 'Channel']) {
     await noOverflow(page);
   });
 }
+
+for (const theme of ['light', 'dark']) {
+  for (const screen of ['messenger', 'assistant'])
+    test(`multiline draft ${screen} ${theme}: Enter adds lines, grows, survives resize/reload and sends only by button`, async ({
+      page,
+      context,
+      request,
+    }) => {
+      await context.addInitScript((value) => localStorage.setItem('makan-theme', value), theme);
+      await request.post(fixture + '/__test__/ai-integration', { data: {} });
+      await login(context, 'Student', false);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(
+        screen === 'messenger' ? '/personal/messages/' + ids.chat : '/personal/assistant?view=chat',
+      );
+      if (screen === 'assistant') await chooseAssistantPayer(page, 'Individual');
+      const field = page.getByRole('textbox', {
+        name: screen === 'messenger' ? 'متن پیام' : 'سؤال از دستیار',
+        exact: true,
+      });
+      const send = page.getByRole('button', {
+        name: screen === 'messenger' ? 'ارسال پیام' : 'ارسال سؤال',
+        exact: true,
+      });
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await expect(field).toBeEnabled();
+      await field.fill('خط اول');
+      await field.press('End');
+      await field.press('Enter');
+      await field.pressSequentially('خط دوم');
+      await field.press('Shift+Enter');
+      await field.pressSequentially('خط سوم');
+      const draft = 'خط اول\nخط دوم\nخط سوم';
+      await expect(field).toHaveValue(draft);
+      await expect(field).toHaveAttribute('enterkeyhint', 'enter');
+      for (const [width, height] of [
+        [320, 568],
+        [390, 844],
+        [834, 1112],
+        [1440, 1000],
+        [390, 420],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await expect.poll(async () => (await field.boundingBox())!.height).toBeGreaterThan(85);
+        const geometry = await field.evaluate((el) => ({
+          height: el.clientHeight,
+          content: el.scrollHeight,
+          max: parseFloat(getComputedStyle(el).maxHeight),
+        }));
+        expect(geometry.content).toBeLessThanOrEqual(geometry.height + 1);
+        expect(geometry.height).toBeLessThanOrEqual(geometry.max + 1);
+        await expect(send).toBeInViewport();
+        await expect(field).toHaveValue(draft);
+        await noOverflow(page);
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.reload();
+      await expect(field).toHaveValue(draft);
+      await expect.poll(async () => (await field.boundingBox())!.height).toBeGreaterThan(85);
+      await field.fill(Array.from({ length: 30 }, (_, i) => `خط بلند ${i + 1}`).join('\n'));
+      await field.press('Control+End');
+      await field.press('Enter');
+      await field.pressSequentially(' پایان');
+      const capped = await field.evaluate((el) => ({
+        height: el.clientHeight,
+        content: el.scrollHeight,
+        max: parseFloat(getComputedStyle(el).maxHeight),
+        top: el.scrollTop,
+        overflow: getComputedStyle(el).overflowY,
+        paddingBottom: parseFloat(getComputedStyle(el).paddingBottom),
+      }));
+      expect(capped.height).toBeLessThanOrEqual(capped.max + 1);
+      expect(capped.content).toBeGreaterThan(capped.height);
+      expect(capped.top).toBeGreaterThan(0);
+      expect(capped.content - capped.height - capped.top).toBeLessThanOrEqual(
+        capped.paddingBottom + 1,
+      );
+      expect(capped.overflow).toBe('auto');
+      // Model the visual viewport shrinking while the layout viewport stays unchanged.
+      await page.evaluate(() => {
+        Object.defineProperty(window.visualViewport!, 'height', { configurable: true, value: 360 });
+        window.visualViewport!.dispatchEvent(new Event('resize'));
+      });
+      await expect
+        .poll(() =>
+          field.evaluate((el) =>
+            getComputedStyle(el).getPropertyValue('--app-viewport-height').trim(),
+          ),
+        )
+        .toBe('360px');
+      await expect
+        .poll(async () => (await field.boundingBox())!.height)
+        .toBeLessThanOrEqual(screen === 'messenger' ? 137 : 116);
+      const action = (await send.boundingBox())!;
+      expect(action.y + action.height).toBeLessThanOrEqual(361);
+      await page.evaluate(() => {
+        Reflect.deleteProperty(window.visualViewport!, 'height');
+        window.visualViewport!.dispatchEvent(new Event('resize'));
+      });
+      await field.fill('متنبدونفاصله'.repeat(28) + ' MakanApp-long-filename.pdf');
+      await noOverflow(page);
+      await expect(send).toBeInViewport();
+      await field.fill('');
+      await expect.poll(async () => (await field.boundingBox())!.height).toBeLessThanOrEqual(45);
+      await field.fill(draft);
+      const before = await (await request.get(fixture + '/__test__/state')).json();
+      const isSend = (row: { path: string; method: string }) =>
+        row.method === 'POST' &&
+        (screen === 'messenger'
+          ? row.path === `/api/v1/conversations/${ids.chat}/messages`
+          : /^\/api\/v1\/ai\/chat(\/stream)?$/.test(row.path));
+      expect(before.requests.filter(isSend)).toHaveLength(0);
+      await page.screenshot({
+        path: test.info().outputPath(`${screen}-${theme}-multiline.png`),
+        animations: 'disabled',
+      });
+      await send.click();
+      await expect(field).toHaveValue('');
+      await expect
+        .poll(async () => {
+          const state = await (await request.get(fixture + '/__test__/state')).json();
+          return state.requests.filter(isSend).length;
+        })
+        .toBe(1);
+      const state = await (await request.get(fixture + '/__test__/state')).json();
+      const calls = state.requests.filter(isSend);
+      expect(calls).toHaveLength(1);
+      expect(Object.values(calls[0].body)).toContain(draft);
+      expect(errors).toEqual([]);
+    });
+
+  test(`phone contacts ${theme}: chosen numbers only, privacy, deduplication and explicit save use the real directory flow`, async ({
+    page,
+    context,
+    request,
+  }) => {
+    await nativeContacts(context, [
+      {
+        name: ['دوست ذخیره‌شده از گوشی'],
+        tel: ['۰۹۱۲ ۰۰۰ ۰۱۰۱', '+989120000101', '00989120000101', 'invalid'],
+        email: ['never-upload@example.invalid'],
+      },
+      { name: ['خود کاربر'], tel: ['09120000102'] },
+      { name: ['حساب غیرقابل کشف'], tel: ['09120000103'] },
+    ]);
+    await context.addInitScript((value) => localStorage.setItem('makan-theme', value), theme);
+    await request.post(fixture + '/__test__/messaging-repair', { data: { contactCount: 0 } });
+    await login(context, 'Teacher', false);
+    await page.setViewportSize({ width: 320, height: 568 });
+    const lookups: string[] = [];
+    await page.route('**/api/client/backend/api/v1/people/resolve', async (route) => {
+      const phone = route.request().postDataJSON().phoneNumber;
+      lookups.push(phone);
+      const response = await route.fetch();
+      const body = await response.json();
+      if (phone === '+989120000103') {
+        body.isDiscoverable = false;
+        body.profile = null;
+      } else if (phone === '+989120000101') body.profile.isSavedContact = false;
+      await route.fulfill({ response, json: body });
+    });
+    await page.goto(picker);
+    await page.getByRole('button', { name: phoneContacts.title, exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: phoneContacts.title, exact: true });
+    await expect(dialog).toBeVisible();
+    expect(lookups).toEqual([]);
+    expect(
+      await page.evaluate(
+        () =>
+          (window as unknown as { __makanContactPickerCalls: unknown[] }).__makanContactPickerCalls,
+      ),
+    ).toEqual([]);
+    await dialog.getByRole('button', { name: phoneContacts.choose, exact: true }).click();
+    await expect(dialog.getByRole('status').last()).toContainText('۱ مخاطب');
+    expect(lookups).toEqual(['+989120000101', '+989120000102', '+989120000103']);
+    expect(
+      await page.evaluate(
+        () =>
+          (window as unknown as { __makanContactPickerCalls: unknown[] }).__makanContactPickerCalls,
+      ),
+    ).toEqual([{ fields: ['name', 'tel'], options: { multiple: true } }]);
+    await expect(dialog.getByRole('listitem')).toHaveCount(1);
+    const stateBefore = await (await request.get(fixture + '/__test__/state')).json();
+    expect(
+      stateBefore.requests.filter(
+        (row: { method: string; path: string }) =>
+          row.method === 'POST' && row.path === '/api/v1/contacts',
+      ),
+    ).toHaveLength(0);
+    await noOverflow(page);
+    const avatar = dialog.locator('span[aria-label="دوست ذخیره‌شده از گوشی"]');
+    await expect(avatar).toHaveCSS('width', '44px');
+    await expect(avatar).toHaveCSS('height', '44px');
+    await page.screenshot({
+      path: `test-results/multiline-contacts/after/phone-contacts-${theme}-320.png`,
+      animations: 'disabled',
+    });
+    await dialog.getByRole('button', { name: phoneContacts.add, exact: true }).click();
+    await expect(
+      dialog.getByRole('button', { name: phoneContacts.saved, exact: true }),
+    ).toBeDisabled();
+    const state = await (await request.get(fixture + '/__test__/state')).json();
+    const saves = state.requests.filter(
+      (row: { method: string; path: string }) =>
+        row.method === 'POST' && row.path === '/api/v1/contacts',
+    );
+    expect(saves).toHaveLength(1);
+    expect(saves[0].body).toEqual({
+      contactUserId: '00000000-0000-4000-8000-000000000101',
+      savedName: 'دوست ذخیره‌شده از گوشی',
+    });
+    expect(JSON.stringify(state.requests)).not.toContain('never-upload@example.invalid');
+    await dialog
+      .getByRole('link', { name: phoneContacts.view('دوست ذخیره‌شده از گوشی'), exact: true })
+      .click();
+    await expect(
+      page.getByRole('button', { name: v6Ui.startPersonalConversation, exact: true }),
+    ).toBeVisible();
+    await page.getByRole('link', { name: 'بازگشت', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp('/messages/new\\?'));
+    await expect(page.getByText('دوست ذخیره‌شده از گوشی', { exact: true })).toBeVisible();
+  });
+}
+
+test('phone contacts: unsupported desktop falls back to the existing phone form; D is spaced outside the contact card', async ({
+  page,
+  context,
+}) => {
+  await context.addInitScript(() =>
+    Object.defineProperty(navigator, 'contacts', { configurable: true, value: undefined }),
+  );
+  await login(context, 'Student', false);
+  await page.route('**/api/client/backend/api/v1/contacts?**', async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.items = body.items.filter((row: { contactUserId: string }) =>
+      row.contactUserId.endsWith('102'),
+    );
+    body.items[0].savedName = 'Development Teacher';
+    await route.fulfill({ response, json: body });
+  });
+  await page.goto(picker);
+  for (const width of [320, 390, 834, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const heading = page.getByRole('heading', { name: 'D', exact: true });
+    await expect(heading).toBeVisible();
+    const measured = await heading.evaluate((el) => ({
+      height: el.getBoundingClientRect().height,
+      gap: el.nextElementSibling!.getBoundingClientRect().top - el.getBoundingClientRect().bottom,
+      align: getComputedStyle(el).textAlign,
+    }));
+    expect(measured).toEqual({ height: 24, gap: 8, align: 'right' });
+    await noOverflow(page);
+  }
+  await page.getByRole('button', { name: phoneContacts.title, exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: phoneContacts.title, exact: true });
+  await expect(dialog).toContainText(phoneContacts.unsupported);
+  await expect(dialog.getByRole('button', { name: phoneContacts.choose, exact: true })).toHaveCount(
+    0,
+  );
+  await dialog.getByRole('button', { name: phoneContacts.manual, exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'شماره همراه', exact: true })).toBeVisible();
+});
+
+for (const failure of ['AbortError', 'NotAllowedError'])
+  test(`phone contacts: ${failure} reads no numbers and saves no contacts`, async ({
+    page,
+    context,
+    request,
+  }) => {
+    await nativeContacts(context, [], failure);
+    await login(context, 'Student', false);
+    await page.goto(picker);
+    await page.getByRole('button', { name: phoneContacts.title, exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: phoneContacts.title, exact: true });
+    await dialog.getByRole('button', { name: phoneContacts.choose, exact: true }).click();
+    await expect(dialog.getByRole('status')).toContainText(
+      failure === 'AbortError' ? phoneContacts.cancelled : phoneContacts.denied,
+    );
+    const state = await (await request.get(fixture + '/__test__/state')).json();
+    expect(
+      state.requests.filter(
+        (row: { path: string; method: string }) =>
+          row.method === 'POST' &&
+          ['/api/v1/contacts', '/api/v1/people/resolve'].includes(row.path),
+      ),
+    ).toHaveLength(0);
+  });
+
+test('phone contacts: a rate limit stops discovery without retries or automatic save', async ({
+  page,
+  context,
+}) => {
+  await nativeContacts(context, [{ name: ['فقط تست'], tel: ['09120000101', '09120000102'] }]);
+  await login(context, 'Student', false);
+  let calls = 0;
+  await page.route('**/api/client/backend/api/v1/people/resolve', (route) => {
+    calls++;
+    return route.fulfill({
+      status: 429,
+      json: { code: 'RATE_LIMITED' },
+      headers: { 'Retry-After': '30' },
+    });
+  });
+  await page.goto(picker);
+  await page.getByRole('button', { name: phoneContacts.title, exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: phoneContacts.title, exact: true });
+  await dialog.getByRole('button', { name: phoneContacts.choose, exact: true }).click();
+  await expect(dialog.getByRole('alert')).toBeVisible();
+  await expect(
+    dialog.getByRole('button', { name: phoneContacts.choose, exact: true }),
+  ).toBeEnabled();
+  expect(calls).toBe(1);
+  await expect(dialog.getByRole('listitem')).toHaveCount(0);
+});
+
+test('phone contacts: the contacts-directory entry preserves saved aliases and returns focus after closing', async ({
+  page,
+  context,
+  request,
+}) => {
+  await nativeContacts(context, [
+    { name: ['نباید نام ذخیره‌شده را عوض کند'], tel: ['09120000102'] },
+  ]);
+  await login(context, 'Student', false);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/personal/contacts');
+  const trigger = page.getByRole('button', { name: new RegExp(phoneContacts.title) });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: phoneContacts.title, exact: true });
+  await dialog.getByRole('button', { name: phoneContacts.choose, exact: true }).click();
+  await expect(
+    dialog.getByRole('button', { name: phoneContacts.saved, exact: true }),
+  ).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  const state = await (await request.get(fixture + '/__test__/state')).json();
+  expect(
+    state.requests.filter(
+      (row: { path: string; method: string }) =>
+        row.path === '/api/v1/contacts' && row.method !== 'GET',
+    ),
+  ).toHaveLength(0);
+});
+
+test('phone contacts: an oversized selection is explained before any number lookup', async ({
+  page,
+  context,
+  request,
+}) => {
+  await nativeContacts(context, [
+    {
+      name: ['فقط شماره‌های ساختگی'],
+      tel: Array.from({ length: 51 }, (_, i) => '+98912' + String(1000101 + i)),
+    },
+  ]);
+  await login(context, 'Student', false);
+  await page.goto(picker);
+  await page.getByRole('button', { name: phoneContacts.title, exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: phoneContacts.title, exact: true });
+  await dialog.getByRole('button', { name: phoneContacts.choose, exact: true }).click();
+  await expect(dialog.getByRole('status')).toHaveText(phoneContacts.limit);
+  const state = await (await request.get(fixture + '/__test__/state')).json();
+  expect(
+    state.requests.filter((row: { path: string }) => row.path === '/api/v1/people/resolve'),
+  ).toHaveLength(0);
+});

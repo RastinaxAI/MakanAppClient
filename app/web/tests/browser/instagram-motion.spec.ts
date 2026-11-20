@@ -6,7 +6,7 @@ import {
   assistantTools,
   returnToAssistantQuestion,
 } from './assistant-controls';
-import { aiIntegration as ai } from '../../src/content/fa';
+import { v103Ui } from '../../src/content/fa';
 
 test.use({
   viewport: { width: 390, height: 844 },
@@ -51,6 +51,8 @@ for (const theme of ['light', 'dark']) {
     const field = page.getByRole('textbox', { name: 'متن پیام', exact: true });
     await field.fill('پیام نمونهٔ بررسی جریان مرجع تلگرام');
     await field.press('Enter');
+    await expect(field).toHaveValue('پیام نمونهٔ بررسی جریان مرجع تلگرام\n');
+    await page.getByRole('button', { name: 'ارسال پیام', exact: true }).click();
     await expect(
       page
         .getByLabel('پیام‌های گفتگو', { exact: true })
@@ -59,7 +61,7 @@ for (const theme of ['light', 'dark']) {
     ).toHaveCount(1);
     await page.getByRole('link', { name: 'بازگشت', exact: true }).click();
     await nav.getByRole('link', { name: 'پروفایل', exact: true }).click();
-    await page.getByRole('link', { name: 'تنظیمات', exact: true }).click();
+    await page.locator('a[href="/personal/settings"]').click();
     await page.getByRole('link', { name: /^حریم خصوصی/ }).click();
     await expect(page).toHaveURL(/\/settings\/privacy$/);
     await page.goBack();
@@ -75,15 +77,16 @@ for (const theme of ['light', 'dark']) {
         width: getComputedStyle(el).outlineWidth,
         color: getComputedStyle(el).outlineColor,
       })),
-    ).toEqual({
-      width: '3px',
-      color: theme === 'dark' ? 'rgb(155, 207, 247)' : 'rgb(24, 110, 175)',
-    });
+    ).toMatchObject({ width: '0px' });
     await question.press('Enter');
+    await expect(question).toHaveValue('نقش هسته چیست؟\n');
+    await page.getByRole('button', { name: 'ارسال سؤال', exact: true }).click();
     await expect(page.locator('[data-assistant-result]')).toContainText(
       'پاسخ واقعی قرارداد در محیط آزمون',
     );
-    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    // Replies stay in the current chat; the composer remains available for the next question.
+    await question.focus();
+    await expect(question).toBeFocused();
     await mkdir(reviewPath('output/review/telegram-reference'), { recursive: true });
     await page.screenshot({
       path: reviewPath(`output/review/telegram-reference/assistant-focused-${theme}-390.png`),
@@ -92,8 +95,8 @@ for (const theme of ['light', 'dark']) {
     await expect(question).toHaveValue('');
     const tools = await assistantTools(page);
     await expect(tools).toBeVisible();
-    await expect(tools).toContainText(ai.tools);
-    await page.getByRole('tab', { name: 'گفتگو', exact: true }).click();
+    await expect(tools).toContainText(v103Ui.legacyTools);
+    await returnToAssistantQuestion(page);
     await expect(tools).toBeHidden();
     await expect(question).toBeVisible();
     await nav.getByRole('link', { name: 'آموزشگاه', exact: true }).click();

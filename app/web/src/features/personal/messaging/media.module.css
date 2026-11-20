@@ -394,6 +394,7 @@
   outline-offset: 2px;
 }
 .viewer.viewer:global(.dialog-content) {
+  --dialog-enter-offset: 0px;
   inset: 0;
   width: 100%;
   height: var(--app-visual-height, 100dvh);

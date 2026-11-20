@@ -6,6 +6,7 @@ import { uiClass } from '@/components/v5/classes';
 import * as uiText from '@/content/fa';
 import { useViewState } from '@/components/hooks/use-view-state';
 import { PageBack, ContextBackLink } from '@/components/navigation/page-back';
+import { useAutosizeTextarea } from '@/components/hooks/use-autosize-textarea';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
@@ -328,13 +329,7 @@ function ResolvedConversationRoom({
   const currentReply = reply
     ? messages.find((message) => message.messageId === reply.messageId)
     : null;
-  useEffect(() => {
-    const node = composer.current;
-    if (node) {
-      node.style.height = '0px';
-      node.style.height = Math.min(160, node.scrollHeight) + 'px';
-    }
-  }, [inputText]);
+  const composerRef = useAutosizeTextarea(composer, inputText);
   const owner = { userId: session.user.id, conversationId: id, scopeKey };
   const localMessages = useMemo(
     () => visibleLocalMessages(messages, acknowledged, pending, session.user.id, id),
@@ -1136,10 +1131,11 @@ function ResolvedConversationRoom({
                       {mentions.panel}
                       <NativeTextarea
                         {...mentions.inputProps}
-                        ref={composer}
+                        ref={composerRef}
                         aria-label={uiText.text_8b2fcc6817d9}
                         placeholder={uiText.text_5be55bdb4435}
                         rows={1}
+                        enterKeyHint="enter"
                         value={inputText}
                         disabled={!draftReady || mutationBusy}
                         onChange={(event) =>
@@ -1148,15 +1144,7 @@ function ResolvedConversationRoom({
                             : mentions.change(event.target.value, event.target.selectionStart)
                         }
                         onKeyDown={(event) => {
-                          if (mentions.keyDown(event)) return;
-                          if (
-                            event.key === 'Enter' &&
-                            !event.shiftKey &&
-                            !event.nativeEvent.isComposing
-                          ) {
-                            event.preventDefault();
-                            void submitComposer();
-                          }
+                          mentions.keyDown(event);
                         }}
                       />
                       <EmojiPicker

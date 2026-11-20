@@ -7,6 +7,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { LoaderCircle } from 'lucide-react';
 import { Textarea } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { useAutosizeTextarea } from '@/components/hooks/use-autosize-textarea';
 import { Dialog, DialogContent, DialogStyleContext } from '@/components/ui/dialog';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { LoadingSkeleton } from '@/components/ui/states';
@@ -272,6 +273,7 @@ function AssistantWorkspace({
   const container = useRef<HTMLDivElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const compose = useRef<HTMLTextAreaElement>(null);
+  const composeRef = useAutosizeTextarea(compose, draft);
   useEffect(() => {
     if (autoFocus && request.restored) compose.current?.focus({ preventScroll: true });
   }, [autoFocus, request.restored]);
@@ -888,8 +890,9 @@ function AssistantWorkspace({
                 aria-busy={request.busy}
               >
                 <Textarea
-                  ref={compose}
+                  ref={composeRef}
                   rows={1}
+                  enterKeyHint="enter"
                   className={appearance.composeInput}
                   value={draft}
                   maxLength={4000}
@@ -897,17 +900,6 @@ function AssistantWorkspace({
                   aria-label={uiText.text_c3fd8e948061}
                   placeholder={t.placeholder}
                   onChange={(event) => setDraft(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (
-                      event.key === 'Enter' &&
-                      !event.shiftKey &&
-                      !event.nativeEvent.isComposing
-                    ) {
-                      event.preventDefault();
-                      if (!blocked && !discoveryPending && !request.waiting)
-                        event.currentTarget.form?.requestSubmit();
-                    }
-                  }}
                 />
                 <div className={appearance.composeControls}>
                   <p>{t.optionalSources}</p>
