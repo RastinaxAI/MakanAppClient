@@ -45,7 +45,7 @@ export function fileTransfer<T>(
       !new RegExp(
         '^/api/client/files(?:/' +
           guid +
-          '(?:/content)?)?\\?conversationId=' +
+          '(?:/content|/messaging-review)?)?\\?conversationId=' +
           guid +
           '(?:&purpose=photo)?$',
         'i',

@@ -209,6 +209,18 @@ export function fixtureBackend(port = 3457) {
         state.nextFileStatus = body.status;
         return send({ configured: true });
       }
+      if (url.pathname === '/__test__/media-review') {
+        if (body.enabled !== undefined) state.manualMediaReview = body.enabled;
+        if (['PendingReview', 'Approved', 'Rejected'].includes(body.state))
+          for (const file of state.files.values())
+            if (!body.fileId || file.asset.id === body.fileId) file.mediaReviewState = body.state;
+        return send({
+          files: [...state.files.values()].map((file) => ({
+            id: file.asset.id,
+            state: file.mediaReviewState ?? 'NotRequested',
+          })),
+        });
+      }
       if (url.pathname === '/__test__/source-ai-ready') {
         seedSources(state);
         const source = state.sources.get(body.sourceId);

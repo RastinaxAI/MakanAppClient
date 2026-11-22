@@ -99,6 +99,7 @@
   "GET /api/v1/dashboards/student",
   "GET /api/v1/dashboards/teacher",
   "GET /api/v1/files/{fileId}",
+  "GET /api/v1/files/{fileId}/messaging-review",
   "GET /api/v1/guardian/children",
   "GET /api/v1/guardian/relations/{organizationPersonId}",
   "GET /api/v1/invitations",

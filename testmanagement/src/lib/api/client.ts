@@ -1,5 +1,6 @@
 import type { paths } from '@/generated/api/schema';
 import { ApiError, parseProblem } from './errors';
+import { mediaPreviewKind } from '@/lib/moderation-policy';
 type GetPaths = { [K in keyof paths]: paths[K] extends { get: unknown } ? K : never }[keyof paths];
 type GetResult<P extends GetPaths> = paths[P] extends {
   get: { responses: { 200: { content: { 'application/json': infer T } } } };
@@ -59,18 +60,17 @@ export async function request<T>(
     throw new ApiError(response.status, p);
   }
   if (response.status === 204) return undefined as T;
-  // Some documented command endpoints return 200 with no response body.
-  if (!response.headers.get('Content-Type')?.includes('octet-stream')) {
-    const text = await response.text();
+  const contentType = response.headers.get('Content-Type') ?? '';
+  if (contentType.includes('octet-stream') || mediaPreviewKind(contentType)) {
+    const blob = await response.blob();
     ensureCurrent();
-    if (!text.trim()) return undefined as T;
-    return JSON.parse(text) as T;
+    return blob as T;
   }
-  const result = response.headers.get('Content-Type')?.includes('octet-stream')
-    ? await response.blob()
-    : await response.json();
+  // Some documented command endpoints return 200 with no response body.
+  const text = await response.text();
   ensureCurrent();
-  return result as T;
+  if (!text.trim()) return undefined as T;
+  return JSON.parse(text) as T;
 }
 export function get<P extends GetPaths>(
   template: P,

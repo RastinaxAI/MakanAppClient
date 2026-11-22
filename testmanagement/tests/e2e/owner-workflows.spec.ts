@@ -61,7 +61,10 @@ test('owner provisions using named user and published plan choices, then checks 
   await d.getByRole('link', { name: 'مشاهده پرونده و آمادگی سازمان' }).click();
   await expect(page.getByRole('heading', { name: 'چک‌لیست راه‌اندازی سازمان' })).toBeVisible();
   await expect(page.getByText('عضویت فعال با نقش مدیر تأیید شد.')).toBeVisible();
-  await expect(page.getByText('اشتراکی تخصیص نیافته است.')).toBeVisible();
+  await expect(page.getByText('اعتبار اشتراک', { exact: true })).toHaveCount(0);
+  await expect(
+    page.getByText(/اشتراک و سهمیه در این انتشار شرط آماده‌بودن قابلیت‌های عادی نیستند/),
+  ).toBeVisible();
 });
 
 test('uncertain provisioning survives reload and retries the identical request, not a new organization', async ({

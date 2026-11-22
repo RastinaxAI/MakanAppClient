@@ -8,6 +8,7 @@ import io
 import json
 import os
 from pathlib import Path, PurePosixPath
+import re
 import shutil
 import subprocess
 import sys
@@ -123,6 +124,13 @@ def validate_client_routing(files):
                 or settings.get("appOrigin", expected_origin) != expected_origin):
             raise ValueError(f"Client routing mismatch in {name}; expected backend {expected_backend} "
                              f"and app origin {expected_origin}.")
+    for folder in PANELS:
+        expected_backend = "http://94.184.32.84" + (":8090" if folder == "testmanagement" else "")
+        name = folder + "/src/lib/server/config.ts"
+        source = files.get(name, b"")
+        fallback = re.search(rb"process\.env\.BACKEND_BASE_URL\s*\?\?\s*(['\"])([^'\"]+)\1", source)
+        if not fallback or fallback.group(2).decode("utf-8") != expected_backend:
+            raise ValueError(f"Panel routing mismatch in {name}; expected backend {expected_backend}.")
 
 
 def make_package(root, output):

@@ -91,6 +91,7 @@ for (const name of [
   'CreateSupportTicketCommand',
   'ReplySupportTicketCommand',
   'FileAssetResult',
+  'MediaReviewStatusResult',
   'CreateManagedConversationCommand',
   'CreateEducationalSourceCommand',
   'KnowledgeMutationCommand',

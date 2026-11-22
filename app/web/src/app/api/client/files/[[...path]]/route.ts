@@ -53,10 +53,16 @@ async function handler(request: Request, { params }: { params: Promise<{ path?: 
   if (!conversationId || !guid.test(conversationId) || url.searchParams.size !== (photo ? 2 : 1))
     return problem(400, 'INVALID_PATH_PARAMETER');
   const upload = request.method === 'POST' && segments.length === 0,
+    review =
+      request.method === 'GET' && segments.length === 2 && segments[1] === 'messaging-review',
     content = request.method === 'GET' && segments.length === 2 && segments[1] === 'content';
   if (
     !upload &&
-    !(request.method === 'GET' && (segments.length === 1 || content) && guid.test(segments[0]))
+    !(
+      request.method === 'GET' &&
+      (segments.length === 1 || content || review) &&
+      guid.test(segments[0])
+    )
   )
     return problem(404);
   const contentType = request.headers.get('Content-Type') ?? '';
@@ -174,7 +180,9 @@ async function handler(request: Request, { params }: { params: Promise<{ path?: 
       new URL(
         upload
           ? '/api/v1/files' + (prepared.personal ? '?workspaceScope=Personal' : '')
-          : '/api/v1/files/' + segments[0] + (content ? '/content' : ''),
+          : '/api/v1/files/' +
+            segments[0] +
+            (content ? '/content' : review ? '/messaging-review' : ''),
         serverConfig().backend,
       ),
       {
@@ -194,6 +202,16 @@ async function handler(request: Request, { params }: { params: Promise<{ path?: 
     );
     await stillCurrent(true);
     if (!upstream.ok) return safeResponse(upstream);
+    if (review) {
+      const result = await decode<components['schemas']['MediaReviewStatusResult']>(
+        upstream,
+        'MediaReviewStatusResult',
+      );
+      await stillCurrent(true);
+      if (result.fileAssetId !== segments[0])
+        throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+      return NextResponse.json(result, { status: upstream.status, headers: responseHeaders });
+    }
     if (!content) {
       const result = await decode<components['schemas']['FileAssetResult']>(
         upstream,

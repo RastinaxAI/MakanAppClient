@@ -5,6 +5,10 @@ import { date, number } from '@/lib/formatting';
 import { isRecord } from '@/lib/api/errors';
 import { label, StatusBadge, EmptyState } from './states';
 export const fieldLabels: Record<string, string> = {
+  attachmentAllowed: 'اجازه پیوست طبق بررسی محتوا',
+  reviewReference: 'مرجع بررسی رسانه',
+  reviewedAtUtc: 'زمان تصمیم بررسی',
+  enforcementEnabled: 'اعمال محدودیت تجاری طبق گزارش سرور',
   subject: 'موضوع',
   category: 'دسته‌بندی',
   ownerUserId: 'صاحب تیکت',
@@ -90,7 +94,7 @@ export const fieldLabels: Record<string, string> = {
   ownerId: 'شناسه صاحب قرارداد',
   state: 'وضعیت قرارداد',
   migrationStatus: 'وضعیت انتقال قرارداد',
-  commercialControlEnabled: 'کنترل تجاری فعال',
+  commercialControlEnabled: 'وضعیت گزارش‌شده کنترل تجاری',
   commercialEnforcementFromUtc: 'آغاز اعمال کنترل تجاری',
   hasVerifiedCommercialContract: 'قرارداد تجاری معتبر دارد',
   legacySubscriptionId: 'شناسه اشتراک قبلی',

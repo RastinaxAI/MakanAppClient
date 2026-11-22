@@ -19,6 +19,7 @@ import { CheckCircle2, Circle } from 'lucide-react';
 import Link from '@/components/ui/app-link';
 import { CommercialSummary } from '@/features/commerce/commercial-contracts';
 import { ActionConfirmation } from '@/components/ui/action-confirmation';
+import { currentRelease } from '@/lib/current-release';
 export const organizationColumns: ListColumn[] = [
   { key: 'name', title: 'سازمان', link: (r) => '/admin/organizations/' + r.id },
   { key: 'status', title: 'وضعیت' },
@@ -283,21 +284,31 @@ function OrganizationReadiness({
                 ? 'در صفحه اول مدیر فعال دیده نشد؛ فهرست اعضا را بررسی کنید.'
                 : 'عضویت فعال مدیر مشاهده نشد؛ وضعیت دعوت را با مدیر پیگیری کنید.',
     },
-    {
-      title: 'اعتبار اشتراک',
-      done: subscriptionReady(org.subscription),
-      detail: !org.subscription
-        ? 'اشتراکی تخصیص نیافته است.'
-        : subscriptionReady(org.subscription)
-          ? `${org.subscription.planName}؛ فعال و در بازه اعتبار`
-          : 'اشتراک فعال در بازه اعتبار تأیید نشد؛ وضعیت و تاریخ‌ها را بررسی کنید.',
-    },
+    ...(currentRelease.subscriptionEnforcementEnabled
+      ? [
+          {
+            title: 'اعتبار اشتراک',
+            done: subscriptionReady(org.subscription),
+            detail: !org.subscription
+              ? 'اشتراکی تخصیص نیافته است.'
+              : subscriptionReady(org.subscription)
+                ? `${org.subscription.planName}؛ فعال و در بازه اعتبار`
+                : 'اشتراک فعال در بازه اعتبار تأیید نشد؛ وضعیت و تاریخ‌ها را بررسی کنید.',
+          },
+        ]
+      : []),
   ];
   return (
     <Panel
       title="چک‌لیست راه‌اندازی سازمان"
       description="این بررسی، وضعیت پایه سازمان را نشان می‌دهد؛ آماده‌بودن محتوای آموزشی جداگانه بررسی می‌شود."
     >
+      {!currentRelease.subscriptionEnforcementEnabled && (
+        <p className="notice">
+          اشتراک و سهمیه در این انتشار شرط آماده‌بودن قابلیت‌های عادی نیستند. اطلاعات اشتراک همچنان
+          به عنوان سابقه تجاری نمایش داده می‌شود؛ عضویت مدیر و مجوزهای دسترسی مستقل‌اند.
+        </p>
+      )}
       <ul className="readiness-list readiness-grid">
         {checks.map((c) => (
           <li key={c.title}>

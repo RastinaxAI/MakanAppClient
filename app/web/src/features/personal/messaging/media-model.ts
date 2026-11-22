@@ -41,6 +41,15 @@ export function fileTransferPath(conversationId: string, fileId?: string, conten
     new URLSearchParams({ conversationId })
   );
 }
+
+export type MediaReview = components['schemas']['MediaReviewStatusResult'];
+/** The first explicit Send starts review. NotRequested is never an approval. */
+export function mayRequestMediaSend(review: MediaReview) {
+  return review.state === 'NotRequested' || mediaReviewApproved(review);
+}
+export function mediaReviewApproved(review: MediaReview) {
+  return review.state === 'Approved' && review.attachmentAllowed === true;
+}
 export function formatFileSize(bytes: number) {
   const n = (value: number) =>
     new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 1 }).format(value);

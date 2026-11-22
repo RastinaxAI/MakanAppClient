@@ -1,4 +1,5 @@
 import { conversationToolsRoute } from './conversation-tools.mjs';
+import { reviewMessageFiles } from './files.mjs';
 import { randomUUID } from 'node:crypto';
 import { make, id } from './state.mjs';
 export function seedConversationDetails(state, body) {
@@ -275,6 +276,7 @@ export function conversationDetailsRoute({ state, auth, url, req, body, send }) 
       )
     )
       return send({ code: 'FILE_NOT_AVAILABLE' }, 403);
+    if (reviewMessageFiles(state, files, send)) return true;
     const message = make('ConversationMessageResult', {
       messageId: randomUUID(),
       conversationId: v.conversationId,

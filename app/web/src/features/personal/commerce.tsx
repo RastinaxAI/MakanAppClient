@@ -177,6 +177,9 @@ function Commerce({
         deep
       >
         <section className={uiClass('card')}>
+          {current.enforcementEnabled === false && (
+            <p role="status">{uiText.messagingMediaReview.openAccess}</p>
+          )}
           <h3>{uiText.v6Ui.yourSubscription}</h3>
           <span className={s.status} data-state={current.state}>
             {subscriptionLabels[current.state] ?? current.state}

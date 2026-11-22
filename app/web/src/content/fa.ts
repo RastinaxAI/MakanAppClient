@@ -989,6 +989,20 @@ export const deviceContacts = {
   add: 'افزودن',
   saved: 'ذخیره‌شده',
 };
+export const assignmentUi = {
+  chooseClass: 'برای دیدن تکلیف‌ها، کلاس خود را انتخاب کنید.',
+  open: 'مشاهدهٔ تکلیف',
+  deadline: 'مهلت تحویل',
+  late: 'تحویل با تأخیر',
+  allowed: 'مجاز',
+  notAllowed: 'غیرمجاز',
+  responseHint:
+    'پاسخ خود را بنویسید یا فایل آن را اضافه کنید؛ پس از بازبینی، تحویل نهایی را انجام دهید.',
+  startTitle: 'آمادهٔ نوشتن پاسخ هستید؟',
+  startHint:
+    'با شروع پاسخ، پیش‌نویس شما ساخته می‌شود. می‌توانید آن را ذخیره کنید و پیش از تحویل دوباره بخوانید.',
+  receiptHint: 'رسید تحویل را برای بررسی وضعیت پاسخ نگه دارید.',
+};
 export const liveFigmaMessaging = {
   inboxOptions: 'گزینه‌های پیام‌رسان',
   files: 'فایل',
@@ -1876,7 +1890,7 @@ export const text_43428a0f7e51: string =
   'پیش‌نمایش فایل‌ها را ببینید و در صورت نیاز توضیح اضافه کنید.';
 export const text_066f81d641f6: string = 'در حال بررسی در سرور';
 export const text_c16dbde9ad0a: string = 'در حال بارگذاری';
-export const text_69791a3b81bf: string = 'آمادهٔ ارسال';
+export const text_69791a3b81bf: string = 'بارگذاری کامل شد';
 export const text_e14b064baee8: string = 'برای ارسال انتخاب شده';
 export const text_6f5fc5cfc9f9: string = 'حذف از انتخاب‌ها: ';
 export const text_eaca3b73fa59: string = 'توضیح پیوست (اختیاری)';
@@ -9196,4 +9210,16 @@ export const adaptiveUi = {
   historyOpen: 'بازکردن گفتگو',
   recoverHistory: 'بازخوانی گفتگو',
   questionTooLong: 'پرسش باید حداکثر ۴۰۰۰ نویسه داشته باشد.',
+};
+
+export const messagingMediaReview = {
+  pending: 'فایل در حال بررسی است؛ پس از تأیید می‌توانید آن را ارسال کنید.',
+  rejected: 'امکان ارسال این فایل وجود ندارد؛ آن را حذف یا جایگزین کنید.',
+  notRequested: 'بررسی این فایل هنوز آغاز نشده است.',
+  approved: 'فایل تأیید شده و آمادهٔ ارسال است.',
+  unavailable: 'اجازهٔ ارسال این فایل تأیید نشده است.',
+  check: 'بررسی وضعیت فایل‌ها',
+  resend: 'ارسال فایل تأییدشده',
+  openAccess:
+    'استفاده از قابلیت‌های فعلی به خرید اشتراک نیاز ندارد. اطلاعات اشتراک و سوابق پرداخت شما حفظ می‌شود.',
 };

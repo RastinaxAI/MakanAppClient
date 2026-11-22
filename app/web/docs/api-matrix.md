@@ -104,6 +104,7 @@
 | `GET /api/v1/dashboards/student` | — | StudentDashboardDto |
 | `GET /api/v1/dashboards/teacher` | — | TeacherDashboardDto |
 | `GET /api/v1/files/{fileId}` | — | FileAssetResult |
+| `GET /api/v1/files/{fileId}/messaging-review` | — | MediaReviewStatusResult |
 | `GET /api/v1/guardian/children` | — | array |
 | `GET /api/v1/guardian/relations/{organizationPersonId}` | — | GuardianRelationSummaryResult |
 | `GET /api/v1/invitations` | — | array |

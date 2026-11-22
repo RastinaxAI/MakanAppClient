@@ -77,6 +77,10 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
   );
 }
 const statuses: Record<string, string> = {
+  MediaReview: 'بررسی رسانه',
+  PendingReview: 'در انتظار بررسی رسانه',
+  MediaApproved: 'رسانه تأیید شد',
+  MediaRejected: 'رسانه رد شد',
   Submitted: 'ارسال‌شده',
   UnderReview: 'در حال بررسی',
   NeedsChanges: 'نیازمند اصلاح',

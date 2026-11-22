@@ -21,6 +21,7 @@ type CommandProps = {
   method?: string;
   defaults?: Record<string, unknown>;
   hidden?: string[];
+  fieldChoices?: Record<string, readonly string[]>;
   description?: string;
   preview?: React.ReactNode;
   disabled?: boolean;
@@ -82,6 +83,7 @@ function CommandForm({
   method = 'POST',
   defaults = {},
   hidden = [],
+  fieldChoices,
   preview,
   close,
   onSuccess,
@@ -120,7 +122,7 @@ function CommandForm({
                       ? []
                       : resolve(value).type === 'number' || resolve(value).type === 'integer'
                         ? 0
-                        : (resolve(value).enum?.[0] ?? ''),
+                        : (fieldChoices?.[key]?.[0] ?? resolve(value).enum?.[0] ?? ''),
       ]),
     ),
   );
@@ -130,6 +132,13 @@ function CommandForm({
       Record<string, unknown>
     >
   ).superRefine((data, ctx) => {
+    for (const [name, choices] of Object.entries(fieldChoices ?? {}))
+      if (typeof data[name] !== 'string' || !choices.includes(data[name] as string))
+        ctx.addIssue({
+          code: 'custom',
+          message: 'یکی از گزینه‌های مجاز را انتخاب کنید.',
+          path: [name],
+        });
     if (path === '/api/v1/me/profile' && typeof data.bio === 'string' && data.bio.length > 500)
       ctx.addIssue({
         code: 'custom',
@@ -359,7 +368,11 @@ function CommandForm({
                     >
                       {s.nullable && <option value="">بدون مقدار</option>}
                       {s.enum
-                        .filter((v) => typeof v === 'string')
+                        .filter(
+                          (v) =>
+                            typeof v === 'string' &&
+                            (!fieldChoices?.[key] || fieldChoices[key].includes(v)),
+                        )
                         .map((v) => (
                           <option value={v} key={v}>
                             {label(v)}

@@ -1,6 +1,6 @@
 # ماتریس قرارداد اجرایی
 
-Snapshot: 2026-11-19، سرور http://94.184.32.84:8090. تولیدشده از OpenAPI واقعی محیط. شناسه نسخه سند اثبات نسخه مستقرشده سرور نیست.
+Snapshot: 2026-11-22، سرور http://94.184.32.84:8090. تولیدشده از OpenAPI واقعی محیط. شناسه نسخه سند اثبات نسخه مستقرشده سرور نیست.
 
 این ماتریس فقط عملیات مجاز پنل مالک و حساب جاری اپراتور را پوشش می‌دهد. وجود API گروه و کانال رسمی در OpenAPI کامل، آن را به قابلیت این پنل تبدیل نمی‌کند؛ مسیرهای مدرسه، گفتگوی خصوصی، پاسخ آموزشی و Repair/Backfill در واسط پنل ارائه نمی‌شوند. مجوزهای زیر نگاشت پیش‌فرض مستند هستند؛ تنظیمات صریح محیط و مجوز جاری پاسخ سرور نیز بررسی می‌شوند.
 
@@ -126,6 +126,9 @@ Snapshot: 2026-11-19، سرور http://94.184.32.84:8090. تولیدشده از 
 | پلتفرم | `POST /api/admin/v1/support/tickets/{id}/messages` | ReplySupportTicketCommand | SupportTicketResult | — | platform.support.manage + platform.support.read |
 | پلتفرم | `POST /api/admin/v1/support/tickets/{id}/assign` | ManageSupportTicketCommand | SupportTicketResult | — | platform.support.manage + platform.support.read |
 | پلتفرم | `POST /api/admin/v1/support/tickets/{id}/resolve` | ManageSupportTicketCommand | SupportTicketResult | — | platform.support.manage + platform.support.read |
+
+در انتشار ac9a239، دو مقدار MediaApproved و MediaRejected در POST /api/admin/v1/moderation/cases/{caseId}/actions علاوه بر نگاشت پایه، هر دو permission رسیدگی و اجرای اقدام (platform.moderation.review + platform.moderation.enforce) را لازم دارند. این شرط در description زنده همان عملیات منتشر شده است. Source=MediaReview، بازبین مسئول، منع خودتأییدی، نسخه و snapshot فایل نیز سمت بک‌اند کنترل می‌شوند؛ Resolve/Dismiss تأیید رسانه ایجاد نمی‌کند. مسیر خصوصی GET /api/v1/files/{fileId}/messaging-review مخصوص مالک فایل است و به allowlist عمومی مالک پلتفرم اضافه نشده است.
+
 
 علامت + یعنی همه مجوزهای ذکرشده با هم لازم‌اند. مسیر اختصاصی GET /api/realtime فقط اعلان تغییر access و کلاس شخصی را از جریان حساب دریافت می‌کند؛ محتوای گفتگو، Hub token و جریان خام به مرورگر منتقل نمی‌شوند. رویداد منبع وضعیت نهایی نیست و فقط refetch را راه می‌اندازد.
 

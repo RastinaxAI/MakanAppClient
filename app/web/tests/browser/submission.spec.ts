@@ -90,3 +90,113 @@ test('unsaved draft survives reload and cancelled link navigation', async ({ pag
   await page.reload();
   await expect(answer).toHaveValue('پیش‌نویس خصوصی من');
 });
+
+for (const theme of ['light', 'dark'])
+  test(`assignment and response layout ${theme}: readable metadata, one header and accessible draft actions at mobile/tablet/desktop widths`, async ({
+    page,
+    context,
+    request,
+  }) => {
+    await request.post(fixture + '/__test__/design');
+    await context.addInitScript((value) => localStorage.setItem('makan-theme', value), theme);
+    await login(context);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/personal/education/assignments/' + ids.assignment);
+    const detail = page.locator('[data-assignment-detail]');
+    await expect(detail).toBeVisible();
+    await expect(detail).toContainText('مهلت تحویل');
+    await expect(detail).toContainText('حداکثر دفعات تحویل');
+    for (const width of [320, 390, 834, 1440]) {
+      await page.setViewportSize({ width, height: 1000 });
+      const { statement, actions } = await detail.evaluate((root) => ({
+        statement: root
+          .querySelector('[data-assignment-statement]')!
+          .getBoundingClientRect()
+          .toJSON(),
+        actions: root.querySelector('[data-assignment-actions]')!.getBoundingClientRect().toJSON(),
+      }));
+      if (width === 1440) {
+        expect(Math.abs(statement.y - actions.y)).toBeLessThan(1);
+        expect(actions.width).toBe(280);
+        expect(statement.width).toBeGreaterThan(600);
+      } else expect(actions.y).toBeGreaterThanOrEqual(statement.y + statement.height + 15);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+      ).toBe(true);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(
+      detail.getByRole('link', { name: 'مشاهده و پاسخ به تکلیف', exact: true }),
+    ).toBeVisible();
+    await detail.getByRole('link', { name: 'مشاهده و پاسخ به تکلیف', exact: true }).click();
+    const start = page.locator('[data-submission-start]');
+    await expect(start).toBeVisible();
+    await start.getByRole('button', { name: 'شروع پاسخ جدید', exact: true }).click();
+    const editor = page.locator('[data-submission-editor]');
+    const answer = page.getByRole('textbox', { name: 'پاسخ تکلیف', exact: true });
+    const draft =
+      'پاسخ چندخطی من\nتوضیح گام اول و گام دوم\n' +
+      'نام‌بلندبدونفاصله'.repeat(10) +
+      '\nMakanApp-assignment-notes.pdf';
+    await answer.fill(draft);
+    for (const [width, height] of [
+      [320, 568],
+      [390, 844],
+      [834, 1112],
+      [1440, 1000],
+      [390, 480],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expect(answer).toHaveValue(draft);
+      const geometry = await answer.evaluate((el) => ({
+        width: el.clientWidth,
+        height: el.clientHeight,
+        line: parseFloat(getComputedStyle(el).lineHeight),
+        size: parseFloat(getComputedStyle(el).fontSize),
+        overflow: document.documentElement.scrollWidth > innerWidth + 1,
+      }));
+      expect(geometry.width).toBeGreaterThan(160);
+      expect(geometry.height).toBeGreaterThanOrEqual(220);
+      expect(geometry.line / geometry.size).toBeGreaterThanOrEqual(1.8);
+      expect(geometry.overflow).toBe(false);
+      const visibleHeadings = await page
+        .getByRole('heading', { level: 1 })
+        .evaluateAll((nodes) =>
+          nodes
+            .filter(
+              (node) =>
+                node.getBoundingClientRect().height > 0 &&
+                getComputedStyle(node).display !== 'none',
+            )
+            .map((node) => node.textContent),
+        );
+      expect(visibleHeadings).toEqual(['پاسخ تکلیف']);
+      if (width === 1440) expect((await editor.boundingBox())!.width).toBeGreaterThan(600);
+      const save = page.getByRole('button', { name: 'ذخیرهٔ پاسخ', exact: true });
+      await save.scrollIntoViewIfNeeded();
+      await expect(save).toBeInViewport();
+      await expect(page.getByRole('button', { name: 'بازبینی پاسخ', exact: true })).toBeDisabled();
+    }
+    const summary = page.locator('[data-submission-workspace] summary');
+    await summary.click();
+    await expect(
+      page.getByRole('complementary', { name: 'اطلاعات تکلیف', exact: true }),
+    ).toContainText('کلاس ریاضی');
+    await summary.click();
+    await expect(answer).toHaveValue(draft);
+    await page.getByRole('button', { name: 'ذخیرهٔ پاسخ', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'بازبینی پاسخ', exact: true })).toBeEnabled();
+    await page.getByRole('button', { name: 'بازبینی پاسخ', exact: true }).click();
+    await expect(page.locator('[data-submission-workspace]')).toHaveAttribute(
+      'data-stage',
+      'review',
+    );
+    await expect(editor).toContainText('MakanApp-assignment-notes.pdf');
+    const calls = (await (await request.get(fixture + '/__test__/state')).json()).requests;
+    expect(
+      calls.filter(
+        (row: { method: string; path: string }) =>
+          row.method === 'POST' && row.path.endsWith('/submit'),
+      ),
+    ).toHaveLength(0);
+  });

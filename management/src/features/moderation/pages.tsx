@@ -1,24 +1,26 @@
 'use client';
 import { useState } from 'react';
-import { FileDown, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { ListView } from '@/components/ui/list-view';
 import { Panel, DataView } from '@/components/ui/data-view';
 import { CommandDialog } from '@/components/ui/command-dialog';
-import { Button } from '@/components/ui/button';
 import { LoadingSkeleton, ErrorState, StatusBadge } from '@/components/ui/states';
 import { useApi } from '@/lib/api/hooks';
 import { useAccess } from '@/features/access-context/provider';
-import { request } from '@/lib/api/client';
 import { ApiError, isRecord } from '@/lib/api/errors';
 import type { components } from '@/generated/api/schema';
 import { ActionConfirmation } from '@/components/ui/action-confirmation';
+import { contract } from '@/lib/api/contract';
+import { isMediaReviewAction } from '@/lib/moderation-policy';
+import { MediaReview } from './media-review';
+import { ModerationEvidence } from './evidence';
 export function ModerationPage() {
   return (
     <>
       <PageHeader
         title="رسیدگی به گزارش‌ها"
-        description="بررسی پرونده‌ها، شواهد مجاز و تصمیم‌های مدیریتی"
+        description="بررسی پرونده‌ها، صف بررسی دستی رسانه و شواهد مجاز"
       />
       <ListView
         endpoint="/api/admin/v1/moderation/cases"
@@ -39,39 +41,20 @@ export function ModerationPage() {
 }
 export function ModerationDetail({ id }: { id: string }) {
   const path = '/api/admin/v1/moderation/cases/' + id;
-  const { can, guard } = useAccess();
+  const { can } = useAccess();
   const q = useApi<components['schemas']['PlatformModerationCaseDetail']>(path);
-  const [expanded, setExpanded] = useState<unknown>(null),
-    [downloadError, setDownloadError] = useState<unknown>();
+  const [expanded, setExpanded] = useState<unknown>(null);
   if (!can(path)) return <ErrorState error={new ApiError(403)} />;
   if (q.isPending) return <LoadingSkeleton />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   const data = q.data;
+  const isMedia = data.case.source === 'MediaReview';
   const defaults = { expectedVersion: data.case.version };
   const reload = async () => {
     setExpanded(null);
     const r = await q.refetch({ throwOnError: true });
     return { expectedVersion: r.data?.case.version };
   };
-  async function download(file: components['schemas']['PlatformModerationEvidenceItem']) {
-    setDownloadError(undefined);
-    try {
-      const blob = await request<Blob>(
-        `/api/backend${path}/evidence/files/${file.fileAssetId}`,
-        {},
-        guard,
-      );
-      if (!(blob instanceof Blob)) throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = file.fileName.replace(/[\\/]/g, '_');
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (e) {
-      setDownloadError(e);
-    }
-  }
   return (
     <>
       <PageHeader
@@ -91,6 +74,7 @@ export function ModerationDetail({ id }: { id: string }) {
           <CommandDialog
             title="شروع بررسی"
             path={path + '/start-review'}
+            disabled={isMedia && data.case.status !== 'Pending'}
             defaults={defaults}
             onReload={reload}
             preview={
@@ -104,6 +88,11 @@ export function ModerationDetail({ id }: { id: string }) {
           <CommandDialog
             title="ثبت اقدام"
             path={path + '/actions'}
+            fieldChoices={{
+              action: (contract.schemas.ModerationActionType.enum ?? []).filter(
+                (action) => !isMediaReviewAction(action),
+              ),
+            }}
             defaults={defaults}
             onReload={reload}
             preview={
@@ -158,27 +147,30 @@ export function ModerationDetail({ id }: { id: string }) {
           />
         </div>
       </Panel>
+      <MediaReview detail={data} reload={reload} />
       <div className="detail-grid">
         <Panel title="شواهد گزارش">
           <DataView value={data.abuseReport} />
         </Panel>
         <Panel title="رخداد ایمنی">
-          <DataView value={data.safetyIncident} />
+          <DataView
+            value={data.safetyIncident}
+            fields={
+              isMedia
+                ? ['incidentId', 'actorUserId', 'clientMessageId', 'contentKind', 'decision']
+                : undefined
+            }
+          />
         </Panel>
       </div>
       <Panel title="پیوست‌های مجاز">
         {data.attachments.map((file) => (
-          <div key={file.fileAssetId} className="feature-row">
-            <span>{file.fileName}</span>
-            {can(`${path}/evidence/files/${file.fileAssetId}`) && (
-              <Button size="sm" variant="outline" onClick={() => void download(file)}>
-                <FileDown size={15} />
-                دریافت فایل
-              </Button>
-            )}
-          </div>
+          <ModerationEvidence
+            key={`${id}:${data.case.version}:${file.fileAssetId}`}
+            caseId={id}
+            file={file}
+          />
         ))}
-        {!!downloadError && <ErrorState error={downloadError} />}
       </Panel>
       <Panel
         title="زمینه گسترش‌یافته پرونده"

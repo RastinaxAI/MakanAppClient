@@ -1,4 +1,5 @@
 import { ids, id, make, paged, schemas } from './state.mjs';
+import { reviewMessageFiles } from './files.mjs';
 export function messagingRoute({ state, url, body, auth, send, req }) {
   const p = url.pathname;
   const profile = (u) =>
@@ -352,6 +353,7 @@ export function messagingRoute({ state, url, body, auth, send, req }) {
           )
         )
           return send({ code: 'FILE_NOT_AVAILABLE' }, 403);
+        if (reviewMessageFiles(state, files, send)) return true;
         const m = make('ConversationMessageResult', {
           messageId: id(10000 + state.messages.length),
           conversationId: ids.chat,

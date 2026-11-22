@@ -2,7 +2,7 @@
 import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
-import { type ReactNode } from 'react';
+import { type ReactNode, type ComponentProps } from 'react';
 import Link from 'next/link';
 import { V5Scene } from '@/components/v5/scene';
 import { Button } from '@/components/ui/button';
@@ -13,12 +13,16 @@ export function ReferenceFrame({
   subtitle,
   back = '/personal/profile',
   children,
+  layout,
+  contentWidth,
 }: {
   id: string;
   title: string;
   subtitle?: string;
   back?: string;
   children: ReactNode;
+  layout?: ComponentProps<typeof V5Scene>['layout'];
+  contentWidth?: number;
 }) {
   return (
     <V5Scene
@@ -26,6 +30,8 @@ export function ReferenceFrame({
       title={title}
       subtitle={subtitle}
       back={back}
+      layout={layout}
+      contentWidth={contentWidth}
       menu={
         <div className={uiClass('stack')}>
           <Button asChild>

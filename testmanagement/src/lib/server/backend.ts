@@ -16,6 +16,7 @@ import { hasVerifiedPermission } from '@/lib/permissions';
 import { isPlatformOwner, ownerPolicyConfigured } from '@/lib/owner-policy';
 import type { components } from '@/generated/api/schema';
 import { deferredOperation } from '@/lib/current-release';
+import { mediaPreviewKind } from '@/lib/moderation-policy';
 export function problem(status: number, code?: string) {
   return NextResponse.json({ status, code }, { status, headers: { 'Cache-Control': 'no-store' } });
 }
@@ -96,6 +97,7 @@ export async function safeResponse(
   validate: typeof validator = validator,
 ) {
   const headers = new Headers({ 'Cache-Control': 'no-store, private', Vary: 'Cookie' });
+  headers.set('X-Content-Type-Options', 'nosniff');
   const retry = response.headers.get('retry-after');
   if (retry) headers.set('Retry-After', retry);
   if (!response.ok) {
@@ -114,7 +116,12 @@ export async function safeResponse(
   if (!schema && !content.includes('json') && !content.includes('octet-stream')) {
     const body = await response.arrayBuffer();
     if (!body.byteLength) return new NextResponse(null, { status: response.status, headers });
-    headers.set('Content-Type', 'application/octet-stream');
+    headers.set(
+      'Content-Type',
+      mediaPreviewKind(content)
+        ? content.split(';')[0].trim().toLowerCase()
+        : 'application/octet-stream',
+    );
     headers.set('Content-Disposition', 'attachment; filename="evidence.bin"');
     return new NextResponse(body, { status: response.status, headers });
   }

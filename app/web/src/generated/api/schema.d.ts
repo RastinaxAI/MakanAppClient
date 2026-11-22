@@ -5794,6 +5794,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/files/{fileId}/messaging-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * وضعیت خصوصی بررسی رسانه برای مالک فایل
+         * @description NotRequested یعنی هنوز درخواست Send بررسی را آغاز نکرده است؛ PendingReview یعنی پرونده واقعی وجود دارد؛ Approved فقط تصمیم محتوای همان Hash است، نه مجوز منبع؛ Rejected مانع ارسال است. اولین Send مجاز با فایل Ready، Case یکتا می‌سازد. Approval خودکار پیام ارسال نمی‌کند. گیرنده و outsider از این مسیر، وضعیت خصوصی مالک را نمی‌خوانند. از فایل پیام، Source دانش ساخته نمی‌شود.
+         */
+        get: operations["get_api_v1_files_by_fileId_messaging_review"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6746,6 +6766,8 @@ export interface components {
             migrationStatus?: components["schemas"]["CommercialMigrationStatus"];
             /** Format: date-time */
             commercialEnforcementFromUtc?: string | null;
+            /** @description false یعنی Subscription/Entitlement/Quota تجاری Gate قابلیت‌های عادی نیستند؛ State و سوابق مالی واقعی باقی‌اند. این مقدار مجوز منبع، عضویت، Privacy یا Safety ایجاد نمی‌کند. */
+            enforcementEnabled?: boolean;
         };
         /** @enum {string} */
         CommerceSummaryState: "NoSubscription" | "Active" | "Inactive";
@@ -7025,6 +7047,8 @@ export interface components {
             renewalPlanVersionId?: string | null;
             /** Format: double */
             renewalPriceToman?: number | null;
+            /** @description false یعنی Subscription/Entitlement/Quota تجاری Gate قابلیت‌های عادی نیستند؛ State و سوابق مالی واقعی باقی‌اند. این مقدار مجوز منبع، عضویت، Privacy یا Safety ایجاد نمی‌کند. */
+            enforcementEnabled?: boolean;
         };
         /** @enum {string} */
         SubscriptionDisplayState: "NoSubscription" | "PendingPayment" | "Active" | "QuotaWarning" | "QuotaExceeded" | "GracePeriod" | "Expired" | "ScheduledDowngrade" | "LegacyPendingContract";
@@ -11980,6 +12004,18 @@ export interface components {
             personalVisibilityDecision: string;
             workspaces: components["schemas"]["WorkspaceResult"][];
         };
+        MediaReviewStatusResult: {
+            /** Format: uuid */
+            fileAssetId: string;
+            state: components["schemas"]["MediaReviewState"];
+            attachmentAllowed: boolean;
+            /** Format: uuid */
+            reviewReference: string | null;
+            /** Format: date-time */
+            reviewedAtUtc: string | null;
+        };
+        /** @enum {string} */
+        MediaReviewState: "NotRequested" | "PendingReview" | "Approved" | "Rejected";
     };
     responses: never;
     parameters: never;
@@ -20807,7 +20843,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["MakanProblemDetails"];
                 };
             };
-            /** @description MESSAGE_SAFETY_REVIEW_REQUIRED: وضعیت PendingReview، یا MESSAGE_SAFETY_BLOCKED: وضعیت Rejected. تغییر اعمال نشده و مجوز تحویل/دانلود تازه ایجاد نشده است. Ready فایل تأیید ایمنی نیست. پیش‌نویس حفظ شود و retry خودکار نشود؛ همان شناسه و payload همان نتیجه را می‌دهد. PendingReview وعدهٔ صف انسانی، SLA یا تأیید async نیست. دلیل داخلی و اطلاعات provider عمومی نیستند. */
+            /** @description MESSAGE_SAFETY_REVIEW_REQUIRED: وضعیت PendingReview، یا MESSAGE_SAFETY_BLOCKED: وضعیت Rejected. تغییر اعمال نشده و مجوز تحویل/دانلود تازه ایجاد نشده است. Ready فایل تأیید ایمنی نیست. در MediaReviewAvailable، بررسی دستی فایل در صف PlatformSafety ثبت/بازاست؛ مالک وضعیت را از GET files/{fileId}/messaging-review می‌خواند و پس از Approved همان ClientMessageId و payload را بدون Upload دوباره ارسال می‌کند. متن و ACL جاری همچنان ارزیابی می‌شوند. سایر ReviewRequiredها مجوز تأیید فایل نیستند. دلیل داخلی و اطلاعات provider عمومی نیستند. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -20837,9 +20873,11 @@ export interface operations {
                         /** @enum {boolean} */
                         retryable?: false;
                         /** @enum {string} */
-                        requiredAction?: "KEEP_DRAFT_NO_AUTO_RETRY";
+                        requiredAction?: "KEEP_DRAFT_NO_AUTO_RETRY" | "WAIT_FOR_MEDIA_REVIEW" | "MEDIA_REJECTED_KEEP_DRAFT";
                         correlationId?: string;
                         traceId?: string;
+                        /** @description در پاسخ رسانه، بررسی دستی واقعی و قابل پیگیری وجود دارد؛ برای سایر رخدادها این فیلد ارسال نمی‌شود. */
+                        mediaReviewAvailable?: boolean;
                     } & components["schemas"]["MakanProblemDetails"];
                 };
             };
@@ -43145,6 +43183,48 @@ export interface operations {
                     "text/plain": components["schemas"]["WorkspaceSnapshotResult"];
                     "application/json": components["schemas"]["WorkspaceSnapshotResult"];
                     "text/json": components["schemas"]["WorkspaceSnapshotResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_v1_files_by_fileId_messaging_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["MediaReviewStatusResult"];
+                    "application/json": components["schemas"]["MediaReviewStatusResult"];
+                    "text/json": components["schemas"]["MediaReviewStatusResult"];
                 };
             };
             /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */

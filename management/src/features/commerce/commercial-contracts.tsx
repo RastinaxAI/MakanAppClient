@@ -139,6 +139,13 @@ export function CommercialSummary({
           />
         }
       >
+        {!currentRelease.subscriptionEnforcementEnabled && (
+          <p className="notice">
+            در این انتشار، اشتراک، پلن و سهمیه تجاری شرط استفاده از قابلیت‌های عادی نیستند. وضعیت
+            قرارداد و سوابق مالی واقعی‌اند؛ ثبت یا نبود قرارداد، مجوز نقش، عضویت، حریم خصوصی یا
+            ایمنی ایجاد یا حذف نمی‌کند.
+          </p>
+        )}
         <DataView value={data} hide={['quotas', 'monthlyPriceToman', 'renewalPriceToman']} />
         <div className="view-grid mt-4">
           <div className="view-field">
@@ -156,6 +163,12 @@ export function CommercialSummary({
         </p>
       </Panel>
       <Panel title="سهمیه‌ها و مصرف">
+        {!currentRelease.quotaEnforcementEnabled && (
+          <p className="field-help">
+            سهمیه‌ها و هشدارهای این بخش فقط اطلاعات مدیریتی‌اند و در این انتشار باعث مسدودشدن
+            قابلیت‌های عادی نمی‌شوند.
+          </p>
+        )}
         {data.quotas.filter(
           (q) => currentRelease.aiUsageMode !== 'Unmetered' || q.key !== 'AiTextRequests',
         ).length ? (

@@ -1,5 +1,24 @@
 import { randomUUID } from 'node:crypto';
 import { make, ids, id as fixtureId } from './state.mjs';
+// Explicit manual-review fixture; never installed or used as a production safety provider.
+export function reviewMessageFiles(state, files, send) {
+  if (!state.manualMediaReview || !files.length) return false;
+  for (const file of files)
+    if (!file.mediaReviewState || file.mediaReviewState === 'NotRequested')
+      file.mediaReviewState = 'PendingReview';
+  if (files.some((file) => file.mediaReviewState !== 'Approved')) {
+    send(
+      {
+        code: files.some((file) => file.mediaReviewState === 'Rejected')
+          ? 'MESSAGE_SAFETY_BLOCKED'
+          : 'MESSAGE_SAFETY_REVIEW_REQUIRED',
+      },
+      422,
+    );
+    return true;
+  }
+  return false;
+}
 export async function filesRoute({ state, req, res, url, bytes, auth, send }) {
   if (!url.pathname.startsWith('/api/v1/files')) return false;
   const personal = url.searchParams.get('workspaceScope') === 'Personal';
@@ -38,6 +57,19 @@ export async function filesRoute({ state, req, res, url, bytes, auth, send }) {
       auth.context.organizationId !== file.asset.organizationId)
   )
     return send({ code: 'FILE_NOT_FOUND' }, 404);
+  if (url.pathname.endsWith('/messaging-review')) {
+    if (!file || file.asset.uploadedByUserId !== auth.user.id)
+      return send({ code: 'AUTH_FORBIDDEN' }, 403);
+    const reviewState = file.mediaReviewState ?? 'NotRequested';
+    return send({
+      fileAssetId: id,
+      state: reviewState,
+      attachmentAllowed:
+        reviewState === 'Approved' || (!state.manualMediaReview && reviewState === 'NotRequested'),
+      reviewReference: reviewState === 'NotRequested' ? null : fixtureId(880),
+      reviewedAtUtc: ['Approved', 'Rejected'].includes(reviewState) ? '2026-11-22T10:00:00Z' : null,
+    });
+  }
   const evaluationAttachment =
     ['Teacher', 'Manager'].includes(auth.context.activeRole) &&
     (state.assessments?.submission.attachments.some(

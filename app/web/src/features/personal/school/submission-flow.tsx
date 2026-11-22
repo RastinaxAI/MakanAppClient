@@ -16,13 +16,12 @@ import { contextSignature } from '@/lib/client-surface';
 import { date } from '@/lib/formatting';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useRef, useState } from 'react';
-import { CheckCircle2, FilePenLine, Save } from 'lucide-react';
+import { useId, useRef, useState } from 'react';
+import { CheckCircle2, ChevronDown, FilePenLine, FileText, Save } from 'lucide-react';
 import { usePersonal, usePersonalApi } from '../provider';
-import s from './school.module.css';
 import r from './assessment.module.css';
 import { SubmissionFiles } from './submission-files';
-import { Card, Field, SchoolHeading, useSchoolAction } from './shared';
+import { SchoolHeading, useSchoolAction } from './shared';
 import {
   canReviewSubmission,
   receiptFromAttempt,
@@ -49,6 +48,8 @@ export function SubmissionFlow({ id, stage }: { id: string; stage: SubmissionSta
             : uiText.text_e9579f397088
       }
       back={schoolRoutes.assignment(id)}
+      layout="editor"
+      contentWidth={1180}
     >
       <OwnSubmission key={session.revision + ':' + id + ':' + stage} id={id} stage={stage} />
     </ReferenceFrame>
@@ -76,8 +77,12 @@ function OwnSubmission({ id, stage }: { id: string; stage: SubmissionStage }) {
     return (
       <>
         <SchoolHeading title={uiText.text_185168f80806} />
-        <Card>
-          <p>{uiText.text_b534c9378ec0}</p>
+        <section className={r.statePanel} data-submission-start>
+          <span className={r.activityIcon}>
+            <FilePenLine size={26} aria-hidden="true" />
+          </span>
+          <h2>{uiText.assignmentUi.startTitle}</h2>
+          <p>{uiText.assignmentUi.startHint}</p>
           <Button
             disabled={a.busy || stage !== 'answer'}
             onClick={async () => {
@@ -91,7 +96,7 @@ function OwnSubmission({ id, stage }: { id: string; stage: SubmissionStage }) {
           </Button>
           <PageBack href={schoolRoutes.assignment(id)} />
           {a.feedback}
-        </Card>
+        </section>
       </>
     );
   return <LoadedSubmission key={candidate.id} id={id} attemptId={candidate.id} stage={stage} />;
@@ -145,6 +150,7 @@ function SubmissionEditor({
     lock = useRef(false);
   const query = '?attempt=' + value.id;
   const confirmed = receiptFromAttempt(value);
+  const headingId = useId();
   async function submit() {
     if (lock.current) return;
     lock.current = true;
@@ -185,9 +191,10 @@ function SubmissionEditor({
     return (
       <>
         <SchoolHeading title={uiText.text_a92abd249599} />
-        <Card>
+        <section className={r.statePanel} data-submission-receipt>
           {confirmed ? (
-            <div className={uiClass(s.receipt)}>
+            <div className={r.receiptSummary}>
+              <CheckCircle2 size={48} aria-hidden="true" />
               <h2>{uiText.text_db45f95e898b}</h2>
               <p>
                 {uiText.text_911bee269a92}
@@ -197,40 +204,39 @@ function SubmissionEditor({
                 {uiText.text_9160be1d11fd}
                 {date(confirmed.submittedAtUtc, true)}
               </p>
-              <p>{uiText.text_929f03ab605c}</p>
+              <p>{uiText.assignmentUi.receiptHint}</p>
             </div>
           ) : (
             <p role="alert">{uiText.text_7b938dd0baa1}</p>
           )}
           {confirmed && <SubmissionFiles value={value} />}
           <PageBack href={schoolRoutes.assignment(value.assignmentId)} />
-        </Card>
+        </section>
       </>
     );
   if (confirmed)
     return (
       <>
         <SchoolHeading title={uiText.text_bd904ba4e9f5} />
-        <Card>
+        <section className={r.statePanel}>
+          <CheckCircle2 size={40} aria-hidden="true" />
           <p>{uiText.text_b178997648da}</p>
           <Button asChild>
             <Link href={schoolRoutes.receipt(value.assignmentId) + query}>
               {uiText.text_9560630f8636}
             </Link>
           </Button>
-        </Card>
+        </section>
       </>
     );
   return (
-    <div className={uiClass(r.workspace)} data-school-form data-submission-workspace>
-      <header className={uiClass(r.heading)}>
-        <div>
-          <span className={uiClass(r.eyebrow)}>{uiText.text_d7be740f493d}</span>
-          <h1>{stage === 'review' ? uiText.text_9e0ab9989a34 : uiText.text_8936687a1593}</h1>
-          <p className={uiClass(r.muted)}>{uiText.text_fdda4c37fb68}</p>
-        </div>
-        <PageBack href={schoolRoutes.assignment(value.assignmentId)} />
-      </header>
+    <div
+      className={uiClass(r.workspace)}
+      data-school-form
+      data-submission-workspace
+      data-stage={stage}
+    >
+      <p className={r.intro}>{uiText.text_fdda4c37fb68}</p>
       <ol className={uiClass(r.steps)} aria-label={uiText.text_f863f1753616}>
         {[uiText.text_08ca6c6d28a0, uiText.text_8315dc440d8b, uiText.text_db72fa383443].map(
           (title, i) => (
@@ -239,30 +245,31 @@ function SubmissionEditor({
               aria-current={(stage === 'answer' ? i === 0 : i === 1) ? 'step' : undefined}
             >
               <span>{(i + 1).toLocaleString('fa-IR')}</span>
-              {title}
+              <b>{title}</b>
             </li>
           ),
         )}
       </ol>
       <div className={uiClass(r.layout)}>
         <div className={uiClass(r.mainColumn)}>
-          <section className={uiClass(r.panel)}>
-            <div className={uiClass(r.panelTitle)}>
+          <section className={uiClass(r.panel)} data-submission-editor>
+            <div className={r.editorHeading}>
               <FilePenLine size={22} />
-              <h2>{stage === 'answer' ? uiText.text_303aed19e640 : uiText.text_de52acd1c81a}</h2>
+              <h2 id={headingId}>
+                {stage === 'answer' ? uiText.text_e9579f397088 : uiText.text_de52acd1c81a}
+              </h2>
             </div>
             {stage === 'answer' ? (
               <>
                 <div className={uiClass(r.answerField)}>
-                  <Field label={uiText.text_e9579f397088}>
-                    <NativeTextarea
-                      rows={10}
-                      value={draft.text}
-                      disabled={fileBusy || a.busy || !draft.ready || value.status !== 'Draft'}
-                      onChange={(e) => draft.setText(e.target.value)}
-                      placeholder={uiText.text_59ca5495819c}
-                    />
-                  </Field>
+                  <NativeTextarea
+                    aria-labelledby={headingId}
+                    rows={8}
+                    value={draft.text}
+                    disabled={fileBusy || a.busy || !draft.ready || value.status !== 'Draft'}
+                    onChange={(e) => draft.setText(e.target.value)}
+                    placeholder={uiText.text_59ca5495819c}
+                  />
                 </div>
                 {draft.baseVersion !== value.rowVersion && (
                   <p role="alert">{uiText.text_268a03f27704}</p>
@@ -277,7 +284,7 @@ function SubmissionEditor({
                     {uiText.text_c3e146dab247}
                   </span>
                 </div>
-                <div className={uiClass(r.actions)}>
+                <div className={uiClass(r.actions)} data-submission-actions>
                   <Button
                     variant="outline"
                     disabled={a.busy || fileBusy || !draft.ready || !draft.dirty}
@@ -307,7 +314,7 @@ function SubmissionEditor({
                     {uiText.text_2f5412466e47}
                   </Button>
                 </div>
-                <p className={uiClass(s.hint)}>
+                <p className={r.muted}>
                   {draft.dirty
                     ? uiText.text_9d50c961e634
                     : canReviewSubmission(value, draft.text, false)
@@ -320,8 +327,8 @@ function SubmissionEditor({
                 <p className={uiClass(r.reviewText)} dir="auto">
                   {value.answerText || uiText.text_c524c2bf4099}
                 </p>
-                <p className={uiClass(s.hint)}>{uiText.text_6f26079ce668}</p>
-                <div className={uiClass(r.actions)}>
+                <p className={r.muted}>{uiText.text_6f26079ce668}</p>
+                <div className={uiClass(r.actions)} data-submission-actions>
                   <Button asChild variant="outline">
                     <Link href={schoolRoutes.answer(value.assignmentId) + query}>
                       {uiText.text_765ece4bf409}
@@ -390,32 +397,40 @@ function AssignmentBrief({ value }: { value: S['SubmissionAttemptResult'] }) {
   );
   return (
     <section>
-      <h2>{uiText.text_7647e0a413cb}</h2>
       {q.isPending ? (
         <LoadingSkeleton />
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : (
         <>
-          <strong>{q.data.title}</strong>
-          <dl>
-            <div>
-              <dt>{uiText.text_56c43e096bb9}</dt>
-              <dd>{q.data.classTitle}</dd>
+          <details className={r.briefDetails}>
+            <summary>
+              <FileText size={22} aria-hidden="true" />
+              <span>
+                <small>{uiText.text_7647e0a413cb}</small>
+                <strong>{q.data.title}</strong>
+              </span>
+              <ChevronDown size={18} aria-hidden="true" />
+            </summary>
+            <div className={r.briefContent}>
+              <dl>
+                <div>
+                  <dt>{uiText.text_56c43e096bb9}</dt>
+                  <dd>{q.data.classTitle}</dd>
+                </div>
+                <div>
+                  <dt>{uiText.text_2b26e703adf2}</dt>
+                  <dd>{date(q.data.dueAtUtc, true)}</dd>
+                </div>
+              </dl>
+              {q.data.versionId === value.assignmentVersionId && (
+                <p className={uiClass(r.instructions)} dir="auto">
+                  {q.data.description}
+                </p>
+              )}
             </div>
-            <div>
-              <dt>{uiText.text_2b26e703adf2}</dt>
-              <dd>{date(q.data.dueAtUtc, true)}</dd>
-            </div>
-          </dl>
-          {q.data.versionId === value.assignmentVersionId ? (
-            <details>
-              <summary>{uiText.text_1d3c268468ff}</summary>
-              <p className={uiClass(r.instructions)} dir="auto">
-                {q.data.description}
-              </p>
-            </details>
-          ) : (
+          </details>
+          {q.data.versionId !== value.assignmentVersionId && (
             <p className={uiClass(r.muted)}>{uiText.text_f5687ebf71ed}</p>
           )}
         </>

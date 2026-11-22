@@ -44,6 +44,8 @@ const serviceMessages: Record<string, string> = {
   NETWORK_ERROR: 'ارتباط مرورگر با پنل قطع شده است. اتصال را بررسی و دوباره تلاش کنید.',
 };
 const releaseMessages: Record<string, string> = {
+  SUBSCRIPTION_INACTIVE:
+    'سرور این اقدام را به اشتراک فعال وابسته کرده است؛ این پاسخ با سیاست انتشار جاری که اشتراک را شرط استفاده نمی‌داند سازگار نیست. نسخه و تنظیمات بک‌اند را بررسی کنید.',
   PUSH_DEFERRED: 'ارسال Push در این انتشار غیرفعال است. اعلان‌های داخل برنامه را بررسی کنید.',
   PAYMENTS_DEFERRED: 'پرداخت و راه‌اندازی مبتنی بر پرداخت در این انتشار غیرفعال‌اند.',
   PERSONAL_CLASS_ACADEMICS_DEFERRED:

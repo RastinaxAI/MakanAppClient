@@ -164,9 +164,64 @@ function reset() {
     afterRoleMutationRoles: null,
     moderationVersion: 'opaque-case-v1',
     evidenceJson: false,
+    moderationSource: 'UserReport',
+    moderationStatus: 'Pending',
+    moderationReviewerId: null,
+    moderationActions: [],
+    mediaReviewState: 'PendingReview',
+    mediaOwnerId: '00000000-0000-4000-8000-000000000099',
+    mediaFileAssetId: ids.class,
+    mediaSnapshotValid: true,
+    mediaDecisionCaseStatus: 'Resolved',
+    evidenceContentType: 'image/png',
+    evidenceResponseType: null,
+    evidenceDenied: false,
   };
 }
 reset();
+function moderationDetail() {
+  const media = state.moderationSource === 'MediaReview';
+  return named('PlatformModerationCaseDetail', {
+    case: named('PlatformModerationCaseItem', {
+      caseId: ids.user,
+      organization: null,
+      version: state.moderationVersion,
+      source: state.moderationSource,
+      status: state.moderationStatus,
+      assignedReviewerUserId: state.moderationReviewerId,
+    }),
+    mediaReview: media
+      ? {
+          fileAssetId: state.mediaFileAssetId,
+          state: state.mediaReviewState,
+          attachmentAllowed: state.mediaReviewState === 'Approved' && state.mediaSnapshotValid,
+          reviewReference: ids.membership,
+          reviewedAtUtc: ['Approved', 'Rejected'].includes(state.mediaReviewState) ? now() : null,
+        }
+      : null,
+    safetyIncident: media
+      ? named('PlatformSafetyIncidentEvidence', {
+          incidentId: ids.org,
+          clientMessageId: ids.membership,
+          actorUserId: state.mediaOwnerId,
+          contentKind: 'File',
+          decision: 'ReviewRequired',
+          riskLevel: 'INTERNAL_PROVIDER_ONLY',
+          policyCodes: 'INTERNAL_PROVIDER_ONLY',
+          contentSnapshot: 'INTERNAL_PROVIDER_ONLY',
+        })
+      : null,
+    attachments: [
+      {
+        fileAssetId: media ? state.mediaFileAssetId : ids.class,
+        fileName: media ? 'review-image.png' : 'evidence.txt',
+        contentType: media ? state.evidenceContentType : 'text/plain',
+        sizeBytes: media ? fs.statSync('public/icons/makan-192.png').size : 16,
+      },
+    ],
+    actions: state.moderationActions,
+  });
+}
 export function createMockBackend() {
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1:4100');
@@ -490,6 +545,19 @@ export function createMockBackend() {
       );
     }
     if (/^\/api\/admin\/v1\/moderation\/cases\/[^/]+\/evidence\/files\/[^/]+$/.test(url.pathname)) {
+      if (state.moderationSource === 'MediaReview') {
+        if (
+          state.evidenceDenied ||
+          url.pathname !==
+            `/api/admin/v1/moderation/cases/${ids.user}/evidence/files/${state.mediaFileAssetId}`
+        )
+          return send(403, { code: 'AUTH_FORBIDDEN' });
+        if (state.evidenceJson) return send(200, { code: 'NOT_A_FILE' });
+        res.writeHead(200, {
+          'Content-Type': state.evidenceResponseType ?? state.evidenceContentType,
+        });
+        return res.end(fs.readFileSync('public/icons/makan-192.png'));
+      }
       if (state.evidenceJson) return send(200, { status: 500, code: 'NOT_A_FILE' });
       res.writeHead(200, { 'Content-Type': 'application/octet-stream' });
       return res.end('fixture evidence');
@@ -1019,27 +1087,52 @@ export function createMockBackend() {
       });
     if (op.path === '/api/admin/v1/moderation/cases')
       result = named('PlatformModerationCasePage', {
-        items: [named('PlatformModerationCaseItem', { caseId: ids.user, organization: null })],
+        items: [moderationDetail().case],
       });
-    if (op.path === '/api/admin/v1/moderation/cases/{caseId}')
-      result = named('PlatformModerationCaseDetail', {
-        case: named('PlatformModerationCaseItem', {
-          caseId: ids.user,
-          organization: null,
-          version: state.moderationVersion,
-        }),
-        attachments: [
-          {
-            fileAssetId: ids.class,
-            fileName: 'evidence.txt',
-            contentType: 'text/plain',
-            sizeBytes: 16,
-          },
-        ],
-      });
+    if (op.path === '/api/admin/v1/moderation/cases/{caseId}') result = moderationDetail();
     if (op.path.startsWith('/api/admin/v1/moderation/cases/{caseId}/') && req.method === 'POST') {
       if (body.expectedVersion !== state.moderationVersion)
         return send(412, { code: 'VERSION_CONFLICT' });
+      if (state.moderationSource === 'MediaReview') {
+        if (op.path.endsWith('/start-review')) {
+          state.moderationStatus = 'InReview';
+          state.moderationReviewerId = state.platformUserId;
+        }
+        if (['MediaApproved', 'MediaRejected'].includes(body.action)) {
+          if (
+            !['platform.moderation.review', 'platform.moderation.enforce'].every((permission) =>
+              state.platformPermissions.includes(permission),
+            ) ||
+            state.moderationReviewerId !== state.platformUserId ||
+            state.mediaOwnerId === state.platformUserId
+          )
+            return send(403, { code: 'AUTH_FORBIDDEN' });
+          if (
+            state.moderationStatus !== 'InReview' ||
+            state.mediaReviewState !== 'PendingReview' ||
+            !state.mediaSnapshotValid
+          )
+            return send(409, { code: 'VERSION_CONFLICT' });
+          if (!body.reason?.trim()) return send(400, { code: 'VALIDATION_ERROR' });
+          state.mediaReviewState = body.action === 'MediaApproved' ? 'Approved' : 'Rejected';
+          state.moderationStatus = state.mediaDecisionCaseStatus;
+        }
+        if (op.path.endsWith('/resolve')) state.moderationStatus = 'Resolved';
+        if (op.path.endsWith('/dismiss')) state.moderationStatus = 'Dismissed';
+        state.moderationActions.push({
+          type:
+            body.action ??
+            (op.path.endsWith('/start-review')
+              ? 'ReviewStarted'
+              : op.path.endsWith('/resolve')
+                ? 'Resolved'
+                : 'Dismissed'),
+          actorUserId: state.platformUserId,
+          createdAtUtc: now(),
+        });
+        state.moderationVersion = `opaque-media-${state.moderationActions.length}`;
+        return send(200, moderationDetail());
+      }
       result = named('PlatformModerationCaseDetail', {
         case: named('PlatformModerationCaseItem', {
           caseId: ids.user,
@@ -1134,6 +1227,7 @@ export function createMockBackend() {
         );
       }
       result = named('CommercialSummaryDto', {
+        enforcementEnabled: false,
         ownerType,
         ownerId: ownerType === 'Individual' ? ids.user : ids.org,
         state: state.commercialVersion ? 'Active' : 'LegacyPendingContract',

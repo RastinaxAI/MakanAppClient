@@ -1,4 +1,8 @@
 import { attachmentMessageKind } from '@/features/personal/messaging/media-model';
+import {
+  mediaReviewApproved,
+  mayRequestMediaSend,
+} from '@/features/personal/messaging/media-model';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   id: vi.fn(),
@@ -384,4 +388,43 @@ it('classifies an audio-only upload as Voice and mixed media as File', () => {
   expect(
     attachmentMessageKind([{ contentType: 'audio/ogg' }, { contentType: 'application/pdf' }]),
   ).toBe('File');
+});
+
+it('does not treat a Ready upload, waiting/rejected review or an inconsistent approval as send authorization', () => {
+  const base = { fileAssetId: fileId, reviewReference: null, reviewedAtUtc: null };
+  expect(mayRequestMediaSend({ ...base, state: 'NotRequested', attachmentAllowed: false })).toBe(
+    true,
+  );
+  expect(mediaReviewApproved({ ...base, state: 'NotRequested', attachmentAllowed: true })).toBe(
+    false,
+  );
+  for (const state of ['PendingReview', 'Rejected'] as const) {
+    expect(mayRequestMediaSend({ ...base, state, attachmentAllowed: true })).toBe(false);
+  }
+  expect(mediaReviewApproved({ ...base, state: 'Approved', attachmentAllowed: false })).toBe(false);
+  expect(mediaReviewApproved({ ...base, state: 'Approved', attachmentAllowed: true })).toBe(true);
+});
+
+it('forwards private owner review, preserves upstream denial and refuses a mismatched file result', async () => {
+  const url = `http://127.0.0.1:3000/api/client/files/${fileId}/messaging-review?conversationId=${conversationId}`;
+  const parameters = { params: Promise.resolve({ path: [fileId, 'messaging-review'] }) };
+  const req = () => new Request(url, { headers: { 'X-Makan-Context': 'revision-a' } });
+  const value = {
+    fileAssetId: fileId,
+    state: 'PendingReview',
+    attachmentAllowed: false,
+    reviewReference: null,
+    reviewedAtUtc: null,
+  };
+  const fetch = vi.fn().mockResolvedValue(Response.json(value));
+  vi.stubGlobal('fetch', fetch);
+  const result = await GET(req(), parameters);
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual(value);
+  expect(result.headers.get('Cache-Control')).toContain('no-store');
+  expect(String(fetch.mock.calls[0][0])).toContain(`/api/v1/files/${fileId}/messaging-review`);
+  fetch.mockResolvedValueOnce(Response.json({ code: 'AUTH_FORBIDDEN' }, { status: 403 }));
+  expect((await GET(req(), parameters)).status).toBe(403);
+  fetch.mockResolvedValueOnce(Response.json({ ...value, fileAssetId: conversationId }));
+  expect((await GET(req(), parameters)).status).toBe(502);
 });

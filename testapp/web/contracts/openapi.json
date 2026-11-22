@@ -20105,7 +20105,7 @@
             }
           },
           "422": {
-            "description": "MESSAGE_SAFETY_REVIEW_REQUIRED: وضعیت PendingReview، یا MESSAGE_SAFETY_BLOCKED: وضعیت Rejected. تغییر اعمال نشده و مجوز تحویل/دانلود تازه ایجاد نشده است. Ready فایل تأیید ایمنی نیست. پیش‌نویس حفظ شود و retry خودکار نشود؛ همان شناسه و payload همان نتیجه را می‌دهد. PendingReview وعدهٔ صف انسانی، SLA یا تأیید async نیست. دلیل داخلی و اطلاعات provider عمومی نیستند.",
+            "description": "MESSAGE_SAFETY_REVIEW_REQUIRED: وضعیت PendingReview، یا MESSAGE_SAFETY_BLOCKED: وضعیت Rejected. تغییر اعمال نشده و مجوز تحویل/دانلود تازه ایجاد نشده است. Ready فایل تأیید ایمنی نیست. در MediaReviewAvailable، بررسی دستی فایل در صف PlatformSafety ثبت/بازاست؛ مالک وضعیت را از GET files/{fileId}/messaging-review می‌خواند و پس از Approved همان ClientMessageId و payload را بدون Upload دوباره ارسال می‌کند. متن و ACL جاری همچنان ارزیابی می‌شوند. سایر ReviewRequiredها مجوز تأیید فایل نیستند. دلیل داخلی و اطلاعات provider عمومی نیستند.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -20175,7 +20175,9 @@
                     },
                     "requiredAction": {
                       "enum": [
-                        "KEEP_DRAFT_NO_AUTO_RETRY"
+                        "KEEP_DRAFT_NO_AUTO_RETRY",
+                        "WAIT_FOR_MEDIA_REVIEW",
+                        "MEDIA_REJECTED_KEEP_DRAFT"
                       ],
                       "type": "string"
                     },
@@ -20184,6 +20186,10 @@
                     },
                     "traceId": {
                       "type": "string"
+                    },
+                    "mediaReviewAvailable": {
+                      "type": "boolean",
+                      "description": "در پاسخ رسانه، بررسی دستی واقعی و قابل پیگیری وجود دارد؛ برای سایر رخدادها این فیلد ارسال نمی‌شود."
                     }
                   }
                 }
@@ -63969,7 +63975,7 @@
         "tags": [
           "PlatformModeration"
         ],
-        "description": "\nنشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.moderation.review. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود.",
+        "description": " MediaApproved و MediaRejected فقط برای Source=MediaReview و بازبین مسئول با مجوز جاری ModerationReview و ModerationEnforce مجازند. مالک/درخواست‌کننده حق خودتأییدی ندارد؛ ExpectedVersion، Reason و Snapshot فایل بررسی می‌شوند. Resolve/Dismiss عمومی، Approval نمی‌سازند.\nنشست معتبر Backend و مجوزهای مستقل و جاری Platform لازم‌اند: platform.moderation.review. نشست معتبر به‌تنهایی مجوز Platform ایجاد نمی‌کند؛ permission جاری در هر درخواست دوباره سمت سرور بررسی می‌شود.",
         "operationId": "post_api_admin_v1_moderation_cases_by_caseId_actions",
         "parameters": [
           {
@@ -84878,6 +84884,81 @@
         ],
         "x-authentication": "anonymous"
       }
+    },
+    "/api/v1/files/{fileId}/messaging-review": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "وضعیت خصوصی بررسی رسانه برای مالک فایل",
+        "description": "NotRequested یعنی هنوز درخواست Send بررسی را آغاز نکرده است؛ PendingReview یعنی پرونده واقعی وجود دارد؛ Approved فقط تصمیم محتوای همان Hash است، نه مجوز منبع؛ Rejected مانع ارسال است. اولین Send مجاز با فایل Ready، Case یکتا می‌سازد. Approval خودکار پیام ارسال نمی‌کند. گیرنده و outsider از این مسیر، وضعیت خصوصی مالک را نمی‌خوانند. از فایل پیام، Source دانش ساخته نمی‌شود.",
+        "operationId": "get_api_v1_files_by_fileId_messaging_review",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaReviewStatusResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaReviewStatusResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaReviewStatusResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
     }
   },
   "components": {
@@ -88705,6 +88786,10 @@
             "type": "number",
             "format": "double",
             "nullable": true
+          },
+          "enforcementEnabled": {
+            "type": "boolean",
+            "description": "false یعنی Subscription/Entitlement/Quota تجاری Gate قابلیت‌های عادی نیستند؛ State و سوابق مالی واقعی باقی‌اند. این مقدار مجوز منبع، عضویت، Privacy یا Safety ایجاد نمی‌کند."
           }
         }
       },
@@ -95387,6 +95472,10 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "enforcementEnabled": {
+            "type": "boolean",
+            "description": "false یعنی Subscription/Entitlement/Quota تجاری Gate قابلیت‌های عادی نیستند؛ State و سوابق مالی واقعی باقی‌اند. این مقدار مجوز منبع، عضویت، Privacy یا Safety ایجاد نمی‌کند."
           }
         }
       },
@@ -96285,7 +96374,9 @@
           "Escalated",
           "ContentRemoved",
           "Warned",
-          "MessagingRestricted"
+          "MessagingRestricted",
+          "MediaApproved",
+          "MediaRejected"
         ],
         "type": "string"
       },
@@ -96438,7 +96529,8 @@
       "ModerationCaseSource": {
         "enum": [
           "UserReport",
-          "AutomatedSafety"
+          "AutomatedSafety",
+          "MediaReview"
         ],
         "type": "string"
       },
@@ -100605,6 +100697,9 @@
             },
             "default": null,
             "nullable": true
+          },
+          "mediaReview": {
+            "$ref": "#/components/schemas/MediaReviewStatusResult2"
           }
         }
       },
@@ -109340,6 +109435,80 @@
           "Organization"
         ],
         "type": "string"
+      },
+      "MediaReviewState": {
+        "enum": [
+          "NotRequested",
+          "PendingReview",
+          "Approved",
+          "Rejected"
+        ],
+        "type": "string"
+      },
+      "MediaReviewStatusResult": {
+        "required": [
+          "fileAssetId",
+          "state",
+          "attachmentAllowed",
+          "reviewReference",
+          "reviewedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "fileAssetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "$ref": "#/components/schemas/MediaReviewState"
+          },
+          "attachmentAllowed": {
+            "type": "boolean"
+          },
+          "reviewReference": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "reviewedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "MediaReviewStatusResult2": {
+        "required": [
+          "fileAssetId",
+          "state",
+          "attachmentAllowed",
+          "reviewReference",
+          "reviewedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "fileAssetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "$ref": "#/components/schemas/MediaReviewState"
+          },
+          "attachmentAllowed": {
+            "type": "boolean"
+          },
+          "reviewReference": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "reviewedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "nullable": true
       }
     },
     "securitySchemes": {
@@ -109627,7 +109796,7 @@
     }
   ],
   "x-makan-snapshot": {
-    "date": "2026-11-19",
+    "date": "2026-11-22",
     "origin": "http://94.184.32.84:8090"
   }
 }

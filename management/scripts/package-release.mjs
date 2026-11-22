@@ -47,6 +47,7 @@ const files = [
   'docs/INTEGRATION-e5bd3ea.md',
   'docs/INTEGRATION-484e448.md',
   'docs/INTEGRATION-6741767.md',
+  'docs/INTEGRATION-ac9a239.md',
   'docs/PERSONAL-CLASSES.md',
 ];
 async function collect(directory) {

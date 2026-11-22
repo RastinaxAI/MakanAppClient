@@ -1,12 +1,12 @@
 # پنل مدیریت ماکان
 
-اتصال جاری با راهنمای پنل مدیریت `6741767` و Swagger زنده در ۱۹ نوامبر ۲۰۲۶ تطبیق یافته است. تأیید اقدامات حساس، تازه‌سازی مجوزهای IAM و مدیریت خطاهای دسترسی تکمیل شده‌اند. مسیرهای MFA نام‌برده‌شده در سند در قرارداد زنده موجود نیستند؛ جریان حدسی یا bypass برای آن ساخته نشده است. بخش‌های تأسیس آموزشگاه، پشتیبانی و پیگیری حذف حساب و محدودیت‌های انتشار `484e448` حفظ شده‌اند. [گزارش تطبیق جاری](docs/INTEGRATION-6741767.md) و [گزارش انتشار قبلی](docs/INTEGRATION-484e448.md) را ببینید.
+اتصال جاری با راهنمای پنل مدیریت `ac9a239` و Swagger زنده در ۲۲ نوامبر ۲۰۲۶ تطبیق یافته است. صف و تصمیم بررسی دستی رسانه، پیش‌نمایش شواهد مجاز و شرط مجوز ترکیبی تصمیم رسانه اضافه شده‌اند. سن، اشتراک و سهمیه در این انتشار فقط داده مدیریتی‌اند و قابلیت‌های عادی را قفل نمی‌کنند. محدودیت‌های ایمنی، حریم خصوصی، نقش و قابلیت‌های معوق حفظ شده‌اند؛ MFA منتشرنشده باز نشده است. [گزارش تطبیق جاری](docs/INTEGRATION-ac9a239.md) و [گزارش قبلی](docs/INTEGRATION-6741767.md) را ببینید.
 
 پنل فارسی مالک پلتفرم، با همان طراحی سرمه‌ای و روشن. ورود فقط برای `PlatformOwner` همراه با `platform.access` است و مجوز هر عملیات جدا بررسی می‌شود. شماره همراه 11 رقمی با شروع 09 و کد ورود دقیقاً 6 رقمی است.
 
 ## اتصال فعال
 
-- بک‌اند اصلی: `http://94.184.32.84`
+- بک‌اند: `http://94.184.32.84`
 - مستندات API: [Swagger](http://94.184.32.84/swagger/index.html)
 - پنل سرور: [ورود مدیریت](https://management.makanapp.org/login)
 - ارتباط داخلی Nginx با برنامه: `127.0.0.1:3101`
@@ -20,14 +20,14 @@
 برای ساخت مجدد بسته از نسخه کامل توسعه، پیش از ارسال به سرور:
 
 ```powershell
-npm run release:package -- --label=6741767
+npm run release:package -- --label=ac9a239
 ```
 
-بسته آمادهٔ این تحویل `MakanManagement-server-20261119-6741767.tar.gz` است؛ `setup.sh` و راهنماها داخل آن هستند. فایل فشرده و فایل `.sha256` کنارش را از ویندوز به سرور بفرستید:
+بسته آمادهٔ این تحویل `MakanManagement-server-20261122-ac9a239.tar.gz` است؛ `setup.sh` و راهنماها داخل آن هستند. فایل فشرده و فایل `.sha256` کنارش را از ویندوز به سرور بفرستید:
 
 ```powershell
 cd C:\Users\OmidrezaBagheriyan\Desktop\MakanManagement
-scp .\release\MakanManagement-server-20261119-6741767.tar.gz .\release\MakanManagement-server-20261119-6741767.tar.gz.sha256 omid@89.46.217.168:/tmp/
+scp .\release\MakanManagement-server-20261122-ac9a239.tar.gz .\release\MakanManagement-server-20261122-ac9a239.tar.gz.sha256 omid@89.46.217.168:/tmp/
 ssh omid@89.46.217.168
 ```
 
@@ -36,9 +36,9 @@ ssh omid@89.46.217.168
 ```bash
 sudo bash -e <<'DEPLOY'
 cd /tmp
-sha256sum -c MakanManagement-server-20261119-6741767.tar.gz.sha256
+sha256sum -c MakanManagement-server-20261122-ac9a239.tar.gz.sha256
 install -d -m 755 /var/www/makanapp/management
-tar --no-same-owner --no-same-permissions -xzf MakanManagement-server-20261119-6741767.tar.gz -C /var/www/makanapp/management
+tar --no-same-owner --no-same-permissions -xzf MakanManagement-server-20261122-ac9a239.tar.gz -C /var/www/makanapp/management
 cd /var/www/makanapp/management
 bash ./setup.sh --update
 DEPLOY

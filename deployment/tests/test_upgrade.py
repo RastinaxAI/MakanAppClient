@@ -42,6 +42,11 @@ class UpgradeTests(unittest.TestCase):
                 "backendOrigin": "http://94.184.32.84" + (":8090" if application == "testapp" else ""),
                 "appOrigin": f"https://{application}.makanapp.org",
             }))
+        for folder in upgrade.PANELS:
+            path = self.source / folder / "src/lib/server/config.ts"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            backend = "http://94.184.32.84" + (":8090" if folder == "testmanagement" else "")
+            path.write_text("const backend = new URL(process.env.BACKEND_BASE_URL ?? '" + backend + "');\n")
         (self.source / "deploy.sh").write_text("""#!/bin/bash
 set -euo pipefail
 [[ "$1" == update ]]
@@ -76,7 +81,7 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
         return subprocess.run(["bash", str(self.bundle), "--directory", str(self.target)],
                               env=environment, capture_output=True, text=True, timeout=30)
 
-    def mutated_archive(self, extra=None, tamper=False, symlink=False, crossed_route=False):
+    def mutated_archive(self, extra=None, tamper=False, symlink=False, crossed_route=False, crossed_panel=None):
         manifest, files = upgrade.read_bundle(self.bundle, self.checksum)
         if extra:
             files[extra] = b"must not escape"
@@ -88,6 +93,11 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
             values = json.loads(files[name])
             values["backendOrigin"] = "http://94.184.32.84:8090"
             files[name] = json.dumps(values).encode()
+            manifest["files"][name].update(sha256=hashlib.sha256(files[name]).hexdigest(), size=len(files[name]))
+        if crossed_panel:
+            name = crossed_panel + "/src/lib/server/config.ts"
+            wrong = "http://94.184.32.84" + (":8090" if crossed_panel == "management" else "")
+            files[name] = ("const backend = new URL(process.env.BACKEND_BASE_URL ?? '" + wrong + "');\n").encode()
             manifest["files"][name].update(sha256=hashlib.sha256(files[name]).hexdigest(), size=len(files[name]))
         files[upgrade.MANIFEST] = json.dumps(manifest).encode()
         buffer = io.BytesIO()
@@ -183,6 +193,30 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
         bundle, checksum = self.mutated_archive(crossed_route=True)
         with self.assertRaisesRegex(ValueError, "Client routing mismatch"):
             upgrade.read_bundle(bundle, checksum)
+        self.assertEqual(self.credentials, self.env_file.read_bytes())
+        self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
+
+    def test_packaging_crossed_panel_settings_preserves_the_previous_bundle(self):
+        original_bundle = self.bundle.read_bytes()
+        for panel in upgrade.PANELS:
+            with self.subTest(panel=panel):
+                path = self.source / panel / "src/lib/server/config.ts"
+                original = path.read_bytes()
+                wrong = "http://94.184.32.84" + (":8090" if panel == "management" else "")
+                path.write_text("const backend = new URL(process.env.BACKEND_BASE_URL ?? '" + wrong + "');\n")
+                try:
+                    with self.assertRaisesRegex(ValueError, "Panel routing mismatch"):
+                        upgrade.make_package(self.source, self.bundle)
+                    self.assertEqual(original_bundle, self.bundle.read_bytes())
+                finally:
+                    path.write_bytes(original)
+
+    def test_a_valid_checksum_cannot_admit_crossed_panel_routing(self):
+        for panel in upgrade.PANELS:
+            with self.subTest(panel=panel):
+                bundle, checksum = self.mutated_archive(crossed_panel=panel)
+                with self.assertRaisesRegex(ValueError, "Panel routing mismatch"):
+                    upgrade.read_bundle(bundle, checksum)
         self.assertEqual(self.credentials, self.env_file.read_bytes())
         self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
 

@@ -30,8 +30,21 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { ProfileAvatar } from '../profile-photo';
 import { usePersonal, usePersonalApi } from '../provider';
 import { useMessagingLive } from './live';
-import { AttachmentPicker, AttachmentSummary, MessageAttachment, EmojiPicker } from './media';
-import { attachmentMessageKind, attachmentMetadata, type FileAsset } from './media-model';
+import {
+  AttachmentPicker,
+  AttachmentSummary,
+  MessageAttachment,
+  EmojiPicker,
+  MessageMediaReview,
+  readMessagingReview,
+} from './media';
+import {
+  attachmentMessageKind,
+  attachmentMetadata,
+  mediaReviewApproved,
+  mayRequestMediaSend,
+  type FileAsset,
+} from './media-model';
 import s from './messenger.module.css';
 import {
   canAttachConversation,
@@ -163,7 +176,7 @@ function ResolvedConversationRoom({
   onUnavailable: (id: string) => void;
   onAvailable: (id: string) => void;
 }) {
-  const { session, call: read, changing } = usePersonal(),
+  const { session, call: read, transfer, changing } = usePersonal(),
     cache = useQueryClient();
   const requestScope = summary.scope === 'Personal' ? 'account' : 'context';
   const cacheScope = requestScope === 'account' ? 'account' : session.revision;
@@ -509,12 +522,31 @@ function ResolvedConversationRoom({
     setSending(message.id);
     setError(undefined);
     try {
-      const receipt = await personalMessageQueue.send(message, owner, (command) =>
-        call('/api/v1/conversations/' + id + '/messages', {
+      const receipt = await personalMessageQueue.send(message, owner, async (command) => {
+        // An uncertain send may already have started review before its response was lost.
+        // Only initial picker sends and explicit approved recovery arrive with a claim.
+        if (!claimed && command.attachmentIds?.length) {
+          const reviews = await Promise.all(
+            command.attachmentIds.map((fileId) =>
+              readMessagingReview(
+                transfer,
+                id,
+                fileId,
+                session.user.id,
+                new AbortController().signal,
+              ),
+            ),
+          );
+          if (reviews.some((review) => review.state === 'Rejected'))
+            throw new ApiError(422, { code: 'MESSAGE_SAFETY_BLOCKED' });
+          if (reviews.some((review) => !mayRequestMediaSend(review)))
+            throw new ApiError(422, { code: 'MESSAGE_SAFETY_REVIEW_REQUIRED' });
+        }
+        return call('/api/v1/conversations/' + id + '/messages', {
           method: 'POST',
           body: JSON.stringify(command),
-        }),
-      );
+        });
+      });
       if (currentRef.current)
         setAcknowledged((previous) => [
           ...previous.filter((item) => item.receipt.clientMessageId !== receipt.clientMessageId),
@@ -522,11 +554,56 @@ function ResolvedConversationRoom({
         ]);
       await refresh();
     } catch (error) {
-      if (currentRef.current) setError(error);
+      if (
+        currentRef.current &&
+        !(
+          message.attachments?.length &&
+          error instanceof ApiError &&
+          error.problem.code === 'MESSAGE_SAFETY_REVIEW_REQUIRED'
+        )
+      )
+        setError(error);
     } finally {
       if (currentRef.current) {
         await loadPending().catch(setError);
       }
+      operationInFlight.current = false;
+      if (currentRef.current) setSending(null);
+    }
+  }
+  async function sendReviewed(message: QueuedMessage) {
+    if (
+      !currentRef.current ||
+      !canMedia ||
+      !enabled ||
+      operationInFlight.current ||
+      message.errorCode !== 'MESSAGE_SAFETY_REVIEW_REQUIRED' ||
+      !message.attachments?.length
+    )
+      return;
+    operationInFlight.current = true;
+    setSending(message.id);
+    const controller = new AbortController();
+    try {
+      const reviews = await Promise.all(
+        message.attachments.map((asset) =>
+          readMessagingReview(transfer, id, asset.fileAssetId, session.user.id, controller.signal),
+        ),
+      );
+      if (!reviews.every(mediaReviewApproved))
+        throw new Error(uiText.messagingMediaReview.unavailable);
+      if (!currentRef.current) return;
+      const reviewed: QueuedMessage = {
+        ...message,
+        retryable: undefined,
+        errorCode: undefined,
+        error: undefined,
+      };
+      await personalMessageQueue.put(reviewed);
+      await transmit(reviewed, true);
+    } catch (error) {
+      if (currentRef.current) setError(error);
+    } finally {
       operationInFlight.current = false;
       if (currentRef.current) setSending(null);
     }
@@ -979,32 +1056,45 @@ function ResolvedConversationRoom({
                   <MessageBody sender={localAuthor}>
                     <p dir="auto">{message.command.text}</p>
                     <AttachmentSummary attachments={message.attachments} />
+                    {message.errorCode === 'MESSAGE_SAFETY_REVIEW_REQUIRED' &&
+                      !!message.attachments?.length &&
+                      sending !== message.id && (
+                        <MessageMediaReview
+                          conversationId={id}
+                          attachments={message.attachments}
+                          disabled={!!sending || !canMedia || !enabled}
+                          onSend={() => sendReviewed(message)}
+                        />
+                      )}
                     {sending === message.id ? (
                       <div className={uiClass(s.messageMeta)}>
                         <time>{shortTime(message.createdAt)}</time>
                         <Clock size={14} aria-label={uiText.text_53bf8bd91a86} />
                       </div>
-                    ) : (
+                    ) : message.errorCode !== 'MESSAGE_SAFETY_REVIEW_REQUIRED' ||
+                      !message.attachments?.length ? (
                       <small className={uiClass(s.localStatus)}>
                         {message.error ?? uiText.text_1ec80fd5a1e8}
                       </small>
-                    )}
+                    ) : null}
                     {sending !== message.id && (
                       <div className={uiClass(s.pendingActions)}>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={
-                            !!sending ||
-                            !writable ||
-                            message.state === 'rejected' ||
-                            message.retryable === false ||
-                            (!!message.retryAt && message.retryAt > now)
-                          }
-                          onClick={() => void transmit(message)}
-                        >
-                          {uiText.text_c46b279861d2}
-                        </Button>
+                        {message.errorCode !== 'MESSAGE_SAFETY_REVIEW_REQUIRED' && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={
+                              !!sending ||
+                              !writable ||
+                              message.state === 'rejected' ||
+                              message.retryable === false ||
+                              (!!message.retryAt && message.retryAt > now)
+                            }
+                            onClick={() => void transmit(message)}
+                          >
+                            {uiText.text_c46b279861d2}
+                          </Button>
+                        )}
                         <Button size="sm" variant="ghost" onClick={() => void refresh()}>
                           {uiText.text_bdf647a61e01}
                         </Button>

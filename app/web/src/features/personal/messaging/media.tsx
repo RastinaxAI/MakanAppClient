@@ -9,6 +9,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { clientValidator } from '@/lib/api/client-contract';
 import { ApiError } from '@/lib/api/errors';
 import type { TransferProgress } from '@/lib/api/file-transfer';
+import type { TransferOptions } from '@/lib/api/file-transfer';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { Check, LoaderCircle, RefreshCw } from 'lucide-react';
 import { BarChart3, ListChecks } from 'lucide-react';
@@ -34,6 +35,7 @@ import {
   X,
 } from './messenger-icons';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { usePersonal } from '../provider';
 import {
   fileTransferPath,
@@ -41,6 +43,9 @@ import {
   safeImagePreview,
   type Attachment,
   type FileAsset,
+  type MediaReview,
+  mayRequestMediaSend,
+  mediaReviewApproved,
 } from './media-model';
 import s from './media.module.css';
 import t from './messaging-theme.module.css';
@@ -50,10 +55,137 @@ type DraftFile = {
   file: globalThis.File;
   preview?: string;
   asset?: FileAsset;
-  phase: 'selected' | 'uploading' | 'processing' | 'ready' | 'error' | 'paused';
+  review?: MediaReview;
+  phase: 'selected' | 'uploading' | 'processing' | 'ready' | 'error' | 'paused' | 'review';
   progress?: TransferProgress;
   error?: string;
 };
+const reviewText = (review: MediaReview) =>
+  review.state === 'PendingReview'
+    ? uiText.messagingMediaReview.pending
+    : review.state === 'Rejected'
+      ? uiText.messagingMediaReview.rejected
+      : mediaReviewApproved(review)
+        ? uiText.messagingMediaReview.approved
+        : review.state === 'NotRequested'
+          ? uiText.messagingMediaReview.notRequested
+          : uiText.messagingMediaReview.unavailable;
+
+/** Owner-only review status and current file readiness; neither grants conversation access. */
+export async function readMessagingReview(
+  transfer: <T>(path: string, options: TransferOptions) => Promise<T>,
+  conversationId: string,
+  fileId: string,
+  userId: string,
+  signal: AbortSignal,
+) {
+  const [file, status] = await Promise.all([
+    transfer<unknown>(fileTransferPath(conversationId, fileId), { signal }),
+    transfer<unknown>(
+      `/api/client/files/${fileId}/messaging-review?conversationId=${conversationId}`,
+      { signal },
+    ),
+  ]);
+  const asset = clientValidator({ $ref: '#/components/schemas/FileAssetResult' }).safeParse(file);
+  const review = clientValidator({
+    $ref: '#/components/schemas/MediaReviewStatusResult',
+  }).safeParse(status);
+  if (!asset.success || !review.success) throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+  const currentFile = asset.data as FileAsset,
+    currentReview = review.data as MediaReview;
+  if (
+    currentFile.id !== fileId ||
+    currentFile.uploadedByUserId !== userId ||
+    currentReview.fileAssetId !== fileId
+  )
+    throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+  if (currentFile.status !== 'Ready') throw new Error(uiText.text_89f52370cb8d);
+  return currentReview;
+}
+
+/** No polling or automatic resend: approval is read again after the user's explicit action. */
+export function MessageMediaReview({
+  conversationId,
+  attachments,
+  disabled,
+  onSend,
+}: {
+  conversationId: string;
+  attachments: Attachment[];
+  disabled: boolean;
+  onSend: () => Promise<void>;
+}) {
+  const { transfer, session } = usePersonal();
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState('');
+  const query = useQuery({
+    queryKey: [
+      'messaging-review',
+      session.user.id,
+      session.revision,
+      conversationId,
+      ...attachments.map((a) => a.fileAssetId),
+    ],
+    queryFn: ({ signal }) =>
+      Promise.all(
+        attachments.map((a) =>
+          readMessagingReview(transfer, conversationId, a.fileAssetId, session.user.id, signal),
+        ),
+      ),
+    retry: false,
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+  });
+  const approved =
+    query.isSuccess &&
+    query.data?.length === attachments.length &&
+    query.data.every(mediaReviewApproved);
+  return (
+    <section aria-label={uiText.messagingMediaReview.check} data-messaging-review>
+      {!query.isError &&
+        query.data?.map((review, i) => (
+          <p key={review.fileAssetId} role="status">
+            <strong dir="auto">{attachments[i].fileName}</strong>
+            {' · '}
+            {reviewText(review)}
+          </p>
+        ))}
+      {query.isPending && <p role="status">{uiText.text_066f81d641f6}</p>}
+      {(query.isError || error) && (
+        <p role="alert">{error || uiText.messagingMediaReview.unavailable}</p>
+      )}
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={busy || query.isFetching}
+        onClick={() => {
+          setError('');
+          void query.refetch();
+        }}
+      >
+        {uiText.messagingMediaReview.check}
+      </Button>
+      <Button
+        size="sm"
+        disabled={!approved || disabled || busy || query.isFetching}
+        onClick={async () => {
+          setBusy(true);
+          setError('');
+          try {
+            await onSend();
+          } catch (e) {
+            setError(errorText(e));
+            void query.refetch();
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {uiText.messagingMediaReview.resend}
+      </Button>
+    </section>
+  );
+}
 function errorText(error: unknown) {
   return error instanceof Error ? error.message : uiText.text_c9d95977a264;
 }
@@ -203,6 +335,19 @@ export function AttachmentPicker({
           );
         if (asset.uploadedByUserId !== session.user.id || asset.sizeBytes !== item.file.size)
           throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+        const review = await readMessagingReview(
+          transfer,
+          conversationId,
+          asset.id,
+          session.user.id,
+          controller.signal,
+        );
+        patch(item.key, { review });
+        if (!mayRequestMediaSend(review)) {
+          patch(item.key, { phase: 'review', asset, error: undefined });
+          setError('');
+          return;
+        }
         patch(item.key, { phase: 'ready', asset, error: undefined });
         assets.push(asset);
       }
@@ -228,6 +373,36 @@ export function AttachmentPicker({
         if (activeKey) patch(activeKey, { phase: canceled ? 'paused' : 'error', error: message });
         setError(message);
       }
+    } finally {
+      running.current = false;
+      if (alive.current) setBusy(false);
+    }
+  }
+  async function checkReviews() {
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
+    setError('');
+    const controller = new AbortController();
+    abort.current = controller;
+    try {
+      for (const item of items)
+        if (item.asset) {
+          const review = await readMessagingReview(
+            transfer,
+            conversationId,
+            item.asset.id,
+            session.user.id,
+            controller.signal,
+          );
+          patch(item.key, {
+            review,
+            phase: mayRequestMediaSend(review) ? 'ready' : 'review',
+            error: undefined,
+          });
+        }
+    } catch (e) {
+      if (alive.current) setError(errorText(e));
     } finally {
       running.current = false;
       if (alive.current) setBusy(false);
@@ -382,6 +557,8 @@ export function AttachmentPicker({
                             : uiText.text_c16dbde9ad0a
                         }
                       />
+                    ) : item.phase === 'review' && item.review ? (
+                      <span role="status">{reviewText(item.review)}</span>
                     ) : item.phase === 'ready' ? (
                       <span className={uiClass(s.ready)}>
                         <Check size={14} />
@@ -435,7 +612,22 @@ export function AttachmentPicker({
                   {uiText.text_fe8b0330df51}
                 </Button>
               )}
-              <Button type="submit" disabled={busy || !items.length || disabled}>
+              {items.some((item) => item.phase === 'review') && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => void checkReviews()}
+                >
+                  {uiText.messagingMediaReview.check}
+                </Button>
+              )}
+              <Button
+                type="submit"
+                disabled={
+                  busy || !items.length || disabled || items.some((item) => item.phase === 'review')
+                }
+              >
                 {busy ? <LoaderCircle className={uiClass(s.spin)} size={18} /> : <Send size={18} />}{' '}
                 {busy
                   ? phase === 'sending'

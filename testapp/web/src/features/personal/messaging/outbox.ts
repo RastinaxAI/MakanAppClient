@@ -11,6 +11,7 @@ export type QueuedMessage = {
   createdAt: string;
   state: 'sending' | 'uncertain' | 'rate-limited' | 'rejected';
   error?: string;
+  errorCode?: string;
   retryAt?: number;
   retryable?: boolean;
 };
@@ -76,6 +77,7 @@ export class MessageQueue {
       await this.storage.put({
         ...message,
         state,
+        errorCode: error instanceof ApiError ? error.problem.code : undefined,
         retryable:
           error instanceof ApiError &&
           (error.problem.code === 'MESSAGE_SAFETY_REVIEW_REQUIRED' ||

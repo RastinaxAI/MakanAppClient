@@ -50,6 +50,7 @@ describe('account and scope bound pending messages', () => {
     expect(remove).not.toHaveBeenCalled();
     expect(transport).toHaveBeenCalledTimes(1);
     expect(rows.get(id)?.retryable).toBe(false);
+    expect(rows.get(id)?.errorCode).toBe('MESSAGE_SAFETY_REVIEW_REQUIRED');
     await expect(queue.send(rows.get(id)!, owner, transport)).rejects.toMatchObject({
       status: 422,
     });

@@ -22,6 +22,11 @@ import { validPersonalClassCommand } from '@/lib/personal-class-policy';
 import { libraryActionAllowed, type LibrarySource } from '@/lib/library-policy';
 import type { components } from '@/generated/api/schema';
 import { deferredOperation } from '@/lib/current-release';
+import {
+  isMediaReviewAction,
+  hasMediaReviewPermissions,
+  redactMediaReviewDetail,
+} from '@/lib/moderation-policy';
 export const runtime = 'nodejs';
 async function handler(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   if (request.method !== 'GET' && !checkOrigin(request)) return problem(403, 'ORIGIN_REJECTED');
@@ -169,6 +174,12 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
             { status: 400 },
           );
         if (
+          /^\/api\/admin\/v1\/moderation\/cases\/[^/]+\/actions$/.test(path) &&
+          isMediaReviewAction((valid.data as Record<string, unknown>).action) &&
+          !hasMediaReviewPermissions(owner.platform.permissions)
+        )
+          return problem(403, 'PERMISSION_DENIED');
+        if (
           /^\/api\/admin\/v1\/personal-class/.test(path) &&
           !validPersonalClassCommand(path, valid.data as Record<string, unknown>)
         )
@@ -198,6 +209,12 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
           body,
         },
       );
+      if (
+        /^\/api\/admin\/v1\/moderation\/cases\/[^/]+\/evidence\/files\/[^/]+$/.test(path) &&
+        response.ok &&
+        response.headers.get('content-type')?.toLowerCase().includes('json')
+      )
+        return problem(502, 'CONTRACT_MISMATCH');
       if (path === '/api/admin/v1/library/sources' && response.ok) {
         const data = await response
           .clone()
@@ -232,7 +249,16 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
                   })),
                 };
               })
-          : validator,
+          : /^\/api\/admin\/v1\/moderation\/cases\/[^/]+(?:\/(?:actions|start-review|resolve|dismiss|expanded-context|enforce-content-removal))?$/.test(
+                path,
+              )
+            ? (schema) =>
+                validator(schema).transform((value) =>
+                  redactMediaReviewDetail(
+                    value as components['schemas']['PlatformModerationCaseDetail'],
+                  ),
+                )
+            : validator,
       );
       result.headers.set('X-Makan-Context', (await readSession(id))?.revision ?? '');
       return result;
