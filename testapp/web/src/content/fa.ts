@@ -989,6 +989,20 @@ export const deviceContacts = {
   add: 'افزودن',
   saved: 'ذخیره‌شده',
 };
+export const assignmentUi = {
+  chooseClass: 'برای دیدن تکلیف‌ها، کلاس خود را انتخاب کنید.',
+  open: 'مشاهدهٔ تکلیف',
+  deadline: 'مهلت تحویل',
+  late: 'تحویل با تأخیر',
+  allowed: 'مجاز',
+  notAllowed: 'غیرمجاز',
+  responseHint:
+    'پاسخ خود را بنویسید یا فایل آن را اضافه کنید؛ پس از بازبینی، تحویل نهایی را انجام دهید.',
+  startTitle: 'آمادهٔ نوشتن پاسخ هستید؟',
+  startHint:
+    'با شروع پاسخ، پیش‌نویس شما ساخته می‌شود. می‌توانید آن را ذخیره کنید و پیش از تحویل دوباره بخوانید.',
+  receiptHint: 'رسید تحویل را برای بررسی وضعیت پاسخ نگه دارید.',
+};
 export const liveFigmaMessaging = {
   inboxOptions: 'گزینه‌های پیام‌رسان',
   files: 'فایل',

@@ -14,7 +14,17 @@ import { Button } from '@/components/ui/button';
 import { JalaliDateInput } from '@/components/ui/jalali-date-input';
 import { EmptyState, ErrorState, label, LoadingSkeleton } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
-import { date } from '@/lib/formatting';
+import { date, number } from '@/lib/formatting';
+import {
+  BookOpen,
+  CalendarClock,
+  ChevronLeft,
+  ClipboardList,
+  Clock3,
+  FileText,
+  GraduationCap,
+  Repeat2,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -25,6 +35,7 @@ import { V5Scene } from '@/components/v5/scene';
 import { ApiError } from '@/lib/api/errors';
 import f from './reference-form.module.css';
 import s from './school.module.css';
+import r from './assessment.module.css';
 import { Card, Field, Pager, SchoolHeading, Status, toUtc, useSchoolAction } from './shared';
 type S = components['schemas'];
 export function Assignments({ classId, teach }: { classId?: string; teach: boolean }) {
@@ -38,7 +49,7 @@ export function Assignments({ classId, teach }: { classId?: string; teach: boole
     { enabled: !!chosen },
   );
   return (
-    <>
+    <div className={r.catalog} data-assignment-catalog>
       <SchoolHeading
         title={uiText.text_e8fed4d47d62}
         description={teach ? uiText.text_1e4beb165475 : uiText.text_12930efb22f3}
@@ -54,7 +65,7 @@ export function Assignments({ classId, teach }: { classId?: string; teach: boole
         }
       />
       {!classId && (
-        <Card>
+        <section className={r.classFilter}>
           <Field label={uiText.text_c476f4996767}>
             <NativeSelect value={chosen} onChange={(e) => setChosen(e.target.value)}>
               <option value="">{uiText.text_64a80eb6ce5b}</option>
@@ -65,45 +76,75 @@ export function Assignments({ classId, teach }: { classId?: string; teach: boole
               ))}
             </NativeSelect>
           </Field>
-          {classes.isError && <ErrorState error={classes.error} />}
-        </Card>
+          {classes.isError && (
+            <ErrorState error={classes.error} onRetry={() => void classes.refetch()} />
+          )}
+        </section>
       )}
+      <p className={r.intro}>{teach ? uiText.text_1e4beb165475 : uiText.text_12930efb22f3}</p>
       {chosen &&
         (q.isPending ? (
           <LoadingSkeleton />
         ) : q.isError ? (
           <ErrorState error={q.error} onRetry={() => void q.refetch()} />
         ) : q.data.length ? (
-          <div className={uiClass(s.grid)}>
+          <div className={r.assignmentList}>
             {q.data.map((a) => (
-              <article key={a.id} className={uiClass(s.classCard)}>
-                <Status>{label(a.status)}</Status>
-                <h2>{a.title}</h2>
-                <p>
-                  {a.classTitle}
-                  <br />
-                  {uiText.text_fbb3425cdeea}
-                  {date(a.dueAtUtc, true)}
-                </p>
-                <footer className={uiClass(s.cardActions)}>
-                  <Button asChild>
-                    <Link
-                      href={base + '/assignments/' + a.id}
-                      aria-label={uiText.text_3a93670cd3c7 + a.title}
-                    >
-                      {uiText.text_5588a43e9669}
-                    </Link>
-                  </Button>
+              <article key={a.id} className={r.assignmentCard}>
+                <div className={r.cardTop}>
+                  <span className={r.activityIcon}>
+                    <ClipboardList size={24} aria-hidden="true" />
+                  </span>
+                  <Status>{label(a.status)}</Status>
+                </div>
+                <div className={r.cardTitle}>
+                  <h2>{a.title}</h2>
+                  <p>
+                    <BookOpen size={16} aria-hidden="true" />
+                    {a.classTitle}
+                  </p>
+                </div>
+                <dl className={r.cardMeta}>
+                  <div>
+                    <dt>
+                      <CalendarClock size={16} aria-hidden="true" />
+                      {uiText.assignmentUi.deadline}
+                    </dt>
+                    <dd>{date(a.dueAtUtc, true)}</dd>
+                  </div>
+                  <div>
+                    <dt>
+                      <GraduationCap size={16} aria-hidden="true" />
+                      {uiText.text_25823dfdfd3f}
+                    </dt>
+                    <dd>{number(a.maxScore)}</dd>
+                  </div>
+                </dl>
+                <footer className={r.cardFooter}>
+                  <Link
+                    className={r.cardLink}
+                    href={base + '/assignments/' + a.id}
+                    aria-label={uiText.text_3a93670cd3c7 + a.title}
+                  >
+                    {uiText.assignmentUi.open}
+                    <ChevronLeft size={18} aria-hidden="true" />
+                  </Link>
                 </footer>
               </article>
             ))}
           </div>
         ) : (
-          <Card>
+          <section className={r.emptyPanel}>
             <EmptyState title={uiText.text_5cb8d6841586} />
-          </Card>
+          </section>
         ))}
-    </>
+      {!chosen && !classes.isPending && !classes.isError && (
+        <section className={r.emptyPanel}>
+          <ClipboardList size={32} aria-hidden="true" />
+          <p>{uiText.assignmentUi.chooseClass}</p>
+        </section>
+      )}
+    </div>
   );
 }
 export function AssignmentFormPage({ classId }: { classId: string }) {
@@ -190,35 +231,102 @@ export function AssignmentDetail({ id, teach }: { id: string; teach: boolean }) 
   const item = q.data;
   if (item.id !== id || !scope.matches(item)) return <ErrorState error={new ApiError(404)} />;
   return (
-    <>
+    <div className={r.detail} data-assignment-detail>
       <SchoolHeading title={item.title} description={item.classTitle} back />
-      <Card>
-        <div className={uiClass(s.row)}>
-          <Status>{label(item.status)}</Status>
-          <span>
-            {uiText.text_fbb3425cdeea}
-            {date(item.dueAtUtc, true)}
+      <section className={r.assignmentHero}>
+        <div className={r.heroHeading}>
+          <span className={r.activityIcon}>
+            <ClipboardList size={26} aria-hidden="true" />
           </span>
-          <span>
-            {uiText.text_895fe6a2fd56}
-            {item.maxScore}
-          </span>
-        </div>
-        <p className={uiClass(s.bodyText)}>{item.description}</p>
-        {!scope.personal && <AssignmentFiles value={item} />}
-        {teach && (!scope.personal || scope.personal.assignments) && item.status === 'Draft' && (
-          <div className={uiClass(s.row)}>
-            <Button asChild variant="outline">
-              <Link href={`${base}/assignments/${id}/edit`}>{uiText.text_1d3577cf9675}</Link>
-            </Button>
-            <Button asChild>
-              <Link href={`${base}/assignments/${id}/publish-review`}>
-                {uiText.text_4d420238b323}
-              </Link>
-            </Button>
+          <div>
+            <p>{item.classTitle}</p>
+            <h2>{item.title}</h2>
           </div>
-        )}
-      </Card>
+          <Status>{label(item.status)}</Status>
+        </div>
+        <dl className={r.assignmentFacts}>
+          <div>
+            <dt>
+              <CalendarClock size={18} aria-hidden="true" />
+              {uiText.assignmentUi.deadline}
+            </dt>
+            <dd>{date(item.dueAtUtc, true)}</dd>
+          </div>
+          <div>
+            <dt>
+              <GraduationCap size={18} aria-hidden="true" />
+              {uiText.text_25823dfdfd3f}
+            </dt>
+            <dd>{number(item.maxScore)}</dd>
+          </div>
+          <div>
+            <dt>
+              <Repeat2 size={18} aria-hidden="true" />
+              {uiText.text_0e469bc1ffab}
+            </dt>
+            <dd>{number(item.maxAttempts)}</dd>
+          </div>
+          <div>
+            <dt>
+              <Clock3 size={18} aria-hidden="true" />
+              {uiText.assignmentUi.late}
+            </dt>
+            <dd>
+              {item.allowLateSubmission
+                ? uiText.assignmentUi.allowed
+                : uiText.assignmentUi.notAllowed}
+            </dd>
+          </div>
+        </dl>
+      </section>
+      <div className={r.detailGrid}>
+        <section className={r.statement} data-assignment-statement>
+          <h2>
+            <FileText size={21} aria-hidden="true" />
+            {uiText.text_7647e0a413cb}
+          </h2>
+          <p>{item.description}</p>
+          {!scope.personal && <AssignmentFiles value={item} />}
+        </section>
+        <aside className={r.assignmentActions} data-assignment-actions>
+          {teach && (!scope.personal || scope.personal.assignments) && item.status === 'Draft' && (
+            <>
+              <h2>{uiText.text_4d420238b323}</h2>
+              <Button asChild variant="outline">
+                <Link href={`${base}/assignments/${id}/edit`}>{uiText.text_1d3577cf9675}</Link>
+              </Button>
+              <Button asChild>
+                <Link href={`${base}/assignments/${id}/publish-review`}>
+                  {uiText.text_4d420238b323}
+                </Link>
+              </Button>
+            </>
+          )}
+          {teach && (!scope.personal || scope.personal.grade) ? (
+            <>
+              <h2>{uiText.text_3b74a41eb771}</h2>
+              <Button asChild>
+                <Link href={`${base}/assignments/${id}/evaluations`}>
+                  {uiText.text_6475ed5d6ade}
+                </Link>
+              </Button>
+            </>
+          ) : (
+            (!scope.personal || scope.personal.ownResults) && (
+              <>
+                <h2>{uiText.text_185168f80806}</h2>
+                <p>{uiText.assignmentUi.responseHint}</p>
+                <Button asChild>
+                  <Link href={schoolRoutes.answer(id)}>{uiText.text_2ea16ced02c4}</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href={`${base}/assignments/${id}/history`}>{uiText.text_73b4dad6356e}</Link>
+                </Button>
+              </>
+            )
+          )}
+        </aside>
+      </div>
       {teach && !scope.personal && item.status === 'Published' && (
         <ActivityDeliveryStatus
           classId={item.classId}
@@ -226,25 +334,7 @@ export function AssignmentDetail({ id, teach }: { id: string; teach: boolean }) 
           sourceVersionId={item.versionId}
         />
       )}
-      {teach && (!scope.personal || scope.personal.grade) ? (
-        <Card title={uiText.text_3b74a41eb771}>
-          <Button asChild>
-            <Link href={`${base}/assignments/${id}/evaluations`}>{uiText.text_6475ed5d6ade}</Link>
-          </Button>
-        </Card>
-      ) : (
-        (!scope.personal || scope.personal.ownResults) && (
-          <Card title={uiText.text_185168f80806}>
-            <Button asChild>
-              <Link href={schoolRoutes.answer(id)}>{uiText.text_2ea16ced02c4}</Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href={`${base}/assignments/${id}/history`}>{uiText.text_73b4dad6356e}</Link>
-            </Button>
-          </Card>
-        )
-      )}
-    </>
+    </div>
   );
 }
 export { Schedule } from './schedule';

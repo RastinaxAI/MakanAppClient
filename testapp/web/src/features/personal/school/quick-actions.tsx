@@ -1,7 +1,6 @@
 'use client';
 import Link from 'next/link';
 import { useScrollRail } from '@/components/hooks/use-scroll-rail';
-import { FigmaIcon } from '@/components/ui/figma-icon';
 import {
   CalendarDays,
   ClipboardList,
@@ -17,6 +16,11 @@ import {
   UserRoundCheck,
   HeartHandshake,
   Search,
+  ClipboardCheck,
+  ListChecks,
+  Settings2,
+  TableProperties,
+  MessagesSquare,
 } from 'lucide-react';
 import { usePersonal } from '../provider';
 import {
@@ -76,35 +80,35 @@ export function SchoolQuickActions() {
   const primary =
     role === 'Manager'
       ? ([
-          [v7Ui.schoolClasses, base + '/classes', 'school-context'],
-          [v7Ui.schoolPeople, base + '/members', 'school-users'],
-          [v7Ui.schoolSchedule, program, 'calendar-days'],
-          [v7Ui.schoolReports, base + '/reports', 'chart-no-axes-combined'],
-          [schoolDashboard.results, base + '/reports?kind=assessments', 'clipboard-check'],
-          [v6Ui.schoolSettings, '/personal/subscription?scope=organization', 'school-settings'],
+          [v7Ui.schoolClasses, base + '/classes', BookOpen],
+          [v7Ui.schoolPeople, base + '/members', Users],
+          [v7Ui.schoolSchedule, program, CalendarDays],
+          [v7Ui.schoolReports, base + '/reports', ChartNoAxesCombined],
+          [schoolDashboard.results, base + '/reports?kind=assessments', ClipboardCheck],
+          [v6Ui.schoolSettings, '/personal/subscription?scope=organization', Settings2],
         ] as const)
       : role === 'Parent'
         ? ([
-            [v7Ui.schoolSchedule, program, 'calendar-days'],
-            [v7Ui.schoolAttendance, base + '/schedule', 'clipboard-check'],
-            [v7Ui.schoolGrades, base + '/assignments', 'chart-no-axes-combined'],
+            [v7Ui.schoolSchedule, program, CalendarDays],
+            [v7Ui.schoolAttendance, base + '/schedule', ClipboardCheck],
+            [v7Ui.schoolGrades, base + '/assignments', GraduationCap],
           ] as const)
         : role === 'Teacher'
           ? ([
-              [v7Ui.schoolAttendance, base + '/reports?kind=attendance', 'clipboard-check'],
-              [v7Ui.schoolAssignments, base + '/assignments', 'clipboard-list'],
-              [schoolDashboard.grades, base + '/evaluations', 'table-properties'],
-              [v7Ui.schoolExams, base + '/exams', 'list-checks'],
-              [v7Ui.schoolNotices, base + '/notices', 'megaphone'],
-              [schoolDashboard.questions, base + '/content?kind=Exam', 'messages-square'],
+              [v7Ui.schoolAttendance, base + '/reports?kind=attendance', CalendarCheck],
+              [v7Ui.schoolAssignments, base + '/assignments', ClipboardList],
+              [schoolDashboard.grades, base + '/evaluations', TableProperties],
+              [v7Ui.schoolExams, base + '/exams', ListChecks],
+              [v7Ui.schoolNotices, base + '/notices', Megaphone],
+              [schoolDashboard.questions, base + '/content?kind=Exam', MessagesSquare],
             ] as const)
           : ([
-              [v7Ui.schoolSchedule, program, 'calendar-days'],
-              [v7Ui.schoolAttendance, base + '/reports?kind=attendance', 'clipboard-check'],
-              [v7Ui.schoolAssignments, base + '/assignments', 'clipboard-list'],
-              [v7Ui.schoolGrades, base + '/reports?kind=grades', 'chart-no-axes-combined'],
-              [v7Ui.schoolExams, base + '/exams', 'list-checks'],
-              [v7Ui.schoolNotices, base + '/notices', 'megaphone'],
+              [v7Ui.schoolSchedule, program, CalendarDays],
+              [v7Ui.schoolAttendance, base + '/reports?kind=attendance', CalendarCheck],
+              [v7Ui.schoolAssignments, base + '/assignments', ClipboardList],
+              [v7Ui.schoolGrades, base + '/reports?kind=grades', GraduationCap],
+              [v7Ui.schoolExams, base + '/exams', ListChecks],
+              [v7Ui.schoolNotices, base + '/notices', Megaphone],
             ] as const);
   const primaryPaths = new Set<string>(primary.map(([, href]) => href));
   // Keep the pre-existing school destinations reachable after the reference shortcuts.
@@ -118,20 +122,26 @@ export function SchoolQuickActions() {
         data-primary-count={primary.length}
         {...rail}
       >
-        {primary.map(([label, href, icon]) => (
+        {primary.map(([label, href, Icon]) => (
           <Link key={href} href={href}>
-            <FigmaIcon name={icon} size={24} />
+            <span className={s.quickIcon}>
+              <Icon size={26} strokeWidth={1.8} aria-hidden="true" />
+            </span>
             <b>{label}</b>
           </Link>
         ))}
         {remaining.map(([label, href, Icon]) => (
           <Link key={href} href={href} data-secondary-shortcut>
-            <Icon size={24} />
+            <span className={s.quickIcon}>
+              <Icon size={26} strokeWidth={1.8} aria-hidden="true" />
+            </span>
             <b>{label}</b>
           </Link>
         ))}
         <Link href={base + '/search'} data-secondary-shortcut>
-          <Search size={24} />
+          <span className={s.quickIcon}>
+            <Search size={26} strokeWidth={1.8} aria-hidden="true" />
+          </span>
           <b>{schoolDashboard.search}</b>
         </Link>
         {role === 'Parent' && (
@@ -140,7 +150,9 @@ export function SchoolQuickActions() {
             data-secondary-shortcut
             onClick={() => window.dispatchEvent(new Event('makan:workspace-picker'))}
           >
-            <Building2 size={24} />
+            <span className={s.quickIcon}>
+              <Building2 size={26} strokeWidth={1.8} aria-hidden="true" />
+            </span>
             <b>{text_d6541f139845}</b>
           </button>
         )}

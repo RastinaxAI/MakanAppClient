@@ -157,7 +157,7 @@ for (const [scene, role] of [
         const card = (await quick.locator(':scope > a').first().boundingBox())!;
         if (width < 1200) {
           expect(card.width).toBeCloseTo(120, 0);
-          expect(card.height).toBeCloseTo(96, 0);
+          expect(card.height).toBeCloseTo(112, 0);
         } else {
           // V10.5 stretches the actual permitted shortcuts equally, including extra entries.
           const tiles = await quick.locator(':scope > a, :scope > button').evaluateAll((nodes) =>
@@ -174,6 +174,10 @@ for (const [scene, role] of [
           expect(card.height).toBeGreaterThanOrEqual(88);
           expect(await quick.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
         }
+        const icon = quick.locator(':scope > a').first().locator('svg');
+        await expect(icon).toHaveAttribute('width', '26');
+        await expect(icon).toHaveAttribute('height', '26');
+        await expect(icon).toHaveAttribute('stroke-width', '1.8');
         const geometry = await quick.evaluate((rail) => ({
           overflowX: getComputedStyle(rail).overflowX,
           scrollbar: getComputedStyle(rail).scrollbarWidth,
@@ -191,7 +195,7 @@ for (const [scene, role] of [
         await page.evaluate(() => document.fonts.ready);
         await page.mouse.move(1, 1);
         await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
-        const out = 'test-results/makan-v10/school-after';
+        const out = 'test-results/school-assignment-refresh/after/roles';
         await mkdir(out, { recursive: true });
         const name = `${scene}-${device}-${theme}`;
         const boxes = await page.evaluate(() => {
