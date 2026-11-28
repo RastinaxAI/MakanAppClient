@@ -29,6 +29,7 @@ for (const theme of ['light', 'dark']) {
       const more = page.getByRole('button', { name: 'بیشترِ فهرست پیام‌ها', exact: true });
       await more.click();
       await expect(page.getByRole('dialog').locator('.v5-list strong')).toHaveText([
+        'جستجو',
         'پیام‌های ذخیره‌شده',
         'بایگانی',
         'پوشه‌ها',
@@ -148,7 +149,7 @@ test('chat survives live resizing and attachment failure retains both file and c
     await dialog
       .getByRole('button', { name: 'ارسال ۱ پیوست', exact: true })
       .evaluate((el) => getComputedStyle(el).backgroundColor),
-  ).toBe('rgb(27, 117, 184)');
+  ).toBe('rgb(0, 108, 224)');
   await request.post(fixture + '/__test__/fault', {
     data: { path: '/api/v1/files', method: 'POST', status: 503 },
   });

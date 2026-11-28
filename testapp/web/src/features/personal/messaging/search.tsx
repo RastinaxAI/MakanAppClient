@@ -1,11 +1,12 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
 import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
-import * as fa from '@/content/fa';
+
 import { usePersonal } from '../provider';
 import { ProfileAvatar } from '../profile-photo';
 import { ConversationAvatar } from './conversation-photo';
@@ -15,6 +16,27 @@ import { conversationTitle } from './model';
 import { Pin } from './messenger-icons';
 import s from './conversation-pages.module.css';
 import list from './inbox.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForPeople = {
+  text_12e9b2eceeab: defaultInterfaceCopy.text_12e9b2eceeab,
+  text_c8acf4fa9c84: defaultInterfaceCopy.text_c8acf4fa9c84,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+const interfaceCopyForGroups1 = {
+  text_12e9b2eceeab: defaultInterfaceCopy.text_12e9b2eceeab,
+  text_c8acf4fa9c84: defaultInterfaceCopy.text_c8acf4fa9c84,
+};
+const interfaceCopyForMessageResults2 = {
+  text_12e9b2eceeab: defaultInterfaceCopy.text_12e9b2eceeab,
+  text_c8acf4fa9c84: defaultInterfaceCopy.text_c8acf4fa9c84,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+const interfaceCopyForPins3 = {
+  messengerPdf: defaultInterfaceCopy.messengerPdf,
+  text_12e9b2eceeab: defaultInterfaceCopy.text_12e9b2eceeab,
+  text_c8acf4fa9c84: defaultInterfaceCopy.text_c8acf4fa9c84,
+};
+
 type S = components['schemas'];
 export type MessageSearchTab = 'people' | 'groups' | 'messages' | 'pins' | 'media' | 'links';
 
@@ -42,6 +64,8 @@ export function MessengerSearchResults({
   );
 }
 function People({ query }: { query: string }) {
+  const fa = useInterfaceCopy(interfaceCopyForPeople);
+
   const { call, session } = usePersonal();
   const rows = useInfiniteQuery({
     queryKey: ['personal', session.user.id, 'account', 'pdf-people', query],
@@ -133,6 +157,8 @@ function People({ query }: { query: string }) {
   );
 }
 function Groups({ query }: { query: string }) {
+  const fa = useInterfaceCopy(interfaceCopyForGroups1);
+
   const { call, session } = usePersonal();
   const rows = useInfiniteQuery({
     queryKey: ['personal', session.user.id, 'account', 'pdf-group-search', query],
@@ -211,6 +237,8 @@ function MessageResults({
   conversationId?: string;
   attachmentFilter?: 'files' | 'media';
 }) {
+  const fa = useInterfaceCopy(interfaceCopyForMessageResults2);
+
   const { call, session } = usePersonal();
   const rows = useInfiniteQuery({
     queryKey: [
@@ -357,6 +385,8 @@ type PinJob = { id: string; before: number | null };
 type PinCursor = { account: string | null; moreAccounts: boolean; jobs: PinJob[] };
 /** The contract has no global pins index. Read permitted histories in bounded, explicit pages. */
 function Pins({ query, conversationId }: { query: string; conversationId?: string }) {
+  const fa = useInterfaceCopy(interfaceCopyForPins3);
+
   const { call, session } = usePersonal();
   const rows = useInfiniteQuery({
     queryKey: ['personal', session.user.id, 'account', 'pdf-pins', query, conversationId],

@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises';
 
 for (const width of [320, 390, 834, 1440])
   for (const theme of ['light', 'dark'])
-    test(`page headers omit logos, keep main destinations free of back arrows and preserve contextual return: ${width} ${theme}`, async ({
+    test(`V1 headers preserve identity, root destinations without back arrows and contextual return: ${width} ${theme}`, async ({
       page,
       context,
       request,
@@ -52,7 +52,7 @@ for (const width of [320, 390, 834, 1440])
         await verifyHeaders();
         await expect(back()).toHaveCount(0);
       }
-      await expect(banners.getByRole('heading', { name: 'پیام‌رسان', exact: true })).toBeVisible();
+      await expect(banners.getByRole('heading', { name: 'گفتگوها', exact: true })).toBeVisible();
       await expect(page.locator('[data-sidebar-toggle="messages"]')).toHaveCount(0);
       await expect(page.locator('[data-chat-list]')).toBeVisible();
       await page
@@ -61,7 +61,8 @@ for (const width of [320, 390, 834, 1440])
         .click();
       await expect(page).toHaveURL(/filter=Unread/);
       const inbox = page.url();
-      await page.locator('[data-inbox-tools] > a').click();
+      await page.locator('[data-inbox-tools]').getByRole('button').click();
+      await page.getByRole('dialog').getByRole('link', { name: 'جستجو', exact: true }).click();
       await expect(back()).toHaveAttribute('href', new URL(inbox).pathname + new URL(inbox).search);
       await verifyHeaders();
       const search = page.url();

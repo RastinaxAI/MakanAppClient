@@ -1,13 +1,13 @@
 'use client';
-import * as uiText from '@/content/fa';
-import { v4Text as t } from '@/content/fa';
-import { BookOpen, ShieldCheck, Smartphone, Phone, CircleHelp, Trash2 } from 'lucide-react';
+import { useInterfaceCopy, useI18n } from '@/content/i18n';
+
+import { BookOpen, ShieldCheck, Smartphone, Phone, CircleHelp, Trash2, Folder } from 'lucide-react';
 import { V4Page, V4Hero, V4List, V4Row, V4Note } from '@/components/v4/page';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { InstallPanel } from '@/features/pwa/install';
 import { usePersonalApi } from './provider';
 import { NotificationLink } from '@/components/navigation/notification-link';
-import { PageLead } from '@/components/ui/page-lead';
+import { PageLead, SceneLead } from '@/components/ui/page-lead';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import { ageCategoryLabels, ageVerificationLabels, messagingNextLabels } from './status-labels';
 import type { components } from '@/generated/api/schema';
@@ -27,6 +27,27 @@ import {
 import { clientValidator } from '@/lib/api/client-contract';
 import { uiClass } from '@/components/v5/classes';
 import dynamic from 'next/dynamic';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForPhoneChange = {
+  auth_codeLabel: defaultInterfaceCopy.auth_codeLabel,
+  auth_verify: defaultInterfaceCopy.auth_verify,
+  text_8ec609305663: defaultInterfaceCopy.text_8ec609305663,
+  text_cbe0e1ea7c4c: defaultInterfaceCopy.text_cbe0e1ea7c4c,
+  v101Ui: defaultInterfaceCopy.v101Ui,
+};
+const interfaceCopyForPhoneChange1 = { v4Text: defaultInterfaceCopy.v4Text };
+const interfaceCopyForAccountHelpContent2 = { v4Text: defaultInterfaceCopy.v4Text };
+const interfaceCopyForMessengerSettings3 = {
+  liveFigmaMessaging: defaultInterfaceCopy.liveFigmaMessaging,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+  v71Ui: defaultInterfaceCopy.v71Ui,
+};
+const interfaceCopyForCommunicationStatus4 = {
+  text_96b3a0fde540: defaultInterfaceCopy.text_96b3a0fde540,
+  text_c97a6f291fe6: defaultInterfaceCopy.text_c97a6f291fe6,
+  text_f56cfcd67f9c: defaultInterfaceCopy.text_f56cfcd67f9c,
+};
+
 const SupportTickets = dynamic(() => import('./support').then((module) => module.SupportTickets), {
   loading: () => <LoadingSkeleton />,
 });
@@ -46,6 +67,9 @@ export function AccountHelp({ section }: { section: AccountHelpSection }) {
 }
 
 function PhoneChange() {
+  const uiText = useInterfaceCopy(interfaceCopyForPhoneChange);
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForPhoneChange1);
+
   const { session, reload } = usePersonal();
   const command = useResourceCommand('phone-change', 'account');
   const [phone, setPhone] = useState(''),
@@ -227,6 +251,8 @@ function PhoneChange() {
   );
 }
 function AccountHelpContent({ section }: { section: Exclude<AccountHelpSection, 'messaging'> }) {
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForAccountHelpContent2);
+
   const ids = {
     help: 'MK-355',
     phone: 'MK-440',
@@ -294,6 +320,9 @@ function AccountHelpContent({ section }: { section: Exclude<AccountHelpSection, 
   );
 }
 function MessengerSettings() {
+  const uiText = useInterfaceCopy(interfaceCopyForMessengerSettings3);
+  const { t: copy } = useI18n();
+
   const text = uiText.liveFigmaMessaging;
   return (
     <V4Page
@@ -304,12 +333,14 @@ function MessengerSettings() {
       kind="list"
       headerTools={<NotificationLink />}
     >
-      <PageLead
-        title={text.settingsLead}
-        description={text.settingsHint}
-        icon={<FigmaIcon name="settings" size={27} />}
-      />
-      <V4List>
+      <SceneLead scene="MSG06" />
+      <V4List variant="separated">
+        <V4Row
+          title={uiText.v71Ui.folders}
+          description={text.foldersHint}
+          icon={<Folder size={24} aria-hidden="true" />}
+          href="/personal/messages/folders"
+        />
         <V4Row
           title={text.notificationSettings}
           description={text.notificationHint}
@@ -323,10 +354,10 @@ function MessengerSettings() {
           href="/personal/settings/privacy"
         />
         <V4Row
-          title={uiText.v6Ui.syncContacts}
-          description={text.syncHint}
-          icon={<Smartphone size={19} />}
-          href="/personal/contacts?view=sync"
+          title={copy('messages.archive')}
+          description={text.archiveHint}
+          icon={<Folder size={24} />}
+          href="/personal/messages?filter=Archived&list=1"
         />
       </V4List>
     </V4Page>
@@ -334,6 +365,8 @@ function MessengerSettings() {
 }
 
 function CommunicationStatus() {
+  const uiText = useInterfaceCopy(interfaceCopyForCommunicationStatus4);
+
   const data = usePersonalApi<components['schemas']['MessagingStatusResult']>(
     '/api/v1/me/messaging-status',
   );

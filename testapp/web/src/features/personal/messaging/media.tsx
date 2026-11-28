@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Textarea as NativeTextarea } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -50,6 +51,60 @@ import {
 import s from './media.module.css';
 import t from './messaging-theme.module.css';
 import { VoicePlayer, LiveVoiceWaveform } from './voice-message';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForMessageMediaReview = {
+  messagingMediaReview: defaultInterfaceCopy.messagingMediaReview,
+  text_066f81d641f6: defaultInterfaceCopy.text_066f81d641f6,
+};
+const interfaceCopyForTransferMeter1 = {
+  text_a489ae36a167: defaultInterfaceCopy.text_a489ae36a167,
+  text_a624a1e41ffd: defaultInterfaceCopy.text_a624a1e41ffd,
+};
+const interfaceCopyForAttachmentPicker2 = {
+  messagingMediaReview: defaultInterfaceCopy.messagingMediaReview,
+  text_00cd0fea581c: defaultInterfaceCopy.text_00cd0fea581c,
+  text_01eac8227680: defaultInterfaceCopy.text_01eac8227680,
+  text_02cc50e960a7: defaultInterfaceCopy.text_02cc50e960a7,
+  text_066f81d641f6: defaultInterfaceCopy.text_066f81d641f6,
+  text_15e11a432ae3: defaultInterfaceCopy.text_15e11a432ae3,
+  text_2096f4c8f035: defaultInterfaceCopy.text_2096f4c8f035,
+  text_417503843545: defaultInterfaceCopy.text_417503843545,
+  text_4314e718c6d3: defaultInterfaceCopy.text_4314e718c6d3,
+  text_43428a0f7e51: defaultInterfaceCopy.text_43428a0f7e51,
+  text_46b99be686ec: defaultInterfaceCopy.text_46b99be686ec,
+  text_4cab0b40565e: defaultInterfaceCopy.text_4cab0b40565e,
+  text_69791a3b81bf: defaultInterfaceCopy.text_69791a3b81bf,
+  text_6f5fc5cfc9f9: defaultInterfaceCopy.text_6f5fc5cfc9f9,
+  text_85983403b43f: defaultInterfaceCopy.text_85983403b43f,
+  text_89f52370cb8d: defaultInterfaceCopy.text_89f52370cb8d,
+  text_9974dd3a9f4a: defaultInterfaceCopy.text_9974dd3a9f4a,
+  text_9c09cbe3bb04: defaultInterfaceCopy.text_9c09cbe3bb04,
+  text_a72404308ae9: defaultInterfaceCopy.text_a72404308ae9,
+  text_c16dbde9ad0a: defaultInterfaceCopy.text_c16dbde9ad0a,
+  text_e14b064baee8: defaultInterfaceCopy.text_e14b064baee8,
+  text_e735f9d9a2a5: defaultInterfaceCopy.text_e735f9d9a2a5,
+  text_eaca3b73fa59: defaultInterfaceCopy.text_eaca3b73fa59,
+  text_facb92f52d74: defaultInterfaceCopy.text_facb92f52d74,
+  text_fbc1848b434f: defaultInterfaceCopy.text_fbc1848b434f,
+  text_fe8b0330df51: defaultInterfaceCopy.text_fe8b0330df51,
+  v4Text: defaultInterfaceCopy.v4Text,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+const interfaceCopyForEmojiPicker3 = { messengerPdf: defaultInterfaceCopy.messengerPdf };
+const interfaceCopyForVoiceRecording4 = {
+  messengerPdf: defaultInterfaceCopy.messengerPdf,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+const interfaceCopyForMessageAttachment5 = {
+  text_1e229eb338a6: defaultInterfaceCopy.text_1e229eb338a6,
+  text_3ebc8cefd354: defaultInterfaceCopy.text_3ebc8cefd354,
+  text_5aea7c460498: defaultInterfaceCopy.text_5aea7c460498,
+  text_5f11ce92fa61: defaultInterfaceCopy.text_5f11ce92fa61,
+  text_6e159b54bc47: defaultInterfaceCopy.text_6e159b54bc47,
+  text_876c53967879: defaultInterfaceCopy.text_876c53967879,
+  text_d7a06d9eaca7: defaultInterfaceCopy.text_d7a06d9eaca7,
+};
+
 type DraftFile = {
   key: string;
   file: globalThis.File;
@@ -115,6 +170,8 @@ export function MessageMediaReview({
   disabled: boolean;
   onSend: () => Promise<void>;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForMessageMediaReview);
+
   const { transfer, session } = usePersonal();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('');
@@ -190,6 +247,8 @@ function errorText(error: unknown) {
   return error instanceof Error ? error.message : uiText.text_c9d95977a264;
 }
 function TransferMeter({ progress, label }: { progress?: TransferProgress; label: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForTransferMeter1);
+
   const percent =
     progress?.total && progress.total > 0
       ? Math.min(100, Math.round((progress.loaded / progress.total) * 100))
@@ -227,11 +286,14 @@ export function AttachmentPicker({
   children?: (record: () => void) => ReactNode;
   toolsEnabled?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAttachmentPicker2);
+
   const { session, transfer } = usePersonal();
   const [items, setItems] = useState<DraftFile[]>([]),
     [open, setOpen] = useState(false),
     [recording, setRecording] = useState(false),
     [pickerOpen, setPickerOpen] = useState(false),
+    [pickerOffset, setPickerOffset] = useState(6),
     [text, setText] = useState(''),
     [busy, setBusy] = useState(false),
     [phase, setPhase] = useState<'upload' | 'sending'>('upload'),
@@ -244,6 +306,28 @@ export function AttachmentPicker({
     alive = useRef(true),
     running = useRef(false),
     previews = useRef(new Set<string>());
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const button = trigger.current;
+    const composer = button?.closest('[data-ui="composer"]');
+    if (!button || !composer) return;
+    // The trigger is on the second composer row. Anchor the menu above the
+    // whole draft, including when the draft grows or the keyboard resizes it.
+    const measure = () =>
+      setPickerOffset(
+        Math.max(6, button.getBoundingClientRect().top - composer.getBoundingClientRect().top + 6),
+      );
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(composer);
+    window.addEventListener('resize', measure);
+    window.visualViewport?.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+      window.visualViewport?.removeEventListener('resize', measure);
+    };
+  }, [pickerOpen]);
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -437,7 +521,7 @@ export function AttachmentPicker({
               side="top"
               align="start"
               alignOffset={10}
-              sideOffset={6}
+              sideOffset={pickerOffset}
             >
               {items.length > 0 && (
                 <Menu.Item onSelect={() => setOpen(true)}>
@@ -669,6 +753,8 @@ export function EmojiPicker({
   restoreFocus: () => void;
   disabled: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForEmojiPicker3);
+
   return (
     <Menu.Root dir="rtl">
       <Menu.Trigger asChild>
@@ -715,6 +801,8 @@ function VoiceRecording({
   onReady: (file: globalThis.File) => void;
   returnFocus: RefObject<HTMLElement | null>;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForVoiceRecording4);
+
   const [phase, setPhase] = useState<'idle' | 'requesting' | 'recording' | 'stopping'>('idle');
   const [error, setError] = useState(''),
     [file, setFile] = useState<globalThis.File>();
@@ -974,6 +1062,8 @@ export function MessageAttachment({
   conversationId: string;
   compact?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForMessageAttachment5);
+
   const { transfer } = usePersonal();
   const [viewing, setViewing] = useState(false);
   const [phase, setPhase] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle'),

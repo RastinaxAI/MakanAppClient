@@ -1,12 +1,16 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
 import { useEffect, useRef, type ComponentProps } from 'react';
-import { timeInput as t } from '@/content/fa';
+
 import { latinDigits } from '@/lib/formatting';
 import { canonicalTime, timeInputLabel, timeZoneLabel } from '@/lib/time-input';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForTimeZoneInput = { timeInput: defaultInterfaceCopy.timeInput };
+const interfaceCopyForTimeInput1 = { timeInput: defaultInterfaceCopy.timeInput };
 
 export function TimeZoneInput({
   value,
@@ -16,6 +20,8 @@ export function TimeZoneInput({
   value: string | null | undefined;
   onValueChange: (value: string) => void;
 }) {
+  const { timeInput: t } = useInterfaceCopy(interfaceCopyForTimeZoneInput);
+
   return (
     <NativeInput
       {...props}
@@ -39,6 +45,8 @@ export function TimeInput({
   value: string | null | undefined;
   onValueChange: (value: string) => void;
 }) {
+  const { timeInput: t } = useInterfaceCopy(interfaceCopyForTimeInput1);
+
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     input.current?.setCustomValidity(value && !canonicalTime(value) ? t.invalidTime : '');

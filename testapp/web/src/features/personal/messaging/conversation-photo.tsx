@@ -1,9 +1,9 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Camera } from 'lucide-react';
@@ -16,6 +16,20 @@ import { usePersonal } from '../provider';
 import { ProfileAvatar } from '../profile-photo';
 import { conversationCapability } from './management-policy';
 import c from './conversation-pages.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForConversationPhotoEditor = {
+  text_13f81bac7421: defaultInterfaceCopy.text_13f81bac7421,
+  text_143aeaee6b15: defaultInterfaceCopy.text_143aeaee6b15,
+  text_4712ca2231df: defaultInterfaceCopy.text_4712ca2231df,
+  text_5113d0e0e0e8: defaultInterfaceCopy.text_5113d0e0e0e8,
+  text_51cb4266ea57: defaultInterfaceCopy.text_51cb4266ea57,
+  text_56ec52fa6f01: defaultInterfaceCopy.text_56ec52fa6f01,
+  text_72726ca1cd49: defaultInterfaceCopy.text_72726ca1cd49,
+  text_a7480130fc2b: defaultInterfaceCopy.text_a7480130fc2b,
+  text_b2f86f358502: defaultInterfaceCopy.text_b2f86f358502,
+  text_b85242f37ccd: defaultInterfaceCopy.text_b85242f37ccd,
+};
+
 type S = components['schemas'];
 export function ConversationAvatar({
   id,
@@ -65,6 +79,8 @@ export function ConversationAvatar({
   );
 }
 export function ConversationPhotoEditor({ value }: { value: S['ManagedConversationResult'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForConversationPhotoEditor);
+
   const { call, transfer, session } = usePersonal(),
     cache = useQueryClient();
   const [file, setFile] = useState<File>(),

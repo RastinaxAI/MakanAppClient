@@ -27,7 +27,7 @@ test('school chooser groups only permitted combinations, rejects an expired role
   await sepehr.getByRole('radio', { name: /والد/ }).check();
   await request.post(fixture + '/__test__/v6-contexts', { data: { revoked: id(507) } });
   await d.getByRole('button', { name: t.enterRole, exact: true }).click();
-  await expect(d.getByRole('alert').filter({ hasText: 'دسترسی' })).toBeVisible();
+  await expect(d.getByRole('alert').filter({ hasText: 'این بخش برای تو باز نیست' })).toBeVisible();
   await expect(page).toHaveURL(/\/personal\/profile$/);
   await expect(sepehr.getByRole('radio', { name: /والد/ })).toBeDisabled();
   const s = await (await context.request.get('/api/client/session')).json();

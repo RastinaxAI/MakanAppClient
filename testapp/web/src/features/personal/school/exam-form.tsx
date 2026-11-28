@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -18,6 +19,9 @@ import { usePersonal } from '../provider';
 import { LessonFields } from './lesson-fields';
 import { WorkflowDraftConflict, useWorkflowDraft } from './workflow';
 import { useSchoolAction, toUtc, base } from './shared';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForExamForm = { text_fc2867f048ea: defaultInterfaceCopy.text_fc2867f048ea };
+
 type S = components['schemas'];
 const t = copy.v5Exams;
 const positiveInt32 = (value: string) =>
@@ -25,6 +29,8 @@ const positiveInt32 = (value: string) =>
 
 /** Organization exams use the existing command; independent rollout stays in its own flow. */
 export function ExamForm({ classId }: { classId: string }) {
+  const copy = useInterfaceCopy(interfaceCopyForExamForm);
+
   const { session } = usePersonal();
   const router = useRouter(),
     path = usePathname(),

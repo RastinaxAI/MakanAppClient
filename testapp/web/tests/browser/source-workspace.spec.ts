@@ -58,7 +58,9 @@ for (const view of ['versions', 'visibility']) {
   }) => {
     await login(context, 'Student');
     await page.goto('/personal/resources/00000000-0000-4000-8000-000000001501?view=' + view);
-    await expect(page.getByRole('main').getByRole('alert')).toContainText('دسترسی محدود است');
+    await expect(page.getByRole('main').getByRole('alert')).toContainText(
+      'این بخش برای تو باز نیست',
+    );
     await expect(page.getByLabel(text.text_3e94e3d48de6, { exact: true })).toHaveCount(0);
     const state = await (await request.get(fixture + '/__test__/state')).json();
     expect(

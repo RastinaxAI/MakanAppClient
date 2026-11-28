@@ -45,7 +45,7 @@ test('a local Teacher opens the official independent group without switching the
 }) => {
   const before = await login(context, 'Teacher');
   await page.goto(base);
-  await page.getByRole('link', { name: t.enterGroup, exact: true }).click();
+  await page.getByRole('link', { name: /^گروه رسمی/ }).click();
   await expect(page).toHaveURL(new RegExp(group));
   await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toBeVisible();
   await expect(page.getByText('پیام رسمی مجاز همین کلاس مستقل', { exact: true })).toBeVisible();
@@ -89,14 +89,14 @@ test('partial provisioning keeps the healthy group reachable and a duplicate rea
   });
   await login(context, 'Personal');
   await page.goto(base);
-  await expect(page.getByRole('link', { name: t.enterGroup, exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: t.enterChannel, exact: true })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /^گروه رسمی/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^کانال رسمی/ })).toHaveCount(0);
   await request.post(fixture + '/__test__/v6-class-spaces', {
     data: { channelState: 'Ready', sameConversation: true },
   });
   await page.reload();
-  await expect(page.getByRole('link', { name: t.enterGroup, exact: true })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: t.enterChannel, exact: true })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /^گروه رسمی/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /^کانال رسمی/ })).toHaveCount(0);
 });
 
 test('an ordinary local learner can read the official channel and the server rejects publishing', async ({

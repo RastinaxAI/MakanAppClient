@@ -1,14 +1,30 @@
+.dialog {
+  --dialog-border: 0;
+  --dialog-shadow: none;
+  --dialog-max-width: 480px;
+  --dialog-radius: 28px;
+}
+.dialog :global(.dialog-heading) {
+  padding: 24px 24px 0;
+  border-color: var(--messenger-decision-line);
+}
 .dialog :global(.dialog-body) {
-  gap: 12px;
+  height: 326px;
+  padding: 20px 20px 16px;
+  gap: 16px;
+}
+.dialog :global(.dialog-body) > * {
+  flex-shrink: 0;
 }
 .dialog :global(.dialog-description) {
   color: var(--text);
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: 1.95;
-  min-height: calc(30px * var(--text-scale, 1));
+  font-size: calc(16px * var(--text-scale, 1));
+  line-height: calc(26px * var(--text-scale, 1));
 }
 .dialog :global(.dialog-heading h2) {
-  font-weight: 700;
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: calc(26px * var(--text-scale, 1));
 }
 .option {
   position: relative;
@@ -44,8 +60,8 @@
   margin-top: 2px;
 }
 .option:has(input:checked) .checkbox {
-  border-color: var(--primary);
-  background: var(--primary);
+  border-color: var(--messenger-decision-check);
+  background: var(--messenger-decision-check);
 }
 .option:has(input:focus-visible) .checkbox {
   outline: 3px solid var(--focus);
@@ -59,33 +75,67 @@
   gap: 3px;
 }
 .optionText strong {
-  font-size: calc(14px * var(--text-scale, 1));
-  font-weight: 600;
-  line-height: 1.9;
-  min-height: calc(27px * var(--text-scale, 1));
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: calc(26px * var(--text-scale, 1));
 }
 .optionText small {
   color: var(--muted);
-  font-size: calc(12px * var(--text-scale, 1));
-  line-height: 1.85;
-  min-height: calc(23px * var(--text-scale, 1));
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: calc(22px * var(--text-scale, 1));
 }
 .reason {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: calc(13px * var(--text-scale, 1));
-  font-weight: 650;
-  line-height: 1.85;
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: calc(24px * var(--text-scale, 1));
 }
 .reason > span {
-  min-height: calc(25px * var(--text-scale, 1));
+  color: var(--primary);
 }
 .reason > select {
+  min-height: 50px;
+  height: auto;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 10px;
+  font-size: calc(16px * var(--text-scale, 1));
+  line-height: calc(26px * var(--text-scale, 1));
   font-weight: 400;
 }
-.dialog :global(.dialog-body) > button {
+.dialog :global(.dialog-actions) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 32px;
+  padding: 0 16px 16px;
+  border: 0;
+}
+.submitFrame {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 52px;
+  margin-inline: 4px;
+}
+.dialog .submit,
+.dialog .cancel {
   width: 100%;
+  padding: 0 20px;
+  font-size: calc(16px * var(--text-scale, 1));
+  line-height: calc(26px * var(--text-scale, 1));
+}
+.dialog .submit {
+  --dialog-action-min-height: 50px;
+  background: var(--messenger-decision-action);
+  color: var(--on-primary);
+}
+.dialog .cancel {
+  --dialog-action-min-height: 44px;
+  background: var(--messenger-decision-surface);
+  color: var(--messenger-decision-action);
 }
 .selection {
   padding: 12px;
@@ -101,4 +151,36 @@
   min-height: 44px;
   padding-block: 8px;
   overflow-wrap: anywhere;
+}
+@media (min-width: 768px) {
+  .dialog :global(.dialog-body) {
+    height: 330px;
+    padding: 20px;
+  }
+  .dialog :global(.dialog-actions) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'cancel primary';
+    gap: 12px;
+    padding: 12px 20px 20px;
+  }
+  .submitFrame {
+    grid-area: primary;
+    min-height: 46px;
+    margin: 0;
+  }
+  .dialog .submit,
+  .dialog .cancel {
+    --dialog-action-min-height: 46px;
+    padding: 9px 18px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    font-weight: 400;
+    color: var(--text);
+  }
+  .dialog .cancel {
+    grid-area: cancel;
+    width: auto;
+    border-color: var(--messenger-decision-line);
+  }
 }

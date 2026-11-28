@@ -3,6 +3,13 @@ import { clientOperationFor, clientValidator } from '@/lib/api/client-contract';
 import { ApiError, isRecord } from '@/lib/api/errors';
 import { aiConversationId } from '@/lib/api/ai-stream';
 
+/** The account context query owns this binding. Read it at each async boundary,
+ * rather than comparing a persisted selection with a render-time fallback. */
+export type AssistantContextBinding = {
+  readVersion: () => string | undefined;
+  ensureSelected: (signal: AbortSignal) => Promise<string>;
+};
+
 type S = components['schemas'];
 export type AiPayer = S['AiPayerSelection'];
 export type SourceVersion = S['KnowledgeSourceVersion'];

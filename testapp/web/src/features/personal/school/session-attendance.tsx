@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Select as NativeSelect, SearchField } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -6,7 +7,7 @@ import { uiClass } from '@/components/v5/classes';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Building2, ChevronDown, Info } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { v5Attendance as t, v5Sessions, v7Ui, text_fa7af603d430 as cancel } from '@/content/fa';
+
 import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -39,6 +40,22 @@ import { useAttendanceRoster } from './attendance-roster';
 import { useWorkspaceSnapshot } from '../workspaces';
 import { sessionTimeRange } from './session-time';
 import styles from './school.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForSessionAttendancePage = { v5Sessions: defaultInterfaceCopy.v5Sessions };
+const interfaceCopyForAttendanceEditor1 = {
+  v5Attendance: defaultInterfaceCopy.v5Attendance,
+  v5Sessions: defaultInterfaceCopy.v5Sessions,
+  v7Ui: defaultInterfaceCopy.v7Ui,
+};
+const interfaceCopyForAttendanceRowDialog2 = {
+  text_fa7af603d430: defaultInterfaceCopy.text_fa7af603d430,
+  v5Attendance: defaultInterfaceCopy.v5Attendance,
+};
+const interfaceCopyForAttendanceConflict3 = {
+  text_fa7af603d430: defaultInterfaceCopy.text_fa7af603d430,
+  v5Attendance: defaultInterfaceCopy.v5Attendance,
+};
+
 type S = components['schemas'];
 type Overlay =
   | { kind: 'row'; enrollmentId: string; status?: Mark }
@@ -46,6 +63,8 @@ type Overlay =
 const mismatch = () => new ApiError(502, { code: 'CONTRACT_MISMATCH' });
 
 export function SessionAttendancePage({ id }: { id: string }) {
+  const { v5Sessions } = useInterfaceCopy(interfaceCopyForSessionAttendancePage);
+
   const [overlay, setOverlay] = useState<Overlay>();
   return (
     <WorkflowPage
@@ -119,6 +138,8 @@ function AttendanceEditor({
   setOverlay: (value: Overlay | undefined) => void;
   onRefresh: () => Promise<Attendance>;
 }) {
+  const { v5Attendance: t, v7Ui, v5Sessions } = useInterfaceCopy(interfaceCopyForAttendanceEditor1);
+
   const { session, call } = usePersonal(),
     cache = useQueryClient();
   const workspaces = useWorkspaceSnapshot();
@@ -592,6 +613,10 @@ function AttendanceRowDialog({
   onStage: (draft: RowDraft, conflict?: boolean) => void;
   onReturnFocus: () => void;
 }) {
+  const { v5Attendance: t, text_fa7af603d430: cancel } = useInterfaceCopy(
+    interfaceCopyForAttendanceRowDialog2,
+  );
+
   const originalBase = attendanceDraft(entry, 'Present', '').base;
   const d = useWorkflowDraft(
     'attendance-row:' + sessionId + ':' + entry.enrollmentId,
@@ -714,6 +739,10 @@ function AttendanceConflict({
   onReviewed: (latest: AttendanceEntry | undefined) => void;
   onReturnFocus: () => void;
 }) {
+  const { v5Attendance: t, text_fa7af603d430: cancel } = useInterfaceCopy(
+    interfaceCopyForAttendanceConflict3,
+  );
+
   const [latest, setLatest] = useState<AttendanceEntry>(),
     [read, setRead] = useState(false),
     [busy, setBusy] = useState(false),

@@ -1,11 +1,11 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect, Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useState } from 'react';
-import { vnext as t } from '@/content/fa';
+
 import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { ApiError } from '@/lib/api/errors';
@@ -16,8 +16,18 @@ import { useResourceCommand } from '../use-resource-command';
 import { Card, Field, Pager } from './shared';
 import { invitationRevokePath } from './vnext-model';
 import s from './school.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForSentInvitations = { vnext: defaultInterfaceCopy.vnext };
+const interfaceCopyForSentInvitation1 = {
+  text_588da4105320: defaultInterfaceCopy.text_588da4105320,
+  text_c3641f8544d7: defaultInterfaceCopy.text_c3641f8544d7,
+};
+const interfaceCopyForSentInvitation2 = { vnext: defaultInterfaceCopy.vnext };
+
 type S = components['schemas'];
 export function SentInvitations() {
+  const { vnext: t } = useInterfaceCopy(interfaceCopyForSentInvitations);
+
   const { session } = usePersonal();
   const [page, setPage] = useState(1),
     [status, setStatus] = useState(''),
@@ -94,6 +104,9 @@ export function SentInvitations() {
   );
 }
 function SentInvitation({ item }: { item: S['SchoolSentInvitationDto'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSentInvitation1);
+  const { vnext: t } = useInterfaceCopy(interfaceCopyForSentInvitation2);
+
   const command = useResourceCommand('school-invitation:' + item.invitationId);
   const path = invitationRevokePath(item);
   const [reason, setReason] = useState('');

@@ -120,6 +120,7 @@ test('school has the authorized education destinations, three nearest items and 
   );
   const sections = page.getByRole('navigation', { name: 'بخش‌های کلاس', exact: true });
   await expect(sections.getByRole('link')).toHaveText([
+    'نمای کلی',
     'جلسه‌ها',
     'جزوه و کتاب‌ها',
     'تکلیف‌ها',
@@ -147,11 +148,12 @@ test('Teacher opens class members alongside activities without gaining managemen
   await page.goto(`/personal/education/classes/${ids.class}?tab=lessons`);
   const sections = page.getByRole('navigation', { name: 'بخش‌های کلاس', exact: true });
   await expect(sections.getByRole('link')).toHaveText([
+    'نمای کلی',
     'جلسه‌ها',
     'جزوه و کتاب‌ها',
+    'اعضای کلاس',
     'تکلیف‌ها',
     'آزمون‌ها',
-    'اعضای کلاس',
   ]);
   await sections.getByRole('link', { name: 'اعضای کلاس', exact: true }).click();
   await expect(page).toHaveURL(/tab=members$/);
@@ -194,6 +196,7 @@ test('weekly schedule changes the server range and can return to the same week w
 }) => {
   await login(context);
   await page.goto('/personal/education/schedule');
+  await page.getByText('نمای هفته و فیلترهای برنامه', { exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'برنامهٔ هفتگی کلاس‌ها', exact: true }),
   ).toBeVisible();

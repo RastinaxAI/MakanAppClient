@@ -1,16 +1,27 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { useRef, useState, type ReactNode } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Button } from '@/components/ui/button';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import { Input } from '@/components/ui/input';
-import { v102Ui, v103Ui as t, v7Ui, aiIntegration, adaptiveUi } from '@/content/fa';
+
 import { number } from '@/lib/formatting';
 import type { useAssistantHistory } from './history';
 import { sourceAiSelectable } from '../sources/model';
 import type { AssistantSourceChoice, useAssistantSources } from '../sources/assistant-connection';
 import s from './context-panel.module.css';
 import { uiClass } from '@/components/v5/classes';
+import { useI18n } from '@/content/i18n';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForAssistantContextPanel = {
+  adaptiveUi: defaultInterfaceCopy.adaptiveUi,
+  aiIntegration: defaultInterfaceCopy.aiIntegration,
+  v102Ui: defaultInterfaceCopy.v102Ui,
+  v103Ui: defaultInterfaceCopy.v103Ui,
+  v7Ui: defaultInterfaceCopy.v7Ui,
+};
+const interfaceCopyForAssistantContextDrawer1 = { v103Ui: defaultInterfaceCopy.v103Ui };
 
 type Props = {
   library: ReturnType<typeof useAssistantSources>;
@@ -40,13 +51,23 @@ export function AssistantContextPanel({
   conversationId,
   onHistorySelect,
 }: Props) {
+  const {
+    v103Ui: t,
+    v102Ui,
+    adaptiveUi,
+    v7Ui,
+    aiIntegration,
+  } = useInterfaceCopy(interfaceCopyForAssistantContextPanel);
+
+  const { t: copy } = useI18n();
   const invalid = library.isError;
   const [search, setSearch] = useState('');
   return (
-    <div className={s.panel} data-assistant-context-panel>
+    <div className={s.panel} data-assistant-context-panel data-drawer={!!close || undefined}>
+      {close && <div className={s.drawerClose}>{close}</div>}
       <section className={s.history} aria-label={v102Ui.history}>
         <div className={s.heading}>
-          <h2>{v102Ui.history}</h2>
+          <h2>{copy('assistant.history')}</h2>
           <Button
             variant="ghost"
             size="icon"
@@ -56,14 +77,13 @@ export function AssistantContextPanel({
           >
             <FigmaIcon name="v103-plus" size={22} />
           </Button>
-          {close}
           {collapseControl}
         </div>
         <div className={s.search}>
           <FigmaIcon name="v103-search" size={24} />
           <input
             aria-label={v102Ui.historySearch}
-            placeholder={v102Ui.historySearch}
+            placeholder={copy('messages.search')}
             disabled={!history.references.length}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -150,6 +170,15 @@ export function AssistantContextPanel({
                 key={source.sourceId}
                 data-selected={checked || undefined}
               >
+                <FigmaIcon name="v103-file" size={24} />
+                <span className={s.copy}>
+                  <strong dir="auto" title={source.title}>
+                    {source.title}
+                  </strong>
+                  <small dir="auto">
+                    {kind} · {status}
+                  </small>
+                </span>
                 <span className={s.checkboxSlot}>
                   <Input
                     type="checkbox"
@@ -165,15 +194,6 @@ export function AssistantContextPanel({
                     }
                   />
                 </span>
-                <span className={s.copy}>
-                  <strong dir="auto" title={source.title}>
-                    {source.title}
-                  </strong>
-                  <small dir="auto">
-                    {kind} · {status}
-                  </small>
-                </span>
-                <FigmaIcon name="v103-file" size={20} />
               </label>
             );
           })}
@@ -194,34 +214,29 @@ export function AssistantContextPanel({
   );
 }
 
-/** The portal occupies the assistant body; the shared header/navigation stay visible. */
+/** The compact context uses the viewport drawer from the active SYS06 frames. */
 export function AssistantContextDrawer({
   open,
   onOpenChange,
-  bounds,
   children,
   returnFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  bounds: { top: number; left: number; width: number; height: number };
   children: ReactNode;
   returnFocus: () => void;
 }) {
+  const { v103Ui: t } = useInterfaceCopy(interfaceCopyForAssistantContextDrawer1);
+
   const origin = useRef<HTMLElement | null>(null);
+  const { direction } = useI18n();
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className={s.overlay} style={bounds} />
+        <DialogPrimitive.Overlay className={s.overlay} />
         <DialogPrimitive.Content
-          dir="rtl"
+          dir={direction}
           className={uiClass('scope', s.drawer)}
-          style={{
-            top: bounds.top,
-            left: bounds.left + Math.max(0, bounds.width - 320),
-            width: Math.min(bounds.width, 320),
-            height: bounds.height,
-          }}
           onOpenAutoFocus={() => {
             origin.current =
               document.activeElement instanceof HTMLElement ? document.activeElement : null;

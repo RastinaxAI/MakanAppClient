@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -10,7 +11,7 @@ import { ConfirmAction } from '@/components/ui/confirm-action';
 import { ErrorState } from '@/components/ui/states';
 import { ApiError } from '@/lib/api/errors';
 import type { components } from '@/generated/api/schema';
-import * as fa from '@/content/fa';
+
 import { usePersonal } from '../provider';
 import { MuteAction } from './conversation-controls';
 import { conversationTitle } from './model';
@@ -18,6 +19,24 @@ import { ProfileAvatar } from '../profile-photo';
 import t from './messaging-theme.module.css';
 import s from './inbox.module.css';
 import { ConversationHistoryAction } from './conversation-actions';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForConversationItem = {
+  messagingWorkflow: defaultInterfaceCopy.messagingWorkflow,
+  messengerPdf: defaultInterfaceCopy.messengerPdf,
+  text_16be3d3db4fc: defaultInterfaceCopy.text_16be3d3db4fc,
+  text_1e0263ee04dd: defaultInterfaceCopy.text_1e0263ee04dd,
+  text_25e26909e1ab: defaultInterfaceCopy.text_25e26909e1ab,
+  text_2b09c8612d26: defaultInterfaceCopy.text_2b09c8612d26,
+  text_3a3510c0ba99: defaultInterfaceCopy.text_3a3510c0ba99,
+  text_5c846bae22ae: defaultInterfaceCopy.text_5c846bae22ae,
+  text_7961f47c1630: defaultInterfaceCopy.text_7961f47c1630,
+  text_863dece374bf: defaultInterfaceCopy.text_863dece374bf,
+  text_9299c9dc14c6: defaultInterfaceCopy.text_9299c9dc14c6,
+  text_c9d95977a264: defaultInterfaceCopy.text_c9d95977a264,
+  text_db8eb8579dae: defaultInterfaceCopy.text_db8eb8579dae,
+  text_dc67b660687e: defaultInterfaceCopy.text_dc67b660687e,
+};
+
 type Summary = components['schemas']['ConversationSummaryResult'];
 
 /** Navigation, pointer menu, long press and keyboard all act on the same confirmed inbox row. */
@@ -36,6 +55,8 @@ export function ConversationItem({
   time: ReactNode;
   status: ReactNode;
 }) {
+  const fa = useInterfaceCopy(interfaceCopyForConversationItem);
+
   const { call, session } = usePersonal();
   const cache = useQueryClient();
   const [open, setOpen] = useState(false);

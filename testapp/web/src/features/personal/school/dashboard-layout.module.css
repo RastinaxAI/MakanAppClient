@@ -3,7 +3,7 @@
 .section {
   min-width: 0;
   padding: 18px;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-card);
   background: var(--surface);
 }
@@ -60,7 +60,7 @@
   padding: 16px 18px;
   text-align: start;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-card);
 }
 .metric strong {
@@ -96,16 +96,16 @@
 .quickSection {
   min-width: 0;
   display: grid;
-  gap: 12px;
+  gap: 16px;
 }
 .quickSection h3,
 .timeline h3 {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  font-size: calc(20px * var(--text-scale, 1));
+  min-height: 30px;
+  font-size: calc(18px * var(--text-scale, 1));
   font-weight: 700;
-  line-height: 1.6;
+  line-height: calc(30px * var(--text-scale, 1));
   margin: 0;
 }
 .scrollRail {
@@ -128,25 +128,25 @@
 }
 .quickGrid {
   gap: 12px;
-  align-items: flex-start;
-  max-width: 780px;
-  justify-self: start;
+  align-items: stretch;
+  max-width: none;
+  justify-self: stretch;
 }
 .quickGrid[data-primary-count='3'] {
-  max-width: 384px;
+  max-width: none;
 }
 .quickGrid > a,
 .quickGrid > button {
-  flex: 0 0 120px;
+  flex: 0 0 140px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  gap: 10px;
-  min-width: 120px;
-  min-height: 112px;
-  padding: 12px;
-  border: 1px solid var(--line);
+  gap: 8px;
+  min-width: 140px;
+  min-height: 128px;
+  padding: 20px;
+  border: 0;
   border-radius: var(--radius-card);
   background: var(--surface);
   color: var(--text);
@@ -156,11 +156,9 @@
 .quickIcon {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 24px;
+  height: 24px;
   flex: none;
-  border-radius: 14px;
-  background: var(--primary-soft);
   color: var(--primary);
 }
 .quickIcon svg {
@@ -168,9 +166,18 @@
   color: currentColor;
 }
 .quickGrid b {
-  font-size: calc(16px * var(--text-scale, 1));
+  min-width: 0;
+  max-width: 100%;
+  font-size: calc(14px * var(--text-scale, 1));
   font-weight: 500;
-  line-height: 1.7;
+  line-height: calc(24px * var(--text-scale, 1));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:global(html[data-reading='large']) .quickGrid b {
+  white-space: normal;
+  overflow: visible;
   overflow-wrap: anywhere;
 }
 .quickGrid > a:focus-visible,
@@ -181,91 +188,88 @@
 .timeline {
   min-width: 0;
   display: grid;
-  gap: 12px;
+  gap: 16px;
+  align-content: start;
 }
 .timelineSubtitle {
-  font-size: calc(13px * var(--text-scale, 1));
-  line-height: 1.6923;
-  color: var(--muted);
-  overflow-wrap: anywhere;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
 }
 .dayRail {
+  margin-block: -2px;
   gap: 8px;
-  min-height: 88px;
+  min-height: 44px;
   align-items: center;
 }
 .dayButton {
-  flex: 0 0 calc(72px * var(--text-scale, 1));
-  min-width: calc(72px * var(--text-scale, 1));
-  min-height: 76px;
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 auto;
+  min-width: 88px;
+  min-height: 44px;
+  display: inline-flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 10px 4px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--text);
+  gap: 4px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
   font: inherit;
   text-align: center;
 }
 .dayButton span {
-  font-size: calc(16px * var(--text-scale, 1));
-  font-weight: 400;
-  line-height: 1.625;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: calc(24px * var(--text-scale, 1));
 }
 .dayButton b {
-  font-size: calc(16px * var(--text-scale, 1));
-  font-weight: 400;
-  line-height: 1.625;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: calc(24px * var(--text-scale, 1));
 }
 .dayButton[aria-pressed='true'] {
-  background: var(--primary-soft);
-  border-color: var(--action);
-  box-shadow: inset 0 0 0 1px var(--action);
+  color: var(--on-primary);
 }
 .dayLabel {
-  font-size: calc(16px * var(--text-scale, 1));
-  line-height: 1.625;
-  font-weight: 400;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
 }
 .dayEvents {
   display: grid;
   min-width: 0;
-  gap: 0;
-  border-radius: 12px;
-  background: var(--surface);
+  gap: 16px;
 }
 .dayEvent {
   min-width: 0;
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 76px;
-  padding: 12px 16px;
+  min-height: 88px;
+  padding: 20px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   background: var(--surface);
   color: var(--text);
   text-decoration: none;
 }
-.dayEvent:first-child {
-  border-start-start-radius: 12px;
-  border-start-end-radius: 12px;
-}
-.dayEvent:last-child {
-  border-end-start-radius: 12px;
-  border-end-end-radius: 12px;
-}
+
 .eventTime {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   flex: none;
-  border-inline-end: 2px solid var(--action);
-  padding-inline-end: 12px;
-  color: var(--text);
-  font-size: calc(16px * var(--text-scale, 1));
-  line-height: 1.625;
+  color: var(--primary);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: calc(24px * var(--text-scale, 1));
 }
 .eventCopy {
   flex: 1;
@@ -276,9 +280,9 @@
   overflow-wrap: anywhere;
 }
 .eventCopy b {
-  font-size: calc(16px * var(--text-scale, 1));
-  line-height: 1.625;
-  font-weight: 500;
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: calc(28px * var(--text-scale, 1));
+  font-weight: 600;
 }
 .eventCopy small {
   font-size: calc(13px * var(--text-scale, 1));
@@ -306,8 +310,8 @@
 .dayEmpty {
   min-height: 88px;
   padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border: 0;
+  border-radius: var(--radius-card);
   background: var(--surface);
 }
 .dayEmpty b {
@@ -326,8 +330,8 @@
   gap: 12px;
   min-width: 0;
   padding: 15px 16px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border: 0;
+  border-radius: var(--radius-card);
   background: var(--surface);
   color: var(--text);
   text-decoration: none;
@@ -360,8 +364,8 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border: 0;
+  border-radius: var(--radius-card);
   background: var(--surface);
   overflow-wrap: anywhere;
 }
@@ -386,7 +390,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .metrics {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
   .metric {
     padding: 18px;
@@ -399,12 +403,14 @@
   }
 }
 @media (min-width: 768px) {
-  .dayButton {
-    flex-basis: calc(84px * var(--text-scale, 1));
-    min-width: calc(84px * var(--text-scale, 1));
+  .quickGrid > a,
+  .quickGrid > button {
+    flex-basis: 180px;
+    min-width: 180px;
   }
+
   .dashboardMetrics {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (min-width: 1200px) {
@@ -414,25 +420,16 @@
     width: 100%;
     justify-self: stretch;
     align-items: stretch;
+    gap: 12px;
   }
   .quickGrid > a,
   .quickGrid > button,
   .quickGrid > [data-secondary-shortcut] {
-    flex: 1 0 0;
-    min-width: 0;
+    flex: 0 0 calc((100% - 36px) / 4);
+    min-width: 140px;
     width: auto;
-    min-height: 112px;
-    padding-inline: 8px;
-  }
-  .quickGrid b,
-  .quickGrid > [data-secondary-shortcut] b {
-    white-space: normal;
-    font-size: calc(14px * var(--text-scale, 1));
-    line-height: 1.7143;
-  }
-  .dayButton {
-    flex-basis: calc(104px * var(--text-scale, 1));
-    min-width: calc(104px * var(--text-scale, 1));
+    min-height: 128px;
+    padding: 20px;
   }
 }
 @media (max-width: 767px) {
@@ -449,16 +446,59 @@
     flex-basis: calc(100% - 36px);
   }
   :global(html[data-reading='large']) .dayEvent {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    align-items: start;
   }
-  :global(html[data-reading='large']) .quickGrid > [data-secondary-shortcut] {
-    flex-basis: 120px;
-    max-width: calc(100vw - 32px);
+  :global(html[data-reading='large']) :is(.eventCopy, .eventTime, .eventBadge) {
+    grid-column: 2;
+    justify-self: start;
+    max-width: 100%;
   }
-  :global(html[data-reading='large']) .quickGrid > [data-secondary-shortcut] b {
-    white-space: normal;
+}
+
+.dayButton::before {
+  content: '';
+  position: absolute;
+  inset: 2px 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--soft);
+}
+.dayButton[aria-pressed='true']::before {
+  background: var(--primary-button);
+}
+.dayOverview,
+.daySummary {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  align-content: start;
+}
+.dayOverview > * {
+  min-width: 0;
+  align-self: start;
+}
+.eventTime small {
+  font-size: 11px;
+  line-height: 20px;
+  color: var(--muted);
+}
+@media (min-width: 820px) {
+  .dayOverview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
   }
-  :global(html[data-reading='large']) .eventCopy {
-    flex-basis: calc(100% - 95px);
+  .dayOverview > .timeline {
+    grid-column: 2;
+    grid-row: 1;
   }
+  .daySummary {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+.dayEvent > :first-child {
+  color: var(--primary);
 }

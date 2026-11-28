@@ -15,6 +15,7 @@ export function buttonClass(value: string) {
     'button-ghost': s.ghost,
     'button-secondary': s.secondary,
     'button-danger': s.danger,
+    'button-danger-soft': s.dangerSoft,
     'button-sm': s.sm,
     'button-icon': s.icon,
   };
@@ -41,6 +42,7 @@ const variants = cva('button', {
       ghost: 'button-ghost',
       secondary: 'button-secondary',
       destructive: 'button-danger',
+      'destructive-soft': 'button-danger-soft',
     },
     size: { default: '', sm: 'button-sm', icon: 'button-icon' },
   },

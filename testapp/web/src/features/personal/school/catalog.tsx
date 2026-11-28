@@ -1,5 +1,6 @@
 'use client';
-import * as uiText from '@/content/fa';
+import { useInterfaceCopy } from '@/content/i18n';
+
 import { useState } from 'react';
 import Link from 'next/link';
 import { BookOpen, CalendarRange, Plus } from 'lucide-react';
@@ -11,7 +12,19 @@ import { usePersonalApi } from '../provider';
 import { SchoolSearch, schoolQuery } from './directory';
 import { base, Pager } from './shared';
 import { ManagerPageHeader } from './manager-page-header';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForSchoolCatalog = {
+  text_65d3d3894fde: defaultInterfaceCopy.text_65d3d3894fde,
+  text_7469916c83c5: defaultInterfaceCopy.text_7469916c83c5,
+  text_8ce15ef5c0a9: defaultInterfaceCopy.text_8ce15ef5c0a9,
+  text_9398dccd15ef: defaultInterfaceCopy.text_9398dccd15ef,
+  text_bc7837ca0bbb: defaultInterfaceCopy.text_bc7837ca0bbb,
+  text_c19ede0cddae: defaultInterfaceCopy.text_c19ede0cddae,
+};
+
 export function SchoolCatalog({ kind }: { kind: 'courses' | 'periods' }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSchoolCatalog);
+
   const [page, setPage] = useState(1),
     [search, setSearch] = useState('');
   const data = usePersonalApi<

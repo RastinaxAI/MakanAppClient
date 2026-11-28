@@ -74,9 +74,11 @@ test('an empty account inbox and an extracurricular search with no match keep th
     route.fulfill({ status: 200, json: { items: [], nextCursor: null, hasMore: false } }),
   );
   await page.goto('/personal/messages');
-  await expect(
-    page.getByRole('heading', { name: text.messengerPdf.emptyPersonal, exact: true }),
-  ).toBeVisible();
+  // V1 uses the quiet empty-folder specimen and a separate no-selection hint,
+  // without implying that the user's memberships or contact list were lost.
+  await expect(page.locator('[data-inbox-empty]')).toHaveAccessibleName('این پوشه خالی است');
+  await expect(page.locator('[data-inbox-empty]')).toBeVisible();
+  await expect(page.locator('[data-no-conversation-selected]')).toBeVisible();
   await captureExactState(
     page,
     ['MK-423'],
@@ -137,12 +139,12 @@ test('expiry confirmation preserves the safe destination through Escape and an i
   await page.getByRole('button', { name: text.auth_requestCode, exact: true }).click();
   const code = page.getByLabel(text.auth_codeLabel, { exact: true });
   await code.fill('000000');
-  await page.getByRole('button', { name: text.auth_verify, exact: true }).click();
+  await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
   await expect(page).toHaveURL(/\/enter$/);
   await expect(code).toHaveValue('000000');
   expect(await page.evaluate(() => sessionStorage.getItem('makan:auth:return-to'))).toBe(target);
   await code.fill('123456');
-  await page.getByRole('button', { name: text.auth_verify, exact: true }).click();
+  await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
   await expect(page).toHaveURL(origin + target);
   expect(await page.evaluate(() => sessionStorage.getItem('makan:auth:return-to'))).toBeNull();
 });

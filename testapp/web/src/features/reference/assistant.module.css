@@ -3,20 +3,21 @@
   flex: none;
   align-items: center;
   min-width: 0;
-  gap: 8px;
+  gap: 16px;
   height: auto;
-  min-height: 64px;
-  padding: 10px 12px;
+  /* AST native toolbar is60px; page-header64 does not own this feature. */
+  min-height: 60px;
+  padding: 0;
   color: var(--text);
-  background: var(--surface);
+  background: transparent;
 }
 .header h1 {
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: 16px;
-  line-height: 26px;
-  font-weight: 500;
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: calc(28px * var(--text-scale, 1));
+  font-weight: 600;
 }
 .contextTrigger {
   flex: none;
@@ -34,16 +35,29 @@
 }
 .header .promptAction {
   flex: none;
-  min-height: 44px;
+  width: 148px;
+  min-height: 50px;
   padding: 0 12px;
   gap: 8px;
-  font-size: 14px;
-  line-height: 24px;
-  font-weight: 500;
-  white-space: nowrap;
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: calc(28px * var(--text-scale, 1));
+  font-weight: 600;
+  white-space: normal;
+}
+:global(:root[data-reading='large']) .header {
+  flex-wrap: wrap;
+  padding-block: 8px;
+}
+:global(:root[data-reading='large']) .header h1 {
+  flex-basis: calc(100% - 60px);
+}
+:global(:root[data-reading='large']) .header .promptAction {
+  width: auto;
+  max-width: 100%;
+  margin-inline-start: auto;
 }
 .workspace {
-  --assistant-context-width: 264px;
+  --assistant-context-width: 252px;
   --assistant-formula-surface: #edf2fd;
   --assistant-formula-line: #dee6f4;
   display: grid;
@@ -61,7 +75,7 @@
 }
 .workspace[data-inline-context] {
   grid-template-columns: var(--assistant-context-width) minmax(0, 1fr);
-  column-gap: var(--shell-gap-tablet);
+  column-gap: 16px;
 }
 .contextPane {
   min-width: 0;
@@ -103,7 +117,7 @@
   flex: none;
   gap: 24px;
   width: 100%;
-  max-width: 780px;
+  max-width: none;
   min-width: 0;
 }
 .turn :global(.bubble.mine) {
@@ -121,22 +135,22 @@
   border-radius: 14px 14px 14px 4px;
 }
 .turn :global(.bubble.mine .message) {
-  font-size: 16px;
-  line-height: 26px;
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: calc(28px * var(--text-scale, 1));
   overflow-wrap: anywhere;
 }
 .you {
   color: var(--primary);
-  font-size: 14px;
-  line-height: 24px;
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: calc(24px * var(--text-scale, 1));
   font-weight: 500;
 }
 .answerTime {
   display: block;
   padding-top: 6px;
   color: var(--muted);
-  font-size: 11px;
-  line-height: 18px;
+  font-size: calc(11px * var(--text-scale, 1));
+  line-height: calc(18px * var(--text-scale, 1));
 }
 .body :is([data-assistant-result], [data-assistant-partial]) {
   display: flex;
@@ -144,19 +158,19 @@
   gap: 12px;
   align-self: center;
   width: 100%;
-  max-width: 780px;
+  max-width: none;
   min-width: 0;
   padding: 16px;
   border: 0;
   border-radius: var(--radius-card);
   background: var(--surface);
-  font-size: 16px;
-  line-height: 26px;
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: calc(28px * var(--text-scale, 1));
 }
 .body :is([data-assistant-result], [data-assistant-partial]) > p {
   color: var(--text);
-  font-size: 16px;
-  line-height: 26px;
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: calc(28px * var(--text-scale, 1));
 }
 .body [data-assistant-response-header] + p {
   padding-top: 13px;
@@ -168,8 +182,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 16px;
-  line-height: 26px;
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: calc(28px * var(--text-scale, 1));
 }
 .body [data-assistant-response-header] b {
   font-weight: 500;
@@ -183,8 +197,8 @@
   border-top: 1px solid var(--line);
 }
 .body [data-assistant-response-actions] > span {
-  font-size: 13px;
-  line-height: 22px;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: calc(22px * var(--text-scale, 1));
 }
 .body [data-assistant-result] pre {
   direction: ltr;
@@ -207,8 +221,8 @@
   background: var(--assistant-formula-surface);
   white-space: pre;
   text-align: center;
-  font-size: 16px;
-  line-height: 26px;
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: calc(28px * var(--text-scale, 1));
 }
 .body [data-assistant-result] :global(.v5-assistant-citations) {
   list-style: none;
@@ -230,11 +244,11 @@
   border-radius: 10px;
   background: var(--primary-soft);
   color: var(--primary);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 .body :global(.v5-assistant-citations h4),
 .body :global(.v5-assistant-citations p) {
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 .body :global(.v5-assistant-citations blockquote) {
   margin: 0;
@@ -258,36 +272,21 @@
   flex: none;
   justify-content: center;
   min-width: 0;
-  padding: 8px 12px max(12px, env(safe-area-inset-bottom));
+  padding: 0;
 }
-.composer {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  max-width: 780px;
-  min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  padding: 10px 12px 8px;
-  background: var(--surface);
-}
-.composer .composeInput {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  height: 44px;
-  max-height: min(240px, calc(var(--app-viewport-height, 100dvh) * 0.32));
-  resize: none;
-  margin: 0;
-  padding: 9px 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--text);
-  font-size: 16px;
-  line-height: 26px;
-  overflow-wrap: anywhere;
+@media (max-height: 600px) {
+  :global(:root[data-reading='large']) .chatPane {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  :global(:root[data-reading='large']) .body {
+    min-height: calc(28px * var(--text-scale, 1));
+    padding-block: 0;
+  }
+  :global(:root[data-reading='large']) .composeDock {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
 }
 .composeControls {
   display: flex;
@@ -295,18 +294,17 @@
   gap: 8px;
   min-width: 0;
 }
-.composeControls p {
+.composeSpacer {
   flex: 1;
   min-width: 0;
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
-  line-height: 22px;
+  min-height: 1px;
 }
 .composeControls .send {
   flex: none;
   min-height: 44px;
-  border-radius: 10px;
+  border-radius: 999px;
   padding: 10px;
   color: var(--on-primary);
 }
@@ -322,25 +320,13 @@
   width: 100%;
   min-width: 0;
 }
-.prepared h2 {
-  margin: 0;
-  font-size: 20px;
-  line-height: 32px;
-  font-weight: 700;
-}
-.prepared > p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 22px;
-}
 .promptGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px 12px;
   min-width: 0;
   width: 100%;
-  max-width: 780px;
+  max-width: none;
   align-self: center;
 }
 .promptCard {
@@ -349,10 +335,10 @@
   gap: 8px;
   min-height: 116px;
   min-width: 0;
-  padding: 16px;
+  padding: 24px;
   border: 0;
   border-radius: var(--radius-card);
-  background: var(--soft);
+  background: var(--surface);
   color: var(--text);
   font: inherit;
   text-align: start;
@@ -368,15 +354,15 @@
 .promptCard strong {
   flex: 1;
   min-width: 0;
-  font-size: 14px;
-  line-height: 24px;
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: calc(24px * var(--text-scale, 1));
   font-weight: 500;
   overflow-wrap: anywhere;
 }
 .promptCard small {
   color: var(--muted);
-  font-size: 13px;
-  line-height: 22px;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: calc(22px * var(--text-scale, 1));
 }
 .notice,
 .recovery {
@@ -385,7 +371,7 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
-  max-width: 780px;
+  max-width: none;
   min-width: 0;
 }
 .notice {
@@ -397,8 +383,8 @@
   align-items: flex-start;
 }
 .recovery p {
-  font-size: 13px;
-  line-height: 22px;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: calc(22px * var(--text-scale, 1));
   color: var(--muted);
 }
 .catalogDialog {
@@ -416,17 +402,17 @@
   border: 0;
 }
 .addDialog > :global(.dialog-heading) h2 {
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale, 1));
   font-weight: 700;
-  line-height: 32px;
+  line-height: calc(32px * var(--text-scale, 1));
 }
 .addDialog > :global(.dialog-body) {
   padding: 12px 0 0;
   gap: 12px;
 }
 .addDialog :global(.dialog-description) {
-  font-size: 13px;
-  line-height: 22px;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: calc(22px * var(--text-scale, 1));
 }
 .addChoices {
   display: flex;
@@ -456,14 +442,14 @@
   gap: 2px;
 }
 .addChoices b {
-  font-size: 16px;
+  font-size: calc(16px * var(--text-scale, 1));
   font-weight: 500;
-  line-height: 26px;
+  line-height: calc(26px * var(--text-scale, 1));
 }
 .addChoices small {
   color: var(--muted);
-  font-size: 13px;
-  line-height: 22px;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: calc(22px * var(--text-scale, 1));
 }
 .toast {
   flex: none;
@@ -481,8 +467,8 @@
   border-radius: 12px;
   background: var(--surface);
   color: var(--text);
-  font-size: 14px;
-  line-height: 24px;
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: calc(24px * var(--text-scale, 1));
   box-shadow: 0 4px 16px #00000015;
 }
 .toast > span {
@@ -517,31 +503,31 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (min-width: 768px) {
+@media (min-width: 820px) {
   .workspace {
-    padding: var(--shell-gutter-tablet);
+    padding: 0;
   }
   .header {
-    padding-inline: 16px;
+    padding-inline: 0;
   }
   .body {
     padding-inline: 24px;
   }
   .composeDock {
-    padding: 8px 16px max(16px, env(safe-area-inset-bottom));
+    padding: 0;
   }
   .turn :global(.bubble.mine) {
     width: 222.12px;
   }
 }
-@media (min-width: 1200px) {
+@media (min-width: 1100px) {
   .workspace {
-    --assistant-context-width: 320px;
-    padding: var(--shell-gutter-desktop);
+    --assistant-context-width: 296px;
+    padding: 0;
     transition: grid-template-columns 180ms ease;
   }
   .workspace[data-inline-context] {
-    column-gap: var(--shell-gap-desktop);
+    column-gap: 16px;
   }
   .turn :global(.bubble.mine) {
     width: 210.72px;

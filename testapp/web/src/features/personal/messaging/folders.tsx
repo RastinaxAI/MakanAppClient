@@ -1,10 +1,9 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import { v4Text as t } from '@/content/fa';
-import { v71Ui as u } from '@/content/fa';
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { messagingReturnPath } from './inbox-model';
@@ -18,9 +17,19 @@ import { useUnsavedChanges } from '@/components/hooks/use-unsaved-changes';
 import { usePersonal, usePersonalApi } from '../provider';
 import { conversationTitle } from './model';
 import type { components } from '@/generated/api/schema';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForMessagingFolders = {
+  v4Text: defaultInterfaceCopy.v4Text,
+  v71Ui: defaultInterfaceCopy.v71Ui,
+};
+const interfaceCopyForFolderEditor1 = { v4Text: defaultInterfaceCopy.v4Text };
+const interfaceCopyForFolderConversations2 = { v4Text: defaultInterfaceCopy.v4Text };
+
 type S = components['schemas'];
 const path = '/api/v1/messaging/folders';
 export function MessagingFolders() {
+  const { v4Text: t, v71Ui: u } = useInterfaceCopy(interfaceCopyForMessagingFolders);
+
   const data = usePersonalApi<S['ChatFolderResult'][]>(path, { scope: 'account' });
   const search = useSearchParams(),
     router = useRouter();
@@ -157,6 +166,8 @@ function FolderEditor({
   close: () => void;
   refresh: () => Promise<S['ChatFolderResult'] | undefined>;
 }) {
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForFolderEditor1);
+
   const { call, session } = usePersonal(),
     cache = useQueryClient();
   const [name, setName] = useState(item.name),
@@ -261,6 +272,8 @@ function FolderEditor({
   );
 }
 function FolderConversations({ id }: { id: string }) {
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForFolderConversations2);
+
   const search = useSearchParams(),
     router = useRouter();
   const value = Number(search.get('page') ?? 1);

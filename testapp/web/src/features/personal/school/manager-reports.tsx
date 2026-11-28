@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -33,6 +34,60 @@ import { V5Scene } from '@/components/v5/scene';
 import { vnext as t } from '@/content/fa';
 import { ContentActivities } from './content-activities';
 import s from './manager-workspace.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForManagerReports = {
+  reportExport: defaultInterfaceCopy.reportExport,
+  text_2cbe62e265bd: defaultInterfaceCopy.text_2cbe62e265bd,
+  text_437fb367adf5: defaultInterfaceCopy.text_437fb367adf5,
+  text_5314e6ad0a8f: defaultInterfaceCopy.text_5314e6ad0a8f,
+  text_589d5004f227: defaultInterfaceCopy.text_589d5004f227,
+  text_cbdfdaa8e710: defaultInterfaceCopy.text_cbdfdaa8e710,
+  text_ce15f1346b55: defaultInterfaceCopy.text_ce15f1346b55,
+};
+const interfaceCopyForReportTable1 = {
+  text_746a98fe61fd: defaultInterfaceCopy.text_746a98fe61fd,
+  text_b68ff13bf161: defaultInterfaceCopy.text_b68ff13bf161,
+};
+const interfaceCopyForReportData2 = {
+  text_0e85a9de7d6d: defaultInterfaceCopy.text_0e85a9de7d6d,
+  text_206d5b48e297: defaultInterfaceCopy.text_206d5b48e297,
+  text_25ae6cfe3ea0: defaultInterfaceCopy.text_25ae6cfe3ea0,
+  text_2e939b293219: defaultInterfaceCopy.text_2e939b293219,
+  text_3f42a06dca7e: defaultInterfaceCopy.text_3f42a06dca7e,
+  text_40284b78e717: defaultInterfaceCopy.text_40284b78e717,
+  text_46a81f723a28: defaultInterfaceCopy.text_46a81f723a28,
+  text_5392fc21c0d3: defaultInterfaceCopy.text_5392fc21c0d3,
+  text_56c43e096bb9: defaultInterfaceCopy.text_56c43e096bb9,
+  text_5b81f53beda1: defaultInterfaceCopy.text_5b81f53beda1,
+  text_68d7eb08efbc: defaultInterfaceCopy.text_68d7eb08efbc,
+  text_74190f4bb095: defaultInterfaceCopy.text_74190f4bb095,
+  text_921c15ca4d6d: defaultInterfaceCopy.text_921c15ca4d6d,
+  text_9ea506c7898d: defaultInterfaceCopy.text_9ea506c7898d,
+  text_aaf7c2e138a5: defaultInterfaceCopy.text_aaf7c2e138a5,
+  text_b119e3358137: defaultInterfaceCopy.text_b119e3358137,
+  text_b55501074dc5: defaultInterfaceCopy.text_b55501074dc5,
+  text_b9bdf50e5da3: defaultInterfaceCopy.text_b9bdf50e5da3,
+  text_bc2ae0bd2843: defaultInterfaceCopy.text_bc2ae0bd2843,
+  text_cbf88cdc3070: defaultInterfaceCopy.text_cbf88cdc3070,
+  text_ce9a296bdb67: defaultInterfaceCopy.text_ce9a296bdb67,
+  text_e85db0fb2a48: defaultInterfaceCopy.text_e85db0fb2a48,
+  text_fbd179d162db: defaultInterfaceCopy.text_fbd179d162db,
+  text_fbf33464a790: defaultInterfaceCopy.text_fbf33464a790,
+  text_fc40112dcc6b: defaultInterfaceCopy.text_fc40112dcc6b,
+};
+const interfaceCopyForClassPerformance3 = {
+  text_2999be99037f: defaultInterfaceCopy.text_2999be99037f,
+  text_599bb8087251: defaultInterfaceCopy.text_599bb8087251,
+  text_5c5f6e089f42: defaultInterfaceCopy.text_5c5f6e089f42,
+  text_8192485568dd: defaultInterfaceCopy.text_8192485568dd,
+  text_917a63d23e58: defaultInterfaceCopy.text_917a63d23e58,
+  text_9ac2d07cb58e: defaultInterfaceCopy.text_9ac2d07cb58e,
+  text_a1315a65ca38: defaultInterfaceCopy.text_a1315a65ca38,
+  text_a489ae36a167: defaultInterfaceCopy.text_a489ae36a167,
+  text_ab3e7cbab1a8: defaultInterfaceCopy.text_ab3e7cbab1a8,
+  text_b84635985b83: defaultInterfaceCopy.text_b84635985b83,
+};
+
 type S = components['schemas'];
 const reports = [
   ['content-activities', t.contentActivities, ClipboardCheck],
@@ -43,6 +98,8 @@ const reports = [
 ] as const;
 type Kind = (typeof reports)[number][0];
 export function ManagerReports() {
+  const uiText = useInterfaceCopy(interfaceCopyForManagerReports);
+
   const { session } = usePersonal();
   const params = useSearchParams();
   const requested = params.get('kind');
@@ -155,6 +212,8 @@ function ReportTable<T>({
   rowKey: (row: T) => string;
   cells: (row: T) => ReactNode[];
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForReportTable1);
+
   return items.length ? (
     <div className={uiClass(s.tableWrap)}>
       <table>
@@ -181,6 +240,8 @@ function ReportTable<T>({
   );
 }
 export function ReportData({ kind, classId = '' }: { kind: Kind; classId?: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForReportData2);
+
   const [page, setPage] = useState(1);
   const query = new URLSearchParams({
     PageNumber: String(page),
@@ -303,6 +364,8 @@ export function ReportData({ kind, classId = '' }: { kind: Kind; classId?: strin
   );
 }
 export function ClassPerformance({ id }: { id: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForClassPerformance3);
+
   const q = usePersonalApi<S['ManagerClassPerformanceDto']>(
     `/api/v1/reports/manager/classes/${id}`,
     { poll: 10000 },

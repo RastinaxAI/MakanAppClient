@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { useViewState } from '@/components/hooks/use-view-state';
 import { Button } from '@/components/ui/button';
@@ -6,7 +7,7 @@ import { ConfirmAction } from '@/components/ui/confirm-action';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { uiClass } from '@/components/v5/classes';
-import { paymentCopy as t } from '@/content/fa';
+
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
 import { date } from '@/lib/formatting';
@@ -21,6 +22,12 @@ import {
   type PaymentIntent,
 } from './payment-model';
 import s from './service-layout.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForOrderPayment = { paymentCopy: defaultInterfaceCopy.paymentCopy };
+const interfaceCopyForOrderState1 = { paymentCopy: defaultInterfaceCopy.paymentCopy };
+const interfaceCopyForPaymentAttempt2 = { paymentCopy: defaultInterfaceCopy.paymentCopy };
+const interfaceCopyForPaymentReceipt3 = { paymentCopy: defaultInterfaceCopy.paymentCopy };
+
 type S = components['schemas'];
 const prefixFor = (organization: boolean) =>
   '/api/v1/commerce/' + (organization ? '' : 'personal/') + 'orders/';
@@ -37,6 +44,8 @@ export function OrderPayment({
   paymentPlanId?: string;
   returnedAttemptId?: string;
 }) {
+  const { paymentCopy: t } = useInterfaceCopy(interfaceCopyForOrderPayment);
+
   const { session, call } = usePersonal();
   const organizationId = organization ? session.context.organizationId : null;
   const path = prefixFor(organization) + orderId;
@@ -200,6 +209,8 @@ export function OrderPayment({
 }
 
 function OrderState({ order }: { order: S['OrderDto'] }) {
+  const { paymentCopy: t } = useInterfaceCopy(interfaceCopyForOrderState1);
+
   return (
     <div role="status">
       <p>
@@ -224,6 +235,8 @@ function PaymentAttempt({
   attemptId: string;
   onChange: () => void;
 }) {
+  const { paymentCopy: t } = useInterfaceCopy(interfaceCopyForPaymentAttempt2);
+
   const { call } = usePersonal();
   const path = '/api/v1/commerce/payment-attempts/' + attemptId;
   const q = usePersonalApi<S['PaymentAttemptDetailsDto']>(path, { poll: 15000 });
@@ -344,6 +357,8 @@ function PaymentAttempt({
   );
 }
 function PaymentReceipt({ order, organization }: { order: S['OrderDto']; organization: boolean }) {
+  const { paymentCopy: t } = useInterfaceCopy(interfaceCopyForPaymentReceipt3);
+
   const { session } = usePersonal();
   const [open, setOpen] = useState(false);
   const q = usePersonalApi<S['PaymentReceiptDto']>(

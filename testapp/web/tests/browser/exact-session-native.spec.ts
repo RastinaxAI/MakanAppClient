@@ -43,7 +43,7 @@ test('a short large-text dialog keeps a full touch portion reachable and returns
   await login(context, 'Teacher');
   await seed(request);
   await page.goto(route + '/edit');
-  await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
+  await expect(page.locator('html')).toHaveAttribute('data-reading', 'large');
   for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 400 });
     const dialog = await command(page, true);

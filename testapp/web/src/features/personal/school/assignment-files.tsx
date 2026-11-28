@@ -1,16 +1,22 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import { useQuery } from '@tanstack/react-query';
-import * as copy from '@/content/fa';
+
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { ApiError } from '@/lib/api/errors';
 import type { components } from '@/generated/api/schema';
 import { usePersonal } from '../provider';
 import { LessonDownload } from './lesson-download';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForAssignmentFiles = { v5Assignments: defaultInterfaceCopy.v5Assignments };
+
 type S = components['schemas'];
 
 export function AssignmentFiles({ value }: { value: S['AssignmentResult'] }) {
+  const copy = useInterfaceCopy(interfaceCopyForAssignmentFiles);
+
   const { session } = usePersonal();
   if (
     session.context.workspaceType !== 'Organization' ||

@@ -1,10 +1,11 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
-import { vnext as t } from '@/content/fa';
+
 import { MemberRoleEditor } from './member-role-editor';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -24,6 +25,31 @@ import { SchoolSearch, schoolQuery } from './directory';
 import { base, Field, Pager } from './shared';
 import { DirectoryHeader, RecordIdentity } from './directory-view';
 import s from './people.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForMemberDirectory = {
+  text_028c8faf7935: defaultInterfaceCopy.text_028c8faf7935,
+  text_0ca10d7c79f2: defaultInterfaceCopy.text_0ca10d7c79f2,
+  text_18f6e427c723: defaultInterfaceCopy.text_18f6e427c723,
+  text_3c1e3421fa35: defaultInterfaceCopy.text_3c1e3421fa35,
+  text_40fbc1ab0d10: defaultInterfaceCopy.text_40fbc1ab0d10,
+  text_4108dae42908: defaultInterfaceCopy.text_4108dae42908,
+  text_5d33f6812cd4: defaultInterfaceCopy.text_5d33f6812cd4,
+  text_5e616c8620d1: defaultInterfaceCopy.text_5e616c8620d1,
+  text_628d512903fe: defaultInterfaceCopy.text_628d512903fe,
+  text_68d7eb08efbc: defaultInterfaceCopy.text_68d7eb08efbc,
+  text_77db9fa6328b: defaultInterfaceCopy.text_77db9fa6328b,
+  text_894f57ecc265: defaultInterfaceCopy.text_894f57ecc265,
+  text_895400e35aa6: defaultInterfaceCopy.text_895400e35aa6,
+  text_a144dcd7df31: defaultInterfaceCopy.text_a144dcd7df31,
+  text_c48516c2d4d1: defaultInterfaceCopy.text_c48516c2d4d1,
+  text_c8756c7737fc: defaultInterfaceCopy.text_c8756c7737fc,
+  text_cefa283cd307: defaultInterfaceCopy.text_cefa283cd307,
+  text_e5e36e24f2b7: defaultInterfaceCopy.text_e5e36e24f2b7,
+  text_fa55e47f28bc: defaultInterfaceCopy.text_fa55e47f28bc,
+  text_fde889f86d84: defaultInterfaceCopy.text_fde889f86d84,
+};
+const interfaceCopyForMemberDirectory1 = { vnext: defaultInterfaceCopy.vnext };
+
 const roles = [
   ['', uiText.text_b765b14a3118],
   ['Student', uiText.text_35e85a88a0fa],
@@ -32,6 +58,9 @@ const roles = [
   ['Manager', uiText.text_8b30165d42c3],
 ] as const;
 export function MemberDirectory({ initialRole = '' }: { initialRole?: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForMemberDirectory);
+  const { vnext: t } = useInterfaceCopy(interfaceCopyForMemberDirectory1);
+
   const [editing, setEditing] = useState<components['schemas']['SchoolMemberResult']>();
   const [page, setPage] = useState(1),
     [search, setSearch] = useState(''),

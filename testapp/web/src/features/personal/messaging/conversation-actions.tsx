@@ -2,7 +2,6 @@
 import { uiClass } from '@/components/v5/classes';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
-import * as uiText from '@/content/fa';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { Clock, Files, Info, Settings, Trash2, Eraser, ShieldCheck } from 'lucide-react';
 import { MoreHorizontal } from './messenger-icons';
@@ -17,6 +16,19 @@ import type { components } from '@/generated/api/schema';
 import { usePersonal } from '../provider';
 import { scheduledComposerKey } from './rich-message-model';
 import { BlockReportDialog } from './block-report';
+import { useInterfaceCopy } from '@/content/i18n';
+import * as defaultInterfaceCopy from '@/content/fa';
+const conversationActionCopy = {
+  liveFigmaMessaging: defaultInterfaceCopy.liveFigmaMessaging,
+  messagingWorkflow: defaultInterfaceCopy.messagingWorkflow,
+  text_1e0263ee04dd: defaultInterfaceCopy.text_1e0263ee04dd,
+  text_3a3510c0ba99: defaultInterfaceCopy.text_3a3510c0ba99,
+  text_51dd685556b8: defaultInterfaceCopy.text_51dd685556b8,
+  text_563cba00d087: defaultInterfaceCopy.text_563cba00d087,
+  text_ad01ea1c94b6: defaultInterfaceCopy.text_ad01ea1c94b6,
+  v4Text: defaultInterfaceCopy.v4Text,
+};
+
 type Summary = components['schemas']['ConversationSummaryResult'];
 export type HistoryAction = 'clear' | 'remove';
 
@@ -29,6 +41,8 @@ export function ConversationActions({
   managed: boolean;
   messages?: components['schemas']['ConversationMessageResult'][];
 }) {
+  const uiText = useInterfaceCopy(conversationActionCopy);
+
   const [action, setAction] = useState<HistoryAction | null>(null);
   const [blockReport, setBlockReport] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -122,6 +136,8 @@ export function ConversationHistoryAction({
   mode: HistoryAction;
   onClose: () => void;
 }) {
+  const uiText = useInterfaceCopy(conversationActionCopy);
+
   const { call, session } = usePersonal(),
     cache = useQueryClient(),
     router = useRouter();
@@ -208,6 +224,8 @@ export function ScheduledSendButton({
   children: ReactNode;
   scheduleDisabled?: boolean;
 }) {
+  const uiText = useInterfaceCopy(conversationActionCopy);
+
   const { session } = usePersonal();
   const [open, setOpen] = useState(false);
   const held = useRef(false),

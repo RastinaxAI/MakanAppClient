@@ -1,10 +1,15 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import type { ReactNode } from 'react';
 import frameStyles from '@/components/v5/frame.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForAuthLayout = { text_53e6fda46753: defaultInterfaceCopy.text_53e6fda46753 };
+
 export function AuthLayout({ children, view }: { children: ReactNode; view?: 'welcome' }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAuthLayout);
+
   return (
     <main className={uiClass('v5-product-viewport ' + frameStyles.viewport)} data-auth-layout>
       <div

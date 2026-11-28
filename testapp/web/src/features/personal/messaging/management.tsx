@@ -1,9 +1,9 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Textarea as NativeTextarea } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import {
   createContext,
   useCallback,
@@ -31,6 +31,44 @@ import { conversationCapability } from './management-policy';
 import { ConversationEditorAction } from './conversation-action-slot';
 import { V4Field, V4Note } from '@/components/v4/page';
 import { useSceneContextSummary } from '@/components/v5/form-actions';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForConversationInfoEditor = {
+  text_186123082d3d: defaultInterfaceCopy.text_186123082d3d,
+  text_197e7ea6aea8: defaultInterfaceCopy.text_197e7ea6aea8,
+  text_a143258455bb: defaultInterfaceCopy.text_a143258455bb,
+  text_aae95f355460: defaultInterfaceCopy.text_aae95f355460,
+  text_acbe68adf3ef: defaultInterfaceCopy.text_acbe68adf3ef,
+  text_cb06ae591439: defaultInterfaceCopy.text_cb06ae591439,
+  text_db45e600c458: defaultInterfaceCopy.text_db45e600c458,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForAddConversationMember1 = {
+  messengerPdf: defaultInterfaceCopy.messengerPdf,
+  text_12ca1a58c6ca: defaultInterfaceCopy.text_12ca1a58c6ca,
+  text_1ac1bbc54827: defaultInterfaceCopy.text_1ac1bbc54827,
+  text_2a93eb7f06ce: defaultInterfaceCopy.text_2a93eb7f06ce,
+  text_88e65319d694: defaultInterfaceCopy.text_88e65319d694,
+  text_a6c3837b1064: defaultInterfaceCopy.text_a6c3837b1064,
+  text_b5ef00b1806f: defaultInterfaceCopy.text_b5ef00b1806f,
+  text_d14da946f17b: defaultInterfaceCopy.text_d14da946f17b,
+  text_fc5b13da691b: defaultInterfaceCopy.text_fc5b13da691b,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForMemberManagement2 = {
+  common_back: defaultInterfaceCopy.common_back,
+  text_12513980880d: defaultInterfaceCopy.text_12513980880d,
+  text_21cd4c9cfde3: defaultInterfaceCopy.text_21cd4c9cfde3,
+  text_464460abd037: defaultInterfaceCopy.text_464460abd037,
+  text_6b845561eedd: defaultInterfaceCopy.text_6b845561eedd,
+  text_8c33d1a8641b: defaultInterfaceCopy.text_8c33d1a8641b,
+  text_9d2a510784b3: defaultInterfaceCopy.text_9d2a510784b3,
+  text_a849795e6bcd: defaultInterfaceCopy.text_a849795e6bcd,
+  text_aa46bc41d37e: defaultInterfaceCopy.text_aa46bc41d37e,
+  text_b5ef00b1806f: defaultInterfaceCopy.text_b5ef00b1806f,
+  text_eb33997cc70e: defaultInterfaceCopy.text_eb33997cc70e,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+
 type S = components['schemas'];
 type InteractionStore = {
   values: Map<string, unknown>;
@@ -73,6 +111,8 @@ export function ConversationInfoEditor({
   value: S['ManagedConversationResult'];
   children?: ReactNode;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForConversationInfoEditor);
+
   const setSceneAction = useContext(ConversationEditorAction);
   const { session, call } = usePersonal(),
     cache = useQueryClient();
@@ -250,6 +290,8 @@ export function ConversationInfoEditor({
   );
 }
 export function AddConversationMember({ value }: { value: S['ManagedConversationResult'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAddConversationMember1);
+
   const { session, call } = usePersonal(),
     cache = useQueryClient();
   const memory = value.conversationId + ':add-member:';
@@ -435,6 +477,8 @@ export function MemberManagement({
   canManageAdmins?: boolean;
   canManageMembers?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForMemberManagement2);
+
   const { session, call } = usePersonal(),
     cache = useQueryClient();
   const memory = id + ':member:' + member.user.userId + ':';

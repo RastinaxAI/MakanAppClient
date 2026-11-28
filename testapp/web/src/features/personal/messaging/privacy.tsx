@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Select } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -37,6 +38,30 @@ import f from './privacy.module.css';
 import { ProfileAvatar } from '../profile-photo';
 import { usePersonal, usePersonalApi } from '../provider';
 import { everyonePrivacyDraft, initialPrivacyDraft } from './privacy-model';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForMessagingPrivacyPage = { v6Ui: defaultInterfaceCopy.v6Ui };
+const interfaceCopyForPrivacyForm1 = {
+  liveFigmaAccount: defaultInterfaceCopy.liveFigmaAccount,
+  messagingPrivacyDefaults: defaultInterfaceCopy.messagingPrivacyDefaults,
+  text_0dfe1563bdb0: defaultInterfaceCopy.text_0dfe1563bdb0,
+  text_3393e0c3cb74: defaultInterfaceCopy.text_3393e0c3cb74,
+  text_49475717c2c3: defaultInterfaceCopy.text_49475717c2c3,
+  text_9972b94c18ef: defaultInterfaceCopy.text_9972b94c18ef,
+  text_a62bc2f40f0c: defaultInterfaceCopy.text_a62bc2f40f0c,
+  text_a636c65f53a1: defaultInterfaceCopy.text_a636c65f53a1,
+  text_aae95f355460: defaultInterfaceCopy.text_aae95f355460,
+  text_b0806e32d30f: defaultInterfaceCopy.text_b0806e32d30f,
+  text_b5ef00b1806f: defaultInterfaceCopy.text_b5ef00b1806f,
+  text_e00522c63330: defaultInterfaceCopy.text_e00522c63330,
+  text_fa7af603d430: defaultInterfaceCopy.text_fa7af603d430,
+};
+const interfaceCopyForBlockedPeople2 = {
+  text_2c34dd61a34f: defaultInterfaceCopy.text_2c34dd61a34f,
+  text_616dd96097f5: defaultInterfaceCopy.text_616dd96097f5,
+  text_8fa2b3ccd332: defaultInterfaceCopy.text_8fa2b3ccd332,
+  text_92d06ba85662: defaultInterfaceCopy.text_92d06ba85662,
+  text_b5ef00b1806f: defaultInterfaceCopy.text_b5ef00b1806f,
+};
 
 type Privacy = components['schemas']['MessagingPrivacySettingsResult'];
 type Audience = components['schemas']['PrivacyAudience'];
@@ -52,6 +77,8 @@ const privacyFields = [
 type PrivacyKey = (typeof privacyFields)[number][0];
 
 export function MessagingPrivacyPage() {
+  const uiText = useInterfaceCopy(interfaceCopyForMessagingPrivacyPage);
+
   const privacy = usePersonalApi<Privacy>('/api/v1/messaging/privacy');
   return (
     <V5Scene
@@ -85,6 +112,8 @@ function PrivacyForm({
   current: Privacy;
   reload: () => Promise<Privacy | undefined>;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForPrivacyForm1);
+
   const { call, session } = usePersonal();
   const cache = useQueryClient();
   const formId = useId();
@@ -416,6 +445,8 @@ export function BlockedAccountsPage() {
   );
 }
 function BlockedPeople() {
+  const uiText = useInterfaceCopy(interfaceCopyForBlockedPeople2);
+
   const { call, session } = usePersonal();
   const [busy, setBusy] = useState(false),
     [selected, setSelected] = useState<string | null>(null),

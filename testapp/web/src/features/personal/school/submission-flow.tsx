@@ -1,9 +1,9 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Textarea as NativeTextarea } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useAcademicScope } from './academic-scope';
 import { PageBack } from '@/components/navigation/page-back';
 import { ReferenceFrame } from '@/features/reference/frame';
@@ -28,9 +28,70 @@ import {
   validSubmissionReceipt,
   type SubmissionStage,
 } from './submission-model';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForSubmissionFlow = {
+  text_9b6a410d2fd4: defaultInterfaceCopy.text_9b6a410d2fd4,
+  text_9e0ab9989a34: defaultInterfaceCopy.text_9e0ab9989a34,
+  text_e9579f397088: defaultInterfaceCopy.text_e9579f397088,
+};
+const interfaceCopyForOwnSubmission1 = {
+  assignmentUi: defaultInterfaceCopy.assignmentUi,
+  text_185168f80806: defaultInterfaceCopy.text_185168f80806,
+  text_42c85a968ff2: defaultInterfaceCopy.text_42c85a968ff2,
+};
+const interfaceCopyForSubmissionEditor2 = {
+  assignmentUi: defaultInterfaceCopy.assignmentUi,
+  text_06746a73b060: defaultInterfaceCopy.text_06746a73b060,
+  text_08ca6c6d28a0: defaultInterfaceCopy.text_08ca6c6d28a0,
+  text_1d97dfd8b2fc: defaultInterfaceCopy.text_1d97dfd8b2fc,
+  text_268a03f27704: defaultInterfaceCopy.text_268a03f27704,
+  text_2f5412466e47: defaultInterfaceCopy.text_2f5412466e47,
+  text_3377c18a0960: defaultInterfaceCopy.text_3377c18a0960,
+  text_384ce99126d0: defaultInterfaceCopy.text_384ce99126d0,
+  text_410c47c7f8b7: defaultInterfaceCopy.text_410c47c7f8b7,
+  text_59ca5495819c: defaultInterfaceCopy.text_59ca5495819c,
+  text_68d7eb08efbc: defaultInterfaceCopy.text_68d7eb08efbc,
+  text_6f26079ce668: defaultInterfaceCopy.text_6f26079ce668,
+  text_71e6f07218a9: defaultInterfaceCopy.text_71e6f07218a9,
+  text_765ece4bf409: defaultInterfaceCopy.text_765ece4bf409,
+  text_7b00ccc5488b: defaultInterfaceCopy.text_7b00ccc5488b,
+  text_7b938dd0baa1: defaultInterfaceCopy.text_7b938dd0baa1,
+  text_8315dc440d8b: defaultInterfaceCopy.text_8315dc440d8b,
+  text_8db870221ba1: defaultInterfaceCopy.text_8db870221ba1,
+  text_911bee269a92: defaultInterfaceCopy.text_911bee269a92,
+  text_9160be1d11fd: defaultInterfaceCopy.text_9160be1d11fd,
+  text_9560630f8636: defaultInterfaceCopy.text_9560630f8636,
+  text_9d50c961e634: defaultInterfaceCopy.text_9d50c961e634,
+  text_a386b4b3f356: defaultInterfaceCopy.text_a386b4b3f356,
+  text_a432b50514c8: defaultInterfaceCopy.text_a432b50514c8,
+  text_a92abd249599: defaultInterfaceCopy.text_a92abd249599,
+  text_b178997648da: defaultInterfaceCopy.text_b178997648da,
+  text_b65a1b4e036c: defaultInterfaceCopy.text_b65a1b4e036c,
+  text_bd904ba4e9f5: defaultInterfaceCopy.text_bd904ba4e9f5,
+  text_c3e146dab247: defaultInterfaceCopy.text_c3e146dab247,
+  text_c40f664ec596: defaultInterfaceCopy.text_c40f664ec596,
+  text_c524c2bf4099: defaultInterfaceCopy.text_c524c2bf4099,
+  text_db45f95e898b: defaultInterfaceCopy.text_db45f95e898b,
+  text_db72fa383443: defaultInterfaceCopy.text_db72fa383443,
+  text_de52acd1c81a: defaultInterfaceCopy.text_de52acd1c81a,
+  text_e9579f397088: defaultInterfaceCopy.text_e9579f397088,
+  text_eb751dedb61d: defaultInterfaceCopy.text_eb751dedb61d,
+  text_f6a1f07de0a0: defaultInterfaceCopy.text_f6a1f07de0a0,
+  text_f863f1753616: defaultInterfaceCopy.text_f863f1753616,
+  text_fdda4c37fb68: defaultInterfaceCopy.text_fdda4c37fb68,
+};
+const interfaceCopyForAssignmentBrief3 = {
+  text_2b26e703adf2: defaultInterfaceCopy.text_2b26e703adf2,
+  text_56c43e096bb9: defaultInterfaceCopy.text_56c43e096bb9,
+  text_7647e0a413cb: defaultInterfaceCopy.text_7647e0a413cb,
+  text_f5687ebf71ed: defaultInterfaceCopy.text_f5687ebf71ed,
+};
+
 type S = components['schemas'];
 
 export function SubmissionFlow({ id, stage }: { id: string; stage: SubmissionStage }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSubmissionFlow);
+
   const { routes: schoolRoutes } = useAcademicScope();
   const { session } = usePersonal();
   const scope = useAcademicScope();
@@ -56,6 +117,8 @@ export function SubmissionFlow({ id, stage }: { id: string; stage: SubmissionSta
   );
 }
 function OwnSubmission({ id, stage }: { id: string; stage: SubmissionStage }) {
+  const uiText = useInterfaceCopy(interfaceCopyForOwnSubmission1);
+
   const { routes: schoolRoutes } = useAcademicScope();
   const router = useRouter(),
     requested = useSearchParams().get('attempt');
@@ -135,6 +198,8 @@ function SubmissionEditor({
   stage: SubmissionStage;
   reload: () => Promise<S['SubmissionAttemptResult'] | undefined>;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSubmissionEditor2);
+
   const { routes: schoolRoutes } = useAcademicScope();
   const { session } = usePersonal(),
     router = useRouter(),
@@ -392,6 +457,8 @@ function SubmissionEditor({
 }
 
 function AssignmentBrief({ value }: { value: S['SubmissionAttemptResult'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAssignmentBrief3);
+
   const q = usePersonalApi<S['AssignmentResult']>(
     '/api/v1/academic/assignments/' + value.assignmentId,
   );

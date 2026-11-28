@@ -1,3 +1,12 @@
+.daily {
+  /* The wrapper stays mounted when the same workspace switches to its program view. */
+  display: contents;
+}
+.daily[data-dashboard='true'] {
+  min-width: 0;
+  display: grid;
+  gap: 24px;
+}
 .child {
   min-width: 0;
   display: flex;

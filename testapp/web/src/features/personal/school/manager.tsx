@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -26,8 +27,60 @@ import s from './school.module.css';
 import managerStyle from './manager-workspace.module.css';
 import contentStyle from './teacher-content.module.css';
 import { base, Card, Field, Pager, Status, useSchoolAction, useSchoolCommand } from './shared';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForClasses = {
+  text_3fce236a7ccd: defaultInterfaceCopy.text_3fce236a7ccd,
+  text_589d5004f227: defaultInterfaceCopy.text_589d5004f227,
+  text_7c61d113156b: defaultInterfaceCopy.text_7c61d113156b,
+  text_844f0342e624: defaultInterfaceCopy.text_844f0342e624,
+  text_a3fa2a3ffcb9: defaultInterfaceCopy.text_a3fa2a3ffcb9,
+  text_aca867e37332: defaultInterfaceCopy.text_aca867e37332,
+  text_b70ec4ed1525: defaultInterfaceCopy.text_b70ec4ed1525,
+  text_bc49db330f23: defaultInterfaceCopy.text_bc49db330f23,
+  text_da4ec17decdd: defaultInterfaceCopy.text_da4ec17decdd,
+  text_dd3d2b04ab97: defaultInterfaceCopy.text_dd3d2b04ab97,
+  text_e7b1ccd0bda3: defaultInterfaceCopy.text_e7b1ccd0bda3,
+  text_f4044f423956: defaultInterfaceCopy.text_f4044f423956,
+  text_f8b9003a2e77: defaultInterfaceCopy.text_f8b9003a2e77,
+  text_fc6eddd72380: defaultInterfaceCopy.text_fc6eddd72380,
+  v5Product: defaultInterfaceCopy.v5Product,
+  vnext: defaultInterfaceCopy.vnext,
+};
+const interfaceCopyForEnrollments1 = {
+  text_2f6b3c84f920: defaultInterfaceCopy.text_2f6b3c84f920,
+  text_56c43e096bb9: defaultInterfaceCopy.text_56c43e096bb9,
+  text_68d7eb08efbc: defaultInterfaceCopy.text_68d7eb08efbc,
+  text_763022dc000f: defaultInterfaceCopy.text_763022dc000f,
+  text_b6f6538e49df: defaultInterfaceCopy.text_b6f6538e49df,
+  text_e82efffd7b2d: defaultInterfaceCopy.text_e82efffd7b2d,
+  text_fb368cca5abe: defaultInterfaceCopy.text_fb368cca5abe,
+  text_fbd179d162db: defaultInterfaceCopy.text_fbd179d162db,
+};
+const interfaceCopyForGuardians2 = {
+  text_4984b636db1a: defaultInterfaceCopy.text_4984b636db1a,
+  text_4b50b911a4a4: defaultInterfaceCopy.text_4b50b911a4a4,
+  text_836e8b88a455: defaultInterfaceCopy.text_836e8b88a455,
+  text_a8f7d5d341fb: defaultInterfaceCopy.text_a8f7d5d341fb,
+};
+const interfaceCopyForGuardianRow3 = {
+  text_129858da9abc: defaultInterfaceCopy.text_129858da9abc,
+  text_25c0dfd543f5: defaultInterfaceCopy.text_25c0dfd543f5,
+  text_50591f0957ee: defaultInterfaceCopy.text_50591f0957ee,
+  text_5fc6fc050d06: defaultInterfaceCopy.text_5fc6fc050d06,
+  text_67a07cf5da0e: defaultInterfaceCopy.text_67a07cf5da0e,
+  text_7d11b416e34f: defaultInterfaceCopy.text_7d11b416e34f,
+  text_94eb9f878b58: defaultInterfaceCopy.text_94eb9f878b58,
+  text_b9c23f90e92a: defaultInterfaceCopy.text_b9c23f90e92a,
+  text_ba5ec51d07a4: defaultInterfaceCopy.text_ba5ec51d07a4,
+  text_c9c2548db6d8: defaultInterfaceCopy.text_c9c2548db6d8,
+  text_e6a502d4ee2b: defaultInterfaceCopy.text_e6a502d4ee2b,
+  vnext: defaultInterfaceCopy.vnext,
+};
+
 type S = components['schemas'];
 export function Classes({ manage }: { manage: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForClasses);
+
   const { session } = usePersonal();
   const teacher = !manage && session.context.activeRole === 'Teacher';
   const memory = session.user.id + ':' + contextSignature(session.context) + ':classes:';
@@ -299,6 +352,8 @@ export function Teachers() {
   return <MemberDirectory initialRole="Teacher" />;
 }
 export function Enrollments({ classId }: { classId?: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForEnrollments1);
+
   const [page, setPage] = useState(1);
   const q = usePersonalApi<S['ReportPageOfManagerEnrollmentReportItem']>(
     `/api/v1/reports/manager/enrollments?PageNumber=${page}&PageSize=30` +
@@ -367,6 +422,8 @@ export function Enrollments({ classId }: { classId?: string }) {
   );
 }
 export function Guardians() {
+  const uiText = useInterfaceCopy(interfaceCopyForGuardians2);
+
   const [page, setPage] = useState(1);
   const q = usePersonalApi<S['SchoolGuardianRelationsPage']>(
     `/api/v1/organization/guardian-relations?page=${page}&pageSize=30`,
@@ -409,6 +466,8 @@ export function Guardians() {
   );
 }
 function GuardianRow({ relation: r }: { relation: S['SchoolGuardianRelationDto'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForGuardianRow3);
+
   const person = usePersonalApi<S['OrganizationPersonDto']>(
     '/api/v1/organization/people/' + r.learnerOrganizationPersonId,
   );

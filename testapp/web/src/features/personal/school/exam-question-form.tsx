@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import {
   Textarea as NativeTextarea,
   Input as NativeInput,
@@ -21,6 +22,26 @@ import { usePersonal } from '../provider';
 import { WorkflowDraftConflict, useWorkflowDraft } from './workflow';
 import { useSchoolAction, base } from './shared';
 import { ExamQuestionRemove } from './exam-question-remove';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForExamQuestionForm = {
+  fileTypeList: defaultInterfaceCopy.fileTypeList,
+  text_1ac128e79e40: defaultInterfaceCopy.text_1ac128e79e40,
+  text_3ec90e9522ae: defaultInterfaceCopy.text_3ec90e9522ae,
+  text_5b0f84fa02d1: defaultInterfaceCopy.text_5b0f84fa02d1,
+  text_92d381e9e27f: defaultInterfaceCopy.text_92d381e9e27f,
+  text_93b036d10054: defaultInterfaceCopy.text_93b036d10054,
+  text_aacb94b9f8cb: defaultInterfaceCopy.text_aacb94b9f8cb,
+  text_bf8629a7be63: defaultInterfaceCopy.text_bf8629a7be63,
+  text_e974ebd76aac: defaultInterfaceCopy.text_e974ebd76aac,
+  text_fc2867f048ea: defaultInterfaceCopy.text_fc2867f048ea,
+};
+const interfaceCopyForQuestionMenu1 = {
+  text_36f2e5cc8da2: defaultInterfaceCopy.text_36f2e5cc8da2,
+  text_589d5004f227: defaultInterfaceCopy.text_589d5004f227,
+  text_65f21708171c: defaultInterfaceCopy.text_65f21708171c,
+  text_8fc194cdb8aa: defaultInterfaceCopy.text_8fc194cdb8aa,
+};
+
 type S = components['schemas'];
 type Option = S['ExamQuestionOptionCommand'];
 const t = copy.v5ExamQuestion;
@@ -65,6 +86,8 @@ export function ExamQuestionForm({
   onRefresh: () => Promise<unknown>;
   onDeleted?: () => void;
 }) {
+  const copy = useInterfaceCopy(interfaceCopyForExamQuestionForm);
+
   const { session } = usePersonal();
   const originalPolicy = question?.attachmentPolicy;
   const originalMegabytes =
@@ -458,6 +481,8 @@ function QuestionMenu({
   onOrder: (value: string) => void;
   onRemove?: () => void;
 }) {
+  const copy = useInterfaceCopy(interfaceCopyForQuestionMenu1);
+
   const close = useContext(SceneMenuClose);
   useSceneMenuTools(
     <>

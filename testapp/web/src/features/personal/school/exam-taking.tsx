@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Textarea as NativeTextarea, Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -24,9 +25,93 @@ import { ApiError } from '@/lib/api/errors';
 import { examAnswerPresent, examAttachmentsValid } from '@/lib/exam-attachment';
 import { ExamAnswerFiles, ExamFileDownload } from './exam-files';
 import { Card, Field, SchoolHeading, useSchoolAction } from './shared';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForStudentExam = {
+  text_2c2981408a00: defaultInterfaceCopy.text_2c2981408a00,
+  text_931d9d5a6b04: defaultInterfaceCopy.text_931d9d5a6b04,
+  text_974bdfc23e33: defaultInterfaceCopy.text_974bdfc23e33,
+  text_af5d165eb42a: defaultInterfaceCopy.text_af5d165eb42a,
+  text_bdce5ddbe1d3: defaultInterfaceCopy.text_bdce5ddbe1d3,
+  text_f5bf0241c376: defaultInterfaceCopy.text_f5bf0241c376,
+  text_f6d897a5e343: defaultInterfaceCopy.text_f6d897a5e343,
+};
+const interfaceCopyForPastExam1 = {
+  text_135af069de25: defaultInterfaceCopy.text_135af069de25,
+  text_23d5cbc3c0e0: defaultInterfaceCopy.text_23d5cbc3c0e0,
+  text_4ccea8691b55: defaultInterfaceCopy.text_4ccea8691b55,
+  text_588da4105320: defaultInterfaceCopy.text_588da4105320,
+  text_5abb68cbb3ee: defaultInterfaceCopy.text_5abb68cbb3ee,
+  text_5c2e40bca3fb: defaultInterfaceCopy.text_5c2e40bca3fb,
+  text_95ff5b1021e8: defaultInterfaceCopy.text_95ff5b1021e8,
+  text_d6a19d2e814a: defaultInterfaceCopy.text_d6a19d2e814a,
+};
+const interfaceCopyForExamAttempt2 = {
+  format_21050785023d: defaultInterfaceCopy.format_21050785023d,
+  format_63f311d97e40: defaultInterfaceCopy.format_63f311d97e40,
+  text_003f88cafd19: defaultInterfaceCopy.text_003f88cafd19,
+  text_0368f96b438f: defaultInterfaceCopy.text_0368f96b438f,
+  text_05323c282dc5: defaultInterfaceCopy.text_05323c282dc5,
+  text_17e99e000a84: defaultInterfaceCopy.text_17e99e000a84,
+  text_1dfb2d843a4b: defaultInterfaceCopy.text_1dfb2d843a4b,
+  text_1e55b02eb966: defaultInterfaceCopy.text_1e55b02eb966,
+  text_1fa88a22344c: defaultInterfaceCopy.text_1fa88a22344c,
+  text_206d5b48e297: defaultInterfaceCopy.text_206d5b48e297,
+  text_23d5cbc3c0e0: defaultInterfaceCopy.text_23d5cbc3c0e0,
+  text_260462be74d1: defaultInterfaceCopy.text_260462be74d1,
+  text_2a9639fad252: defaultInterfaceCopy.text_2a9639fad252,
+  text_2dd10ba71f63: defaultInterfaceCopy.text_2dd10ba71f63,
+  text_3613801e807e: defaultInterfaceCopy.text_3613801e807e,
+  text_37f16de1385c: defaultInterfaceCopy.text_37f16de1385c,
+  text_3c4e01e958ec: defaultInterfaceCopy.text_3c4e01e958ec,
+  text_431772a570a9: defaultInterfaceCopy.text_431772a570a9,
+  text_5c2e40bca3fb: defaultInterfaceCopy.text_5c2e40bca3fb,
+  text_649c0357f354: defaultInterfaceCopy.text_649c0357f354,
+  text_64ebb8942651: defaultInterfaceCopy.text_64ebb8942651,
+  text_698330b28e93: defaultInterfaceCopy.text_698330b28e93,
+  text_7b83fe622ee7: defaultInterfaceCopy.text_7b83fe622ee7,
+  text_7d24bb2778c3: defaultInterfaceCopy.text_7d24bb2778c3,
+  text_7e8130682096: defaultInterfaceCopy.text_7e8130682096,
+  text_887583bed820: defaultInterfaceCopy.text_887583bed820,
+  text_8904de0bfc67: defaultInterfaceCopy.text_8904de0bfc67,
+  text_8d6ea6982b74: defaultInterfaceCopy.text_8d6ea6982b74,
+  text_906e0c72a3b4: defaultInterfaceCopy.text_906e0c72a3b4,
+  text_9e3a00bd25d6: defaultInterfaceCopy.text_9e3a00bd25d6,
+  text_ada70c7f74e9: defaultInterfaceCopy.text_ada70c7f74e9,
+  text_b000b2b3ef87: defaultInterfaceCopy.text_b000b2b3ef87,
+  text_b3bf53045bdc: defaultInterfaceCopy.text_b3bf53045bdc,
+  text_b90491b0d105: defaultInterfaceCopy.text_b90491b0d105,
+  text_c29fedbad608: defaultInterfaceCopy.text_c29fedbad608,
+  text_c7936aa549f3: defaultInterfaceCopy.text_c7936aa549f3,
+  text_cb2f84efe820: defaultInterfaceCopy.text_cb2f84efe820,
+  text_cf2bfba20bfc: defaultInterfaceCopy.text_cf2bfba20bfc,
+  text_d0c32833d55f: defaultInterfaceCopy.text_d0c32833d55f,
+  text_d1decdf85c3b: defaultInterfaceCopy.text_d1decdf85c3b,
+  text_e4bc4f41bf23: defaultInterfaceCopy.text_e4bc4f41bf23,
+  text_e7fd700f0cb0: defaultInterfaceCopy.text_e7fd700f0cb0,
+  text_eb7524c89b59: defaultInterfaceCopy.text_eb7524c89b59,
+  text_ec6cacb8d486: defaultInterfaceCopy.text_ec6cacb8d486,
+};
+const interfaceCopyForExamQuestion3 = {
+  text_0861b9a398f9: defaultInterfaceCopy.text_0861b9a398f9,
+  text_16009dd36439: defaultInterfaceCopy.text_16009dd36439,
+  text_31e133b70dc2: defaultInterfaceCopy.text_31e133b70dc2,
+  text_59ca5495819c: defaultInterfaceCopy.text_59ca5495819c,
+  text_649c0357f354: defaultInterfaceCopy.text_649c0357f354,
+  text_65f21708171c: defaultInterfaceCopy.text_65f21708171c,
+  text_78887da22764: defaultInterfaceCopy.text_78887da22764,
+  text_7ed2fc6e7f87: defaultInterfaceCopy.text_7ed2fc6e7f87,
+  text_8b4c29b1f0f6: defaultInterfaceCopy.text_8b4c29b1f0f6,
+  text_8fc194cdb8aa: defaultInterfaceCopy.text_8fc194cdb8aa,
+  text_931d9d5a6b04: defaultInterfaceCopy.text_931d9d5a6b04,
+  text_a143258455bb: defaultInterfaceCopy.text_a143258455bb,
+  text_a54c150e64e9: defaultInterfaceCopy.text_a54c150e64e9,
+};
+
 type S = components['schemas'];
 
 export function StudentExam({ id }: { id: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForStudentExam);
+
   const scope = useAcademicScope();
   const { base } = useAcademicScope();
   const q = usePersonalApi<S['StudentSafeExamPreview']>(
@@ -112,6 +197,8 @@ export function StudentExam({ id }: { id: string }) {
   );
 }
 function PastExam({ attempt }: { attempt: S['StudentExamAttemptSummaryDto'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForPastExam1);
+
   const { base } = useAcademicScope();
   const a = useSchoolAction();
   const [receipt, setReceipt] = useState<S['ExamFinalReceiptDto']>();
@@ -162,6 +249,8 @@ export function ExamAttempt({
   attempt: S['StudentExamAttemptDto'];
   title?: string;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForExamAttempt2);
+
   const { base } = useAcademicScope();
   const answers = usePersonalApi<S['StudentExamAnswersDto']>(
     '/api/v1/academic/exam-attempts/' + attempt.examAttemptId + '/answers',
@@ -559,6 +648,8 @@ function ExamQuestion({
   onSaved: () => Promise<void>;
   onDirty: (value: boolean) => void;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForExamQuestion3);
+
   const [text, setText] = useState(saved?.textAnswer ?? ''),
     [option, setOption] = useState(saved?.selectedOptionId ?? ''),
     [uncertain, setUncertain] = useState(false),

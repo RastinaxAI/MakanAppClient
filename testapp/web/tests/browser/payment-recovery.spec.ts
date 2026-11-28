@@ -14,11 +14,11 @@ test('profile opens its account payment history without loading the sales catalo
   request,
 }) => {
   await page.goto('/personal/profile');
-  await page.getByRole('link', { name: new RegExp('^' + copy.v6Ui.plansPayments) }).click();
+  await page.locator('a[href="/personal/subscription"]:visible').first().click();
   await page.getByRole('link', { name: new RegExp(copy.serverAlignedUi.payments) }).click();
   await expect(page).toHaveURL(/\/personal\/subscription\?view=payments$/);
   await expect(
-    page.getByRole('heading', { name: copy.serverAlignedUi.payments, exact: true }),
+    page.getByRole('heading', { name: copy.serverAlignedUi.payments, exact: true, level: 1 }),
   ).toBeVisible();
   await expect(
     page.getByRole('link', { name: copy.serverAlignedUi.planUsage, exact: true }),

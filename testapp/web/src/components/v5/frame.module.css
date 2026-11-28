@@ -32,12 +32,12 @@
   align-items: center;
   min-height: var(--header-height);
   flex: none;
-  padding: 10px 16px;
-  background: var(--surface);
+  padding: 0;
+  background: transparent;
   border-bottom: 0;
 }
 :where(.frame) :global(.rx-head h2) {
-  font-size: calc(24px * var(--text-scale, 1));
+  font-size: calc(18px * var(--text-scale, 1));
   font-weight: 750;
   line-height: 1.7;
 }
@@ -84,7 +84,7 @@
   min-height: 0;
   min-width: 0;
   overflow: auto;
-  padding: 24px;
+  padding: 0;
   scrollbar-width: thin;
   scrollbar-color: var(--control-border) transparent;
   overscroll-behavior: contain;
@@ -99,7 +99,7 @@
 }
 :where(.frame) :global(.rx-body-grid) {
   display: flex;
-  gap: 18px;
+  gap: 20px;
   min-width: 0;
   align-content: start;
   container: content / inline-size;
@@ -217,17 +217,17 @@
   flex: none;
   min-width: 180px;
 }
-@media (min-width: 1200px) {
+@media (min-width: 1100px) {
   .auth :global(.rx-head) {
-    padding: 10px 16px;
+    padding: 0;
   }
   .auth :global(.rx-content) {
     padding: 32px 32px 40px;
   }
 }
-@media (min-width: 768px) and (max-width: 1199px) {
+@media (min-width: 600px) and (max-width: 1099px) {
   :where(.frame) :global(.rx-head) {
-    padding: 10px 16px;
+    padding: 0;
     gap: 12px;
   }
   :where(.frame) :global(.rx-head h2) {
@@ -236,7 +236,7 @@
     line-height: 1.65;
   }
   :where(.frame) :global(.rx-content) {
-    padding: 16px;
+    padding: 0;
   }
   .auth :global(.rx-content) {
     padding: 32px 24px 40px;
@@ -254,7 +254,7 @@
     padding: 15px;
   }
 }
-@media (max-width: 1199px) {
+@media (max-width: 1099px) {
   :where(.frame) :global(.rx-head .head-action) {
     display: none;
   }
@@ -270,9 +270,9 @@
     flex: 1;
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 599px) {
   :where(.frame) :global(.rx-head) {
-    padding: 10px 16px;
+    padding: 0;
     gap: 12px;
   }
   :where(.frame) :global(.rx-head h2) {
@@ -287,7 +287,7 @@
     display: none;
   }
   :where(.frame) :global(.rx-content) {
-    padding: 16px;
+    padding: 0;
   }
   :where(.frame) :global(.rx-body-grid) {
     display: flex;
@@ -322,7 +322,7 @@
 @media (max-width: 359px) {
   :where(.frame) :global(.rx-head),
   :where(.frame) :global(.rx-content) {
-    padding-inline: 16px;
+    padding-inline: 0;
   }
   :where(.frame) :global(.rx-head h2) {
     font-size: calc(17px * var(--text-scale, 1));
@@ -331,7 +331,7 @@
   }
 }
 /* The heading joins content scrolling at 200% text and keyboard-like heights. */
-@media (max-width: 767px) and (max-height: 640px) {
+@media (max-width: 599px) and (max-height: 640px) {
   :global(html[data-reading='large'])
     .frame:has(> :global(.rx-page-scroll-region)):is(
       [data-v5-compact-scroll],

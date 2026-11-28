@@ -112,7 +112,9 @@ test('Manager has a dedicated workspace and reports; other roles cannot enter ma
       const p = await other.newPage();
       await p.goto(base + '/reports');
       if (role === 'Parent')
-        await expect(p.getByRole('main').getByRole('alert')).toContainText('دسترسی محدود');
+        await expect(p.getByRole('main').getByRole('alert')).toContainText(
+          'این بخش برای تو باز نیست',
+        );
       else
         await expect(
           p.getByRole('heading', {
@@ -234,7 +236,7 @@ test('Manager creates a class, assigns multiple teachers and students, then remo
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       .toBe(true);
     await page
-      .getByRole('heading', { name: 'کلاس مدیریت چندعضوی', exact: true })
+      .getByRole('heading', { name: 'کلاس مدیریت چندعضوی', exact: true, level: 2 })
       .scrollIntoViewIfNeeded();
     await page.screenshot({
       path: `test-results/manager-workspace/class-${width}.png`,

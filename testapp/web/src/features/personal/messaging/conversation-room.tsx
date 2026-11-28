@@ -1,9 +1,8 @@
 'use client';
-import { Textarea as NativeTextarea } from '@/components/ui/input';
+import { useInterfaceCopy } from '@/content/i18n';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useViewState } from '@/components/hooks/use-view-state';
 import { PageBack, ContextBackLink } from '@/components/navigation/page-back';
 import { useAutosizeTextarea } from '@/components/hooks/use-autosize-textarea';
@@ -22,7 +21,9 @@ import {
   type InfiniteData,
 } from '@tanstack/react-query';
 import { ArrowUpLeft, Building2, Check, CheckCheck, Clock, PanelRight } from 'lucide-react';
-import { Pin, Mic, Send, ChevronRight, X } from './messenger-icons';
+import { Pin, Mic, ChevronRight, X } from './messenger-icons';
+import { FigmaIcon } from '@/components/ui/figma-icon';
+import { Composer, ComposerField } from '@/components/ui/composer';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { safeAuthReturnPath } from '@/lib/auth-return';
@@ -72,6 +73,81 @@ import { useMentions } from './mentions';
 import { PresenceIndicator } from './conversation-controls';
 import { AddConversationMember } from './management';
 import { conversationCapability } from './management-policy';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForConversationRoomState = { common_back: defaultInterfaceCopy.common_back };
+const interfaceCopyForResolvedConversationRoom1 = {
+  common_back: defaultInterfaceCopy.common_back,
+  messagingMediaReview: defaultInterfaceCopy.messagingMediaReview,
+  messengerPdf: defaultInterfaceCopy.messengerPdf,
+  text_03049af97fa6: defaultInterfaceCopy.text_03049af97fa6,
+  text_0ac3a64e7697: defaultInterfaceCopy.text_0ac3a64e7697,
+  text_105c4ade8a0f: defaultInterfaceCopy.text_105c4ade8a0f,
+  text_13071319d8cf: defaultInterfaceCopy.text_13071319d8cf,
+  text_14411b1e6c7b: defaultInterfaceCopy.text_14411b1e6c7b,
+  text_1c83101a8251: defaultInterfaceCopy.text_1c83101a8251,
+  text_1ca12aac9cb5: defaultInterfaceCopy.text_1ca12aac9cb5,
+  text_1ec80fd5a1e8: defaultInterfaceCopy.text_1ec80fd5a1e8,
+  text_25d5b2def6af: defaultInterfaceCopy.text_25d5b2def6af,
+  text_2db356b462dd: defaultInterfaceCopy.text_2db356b462dd,
+  text_3a3510c0ba99: defaultInterfaceCopy.text_3a3510c0ba99,
+  text_41c9d368bbac: defaultInterfaceCopy.text_41c9d368bbac,
+  text_4ca85a23d967: defaultInterfaceCopy.text_4ca85a23d967,
+  text_53bf8bd91a86: defaultInterfaceCopy.text_53bf8bd91a86,
+  text_5749a86140fa: defaultInterfaceCopy.text_5749a86140fa,
+  text_578786ff448b: defaultInterfaceCopy.text_578786ff448b,
+  text_5be55bdb4435: defaultInterfaceCopy.text_5be55bdb4435,
+  text_690c0f7da867: defaultInterfaceCopy.text_690c0f7da867,
+  text_6a022c87a2bf: defaultInterfaceCopy.text_6a022c87a2bf,
+  text_707149982ab3: defaultInterfaceCopy.text_707149982ab3,
+  text_7298890ac877: defaultInterfaceCopy.text_7298890ac877,
+  text_774668d4acc7: defaultInterfaceCopy.text_774668d4acc7,
+  text_80516c4adbbe: defaultInterfaceCopy.text_80516c4adbbe,
+  text_841155a2a14a: defaultInterfaceCopy.text_841155a2a14a,
+  text_8b2fcc6817d9: defaultInterfaceCopy.text_8b2fcc6817d9,
+  text_8f421b73047d: defaultInterfaceCopy.text_8f421b73047d,
+  text_917b9bf81a8b: defaultInterfaceCopy.text_917b9bf81a8b,
+  text_95aa33dd2c6c: defaultInterfaceCopy.text_95aa33dd2c6c,
+  text_984e98b25e78: defaultInterfaceCopy.text_984e98b25e78,
+  text_99c891fdab48: defaultInterfaceCopy.text_99c891fdab48,
+  text_9a8e4bfdd18e: defaultInterfaceCopy.text_9a8e4bfdd18e,
+  text_9a9aac0aea02: defaultInterfaceCopy.text_9a9aac0aea02,
+  text_9b48d3d38fcb: defaultInterfaceCopy.text_9b48d3d38fcb,
+  text_a3fa2a3ffcb9: defaultInterfaceCopy.text_a3fa2a3ffcb9,
+  text_a50a7cb6d955: defaultInterfaceCopy.text_a50a7cb6d955,
+  text_a5fc55f1f6ee: defaultInterfaceCopy.text_a5fc55f1f6ee,
+  text_a6340bbd29bf: defaultInterfaceCopy.text_a6340bbd29bf,
+  text_afacfaf1253c: defaultInterfaceCopy.text_afacfaf1253c,
+  text_b769871263a6: defaultInterfaceCopy.text_b769871263a6,
+  text_bb4316d764c2: defaultInterfaceCopy.text_bb4316d764c2,
+  text_bdf647a61e01: defaultInterfaceCopy.text_bdf647a61e01,
+  text_c013d6520838: defaultInterfaceCopy.text_c013d6520838,
+  text_c46b279861d2: defaultInterfaceCopy.text_c46b279861d2,
+  text_c8d071ed9a9d: defaultInterfaceCopy.text_c8d071ed9a9d,
+  text_d034f3bcfe7f: defaultInterfaceCopy.text_d034f3bcfe7f,
+  text_d1260a2bc5bc: defaultInterfaceCopy.text_d1260a2bc5bc,
+  text_d27b9667efd9: defaultInterfaceCopy.text_d27b9667efd9,
+  text_d2bf2d21c42a: defaultInterfaceCopy.text_d2bf2d21c42a,
+  text_d2e8c7886801: defaultInterfaceCopy.text_d2e8c7886801,
+  text_dc81ca4bc376: defaultInterfaceCopy.text_dc81ca4bc376,
+  text_ea3d101400ed: defaultInterfaceCopy.text_ea3d101400ed,
+  text_ee786ae11865: defaultInterfaceCopy.text_ee786ae11865,
+  text_f6aa82db3906: defaultInterfaceCopy.text_f6aa82db3906,
+  text_f8b315b8d51e: defaultInterfaceCopy.text_f8b315b8d51e,
+  text_fbe57107fa7a: defaultInterfaceCopy.text_fbe57107fa7a,
+  v5Product: defaultInterfaceCopy.v5Product,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+const interfaceCopyForCreationReceipt2 = {
+  messagingInvitations: defaultInterfaceCopy.messagingInvitations,
+  text_18e4bfbdd46c: defaultInterfaceCopy.text_18e4bfbdd46c,
+  text_259d82026478: defaultInterfaceCopy.text_259d82026478,
+  text_5ab557da3fac: defaultInterfaceCopy.text_5ab557da3fac,
+  text_5d9847e7a6c5: defaultInterfaceCopy.text_5d9847e7a6c5,
+  text_dc08253feac0: defaultInterfaceCopy.text_dc08253feac0,
+  text_e7ac0786668e: defaultInterfaceCopy.text_e7ac0786668e,
+  text_f08f6d214f82: defaultInterfaceCopy.text_f08f6d214f82,
+};
+
 type Summary = components['schemas']['ConversationSummaryResult'];
 type Message = components['schemas']['ConversationMessageResult'];
 
@@ -92,6 +168,8 @@ function ConversationRoomState({
   children: React.ReactNode;
   back?: string;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForConversationRoomState);
+
   return (
     <div className={uiClass(s.roomState)}>
       <PageBack href={back} />
@@ -176,6 +254,8 @@ function ResolvedConversationRoom({
   onUnavailable: (id: string) => void;
   onAvailable: (id: string) => void;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForResolvedConversationRoom1);
+
   const { session, call: read, transfer, changing } = usePersonal(),
     cache = useQueryClient();
   const requestScope = summary.scope === 'Personal' ? 'account' : 'context';
@@ -752,7 +832,9 @@ function ResolvedConversationRoom({
                 <span className={uiClass(s.roomCrumb)}>
                   {uiText.v5Product.conversations} / {uiText.text_f6aa82db3906}
                 </span>
-                <h1 dir="auto">{name}</h1>
+                <h1>
+                  <bdi dir="auto">{name}</bdi>
+                </h1>
                 {conversation.type === 'Direct' && summary.otherParticipant && (
                   <PresenceIndicator userId={summary.otherParticipant.userId} variant="label" />
                 )}
@@ -1200,7 +1282,8 @@ function ResolvedConversationRoom({
             </div>
           )}
           {writable && !history.isError ? (
-            <form
+            <Composer
+              layout="wrapped"
               className={uiClass(s.composer)}
               data-ui="composer"
               onSubmit={(event) => {
@@ -1219,11 +1302,10 @@ function ResolvedConversationRoom({
                   <>
                     <div className={uiClass(s.composeInput)}>
                       {mentions.panel}
-                      <NativeTextarea
+                      <ComposerField
                         {...mentions.inputProps}
                         ref={composerRef}
                         aria-label={uiText.text_8b2fcc6817d9}
-                        placeholder={uiText.text_5be55bdb4435}
                         rows={1}
                         enterKeyHint="enter"
                         value={inputText}
@@ -1237,24 +1319,24 @@ function ResolvedConversationRoom({
                           mentions.keyDown(event);
                         }}
                       />
-                      <EmojiPicker
-                        disabled={!draftReady || !!sending}
-                        restoreFocus={() => composer.current?.focus()}
-                        onSelect={(value) => {
-                          const start = composer.current?.selectionStart ?? inputText.length;
-                          const end = composer.current?.selectionEnd ?? start;
-                          const next = inputText.slice(0, start) + value + inputText.slice(end);
-                          if (editing) setEditing({ ...editing, text: next });
-                          else mentions.change(next, start + value.length);
-                          requestAnimationFrame(() =>
-                            composer.current?.setSelectionRange(
-                              start + value.length,
-                              start + value.length,
-                            ),
-                          );
-                        }}
-                      />
                     </div>
+                    <EmojiPicker
+                      disabled={!draftReady || !!sending}
+                      restoreFocus={() => composer.current?.focus()}
+                      onSelect={(value) => {
+                        const start = composer.current?.selectionStart ?? inputText.length;
+                        const end = composer.current?.selectionEnd ?? start;
+                        const next = inputText.slice(0, start) + value + inputText.slice(end);
+                        if (editing) setEditing({ ...editing, text: next });
+                        else mentions.change(next, start + value.length);
+                        requestAnimationFrame(() =>
+                          composer.current?.setSelectionRange(
+                            start + value.length,
+                            start + value.length,
+                          ),
+                        );
+                      }}
+                    />
                     {!editing && (
                       <Button
                         type="button"
@@ -1279,12 +1361,12 @@ function ResolvedConversationRoom({
                         (!inputText.trim() && !editing?.message.attachments.length)
                       }
                     >
-                      <Send size={20} />
+                      <FigmaIcon name="composer-send" size={22} />
                     </ScheduledSendButton>
                   </>
                 )}
               </AttachmentPicker>
-            </form>
+            </Composer>
           ) : (
             <p className={uiClass(s.readOnly)}>{uiText.text_afacfaf1253c}</p>
           )}
@@ -1363,6 +1445,8 @@ function CreationReceipt({
   targets: components['schemas']['ConversationInitialTargetResult'][];
   participants: components['schemas']['ConversationParticipantResult'][];
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForCreationReceipt2);
+
   if (!targets.length) return null;
   const current = currentInitialTargets(targets, participants);
   const pending = current.filter((target) => target.outcome === 'InvitationPending'),

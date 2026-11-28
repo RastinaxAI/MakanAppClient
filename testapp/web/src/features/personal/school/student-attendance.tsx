@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import { CalendarCheck, CalendarDays } from 'lucide-react';
@@ -9,16 +10,29 @@ import { V5Scene } from '@/components/v5/scene';
 import { V4List, V4Row } from '@/components/v4/page';
 import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import { useViewState } from '@/components/hooks/use-view-state';
-import { v5Attendance as t, v5Sessions, v7Ui as v7 } from '@/content/fa';
+
 import { ApiError } from '@/lib/api/errors';
 import { contextSignature } from '@/lib/client-surface';
 import { number } from '@/lib/formatting';
 import { usePersonal, usePersonalApi } from '../provider';
 import { base, Pager } from './shared';
 import styles from './learning-reports.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForStudentAttendanceHistory = {
+  v5Attendance: defaultInterfaceCopy.v5Attendance,
+  v5Sessions: defaultInterfaceCopy.v5Sessions,
+  v7Ui: defaultInterfaceCopy.v7Ui,
+};
+
 type S = components['schemas'];
 
 export function StudentAttendanceHistory({ menu }: { menu: ReactNode }) {
+  const {
+    v5Sessions,
+    v7Ui: v7,
+    v5Attendance: t,
+  } = useInterfaceCopy(interfaceCopyForStudentAttendanceHistory);
+
   const { session } = usePersonal();
   const permitted =
     session.context.workspaceType === 'Organization' && session.context.activeRole === 'Student';

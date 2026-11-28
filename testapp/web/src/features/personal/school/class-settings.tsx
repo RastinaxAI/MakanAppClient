@@ -1,11 +1,11 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Textarea as NativeTextarea } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
 import { useRef, useState } from 'react';
-import { vnext as t } from '@/content/fa';
-import * as uiText from '@/content/fa';
+
 import { V5Scene } from '@/components/v5/scene';
 import { V4Note } from '@/components/v4/page';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,14 @@ import { useResourceCommand } from '../use-resource-command';
 import { usePersonalApi } from '../provider';
 import { Field } from './shared';
 import s from './school.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForClassSettings = {
+  text_56bfaedd15bf: defaultInterfaceCopy.text_56bfaedd15bf,
+  text_589d5004f227: defaultInterfaceCopy.text_589d5004f227,
+  text_fa7af603d430: defaultInterfaceCopy.text_fa7af603d430,
+};
+const interfaceCopyForClassSettings1 = { vnext: defaultInterfaceCopy.vnext };
+
 type S = components['schemas'];
 export function ClassSettings({
   item,
@@ -27,6 +35,9 @@ export function ClassSettings({
   item: S['ClassResult'];
   refresh: () => Promise<S['ClassResult'] | undefined>;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForClassSettings);
+  const { vnext: t } = useInterfaceCopy(interfaceCopyForClassSettings1);
+
   const [baseline, setBaseline] = useState(item),
     [title, setTitle] = useState(item.title),
     [capacity, setCapacity] = useState(String(item.capacity)),

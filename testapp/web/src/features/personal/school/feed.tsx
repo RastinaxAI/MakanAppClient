@@ -1,12 +1,13 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import * as uiText from '@/content/fa';
+import { useI18n } from '@/content/i18n';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookOpen, ClipboardList, CalendarDays, NotebookPen, UserRoundCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ModuleBanner } from '@/components/ui/module-banner';
-import { FigmaIcon } from '@/components/ui/figma-icon';
 import { Select } from '@/components/ui/input';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { V4List, V4Row } from '@/components/v4/page';
@@ -25,11 +26,33 @@ import layout from './dashboard-layout.module.css';
 import { SchoolQuickActions } from './quick-actions';
 import { SchoolTimeline } from './timeline';
 import { SchoolContextCard, SchoolMetrics } from './dashboard-primitives';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForSchoolFeed = {
+  aiIntegration: defaultInterfaceCopy.aiIntegration,
+  navigation_education: defaultInterfaceCopy.navigation_education,
+  schoolDashboard: defaultInterfaceCopy.schoolDashboard,
+  schoolOverview: defaultInterfaceCopy.schoolOverview,
+  serverAlignedUi: defaultInterfaceCopy.serverAlignedUi,
+  text_15aa7009c6f2: defaultInterfaceCopy.text_15aa7009c6f2,
+  text_4c1f73ed8563: defaultInterfaceCopy.text_4c1f73ed8563,
+  text_4f96bdc2ea91: defaultInterfaceCopy.text_4f96bdc2ea91,
+  text_522e4acaf773: defaultInterfaceCopy.text_522e4acaf773,
+  text_5ebf6333e4cd: defaultInterfaceCopy.text_5ebf6333e4cd,
+  text_7841d322609a: defaultInterfaceCopy.text_7841d322609a,
+  text_d0c8b7c92026: defaultInterfaceCopy.text_d0c8b7c92026,
+  text_d59bfca8883f: defaultInterfaceCopy.text_d59bfca8883f,
+  text_fbb3425cdeea: defaultInterfaceCopy.text_fbb3425cdeea,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+
 type S = components['schemas'];
 type Dashboard = S['ManagerDashboardDto'] | S['TeacherDashboardDto'] | S['StudentDashboardDto'];
 const t = uiText.v6Ui;
 export function SchoolFeed() {
+  const uiText = useInterfaceCopy(interfaceCopyForSchoolFeed);
+
   const router = useRouter();
+  const { t: copy } = useI18n();
   const [newActivity, setNewActivity] = useState<'assignments' | 'exams' | 'lessons' | null>(null),
     [activityClass, setActivityClass] = useState('');
   const { session } = usePersonal(),
@@ -65,7 +88,6 @@ export function SchoolFeed() {
     student && candidate && nearestUpcoming([candidate], (item) => item.dueAtUtc);
   const exams = 'upcomingExams' in d ? d.upcomingExams : [];
   const nextExam = nearestUpcoming(exams, (item) => item.availableFromUtc);
-  const name = session.user.firstName || session.user.displayName || uiText.text_2018071defea;
   const grading = 'assignmentGradingQueue' in d ? d.assignmentGradingQueue.totalPendingCount : 0;
   const pending = 'pendingAssignmentCount' in d ? d.pendingAssignmentCount : 0;
   return (
@@ -80,9 +102,9 @@ export function SchoolFeed() {
           <ModuleBanner
             data-school-welcome
             eyebrow={organization + ' · ' + label(role ?? '')}
-            title={uiText.schoolDashboard.greeting(name)}
-            description={uiText.schoolDashboard.greetingHint}
-            icon={<FigmaIcon name="school-welcome" size={36} />}
+            tone="welcome"
+            title={copy('school.heroTitle')}
+            description={copy('school.heroHint')}
           />
         </>
       ) : (
@@ -98,68 +120,72 @@ export function SchoolFeed() {
         </>
       )}
       <SchoolQuickActions />
-      <SchoolTimeline
-        asOf={d.dataAsOfUtc}
-        subtitle={
-          organization +
-          ' · ' +
-          (student
-            ? uiText.schoolDashboard.studentTimeline
-            : uiText.schoolDashboard.teacherTimeline)
-        }
-      />
-      {student && (
-        <SchoolMetrics
-          items={[
-            {
-              label: uiText.schoolDashboard.remainingTasks,
-              value: number(pending),
-              description: nextAssignment ? nextAssignment.title : uiText.text_d0c8b7c92026,
-            },
-            {
-              label: t.schoolNextSession,
-              value: number(nextSession ? 1 : 0),
-              description: nextSession
-                ? uiText.schoolDashboard.nextTime(
-                    new Intl.DateTimeFormat('fa-IR', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                      hourCycle: 'h23',
-                    }).format(new Date(nextSession.startUtc)),
-                  )
-                : uiText.v5Product.noUpcomingSession,
-            },
-          ]}
+      <div className={layout.dayOverview}>
+        <SchoolTimeline
+          asOf={d.dataAsOfUtc}
+          subtitle={
+            organization +
+            ' · ' +
+            (student
+              ? uiText.schoolDashboard.studentTimeline
+              : uiText.schoolDashboard.teacherTimeline)
+          }
         />
-      )}
-      <section className={nextSession ? layout.sessionHero : layout.sessionEmpty}>
-        <h3>{student ? t.schoolNextSession : t.schoolSoonSession}</h3>
-        {nextSession ? (
-          <>
-            <h2>{nextSession.classTitle}</h2>
-            <p>{nextSession.title}</p>
-            <div className={layout.sessionTime}>
-              <span>{t.schoolTime}</span>
-              <b>{date(nextSession.startUtc, true)}</b>
-            </div>
-            <Button asChild>
-              <Link href={base + '/sessions/' + nextSession.sessionId}>
-                {uiText.text_7841d322609a}
-              </Link>
-            </Button>
-          </>
-        ) : (
-          <>
-            <p>{uiText.v5Product.noUpcomingSession}</p>
-            <Button asChild variant="outline">
-              <Link href={base + '/schedule'}>
-                <CalendarDays size={19} />
-                {uiText.text_15aa7009c6f2}
-              </Link>
-            </Button>
-          </>
-        )}
-      </section>
+        <div className={layout.daySummary}>
+          {student && (
+            <SchoolMetrics
+              items={[
+                {
+                  label: uiText.schoolDashboard.remainingTasks,
+                  value: number(pending),
+                  description: nextAssignment ? nextAssignment.title : uiText.text_d0c8b7c92026,
+                },
+                {
+                  label: t.schoolNextSession,
+                  value: number(nextSession ? 1 : 0),
+                  description: nextSession
+                    ? uiText.schoolDashboard.nextTime(
+                        new Intl.DateTimeFormat('fa-IR', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          hourCycle: 'h23',
+                        }).format(new Date(nextSession.startUtc)),
+                      )
+                    : uiText.v5Product.noUpcomingSession,
+                },
+              ]}
+            />
+          )}
+          <section className={nextSession ? layout.sessionHero : layout.sessionEmpty}>
+            <h3>{student ? t.schoolNextSession : t.schoolSoonSession}</h3>
+            {nextSession ? (
+              <>
+                <h2>{nextSession.classTitle}</h2>
+                <p>{nextSession.title}</p>
+                <div className={layout.sessionTime}>
+                  <span>{t.schoolTime}</span>
+                  <b>{date(nextSession.startUtc, true)}</b>
+                </div>
+                <Button asChild>
+                  <Link href={base + '/sessions/' + nextSession.sessionId}>
+                    {uiText.text_7841d322609a}
+                  </Link>
+                </Button>
+              </>
+            ) : (
+              <>
+                <p>{uiText.v5Product.noUpcomingSession}</p>
+                <Button asChild variant="outline">
+                  <Link href={base + '/schedule'}>
+                    <CalendarDays size={19} />
+                    {uiText.text_15aa7009c6f2}
+                  </Link>
+                </Button>
+              </>
+            )}
+          </section>
+        </div>
+      </div>
       <div className={layout.grid}>
         <section className={layout.section}>
           <h3>{student ? t.schoolForToday : t.schoolFollowUp}</h3>

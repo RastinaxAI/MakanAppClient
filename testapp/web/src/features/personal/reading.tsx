@@ -1,14 +1,28 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import { useEffect, useId, useMemo, useState } from 'react';
-import { v4Text as t, v5Product as v5, v6Ui, v10Ui } from '@/content/fa';
-import { V4Hero, V4List, V4Row, V4SwitchRow } from '@/components/v4/page';
+
+import { V4Hero, V4List, V4SwitchRow } from '@/components/v4/page';
 import { V5Scene } from '@/components/v5/scene';
 import { Button } from '@/components/ui/button';
 import { useSceneFormAction, useSceneContextSummary } from '@/components/v5/form-actions';
 import { applyReadingPreference } from '@/lib/reading-preference';
+import { useI18n } from '@/content/i18n';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForReadingOptions = {
+  v4Text: defaultInterfaceCopy.v4Text,
+  v5Product: defaultInterfaceCopy.v5Product,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+const interfaceCopyForReadingSettings1 = { v4Text: defaultInterfaceCopy.v4Text };
+
 export function ReadingOptions() {
+  const { v5Product: v5, v6Ui, v4Text: t } = useInterfaceCopy(interfaceCopyForReadingOptions);
+  const { t: copy } = useI18n();
+  const [large, setLarge] = useState(false);
+
   const formId = useId();
   const [reduce, setReduce] = useState(false);
   const [error, setError] = useState(''),
@@ -19,16 +33,17 @@ export function ReadingOptions() {
         {v5.saveReading}
       </Button>
     ),
-    [formId],
+    [formId, v5.saveReading],
   );
   const lifted = useSceneFormAction(action);
   useSceneContextSummary([
-    { label: v6Ui.textSize, value: v10Ui.fixedTextScale },
+    { label: v6Ui.textSize, value: copy(large ? 'profile.largeText' : 'profile.defaultText') },
     { label: t.reduceMotion, value: reduce ? v5.preferenceOn : v5.preferenceOff },
   ]);
   useEffect(() => {
     applyReadingPreference();
     setReduce(document.documentElement.dataset.motion === 'reduce');
+    setLarge(document.documentElement.dataset.reading === 'large');
   }, []);
   function changeMotion(value: boolean) {
     setSaved(false);
@@ -53,7 +68,21 @@ export function ReadingOptions() {
       }}
     >
       <V4List>
-        <V4Row title={v6Ui.textSize} description={v10Ui.fixedTextScale} />
+        <V4SwitchRow
+          title={copy('profile.largeText')}
+          description={copy('profile.textSizeHint')}
+          checked={large}
+          onCheckedChange={(value) => {
+            try {
+              localStorage.setItem('makan-reading', value ? 'large' : 'standard');
+              applyReadingPreference();
+              setLarge(value);
+              setSaved(false);
+            } catch {
+              setError(v5.readingStorageError);
+            }
+          }}
+        />
         <V4SwitchRow
           title={t.reduceMotion}
           description={v5.readingMotionHint}
@@ -76,6 +105,8 @@ export function ReadingOptions() {
 }
 
 export function ReadingSettings() {
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForReadingSettings1);
+
   return (
     <V5Scene id="MK-340" title={t.reading} back="/personal/settings">
       <ReadingOptions />

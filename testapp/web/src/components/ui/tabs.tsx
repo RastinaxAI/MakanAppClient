@@ -1,6 +1,43 @@
 'use client';
 import type { ComponentProps, ReactNode } from 'react';
 import { uiClass } from '@/components/v5/classes';
+import { useScrollRail } from '@/components/hooks/use-scroll-rail';
+import s from './tabs.module.css';
+
+export function RailNavigation({ className = '', ...props }: ComponentProps<'nav'>) {
+  const scroll = useScrollRail({ horizontalOnly: true });
+  return <nav {...props} {...scroll} className={`${s.rail} ${className}`} />;
+}
+
+/** A filter is a button, not a route or a tab panel. Native scrolling stays available. */
+export function ChoiceRail<T extends string>({
+  value,
+  onChange,
+  items,
+  label,
+}: {
+  value: T;
+  onChange: (value: T) => void;
+  items: readonly { value: T; label: string; disabled?: boolean }[];
+  label: string;
+}) {
+  const scroll = useScrollRail({ horizontalOnly: true });
+  return (
+    <div className={s.rail} role="group" aria-label={label} {...scroll}>
+      {items.map((item) => (
+        <button
+          key={item.value}
+          type="button"
+          aria-pressed={item.value === value}
+          disabled={item.disabled}
+          onClick={() => onChange(item.value)}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /** Route links keep normal navigation; aria-current is owned by each real route. */
 export function SegmentedNavigation({ className, ...props }: ComponentProps<'nav'>) {

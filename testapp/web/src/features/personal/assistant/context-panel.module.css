@@ -5,19 +5,22 @@
   width: 100%;
   min-width: 0;
   min-height: 0;
-  border: 1px solid var(--line);
+  border: 0;
   background: var(--surface);
   color: var(--text);
-  border-radius: var(--radius-shell);
+  border-radius: var(--radius-card);
+  gap: 12px;
+  padding: 20px 16px;
 }
 .history {
   display: flex;
   flex-direction: column;
-  flex: 0 0 clamp(180px, 35dvh, 280px);
+  flex: 0 1 auto;
+  max-height: 45%;
   min-height: 0;
   gap: 8px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--line);
+  padding: 0;
+  border-bottom: 0;
 }
 .heading {
   display: flex;
@@ -31,9 +34,9 @@
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 26px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 28px;
 }
 .heading h2 button {
   font: inherit;
@@ -115,7 +118,7 @@
   min-height: 0;
   min-width: 0;
   gap: 12px;
-  padding: 12px 16px 16px;
+  padding: 0;
 }
 .hint {
   flex: none;
@@ -127,7 +130,7 @@
 .sourceScroll {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 12px;
 }
 .source {
   display: flex;
@@ -138,7 +141,8 @@
   width: 100%;
   min-width: 0;
   padding: 8px;
-  border-radius: 10px;
+  border-radius: var(--radius-input);
+  background: var(--soft);
   cursor: pointer;
 }
 .source input {
@@ -178,7 +182,7 @@
   gap: 2px;
 }
 .copy strong {
-  text-align: right;
+  text-align: start;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -187,7 +191,7 @@
   line-height: 24px;
 }
 .copy small {
-  text-align: right;
+  text-align: start;
   color: var(--muted);
   font-size: 11px;
   line-height: 18px;
@@ -201,18 +205,23 @@
 }
 .overlay {
   position: fixed;
-  background: rgb(0 0 0 / 28%);
+  inset: 0;
+  background: var(--dialog-overlay);
   z-index: 60;
 }
 .drawer {
   position: fixed;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  width: min(380px, calc(100% - 24px));
+  height: calc(var(--app-visual-height, 100dvh) - 24px);
   min-height: 0;
   min-width: 0;
   background: var(--surface);
   color: var(--text);
   z-index: 61;
   outline: none;
-  border-radius: 20px 0 0 20px;
+  border-radius: var(--radius-card);
 }
 @media (max-height: 600px) {
   .panel {
@@ -230,4 +239,13 @@
     min-height: 44px;
     max-height: 160px;
   }
+}
+
+.drawerClose {
+  display: flex;
+  justify-content: flex-end;
+  flex: none;
+}
+.panel[data-drawer] {
+  gap: 20px;
 }

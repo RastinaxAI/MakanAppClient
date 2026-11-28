@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -29,9 +30,23 @@ import { SessionMenu, SessionCommandDialog, type SessionCommand } from './sessio
 import { sessionTimeRange } from './session-time';
 import { SessionAttendancePage } from './session-attendance';
 import s from './school.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForSessionPage = {
+  text_04f471efe1c1: defaultInterfaceCopy.text_04f471efe1c1,
+  text_7841d322609a: defaultInterfaceCopy.text_7841d322609a,
+};
+const interfaceCopyForSessionDetail1 = {
+  text_68d7eb08efbc: defaultInterfaceCopy.text_68d7eb08efbc,
+};
+const interfaceCopyForSessionEditor2 = {
+  text_e847e6618d02: defaultInterfaceCopy.text_e847e6618d02,
+};
+
 type S = components['schemas'];
 const t = uiText.v5Sessions;
 export function SessionPage({ id, edit = false }: { id: string; edit?: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSessionPage);
+
   const [command, setCommand] = useState<SessionCommand>();
   const params = useSearchParams();
   if (!edit && params.get('view') === 'attendance') return <SessionAttendancePage id={id} />;
@@ -114,6 +129,8 @@ function SessionDetail({
   manage: boolean;
   onCommand: (command: SessionCommand) => void;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSessionDetail1);
+
   const { session } = usePersonal();
   const official = usePersonalApi<OfficialPair>(
     '/api/v1/organization/classes/' + item.classId + '/official-spaces',
@@ -197,6 +214,8 @@ function SessionEditor({
   command?: SessionCommand;
   onCommand: (command: SessionCommand) => void;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSessionEditor2);
+
   const { session } = usePersonal();
   const titleInput = useRef<HTMLInputElement>(null);
   const d = useWorkflowDraft(

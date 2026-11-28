@@ -22,9 +22,10 @@ export function inboxPresetActive(key: InboxPreset, current: InboxCriteria) {
   if (key === 'All') return current.filter === 'All' && current.view === 'all';
   return current.filter === key;
 }
-/** Only a messaging list or room can be a picker/invitation return destination. */
+/** Only a known messaging destination or its actual contacts entry can receive picker returns. */
 export function messagingReturnPath(value: string | null) {
   const safe = safeAuthReturnPath(value);
+  if (safe && /^\/personal\/contacts(?:[?#]|$)/.test(safe)) return safe;
   if (safe && /^\/personal\/messages(?:\/folders|\/[0-9a-f-]{36})?(?:[?#]|$)/i.test(safe))
     return safe;
   return '/personal/messages?list=1';

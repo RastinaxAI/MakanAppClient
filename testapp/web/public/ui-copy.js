@@ -1,2 +1,2 @@
-/* Generated from src/content/fa.ts. */
+/* Generated from src/content/locales/fa.json. */
 self.MAKAN_PUBLIC_COPY=Object.freeze({"notificationTitle":"اعلان تازه در ماکان","notificationBody":"برای مشاهده اعلان و جزئیات آن، پنل را باز کنید."});

@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { useState } from 'react';
 import { usePersonal, usePersonalApi } from './provider';
 import { useResourceCommand } from './use-resource-command';
@@ -15,17 +16,22 @@ import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states'
 import { NotificationLink } from '@/components/navigation/notification-link';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { clientOperationFor, clientValidator } from '@/lib/api/client-contract';
-import {
-  v101Ui as t,
-  v4Text,
-  v6Ui,
-  text_9f2a436a61f3,
-  text_88e65319d694,
-  text_12e9b2eceeab,
-} from '@/content/fa';
+import { v101Ui as t } from '@/content/fa';
 import { uiClass } from '@/components/v5/classes';
 import { date } from '@/lib/formatting';
 import type { components } from '@/generated/api/schema';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForReviewSupportIntent = { v101Ui: defaultInterfaceCopy.v101Ui };
+const interfaceCopyForSupportTickets1 = {
+  text_12e9b2eceeab: defaultInterfaceCopy.text_12e9b2eceeab,
+  text_88e65319d694: defaultInterfaceCopy.text_88e65319d694,
+  text_9f2a436a61f3: defaultInterfaceCopy.text_9f2a436a61f3,
+  v101Ui: defaultInterfaceCopy.v101Ui,
+  v4Text: defaultInterfaceCopy.v4Text,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+const interfaceCopyForTicketDetails2 = { v101Ui: defaultInterfaceCopy.v101Ui };
+
 type S = components['schemas'];
 const root = '/api/v1/support/tickets';
 const empty = { subject: '', category: '', body: '' };
@@ -95,6 +101,8 @@ function useSupportAction(slot: string, path: string, expectedStatus: number) {
   };
 }
 function ReviewSupportIntent({ command }: { command: ReturnType<typeof useSupportAction> }) {
+  const { v101Ui: t } = useInterfaceCopy(interfaceCopyForReviewSupportIntent);
+
   return command.pending && !command.busy ? (
     <ConfirmAction
       trigger={t.reviewDraft}
@@ -108,6 +116,15 @@ function ReviewSupportIntent({ command }: { command: ReturnType<typeof useSuppor
   ) : null;
 }
 export function SupportTickets() {
+  const {
+    v4Text,
+    v6Ui,
+    v101Ui: t,
+    text_88e65319d694,
+    text_12e9b2eceeab,
+    text_9f2a436a61f3,
+  } = useInterfaceCopy(interfaceCopyForSupportTickets1);
+
   const { session } = usePersonal();
   const [page, setPage] = useState(1),
     [view, setView] = useState<string | null>(null);
@@ -277,6 +294,8 @@ export function SupportTickets() {
   );
 }
 function TicketDetails({ id }: { id: string }) {
+  const { v101Ui: t } = useInterfaceCopy(interfaceCopyForTicketDetails2);
+
   const ticket = usePersonalApi<S['SupportTicketResult']>(root + '/' + id);
   const { session } = usePersonal();
   const command = useSupportAction('support-reply:' + id, root + '/' + id + '/messages', 200);

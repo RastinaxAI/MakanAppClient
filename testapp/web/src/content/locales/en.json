@@ -1,0 +1,295 @@
+{
+  "common": {
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "back": "Back",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "close": "Close",
+    "search": "Search",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "unknown": "Unknown status",
+    "confirm": "Confirm",
+    "empty": "Nothing here yet",
+    "openMenu": "Open navigation",
+    "collapseMenu": "Collapse navigation",
+    "unavailable": "Unavailable"
+  },
+  "nav": {
+    "school": "School",
+    "extra": "Extracurricular",
+    "assistant": "Assistant",
+    "messages": "Messages",
+    "profile": "Profile",
+    "admin": "Administration"
+  },
+  "auth": {
+    "welcome": "Welcome back",
+    "phone": "Mobile number",
+    "countryCode": "+98",
+    "sendCode": "Get verification code",
+    "otp": "Verification code",
+    "verify": "Verify and sign in",
+    "resend": "Send again",
+    "resendIn": "Send again in {{count}} seconds",
+    "invalidCode": "Check the code and try again.",
+    "terms": "By continuing, you accept the terms of use and privacy policy.",
+    "intro": "Enter your number to get started.",
+    "codeTitle": "One step to sign in",
+    "codeIntro": "Enter the code sent to your number.",
+    "privacyTitle": "Your number stays private",
+    "privacyBody": "It is not shown on your public profile without permission.",
+    "resendTitle": "No code yet?",
+    "resendBody": "You can request another code when the countdown ends.",
+    "editPhone": "Edit phone number",
+    "phonePlaceholder": "912 345 6789",
+    "policyLabel": "Terms of use and privacy policy",
+    "codeHint": "Enter the {{count}}-digit code.",
+    "sending": "Sending…",
+    "formLabel": "Sign in to Makan",
+    "otpLabel": "Verify your phone number",
+    "mark": "م",
+    "phoneAccessibleLabel": "Mobile number",
+    "otpAccessibleLabel": "Six-digit verification code"
+  },
+  "school": {
+    "quick": "Quick access",
+    "timeline": "Timeline",
+    "today": "Today",
+    "changeContext": "Change school and role",
+    "noSessions": "No sessions scheduled for this day.",
+    "attendance": "Attendance",
+    "resources": "Resources",
+    "report": "Report",
+    "heroTitle": "Make room for learning.",
+    "heroHint": "Your day, clearly in one place.",
+    "activityFilter": "Activity filter",
+    "activityAll": "All",
+    "activityUpcoming": "Upcoming",
+    "activityCompleted": "Completed",
+    "pageFilterHint": "Filters apply to the items on this page.",
+    "openAssignment": "View assignment",
+    "openExam": "View exam details",
+    "classOverview": "Overview",
+    "classSessions": "Sessions",
+    "classResources": "Resources",
+    "classMembers": "Members",
+    "classResourcesHint": "Class documents and resources",
+    "classMembersHint": "Manager, teacher and members",
+    "nextMeeting": "Our next meeting",
+    "officialClass": "Official class",
+    "archiveWarningTitle": "Review before continuing",
+    "archiveWarningHint": "Member access changes according to the class policy.",
+    "archiveReason": "Reason for archiving",
+    "archiveClass": "Archive class",
+    "back": "Back",
+    "roleFilter": "Filter member roles",
+    "roleManager": "Manager",
+    "roleTeacher": "Teacher",
+    "roleMember": "Members",
+    "noNextMeeting": "No more sessions are scheduled for this class this week.",
+    "weeklyTools": "Weekly view and schedule filters",
+    "archiveConfirmTitle": "Archive this class?",
+    "archiveConfirmDescription": "Review member access and official spaces before continuing. Class records remain subject to the retention policy."
+  },
+  "extra": {
+    "title": "My independent classes",
+    "request": "Request a class",
+    "className": "Class name",
+    "description": "Topic and description",
+    "optionalTeacher": "Teacher, optional",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members",
+    "invite": "Invite a member",
+    "joinRequests": "Join requests",
+    "pending": "Under administration review",
+    "setup": "Setting up",
+    "archive": "Archive class",
+    "proposedEducation": "Assignments and exams are proposed",
+    "defaultManager": "Management starts with you",
+    "managerHint": "You manage this class.",
+    "memberHint": "The learning space for this class.",
+    "requestReviewHint": "Any request for additional information appears here.",
+    "requestStepSubmitted": "1. Request submitted",
+    "requestStepComplete": "Complete",
+    "requestStepReview": "2. Owner / Admin review",
+    "requestStepSetup": "3. Class setup",
+    "requestWaitingApproval": "Setup follows approval of the request."
+  },
+  "messages": {
+    "title": "Conversations",
+    "search": "Search conversations",
+    "compose": "New message",
+    "newGroup": "New group",
+    "newChannel": "New channel",
+    "newContact": "New contact",
+    "contacts": "My contacts",
+    "all": "All",
+    "unread": "Unread",
+    "official": "Official",
+    "direct": "Direct",
+    "selectChat": "Select a conversation to start.",
+    "emptyFolderLabel": "Empty folder",
+    "invites": "Invitations and requests",
+    "saved": "Saved messages",
+    "archive": "Archived conversations",
+    "write": "Write a message…",
+    "send": "Send message",
+    "attachment": "Add attachment",
+    "more": "Conversation options",
+    "composePlaceholder": "Write your message…",
+    "newGroupHint": "Start a new group",
+    "newChannelHint": "Create a channel for announcements",
+    "newContactHint": "Add by phone number"
+  },
+  "assistant": {
+    "title": "Makan Assistant",
+    "history": "My conversations",
+    "sources": "Sources",
+    "optionalSources": "Selecting a source is optional.",
+    "prompts": "Ready-made prompts",
+    "write": "Ask anything…",
+    "processing": "Processing",
+    "ready": "Ready",
+    "failed": "Processing failed",
+    "stop": "Stop response",
+    "addSource": "Add a source",
+    "usePrompt": "Add prompt text to the draft",
+    "sourceCount": "{{count}} sources selected",
+    "noSource": "General chat without sources"
+  },
+  "profile": {
+    "details": "My details",
+    "roles": "Roles and access",
+    "settings": "Settings",
+    "language": "App language",
+    "theme": "Appearance",
+    "privacy": "Privacy",
+    "sessions": "Active devices",
+    "payments": "My payments",
+    "heroTitle": "Your account, your space",
+    "heroHint": "Your details, roles and preferences.",
+    "edit": "Edit profile",
+    "settingsHint": "Language, appearance and privacy",
+    "persian": "Persian · right to left",
+    "english": "English · left to right",
+    "largeText": "Large text · 200%",
+    "defaultText": "Standard text",
+    "textSizeHint": "Increase text size while keeping controls accessible.",
+    "account": "Personal account"
+  },
+  "billing": {
+    "plans": "Plans",
+    "smart": "Smart Student",
+    "pro": "Pro",
+    "proPlus": "Pro Plus",
+    "receipt": "Payment receipt",
+    "continue": "Continue to payment",
+    "pending": "Checking payment result",
+    "verified": "Payment verified",
+    "sandbox": "Sandbox"
+  },
+  "errors": {
+    "config": "Connection settings are invalid.",
+    "network": "Could not connect.",
+    "unauthorized": "Sign in again to continue.",
+    "forbidden": "You do not have access.",
+    "conflict": "The operation state changed; check the result.",
+    "tooLarge": "The file exceeds the allowed size.",
+    "rateLimit": "Try again a little later.",
+    "server": "This did not work; we will check again.",
+    "trace": "Reference: {{requestId}}"
+  },
+  "config": {
+    "title": "The app connection is not ready",
+    "description": "The connection settings could not be verified. Try again or give the reference below to support.",
+    "reference": "Reference:"
+  },
+  "scenes": {
+    "SCH03": {
+      "title": "This week’s assignments",
+      "description": "Review assignments and continue learning."
+    },
+    "SCH04": {
+      "title": "School exams",
+      "description": "Check the schedule and your available exams."
+    },
+    "SCH05": {
+      "title": "Your schedule, clearly arranged",
+      "description": "Choose a date to see that day’s classes."
+    },
+    "SCH06": {
+      "title": "People in this class",
+      "description": "Access is defined within this class."
+    },
+    "EXT01": {
+      "title": "One class, a new world",
+      "description": "Your independent classes, separate from school."
+    },
+    "EXT02": {
+      "title": "Define your class",
+      "description": "Any account can request a class; it is reviewed before setup."
+    },
+    "EXT03": {
+      "title": "Your request is under review",
+      "description": "Review the current status of your class request."
+    },
+    "EXT05": {
+      "title": "People in this class",
+      "description": "Permissions are assigned within this class."
+    },
+    "EXT06": {
+      "title": "Archive this class",
+      "description": "Data remains archived; access is limited by class policy."
+    },
+    "PRO02": {
+      "title": "Just the way you like it",
+      "description": "Choose your language, appearance and privacy settings."
+    },
+    "PRO03": {
+      "title": "Which role will you use?",
+      "description": "This choice changes only your school context."
+    },
+    "BIL01": {
+      "title": "A plan for your path",
+      "description": "Compare features and capacity before choosing."
+    },
+    "BIL02": {
+      "title": "My payments",
+      "description": "View your subscription and receipts together."
+    },
+    "BIL03": {
+      "title": "One look before paying",
+      "description": "The amount and conditions come from the server."
+    },
+    "MSG03": {
+      "title": "Start a new conversation",
+      "description": "Add a phone number or find a username in search."
+    },
+    "MSG04": {
+      "title": "My contacts",
+      "description": "Add a phone number or find a username in search."
+    },
+    "MSG06": {
+      "title": "Messages, your way",
+      "description": "Manage notifications, folders and privacy."
+    },
+    "MSG07": {
+      "title": "Invitations and requests",
+      "description": "Review the sender and details before accepting."
+    },
+    "AST03": {
+      "title": "Start with a question",
+      "description": "Choose a draft, edit it, then send it."
+    }
+  },
+  "system": {
+    "errorTitle": "That did not work",
+    "forbiddenTitle": "This area is not available to you",
+    "emptyTitle": "Nothing here yet",
+    "emptyHint": "Start with a small step.",
+    "offlineTitle": "Connection lost"
+  }
+}

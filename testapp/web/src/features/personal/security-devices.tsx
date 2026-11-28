@@ -1,7 +1,7 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { V5Scene } from '@/components/v5/scene';
 import { NotificationLink } from '@/components/navigation/notification-link';
 import { Card } from '@/components/ui/card';
@@ -17,9 +17,52 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { usePersonal, usePersonalApi } from './provider';
 import s from './account-services.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForSecurityDevices = {
+  account_logout: defaultInterfaceCopy.account_logout,
+  format_9ca356a23f7a: defaultInterfaceCopy.format_9ca356a23f7a,
+  liveFigmaAccount: defaultInterfaceCopy.liveFigmaAccount,
+  text_012b8e7bb3b3: defaultInterfaceCopy.text_012b8e7bb3b3,
+  text_1706ef5d00c1: defaultInterfaceCopy.text_1706ef5d00c1,
+  text_1b292af7dfa0: defaultInterfaceCopy.text_1b292af7dfa0,
+  text_2ddbb4f12b8f: defaultInterfaceCopy.text_2ddbb4f12b8f,
+  text_5856d67fad0a: defaultInterfaceCopy.text_5856d67fad0a,
+  text_5b1d3659c3d8: defaultInterfaceCopy.text_5b1d3659c3d8,
+  text_975d46ff5255: defaultInterfaceCopy.text_975d46ff5255,
+  text_989d2fe946b8: defaultInterfaceCopy.text_989d2fe946b8,
+  text_99bab8fc872f: defaultInterfaceCopy.text_99bab8fc872f,
+  text_a7973bda076f: defaultInterfaceCopy.text_a7973bda076f,
+  text_ac852c2d9d64: defaultInterfaceCopy.text_ac852c2d9d64,
+  text_b1c8d490edb2: defaultInterfaceCopy.text_b1c8d490edb2,
+  text_bcdc391af4f9: defaultInterfaceCopy.text_bcdc391af4f9,
+  text_c074ded08bf3: defaultInterfaceCopy.text_c074ded08bf3,
+  text_c7645d8f947c: defaultInterfaceCopy.text_c7645d8f947c,
+  text_d03ca0340b3d: defaultInterfaceCopy.text_d03ca0340b3d,
+  text_d6e7c047c656: defaultInterfaceCopy.text_d6e7c047c656,
+  text_ea0c56a7535c: defaultInterfaceCopy.text_ea0c56a7535c,
+  text_f2415eaf96f4: defaultInterfaceCopy.text_f2415eaf96f4,
+  text_f307f4a9a432: defaultInterfaceCopy.text_f307f4a9a432,
+  text_f7c6ee7ceb27: defaultInterfaceCopy.text_f7c6ee7ceb27,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+const interfaceCopyForSessionOverview1 = {
+  liveFigmaAccount: defaultInterfaceCopy.liveFigmaAccount,
+  text_012b8e7bb3b3: defaultInterfaceCopy.text_012b8e7bb3b3,
+  text_38e1bb39e307: defaultInterfaceCopy.text_38e1bb39e307,
+  text_975d46ff5255: defaultInterfaceCopy.text_975d46ff5255,
+  text_99bab8fc872f: defaultInterfaceCopy.text_99bab8fc872f,
+  text_a0fa8bc3a1ab: defaultInterfaceCopy.text_a0fa8bc3a1ab,
+  text_d555aaf8e0a0: defaultInterfaceCopy.text_d555aaf8e0a0,
+  text_ea0c56a7535c: defaultInterfaceCopy.text_ea0c56a7535c,
+  text_f307f4a9a432: defaultInterfaceCopy.text_f307f4a9a432,
+  text_f7c6ee7ceb27: defaultInterfaceCopy.text_f7c6ee7ceb27,
+};
+
 type Session = components['schemas']['UserSessionResult'];
 const endpoint = '/api/client/security/sessions';
 export function SecurityDevices({ id }: { id?: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSecurityDevices);
+
   const q = usePersonalApi<Session[]>(endpoint),
     { call, logout } = usePersonal();
   const [notice, setNotice] = useState('');
@@ -152,6 +195,8 @@ function SessionOverview({
   rows: Session[];
   revokeOthers: () => Promise<boolean>;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSessionOverview1);
+
   const current = rows.filter((row) => row.isCurrent);
   const others = rows.filter((row) => !row.isCurrent);
   const identity = (row: Session) => (

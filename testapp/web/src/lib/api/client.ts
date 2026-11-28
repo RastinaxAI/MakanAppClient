@@ -7,7 +7,7 @@ export type ContextGuard = {
   onUnauthorized?: () => void;
 };
 export type ApiRequestInit = RequestInit & {
-  expectedStatus?: number;
+  expectedStatus?: number | readonly number[];
   responseReader?: (response: Response, ensureCurrent: () => void) => Promise<unknown>;
 };
 export async function request<T>(
@@ -53,7 +53,12 @@ export async function request<T>(
     }
     throw new ApiError(response.status, p);
   }
-  if (expectedStatus !== undefined && response.status !== expectedStatus)
+  if (
+    expectedStatus !== undefined &&
+    !(typeof expectedStatus === 'number'
+      ? response.status === expectedStatus
+      : expectedStatus.includes(response.status))
+  )
     throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
   if (response.status === 204) return undefined as T;
   if (response.status === 202 && !response.headers.get('Content-Type')) return undefined as T;

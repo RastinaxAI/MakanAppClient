@@ -1,29 +1,33 @@
 import type { ReactNode } from 'react';
 import s from './module-banner.module.css';
 
-/** The V10 ModuleBanner keeps identity, title and supporting copy in separate slots. */
+/** One page lead with an optional welcome surface; copy and identity remain separate. */
 export function ModuleBanner({
   eyebrow,
   title,
   description,
   icon,
+  tone = 'plain',
   ...props
 }: React.ComponentProps<'section'> & {
   eyebrow?: ReactNode;
   title: string;
   description?: ReactNode;
-  icon: ReactNode;
+  icon?: ReactNode;
+  tone?: 'plain' | 'welcome';
 }) {
   return (
-    <section {...props} className={s.banner}>
+    <section {...props} className={`${s.banner} ${tone === 'welcome' ? s.welcome : ''}`}>
       <div className={s.copy}>
-        {eyebrow && <small>{eyebrow}</small>}
         <h2>{title}</h2>
         {description && <p>{description}</p>}
+        {eyebrow && <small>{eyebrow}</small>}
       </div>
-      <span className={s.icon} aria-hidden="true">
-        {icon}
-      </span>
+      {icon && (
+        <span className={s.icon} aria-hidden="true">
+          {icon}
+        </span>
+      )}
     </section>
   );
 }

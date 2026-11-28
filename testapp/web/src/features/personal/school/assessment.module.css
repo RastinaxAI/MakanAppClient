@@ -13,6 +13,10 @@
 .detail {
   container: assignment-detail / inline-size;
 }
+.catalog > :global(.button) {
+  justify-self: end;
+  width: min(176px, 100%);
+}
 .intro,
 .muted {
   margin: 0;

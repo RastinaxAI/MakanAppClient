@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -32,6 +33,18 @@ import {
 } from './api-model';
 import { StaticConnectedFrame } from './frame';
 import { useClassCommand } from './use-class-command';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForClassMemberWorkspace = {
+  text_22e1884c93fc: defaultInterfaceCopy.text_22e1884c93fc,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForMemberSummary1 = {
+  text_4e67bd8e3482: defaultInterfaceCopy.text_4e67bd8e3482,
+  text_a3fa2a3ffcb9: defaultInterfaceCopy.text_a3fa2a3ffcb9,
+};
+const interfaceCopyForMemberActionDialog2 = {
+  text_fa7af603d430: defaultInterfaceCopy.text_fa7af603d430,
+};
 
 const t = copy.v5ClassMembers;
 type Membership = S['PersonalClassMembershipDto'];
@@ -168,6 +181,8 @@ export function ClassMemberWorkspace({
   memberId: string;
   page: number;
 }) {
+  const copy = useInterfaceCopy(interfaceCopyForClassMemberWorkspace);
+
   const { session } = usePersonal(),
     params = useSearchParams(),
     cache = useQueryClient();
@@ -509,6 +524,8 @@ function MemberSummary({
   review?: string;
   overlay: boolean;
 }) {
+  const copy = useInterfaceCopy(interfaceCopyForMemberSummary1);
+
   const action = useMemo(
     () =>
       review ? (
@@ -781,6 +798,8 @@ function MemberActionDialog({
   onRefresh: () => Promise<unknown>;
   onCommitted: (change: CommittedChange) => void;
 }) {
+  const copy = useInterfaceCopy(interfaceCopyForMemberActionDialog2);
+
   const formId = useId(),
     { session } = usePersonal();
   const [reasons, setReasons] = useClassViewState(

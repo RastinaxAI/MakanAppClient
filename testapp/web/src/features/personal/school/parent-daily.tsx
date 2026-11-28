@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import { buttonClass } from '@/components/ui/button';
@@ -32,6 +33,12 @@ import layout from './dashboard-layout.module.css';
 import { SchoolQuickActions } from './quick-actions';
 import { SchoolTimeline } from './timeline';
 import { SchoolContextCard, SchoolMetrics } from './dashboard-primitives';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForParentDaily = {
+  schoolDashboard: defaultInterfaceCopy.schoolDashboard,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+
 type S = components['schemas'];
 const t = uiText.v5Parent;
 function sessionTime(value: string) {
@@ -56,6 +63,8 @@ export function ParentDaily({
   child: S['AuthorizedChildResult'];
   program?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForParentDaily);
+
   const { session } = usePersonal();
   const closeMenu = useContext(SceneMenuClose);
   const q = usePersonalApi<S['ParentDashboardDto']>('/api/v1/dashboards/parent', { poll: 10000 });
@@ -178,7 +187,7 @@ export function ParentDaily({
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   if (!d) return <ErrorState error={new ApiError(403)} />;
   return (
-    <>
+    <div className={styles.daily} data-dashboard={!program}>
       {program ? (
         <Link
           href="/personal/education?view=children"
@@ -298,6 +307,6 @@ export function ParentDaily({
           </p>
         </section>
       </div>
-    </>
+    </div>
   );
 }

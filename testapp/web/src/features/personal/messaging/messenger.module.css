@@ -14,16 +14,17 @@
 .sidebar {
   display: none;
   position: relative;
-  flex: 0 0 264px;
-  width: 264px;
+  flex: 0 0 274px;
+  width: 274px;
   height: 100%;
   min-height: 0;
   min-width: 0;
   overscroll-behavior: contain;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-card);
   overflow: clip;
   background: var(--surface);
+  margin-inline-end: 16px;
 }
 .room,
 .roomState {
@@ -34,14 +35,14 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
-  background: var(--chat-background);
+  background: var(--surface);
   border-radius: var(--radius-card);
   overflow: clip;
 }
-@media (max-width: 767px) {
+@media (max-width: 819px) {
   .room,
   .roomState {
-    border-radius: 0;
+    border-radius: var(--radius-card);
   }
 }
 .roomState {
@@ -55,11 +56,11 @@
   display: flex;
   align-items: center;
   flex: none;
-  min-height: 64px;
-  gap: 4px;
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--line);
+  min-height: 68px;
+  border-bottom: 0;
   background: var(--surface);
+  padding: 0 16px;
+  gap: 16px;
 }
 .roomHeader :global(.button) {
   flex: none;
@@ -72,21 +73,21 @@
   flex: 1;
   min-width: 0;
   min-height: 44px;
-  gap: 10px;
+  gap: 16px;
 }
 .avatar,
 .senderAvatar {
   display: grid;
   place-items: center;
   flex: none;
-  width: 40px;
-  height: 40px;
   border-radius: 50%;
   background: var(--avatar-bg);
   color: var(--avatar-text);
   font-size: min(24px, calc(18px * var(--text-scale, 1)));
   line-height: 1;
   font-weight: 700;
+  width: 48px;
+  height: 48px;
 }
 .avatar img,
 .senderAvatar img {
@@ -96,28 +97,31 @@
   border-radius: inherit;
 }
 .identityText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   flex: 1;
   min-width: 0;
-  text-align: right;
+  text-align: start;
 }
 .identity h1 {
-  font-size: calc(16px * var(--text-scale, 1));
-  line-height: 1.625;
-  font-weight: 500;
   min-height: calc(26px * var(--text-scale, 1));
   margin: 0;
-  text-align: right;
+  text-align: start;
   unicode-bidi: isolate;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 600;
+  line-height: calc(28px * var(--text-scale, 1));
 }
 .identitySubtitle {
   display: block;
   font-size: calc(11px * var(--text-scale, 1));
-  line-height: 1.6364;
+  line-height: calc(20px * var(--text-scale, 1));
   color: var(--muted);
-  min-height: calc(18px * var(--text-scale, 1));
+  min-height: calc(20px * var(--text-scale, 1));
   overflow-wrap: anywhere;
 }
 .roomCrumb {
@@ -146,9 +150,9 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  gap: 12px;
-  padding: 20px 12px 24px;
   scroll-padding-block: 16px;
+  gap: 16px;
+  padding: 16px;
 }
 .history > * {
   flex: none;
@@ -198,13 +202,13 @@
   align-self: center;
   width: fit-content;
   margin: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 2px 12px;
   color: var(--muted);
   font-size: calc(11px * var(--text-scale, 1));
-  line-height: 1.85;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 0;
+  line-height: 20px;
 }
 .unreadDivider::before,
 .unreadDivider::after {
@@ -235,10 +239,10 @@
   border-radius: 0;
   background: transparent;
   color: var(--msg-body);
-  font-size: calc(16px * var(--text-scale, 1));
-  line-height: 1.625;
   overflow-wrap: anywhere;
   box-shadow: none;
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: 1.866667;
 }
 .own {
   align-self: flex-start;
@@ -247,14 +251,14 @@
 .messageContent {
   min-width: min(90px, 100%);
   min-height: 44px;
-  padding: 10px 12px 8px;
   background: var(--incoming-message);
   border: 0;
-  border-radius: 14px 14px 14px 4px;
+  padding: 16px;
+  border-radius: var(--radius-bubble);
 }
 .own .messageContent {
   background: var(--chat-outgoing);
-  border-radius: 14px 14px 4px 14px;
+  border-radius: var(--radius-bubble);
 }
 .own .senderAvatar,
 .own .authorLine {
@@ -287,7 +291,7 @@
   margin: 0;
   white-space: pre-wrap;
   text-align: start;
-  line-height: 1.625;
+  line-height: 1.866667;
 }
 .bubble blockquote {
   margin: 0 0 8px;
@@ -390,19 +394,10 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 76px;
-  background: var(--chat-background);
   border: 0;
-  padding: 8px 12px max(12px, env(safe-area-inset-bottom));
-}
-.composer {
-  display: flex;
-  align-items: flex-end;
-  min-height: 56px;
-  padding: 6px;
-  gap: 0;
-  border-radius: var(--radius-card);
   background: var(--surface);
+  padding: 0 16px 16px;
+  min-height: 0;
 }
 .composer > :global(.button) {
   border-radius: 12px;
@@ -419,27 +414,9 @@
   border-radius: 0;
   padding-inline: 4px 0;
   border: 0;
-}
-.composer textarea {
-  width: 100%;
-  min-width: 0;
-  height: 44px;
-  min-height: max(44px, calc(24.8px * var(--text-scale, 1) + 18px));
-  max-height: min(260px, calc(var(--app-viewport-height, 100dvh) * 0.38));
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  color: var(--text);
-  font-family: inherit;
-  font-size: calc(16px * var(--text-scale, 1));
-  line-height: 1.55;
-  padding: 9px 0;
-  resize: none;
-  overflow-wrap: anywhere;
-}
-.composeInput textarea:focus-visible {
-  outline: none;
+  order: -1;
+  flex-basis: 100%;
+  padding: 0;
 }
 .send {
   display: grid;
@@ -451,6 +428,7 @@
   border-radius: 22px;
   background: var(--primary-button);
   color: var(--on-primary);
+  margin-inline-start: auto;
 }
 .send:disabled {
   opacity: 0.5;
@@ -499,7 +477,7 @@
 .contextTag {
   display: none;
 }
-@media (min-width: 768px) {
+@media (min-width: 820px) {
   .messenger {
     /* The selected room fills the framed shell; MSG-01 owns its separate inset. */
     padding: 0;
@@ -512,27 +490,15 @@
   .history {
     padding: 20px 20px 24px;
   }
-  .roomHeader {
-    min-height: 64px;
-    padding-inline: 12px;
-  }
-  .composerArea {
-    padding: 8px 20px 16px;
-  }
 }
-@media (min-width: 1200px) {
+@media (min-width: 1100px) {
   .messenger {
     gap: 0;
     padding: 0;
   }
-  .roomHeader {
-    min-height: 64px;
-    padding: 9px 12px;
-  }
   .sidebar {
-    width: 320px;
-    flex-basis: 320px;
-    margin-inline-end: 12px;
+    width: 340px;
+    flex-basis: 340px;
     transition:
       width 180ms ease,
       flex-basis 180ms ease,
@@ -592,8 +558,8 @@
   position: relative;
   display: block;
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
 }
 
 .mentionPanel {

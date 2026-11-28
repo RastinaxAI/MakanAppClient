@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import * as text from '@/content/fa';
 import { useState } from 'react';
 import { FigmaIcon } from '@/components/ui/figma-icon';
@@ -17,6 +18,21 @@ import { useWorkspaceSnapshot, SchoolContextPicker } from '@/features/personal/w
 import { visibleWorkspaces, canEnterWorkspace } from '@/features/personal/workspace-model';
 import { ProfileAvatar } from '@/features/personal/profile-photo';
 import s from './connected-profile.module.css';
+import { PageLead } from '@/components/ui/page-lead';
+import { useI18n } from '@/content/i18n';
+import { Phone } from 'lucide-react';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForReferenceProfile = {
+  account_logout: defaultInterfaceCopy.account_logout,
+  text_2ddbb4f12b8f: defaultInterfaceCopy.text_2ddbb4f12b8f,
+  text_8b4cb595cd35: defaultInterfaceCopy.text_8b4cb595cd35,
+  text_9f2a436a61f3: defaultInterfaceCopy.text_9f2a436a61f3,
+  text_becb77371bdf: defaultInterfaceCopy.text_becb77371bdf,
+  text_f40112f83ec9: defaultInterfaceCopy.text_f40112f83ec9,
+  v101Ui: defaultInterfaceCopy.v101Ui,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+
 const t = text.v6Ui;
 export function ReferenceProfile({
   initialChooserOpen = false,
@@ -25,7 +41,10 @@ export function ReferenceProfile({
   initialChooserOpen?: boolean;
   initialAccessOpen?: boolean;
 }) {
+  const text = useInterfaceCopy(interfaceCopyForReferenceProfile);
+
   const { session, logout } = usePersonal();
+  const { t: copy } = useI18n();
   const spaces = useWorkspaceSnapshot();
   const [chooser, setChooser] = useState(initialChooserOpen),
     [access, setAccess] = useState(initialAccessOpen);
@@ -53,6 +72,7 @@ export function ReferenceProfile({
     <>
       <V5Scene
         id="MK-47"
+        contentGap={16}
         title={t.profile}
         subtitle={t.personalIdentity}
         back="/personal"
@@ -61,108 +81,91 @@ export function ReferenceProfile({
         headerClassName={s.profileHeader}
         headerTools={<NotificationLink />}
       >
+        <PageLead title={copy('profile.heroTitle')} description={copy('profile.heroHint')} />
         <div className={s.profile} data-v6-profile>
           <div className={s.identityColumn}>
             <Link
               className={s.summary}
               href="/personal/profile/edit"
-              aria-label={text.text_7f941e8233a2}
+              aria-label={copy('profile.edit')}
             >
               <ProfileAvatar photo={user.profilePhoto} name={name} className={s.avatar} />
               <div>
                 <h2>{name}</h2>
                 <p>{user.bio || t.profileHint}</p>
-                <span className={s.badge}>{t.personalIdentity}</span>
               </div>
+              <span className={s.edit}>{copy('profile.edit')}</span>
             </Link>
-            <section className={s.card + ' ' + s.schoolCard} aria-label={t.schoolContext}>
-              <h3>{t.schoolContext}</h3>
+            <div className={s.schoolCard}>
               {spaces.isPending ? (
                 <LoadingSkeleton />
               ) : spaces.isError ? (
                 <ErrorState error={spaces.error} onRetry={() => void spaces.refetch()} />
               ) : (
-                <>
-                  {school ? (
-                    <div className={s.school}>
-                      <span className={s.schoolAvatar} aria-hidden="true">
-                        {school.organizationName?.charAt(0)}
-                      </span>
-                      <div>
-                        <strong>{school.organizationName}</strong>
-                        <small>
-                          {label(school.role ?? '')} · {t.verifiedMembership}
-                        </small>
-                      </div>
-                      <span className={s.schoolStatus}>{t.active}</span>
-                    </div>
-                  ) : (
-                    <p className={s.noSchool}>{t.noSchool}</p>
-                  )}
-                  <Button className={s.choose} variant="outline" onClick={() => setChooser(true)}>
-                    <FigmaIcon name="arrow-left-right" />
-                    {t.chooseSchool}
-                  </Button>
-                </>
+                <V4List variant="separated">
+                  <V4Row
+                    title={t.schoolContext}
+                    description={
+                      school
+                        ? school.organizationName + ' · ' + label(school.role ?? '')
+                        : t.noSchool
+                    }
+                    ariaLabel={t.chooseSchool}
+                    icon={<FigmaIcon name="school" size={24} monochrome />}
+                    onClick={() => setChooser(true)}
+                  />
+                </V4List>
               )}
-            </section>
+            </div>
           </div>
           <div className={s.mainColumn}>
             <section className={s.card + ' ' + s.detailsCard} aria-label={t.myDetails}>
               <h3>{t.myDetails}</h3>
-              <div className={s.detail}>
-                <span>{t.phone}</span>
-                <bdi dir="ltr">{user.phoneNumber}</bdi>
-              </div>
-              <div className={s.detail}>
-                <span>{t.username}</span>
-                <bdi dir="ltr">{user.username ? '@' + user.username : text.text_becb77371bdf}</bdi>
-              </div>
+              <V4List variant="separated">
+                <V4Row
+                  title={t.phone}
+                  description={
+                    <bdi dir="ltr">{user.phoneNumber.replace(/^0(?=9[0-9]{9}$)/, '+98')}</bdi>
+                  }
+                  icon={<Phone size={24} />}
+                  href="/personal/profile/details"
+                />
+                <V4Row
+                  title={t.username}
+                  description={
+                    <bdi dir="ltr">
+                      {user.username ? '@' + user.username : text.text_becb77371bdf}
+                    </bdi>
+                  }
+                  icon={<FigmaIcon name="circle-user-round" size={24} monochrome />}
+                  href="/personal/profile/details"
+                />
+              </V4List>
             </section>
             <div className={s.actions}>
-              <V4List>
+              <V4List variant="separated">
                 <V4Row
                   title={t.myAccess}
                   description={t.accessHint}
-                  icon={<FigmaIcon name="key-round" size={24} />}
-                  iconClassName={s.actionIcon}
-                  showChevron={false}
+                  icon={<FigmaIcon name="shield-check" size={24} monochrome />}
                   onClick={() => setAccess(true)}
                 />
                 <V4Row
-                  title={t.plansPayments}
-                  description={
-                    validSummary
-                      ? (current.planDisplayName ?? subscriptionLabels[current.state])
-                      : t.plansHint
-                  }
-                  icon={<FigmaIcon name="credit-card" size={24} />}
-                  iconClassName={s.actionIcon}
-                  showChevron={false}
+                  title={t.planServices}
+                  description={validSummary ? subscriptionLabels[current.state] : t.plansHint}
+                  icon={<FigmaIcon name="credit-card" size={24} monochrome />}
                   href="/personal/subscription"
                 />
                 <V4Row
-                  title={text.text_759044ca1d2d}
-                  description={text.v6Ui.contactsHint}
-                  icon={<FigmaIcon name="profile-circle-user-round" size={24} />}
-                  iconClassName={s.actionIcon}
-                  showChevron={false}
-                  href="/personal/contacts"
-                />
-                <V4Row
-                  title={text.v5Product.settings}
-                  description={text.v101Ui.profileSettingsHint}
-                  icon={<FigmaIcon name="profile-circle-user-round" size={24} />}
-                  iconClassName={s.actionIcon}
-                  showChevron={false}
+                  title={copy('profile.settings')}
+                  description={copy('profile.settingsHint')}
+                  icon={<FigmaIcon name="settings" size={24} monochrome />}
                   href="/personal/settings"
                 />
                 <V4Row
                   title={text.text_9f2a436a61f3}
                   description={text.v101Ui.notificationCenterHint}
-                  icon={<FigmaIcon name="profile-circle-user-round" size={24} />}
-                  iconClassName={s.actionIcon}
-                  showChevron={false}
+                  icon={<FigmaIcon name="bell" size={24} monochrome />}
                   href="/personal/notifications"
                 />
               </V4List>
@@ -172,6 +175,7 @@ export function ReferenceProfile({
             )}
             <ConfirmAction
               trigger={text.account_logout}
+              triggerControl={<Button variant="ghost">{text.account_logout}</Button>}
               title={text.text_2ddbb4f12b8f}
               description={text.text_f40112f83ec9}
               confirm={text.account_logout}

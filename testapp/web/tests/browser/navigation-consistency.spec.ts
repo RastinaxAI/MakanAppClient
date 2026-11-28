@@ -34,7 +34,9 @@ for (const width of [320, 390, 834, 1440])
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/enter');
       await expect(page).toHaveTitle('ورود | ماکان اپ');
-      await expect(page.getByText('ماکان اپ', { exact: true })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: 'سلام، خوش آمدی', exact: true }),
+      ).toBeVisible();
       const phone = page.getByRole('textbox', { name: 'شماره همراه', exact: true });
       await phone.fill('۰۹۱۲۰۰۰۰۱۰۱');
       await textEntryHasNoFocusFrame(phone);
@@ -54,7 +56,7 @@ for (const width of [320, 390, 834, 1440])
       await page.screenshot({
         path: `test-results/input-login-motion/screenshots/${width}-${theme}-code.png`,
       });
-      await page.getByRole('button', { name: 'تأیید و ادامه', exact: true }).click();
+      await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
       await expect(page).toHaveURL(/\/personal\/workspaces$/);
       await page.goto('/personal/assistant');
       const assistant = page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true });
@@ -74,7 +76,9 @@ for (const width of [320, 390, 834, 1440])
         page.getByRole('textbox', { name: 'نام نمایشی', exact: true }),
       );
       await page.goto('/personal/messages?search=1');
-      await textEntryHasNoFocusFrame(page.locator('header input'));
+      await textEntryHasNoFocusFrame(
+        page.getByRole('textbox', { name: 'جستجوی گفتگوها', exact: true }),
+      );
       await page.goto('/personal/messages/' + ids.chat);
       await textEntryHasNoFocusFrame(page.getByRole('textbox', { name: 'متن پیام', exact: true }));
       expect(
@@ -133,7 +137,7 @@ for (const reduced of [false, true])
       expect(
         await page.locator('#personal-content').evaluate((el) => el.getAnimations().length),
       ).toBe(0);
-    await expect(page.locator('[data-inbox-header]')).toContainText('پیام‌رسان');
+    await expect(page.locator('[data-inbox-header]')).toContainText('گفتگوها');
   });
 
 test('short mobile login keeps validation visible and the primary action reachable by scrolling', async ({
@@ -174,9 +178,9 @@ for (const theme of ['light', 'dark']) {
         rect: el.getBoundingClientRect().toJSON(),
         railWidth: el.closest('aside')?.getBoundingClientRect().width,
         background: getComputedStyle(el).backgroundColor,
-        icons: [...el.querySelectorAll('svg,[style*="mask-image"]')].map(
-          (glyph) => glyph.outerHTML,
-        ),
+        icons: [...el.querySelectorAll('img')]
+          .filter((glyph) => glyph.getBoundingClientRect().width > 0)
+          .map((glyph) => glyph.getAttribute('src')!.replace(/-(selected|muted)-/, '-state-')),
       }));
       await nav.getByRole('link', { name: 'دستیار', exact: true }).click();
       await expect(page).toHaveURL(/\/personal\/assistant$/);
@@ -186,19 +190,20 @@ for (const theme of ['light', 'dark']) {
         rect: el.getBoundingClientRect().toJSON(),
         railWidth: el.closest('aside')?.getBoundingClientRect().width,
         background: getComputedStyle(el).backgroundColor,
-        icons: [...el.querySelectorAll('svg,[style*="mask-image"]')].map(
-          (glyph) => glyph.outerHTML,
-        ),
+        icons: [...el.querySelectorAll('img')]
+          .filter((glyph) => glyph.getBoundingClientRect().width > 0)
+          .map((glyph) => glyph.getAttribute('src')!.replace(/-(selected|muted)-/, '-state-')),
       }));
+      expect(baseline.icons).toHaveLength(5);
       expect(assistant.icons).toEqual(baseline.icons);
       // V10.2 removes the route-driven desktop messenger exception.
       expect(assistant.rect).toEqual(baseline.rect);
-      if (width >= 1200) {
-        expect(baseline.railWidth).toBe(224);
-        expect(assistant.railWidth).toBe(224);
+      if (width >= 1100) {
+        expect(baseline.railWidth).toBe(232);
+        expect(assistant.railWidth).toBe(232);
       }
-      if (width < 768) {
-        expect(baseline.rect.width).toBe(width);
+      if (width < 600) {
+        expect(baseline.rect.width).toBe(width - 24);
         expect(baseline.rect.height).toBeGreaterThanOrEqual(66);
       }
       for (const link of await nav.getByRole('link').all()) {
@@ -213,9 +218,9 @@ for (const theme of ['light', 'dark']) {
               .map((animation) => animation.finished.catch(() => {})),
           );
         });
-        const glyph = await link.locator('svg,[style*="mask-image"]').boundingBox();
-        expect(glyph?.width).toBe(21);
-        expect(glyph?.height).toBe(21);
+        const glyph = await link.locator('img:visible').first().boundingBox();
+        expect(glyph?.width).toBe(width < 600 ? 22 : 24);
+        expect(glyph?.height).toBe(width < 600 ? 22 : 24);
       }
       await nav.getByRole('link', { name: 'پیام‌ها', exact: true }).click();
       await expect(page).toHaveURL(/\/personal\/messages$/);

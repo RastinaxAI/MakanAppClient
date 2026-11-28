@@ -10,9 +10,9 @@
   height: 44px;
   padding: 12px;
   border: 0;
-  border-radius: 12px;
-  color: var(--muted);
-  background: transparent;
+  border-radius: var(--radius-button);
+  background: var(--soft);
+  color: var(--text);
 }
 .attachButton svg,
 .emojiTrigger svg {
@@ -38,6 +38,7 @@
 .attachMenu.attachMenu {
   min-width: 172px;
   width: 172px;
+  max-height: min(80dvh, var(--radix-dropdown-menu-content-available-height));
   padding: 0;
   border: 0;
   background: var(--surface);

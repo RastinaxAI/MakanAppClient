@@ -3,6 +3,32 @@ import { request } from '@/lib/api/client';
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+it.each([200, 201])('accepts only declared completed source-create status %i', async (status) => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(Response.json({ sourceId: 'created' }, { status })),
+  );
+  await expect(request('/source', { expectedStatus: [200, 201] })).resolves.toEqual({
+    sourceId: 'created',
+  });
+});
+it.each([202, 204])(
+  'does not turn source-create HTTP %i into a completed receipt',
+  async (status) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status })));
+    await expect(request('/source', { expectedStatus: [200, 201] })).rejects.toMatchObject({
+      status: 502,
+      problem: { code: 'CONTRACT_MISMATCH' },
+    });
+  },
+);
+it('retains strict single-status consumers when another endpoint accepts 201', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({}, { status: 201 })));
+  await expect(request('/different-operation', { expectedStatus: 200 })).rejects.toMatchObject({
+    status: 502,
+    problem: { code: 'CONTRACT_MISMATCH' },
+  });
+});
 describe('late responses from a previous personal account or context', () => {
   it.each([200, 401])(
     'discards HTTP %i when the context changes during response body decoding',

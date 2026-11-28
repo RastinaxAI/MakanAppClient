@@ -1,9 +1,9 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { latinDigits } from '@/lib/formatting';
 import {
   dateRangeError,
@@ -22,6 +22,30 @@ import {
   useState,
   type InputHTMLAttributes,
 } from 'react';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForJalaliDateInput = {
+  dateInputPickerHint: defaultInterfaceCopy.dateInputPickerHint,
+  text_0d20732d1cce: defaultInterfaceCopy.text_0d20732d1cce,
+  text_1097f8d4306d: defaultInterfaceCopy.text_1097f8d4306d,
+  text_11029c92c84b: defaultInterfaceCopy.text_11029c92c84b,
+  text_2d85945743f6: defaultInterfaceCopy.text_2d85945743f6,
+  text_401b4bf7fd95: defaultInterfaceCopy.text_401b4bf7fd95,
+  text_46ad15777dc0: defaultInterfaceCopy.text_46ad15777dc0,
+  text_6f32eaf56515: defaultInterfaceCopy.text_6f32eaf56515,
+  text_6fab8bd45895: defaultInterfaceCopy.text_6fab8bd45895,
+  text_74d72b104059: defaultInterfaceCopy.text_74d72b104059,
+  text_76abcc3c38cf: defaultInterfaceCopy.text_76abcc3c38cf,
+  text_7aa4140b0d61: defaultInterfaceCopy.text_7aa4140b0d61,
+  text_91dd003a74aa: defaultInterfaceCopy.text_91dd003a74aa,
+  text_9675d1e1f4e2: defaultInterfaceCopy.text_9675d1e1f4e2,
+  text_9699c34220a4: defaultInterfaceCopy.text_9699c34220a4,
+  text_9f129764c164: defaultInterfaceCopy.text_9f129764c164,
+  text_aa2e6cea4edd: defaultInterfaceCopy.text_aa2e6cea4edd,
+  text_d220baef32d8: defaultInterfaceCopy.text_d220baef32d8,
+  text_e3211dce980c: defaultInterfaceCopy.text_e3211dce980c,
+  text_fa95e25fd538: defaultInterfaceCopy.text_fa95e25fd538,
+};
+
 type Picker = {
   startWatch: (options: Record<string, unknown>) => void;
   updateOptions: (options: Record<string, unknown>) => void;
@@ -77,6 +101,8 @@ export function JalaliDateInput({
   'aria-describedby': describedBy,
   ...rest
 }: Props) {
+  const uiText = useInterfaceCopy(interfaceCopyForJalaliDateInput);
+
   const generated = useId(),
     inputId = id ?? 'jalali-' + generated;
   const initial = value ?? defaultValue;

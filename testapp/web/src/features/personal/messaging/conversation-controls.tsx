@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
@@ -15,6 +16,22 @@ import type { components } from '@/generated/api/schema';
 import { usePersonal } from '../provider';
 import c from './conversation-pages.module.css';
 import t from './messaging-theme.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForUnavailableSetting = {
+  text_4e67bd8e3482: defaultInterfaceCopy.text_4e67bd8e3482,
+  text_fadd8b25529b: defaultInterfaceCopy.text_fadd8b25529b,
+};
+const interfaceCopyForMuteAction1 = {
+  messengerPdf: defaultInterfaceCopy.messengerPdf,
+  text_16be3d3db4fc: defaultInterfaceCopy.text_16be3d3db4fc,
+  text_b5ef00b1806f: defaultInterfaceCopy.text_b5ef00b1806f,
+  text_db8eb8579dae: defaultInterfaceCopy.text_db8eb8579dae,
+};
+const interfaceCopyForPresenceIndicator2 = {
+  messagingWorkflow: defaultInterfaceCopy.messagingWorkflow,
+  messengerPdf: defaultInterfaceCopy.messengerPdf,
+};
+
 type S = components['schemas'];
 export function SettingRow({
   icon: Icon,
@@ -45,6 +62,8 @@ export function UnavailableSetting({
   title: string;
   description: string;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForUnavailableSetting);
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -72,6 +91,8 @@ export function MuteAction({
   onClose?: () => void;
   renderTrigger?: (activate: () => void, busy: boolean) => ReactNode;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForMuteAction1);
+
   const { session, call } = usePersonal(),
     cache = useQueryClient();
   const [busy, setBusy] = useState(false),
@@ -205,6 +226,8 @@ export function PresenceIndicator({
   userId: string;
   variant?: 'marker' | 'label';
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForPresenceIndicator2);
+
   const { session, call } = usePersonal();
   const marker = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState(false);

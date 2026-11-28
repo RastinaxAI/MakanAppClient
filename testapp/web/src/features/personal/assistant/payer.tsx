@@ -1,14 +1,14 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import { aiIntegration as t, v101Ui } from '@/content/fa';
 import { useEffect, useState } from 'react';
 import type { components } from '@/generated/api/schema';
 import { usePersonal } from '../provider';
-import type { AiPayer } from './model';
-import { useQuery } from '@tanstack/react-query';
+import type { AiPayer, AssistantContextBinding } from './model';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { readAssistantQuota, readAssistantPolicy } from './preflight';
 import { ApiError } from '@/lib/api/errors';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,16 @@ import { ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import { useWorkspaceSnapshot } from '../workspaces';
 import { visibleWorkspaces, canEnterWorkspace } from '../workspace-model';
 import { useResourceCommand } from '../use-resource-command';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForAssistantContextPicker = { v101Ui: defaultInterfaceCopy.v101Ui };
+const interfaceCopyForAssistantPayer1 = {
+  aiIntegration: defaultInterfaceCopy.aiIntegration,
+  v101Ui: defaultInterfaceCopy.v101Ui,
+};
+const interfaceCopyForAssistantQuotaNotice2 = {
+  aiIntegration: defaultInterfaceCopy.aiIntegration,
+  v101Ui: defaultInterfaceCopy.v101Ui,
+};
 
 export function useAssistantPolicy() {
   const { session, call } = usePersonal();
@@ -37,8 +47,11 @@ export function useAssistantPolicy() {
 
 export function useAssistantContext(enabled: boolean) {
   const { session, call } = usePersonal();
-  return useQuery({
-    queryKey: ['personal', session.user.id, 'account', '/api/v1/ai/assistant-context'],
+  const cache = useQueryClient();
+  type Context = components['schemas']['AssistantContextResult'];
+  const queryKey = ['personal', session.user.id, 'account', '/api/v1/ai/assistant-context'];
+  const query = useQuery({
+    queryKey,
     queryFn: async ({ signal }) =>
       (await call<components['schemas']['AssistantContextResult'] | undefined>(
         '/api/v1/ai/assistant-context',
@@ -47,6 +60,52 @@ export function useAssistantContext(enabled: boolean) {
     enabled,
     retry: false,
   });
+  const requestBinding: AssistantContextBinding | undefined = enabled
+    ? {
+        readVersion: () => {
+          const selected = cache.getQueryData<Context | null>(queryKey);
+          return selected?.version ?? (selected === null ? 'personal' : undefined);
+        },
+        ensureSelected: async (signal) => {
+          const selected = cache.getQueryData<Context | null>(queryKey);
+          if (selected?.version) return selected.version;
+          if (selected !== null) throw new ApiError(409, { code: 'AI_CONTEXT_RESELECT_REQUIRED' });
+          // GET 204 means no persisted selection. Resolve the existing Personal
+          // selection contract on Send, before freezing an intent or spending quota.
+          // A real context change/conflict is surfaced, never retried as a new AI intent.
+          try {
+            const value = await call<Context>('/api/v1/ai/assistant-context', {
+              method: 'PUT',
+              scope: 'account',
+              signal,
+              expectedStatus: 200,
+              body: JSON.stringify({
+                kind: 'Personal',
+                clientOperationId: crypto.randomUUID(),
+                expectedVersion: null,
+              }),
+            });
+            if (
+              value.kind !== 'Personal' ||
+              !value.version ||
+              value.organizationId ||
+              value.membershipId ||
+              value.role ||
+              value.classId ||
+              value.subjectOrganizationPersonId
+            )
+              throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+            signal.throwIfAborted();
+            cache.setQueryData(queryKey, value);
+            return value.version;
+          } catch (error) {
+            void cache.invalidateQueries({ queryKey, exact: true });
+            throw error;
+          }
+        },
+      }
+    : undefined;
+  return { ...query, requestBinding };
 }
 
 /** This changes only the server's assistant context, never the school workspace. */
@@ -57,6 +116,8 @@ export function AssistantContextPicker({
   disabled?: boolean;
   onSelected?: () => void;
 }) {
+  const { v101Ui } = useInterfaceCopy(interfaceCopyForAssistantContextPicker);
+
   const context = useAssistantContext(true),
     spaces = useWorkspaceSnapshot();
   const command = useResourceCommand('assistant-context', 'account');
@@ -164,6 +225,8 @@ export function AssistantPayer({
   disabled?: boolean;
   checkQuota?: boolean;
 }) {
+  const { v101Ui, aiIntegration: t } = useInterfaceCopy(interfaceCopyForAssistantPayer1);
+
   const { session } = usePersonal();
   const policy = useAssistantPolicy();
   useEffect(() => {
@@ -206,6 +269,8 @@ export function AssistantPayer({
 }
 
 function AssistantQuotaNotice({ payer }: { payer: AiPayer }) {
+  const { aiIntegration: t, v101Ui } = useInterfaceCopy(interfaceCopyForAssistantQuotaNotice2);
+
   const { session, call } = usePersonal();
   const quota = useQuery({
     queryKey: ['personal', session.user.id, session.revision, 'assistant-quota-preview', payer],

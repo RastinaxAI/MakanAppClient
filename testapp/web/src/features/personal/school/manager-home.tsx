@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { useState } from 'react';
 import * as uiText from '@/content/fa';
 import {
@@ -24,9 +25,21 @@ import { OfficialSpaces } from './official-spaces';
 import { SchoolQuickActions } from './quick-actions';
 import { SchoolTimeline } from './timeline';
 import { SchoolContextCard, SchoolMetrics } from './dashboard-primitives';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForManagerHome = {
+  navigation_education: defaultInterfaceCopy.navigation_education,
+  schoolDashboard: defaultInterfaceCopy.schoolDashboard,
+  serverAlignedUi: defaultInterfaceCopy.serverAlignedUi,
+  text_e85db0fb2a48: defaultInterfaceCopy.text_e85db0fb2a48,
+  text_fbd179d162db: defaultInterfaceCopy.text_fbd179d162db,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+
 type S = components['schemas'];
 const t = uiText.v6Ui;
 export function ManagerHome() {
+  const uiText = useInterfaceCopy(interfaceCopyForManagerHome);
+
   const { session } = usePersonal();
   const spaces = useWorkspaceSnapshot();
   const [officialOpen, setOfficialOpen] = useState(false);

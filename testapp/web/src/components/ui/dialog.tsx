@@ -1,7 +1,8 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
+import { useI18n } from '@/content/i18n';
 import { dismissJalaliPickerWithin } from '@/lib/jalali-picker-state';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { FigmaIcon } from './figma-icon';
@@ -20,6 +21,9 @@ import {
 } from 'react';
 import { Button } from './button';
 import s from './dialog.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForDialogContent = { text_ac2d64a54b28: defaultInterfaceCopy.text_ac2d64a54b28 };
+
 const dialogClass = (value: string) =>
   value
     .split(/\s+/)
@@ -75,9 +79,13 @@ export function DialogContent({
   footer?: ReactNode;
   closeIcon?: ReactNode;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForDialogContent);
+
+  const { direction, t: copy } = useI18n();
   const featureStyle = useContext(DialogStyleContext);
   const content = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  const openedAt = useRef('');
   const [componentActions, setComponentActions] = useState<ReactNode>();
   const generatedFormId = 'dialog-form-' + useId();
   type ChildProps = {
@@ -128,7 +136,7 @@ export function DialogContent({
       <DialogPrimitive.Content
         style={featureStyle.style}
         ref={content}
-        dir="rtl"
+        dir={direction}
         data-v4-sheet
         data-design-scenario={scenario}
         className={uiClass(
@@ -136,11 +144,27 @@ export function DialogContent({
           featureStyle.content,
         )}
         onOpenAutoFocus={() => {
+          openedAt.current = window.location.pathname + window.location.search;
           returnFocus.current =
             document.activeElement instanceof HTMLElement ? document.activeElement : null;
         }}
         onCloseAutoFocus={(event) => {
           onCloseAutoFocus?.(event);
+          // A menu link may finish navigating before Radix restores focus.
+          // Preserve the new page's heading instead of focusing the old trigger.
+          if (
+            !event.defaultPrevented &&
+            openedAt.current !== window.location.pathname + window.location.search
+          ) {
+            event.preventDefault();
+            if (!document.querySelector('[role="dialog"][data-state="open"]')) {
+              const heading = [...document.querySelectorAll<HTMLElement>('main h1[tabindex]')].find(
+                (node) => node.getBoundingClientRect().height > 0,
+              );
+              heading?.focus({ preventScroll: true });
+            }
+            return;
+          }
           const previous = returnFocus.current;
           if (
             !event.defaultPrevented &&
@@ -161,7 +185,7 @@ export function DialogContent({
             <DialogPrimitive.Title>{title}</DialogPrimitive.Title>
           </div>
           <DialogPrimitive.Close asChild>
-            <Button aria-label={uiText.text_313cbecb4dd3} size="icon" variant="ghost">
+            <Button aria-label={copy('common.close')} size="icon" variant="secondary">
               {closeIcon ?? <FigmaIcon name="close" />}
             </Button>
           </DialogPrimitive.Close>

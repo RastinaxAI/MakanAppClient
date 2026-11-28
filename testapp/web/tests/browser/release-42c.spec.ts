@@ -186,11 +186,11 @@ test('official pair keeps a healthy group available, shows a structured card and
     data: { channelState: 'RepairRequired' },
   });
   await login(context, 'Teacher');
-  await page.goto(`/personal/education/classes/${ids.class}?tab=lessons`);
+  await page.goto(`/personal/education/classes/${ids.class}`);
   const pair = page.getByRole('region', { name: 'گروه و کانال رسمی کلاس', exact: true });
-  await expect(pair.getByRole('link', { name: 'ورود به گروه', exact: true })).toBeVisible();
+  await expect(pair.getByRole('link', { name: /^گروه رسمی/ })).toBeVisible();
   await expect(pair.getByText('نیازمند بررسی آموزشگاه', { exact: true })).toBeVisible();
-  await pair.getByRole('link', { name: 'ورود به گروه', exact: true }).click();
+  await pair.getByRole('link', { name: /^گروه رسمی/ }).click();
   const card = page.getByRole('region', { name: 'اعلان رسمی تکلیف', exact: true });
   await expect(card).toContainText('تکلیف جدید معلم');
   await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toBeVisible();
@@ -204,7 +204,9 @@ test('official pair keeps a healthy group available, shows a structured card and
   }
   await card.getByRole('link', { name: 'مشاهدهٔ تکلیف', exact: true }).click();
   await expect(page).toHaveURL(`/personal/education/assignments/${ids.assignment}`);
-  await expect(page.getByRole('heading', { name: 'تکلیف آزمایشی', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'تکلیف آزمایشی', exact: true, level: 1 }),
+  ).toBeVisible();
   const delivery = page.getByRole('region', { name: 'اطلاع‌رسانی انتشار', exact: true });
   await expect(delivery).toContainText('اعلان درج شده است');
   await expect(delivery).toContainText('در انتظار درج اعلان');
@@ -235,7 +237,9 @@ test('Ready without read permission and parent relationship never grant official
   await page.goto(`/personal/education/classes/${ids.class}`);
   const pair = page.getByRole('region', { name: 'گروه و کانال رسمی کلاس', exact: true });
   await expect(pair.getByRole('link')).toHaveCount(0);
-  await expect(pair.getByRole('button', { name: 'دسترسی ندارید', exact: true })).toHaveCount(2);
+  await expect(pair.getByText('دسترسی ندارید', { exact: true })).toHaveCount(2);
+  await expect(pair.locator('.v5-row[aria-disabled="true"]')).toHaveCount(2);
+  await expect(pair.getByRole('button')).toHaveCount(0);
   await page.goto(`/personal/messages/${group}?view=organization`);
   await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toHaveCount(0);

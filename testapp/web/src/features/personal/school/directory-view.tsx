@@ -1,15 +1,31 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import Link from 'next/link';
 import { FolderPlus, FolderOpen, Users, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { base } from './shared';
 import s from './people.module.css';
 import { PageHeading } from '@/components/navigation/page-heading';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForDirectoryHeader = {
+  text_11a6a5d76e76: defaultInterfaceCopy.text_11a6a5d76e76,
+  text_318c4a9036f3: defaultInterfaceCopy.text_318c4a9036f3,
+  text_34e7820beb9d: defaultInterfaceCopy.text_34e7820beb9d,
+  text_4f417e40c6d1: defaultInterfaceCopy.text_4f417e40c6d1,
+  text_68c9cbc200a9: defaultInterfaceCopy.text_68c9cbc200a9,
+  text_86a659343e8f: defaultInterfaceCopy.text_86a659343e8f,
+  text_e5b141057b67: defaultInterfaceCopy.text_e5b141057b67,
+};
+const interfaceCopyForRecordIdentity1 = {
+  text_becb77371bdf: defaultInterfaceCopy.text_becb77371bdf,
+  text_c3641f8544d7: defaultInterfaceCopy.text_c3641f8544d7,
+};
 
 export function DirectoryHeader({ records = false }: { records?: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForDirectoryHeader);
+
   return (
     <>
       <header className={uiClass(s.heading)} data-page-heading>
@@ -58,6 +74,8 @@ export function RecordIdentity({
   username?: string | null;
   caption?: string;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForRecordIdentity1);
+
   const initials = name
     .trim()
     .split(/\s+/)

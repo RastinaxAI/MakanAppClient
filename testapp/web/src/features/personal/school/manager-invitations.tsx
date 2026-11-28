@@ -1,7 +1,7 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import Link from 'next/link';
 import { ArrowLeft, FolderSync, UserRoundPlus, UsersRound } from 'lucide-react';
 import { base } from './shared';
@@ -9,7 +9,20 @@ import { V5Scene } from '@/components/v5/scene';
 import { InvitationsPage } from './invitations';
 import { SentInvitations } from './sent-invitations';
 import s from './manager-workspace.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForManagerInvitations = {
+  text_141ab31cbb75: defaultInterfaceCopy.text_141ab31cbb75,
+  text_48eb62b1b116: defaultInterfaceCopy.text_48eb62b1b116,
+  text_589d5004f227: defaultInterfaceCopy.text_589d5004f227,
+  text_69a24d13a391: defaultInterfaceCopy.text_69a24d13a391,
+  text_8987b66cfbc9: defaultInterfaceCopy.text_8987b66cfbc9,
+  text_afeb96c95c63: defaultInterfaceCopy.text_afeb96c95c63,
+  text_e61d50d522fa: defaultInterfaceCopy.text_e61d50d522fa,
+};
+
 export function ManagerInvitations() {
+  const uiText = useInterfaceCopy(interfaceCopyForManagerInvitations);
+
   return (
     <V5Scene
       id="MK-110"

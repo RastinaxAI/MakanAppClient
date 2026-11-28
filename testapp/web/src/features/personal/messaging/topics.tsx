@@ -1,9 +1,9 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -15,8 +15,29 @@ import { usePersonal, usePersonalApi } from '../provider';
 import c from './conversation-pages.module.css';
 import { conversationCapability } from './management-policy';
 import { List, Plus } from 'lucide-react';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForConversationTopics = {
+  text_05a7e9536fa3: defaultInterfaceCopy.text_05a7e9536fa3,
+  text_070e012967e4: defaultInterfaceCopy.text_070e012967e4,
+  text_0de00f83cacf: defaultInterfaceCopy.text_0de00f83cacf,
+  text_2714496eef16: defaultInterfaceCopy.text_2714496eef16,
+  text_28d94a2716a9: defaultInterfaceCopy.text_28d94a2716a9,
+  text_313cbecb4dd3: defaultInterfaceCopy.text_313cbecb4dd3,
+  text_424a8f82124a: defaultInterfaceCopy.text_424a8f82124a,
+  text_592c8cbd7fc9: defaultInterfaceCopy.text_592c8cbd7fc9,
+  text_5d148496581b: defaultInterfaceCopy.text_5d148496581b,
+  text_65693f7108d5: defaultInterfaceCopy.text_65693f7108d5,
+  text_67a5065f267b: defaultInterfaceCopy.text_67a5065f267b,
+  text_8ea79cd585d1: defaultInterfaceCopy.text_8ea79cd585d1,
+  text_a381bb5c90e2: defaultInterfaceCopy.text_a381bb5c90e2,
+  text_eac5a12c8992: defaultInterfaceCopy.text_eac5a12c8992,
+  text_faf0783a4cef: defaultInterfaceCopy.text_faf0783a4cef,
+};
+
 type S = components['schemas'];
 export function ConversationTopics({ value }: { value: S['ManagedConversationResult'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForConversationTopics);
+
   const { call, session } = usePersonal(),
     cache = useQueryClient();
   const [page, setPage] = useState(1),

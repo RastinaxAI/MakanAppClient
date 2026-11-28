@@ -1,12 +1,24 @@
 'use client';
-import * as uiText from '@/content/fa';
+import { useInterfaceCopy } from '@/content/i18n';
+
 import type { components } from '@/generated/api/schema';
 import { number } from '@/lib/formatting';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForPublicationReceipt = {
+  text_2b5b12046f6c: defaultInterfaceCopy.text_2b5b12046f6c,
+  text_3a487c73c31b: defaultInterfaceCopy.text_3a487c73c31b,
+  text_621141ef80a1: defaultInterfaceCopy.text_621141ef80a1,
+  text_be84e1c9d36f: defaultInterfaceCopy.text_be84e1c9d36f,
+  text_ee6d219bd20f: defaultInterfaceCopy.text_ee6d219bd20f,
+};
+
 export function PublicationReceipt({
   value,
 }: {
   value?: components['schemas']['AcademicPublicationReceipt'];
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForPublicationReceipt);
+
   if (!value) return null;
   return (
     <p role="status">

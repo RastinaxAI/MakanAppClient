@@ -231,10 +231,10 @@ test('scheduled messages keep returned rows visible and cancel only after an exp
   await request.post(fixture + '/__test__/fault', {
     data: { path: '/cancel', method: 'POST', status: 503 },
   });
-  await dialog.getByRole('button', { name: t.cancel, exact: true }).last().click();
+  await dialog.getByRole('button', { name: 'لغو ارسال', exact: true }).click();
   await expect(dialog.getByRole('alert')).toBeVisible();
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: t.cancel, exact: true }).last().click();
+  await dialog.getByRole('button', { name: 'لغو ارسال', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(row.getByRole('button', { name: t.cancel, exact: true })).toHaveCount(0);
   const calls = (await (await request.get(fixture + '/__test__/state')).json()).requests;

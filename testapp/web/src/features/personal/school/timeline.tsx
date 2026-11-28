@@ -1,12 +1,13 @@
 'use client';
+import { useInterfaceCopy, useI18n } from '@/content/i18n';
 
-import { useId, useState } from 'react';
+import { useId, useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { useScrollRail } from '@/components/hooks/use-scroll-rail';
+import { useScrollRail, revealScrollRailItem } from '@/components/hooks/use-scroll-rail';
 import { ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
-import { schoolDashboard } from '@/content/fa';
+
 import { usePersonal, usePersonalApi } from '../provider';
 import {
   currentSchoolWeek,
@@ -16,22 +17,101 @@ import {
 } from './calendar-model';
 import { base, safeMeetingUrl } from './shared';
 import s from './dashboard-layout.module.css';
+import { FigmaIcon } from '@/components/ui/figma-icon';
+import { V4List, V4Row } from '@/components/v4/page';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForDayTimeline = { schoolDashboard: defaultInterfaceCopy.schoolDashboard };
 
 type Session = components['schemas']['SessionResult'];
 
-export function SchoolTimeline({ asOf, subtitle }: { asOf: string; subtitle: string }) {
+export function ClassNextSession({ classId }: { classId: string }) {
+  const { t } = useI18n();
   const { session } = usePersonal();
-  // A different acknowledged school/role/child starts a new day selection and query scope.
-  return <DayTimeline key={session.revision} asOf={asOf} subtitle={subtitle} />;
+  const now = new Date();
+  const range = schoolWeekRange(currentSchoolWeek(now));
+  const query = usePersonalApi<Session[]>(
+    '/api/v1/academic/schedule?' +
+      new URLSearchParams({ fromUtc: range.fromUtc, toUtc: range.toUtc }),
+    { poll: 15000 },
+  );
+  const invalid = query.data?.some(
+    (item) => item.organizationId !== session.context.organizationId,
+  );
+  const next = query.data
+    ?.filter(
+      (item) =>
+        item.classId === classId &&
+        item.status !== 'Cancelled' &&
+        Date.parse(item.endUtc) >= now.getTime(),
+    )
+    .sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc))[0];
+  return (
+    <section className={s.timeline} data-class-next-session>
+      <h3>{t('school.nextMeeting')}</h3>
+      {query.isPending ? (
+        <LoadingSkeleton />
+      ) : query.isError ? (
+        <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+      ) : invalid ? (
+        <ErrorState error={new ApiError(502, { code: 'CONTRACT_MISMATCH' })} />
+      ) : next ? (
+        <V4List variant="separated">
+          <V4Row
+            title={next.title}
+            description={new Intl.DateTimeFormat('fa-IR', {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            }).format(new Date(next.startUtc))}
+            icon={<FigmaIcon name="book-open" size={24} monochrome />}
+            href={`${base}/sessions/${next.id}`}
+          />
+        </V4List>
+      ) : (
+        <p className={s.timelineSubtitle}>{t('school.noNextMeeting')}</p>
+      )}
+    </section>
+  );
 }
 
-function DayTimeline({ asOf, subtitle }: { asOf: string; subtitle: string }) {
+export function SchoolTimeline({
+  asOf,
+  subtitle,
+  showHeading = true,
+}: {
+  asOf: string;
+  subtitle: string;
+  showHeading?: boolean;
+}) {
+  const { session } = usePersonal();
+  // A different acknowledged school/role/child starts a new day selection and query scope.
+  return (
+    <DayTimeline key={session.revision} asOf={asOf} subtitle={subtitle} showHeading={showHeading} />
+  );
+}
+
+function DayTimeline({
+  asOf,
+  subtitle,
+  showHeading,
+}: {
+  asOf: string;
+  subtitle: string;
+  showHeading: boolean;
+}) {
+  const { schoolDashboard } = useInterfaceCopy(interfaceCopyForDayTimeline);
+
   const { session } = usePersonal();
   const [selected, setSelected] = useState(
     () => localCalendarDay(asOf) || localCalendarDay(new Date().toISOString()),
   );
   const id = useId();
   const rail = useScrollRail();
+  const days = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const container = days.current;
+    const active = container?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (container && active) revealScrollRailItem(container, active);
+  }, [selected]);
   const week = schoolWeekRange(currentSchoolWeek(new Date(selected + 'T12:00:00')));
   const day = week.days.find((item) => item.date === selected)!;
   const range = schoolDayRange(selected);
@@ -49,9 +129,12 @@ function DayTimeline({ asOf, subtitle }: { asOf: string; subtitle: string }) {
     .sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc));
   return (
     <section className={s.timeline} aria-labelledby={id + '-title'} data-school-timeline>
-      <h3 id={id + '-title'}>{schoolDashboard.timeline}</h3>
+      <h3 id={id + '-title'} hidden={!showHeading}>
+        {schoolDashboard.timeline}
+      </h3>
       <p className={s.timelineSubtitle}>{subtitle}</p>
       <nav
+        ref={days}
         className={`${s.scrollRail} ${s.dayRail}`}
         aria-label={schoolDashboard.selectDay}
         {...rail}
@@ -104,6 +187,11 @@ function DayTimeline({ asOf, subtitle }: { asOf: string; subtitle: string }) {
               }
               data-session-id={item.id}
             >
+              <FigmaIcon name="book-open" size={24} monochrome />
+              <span className={s.eventCopy}>
+                <b>{item.classTitle}</b>
+                <small>{item.title}</small>
+              </span>
               <time className={s.eventTime} dateTime={item.startUtc}>
                 {new Intl.DateTimeFormat('fa-IR', {
                   hour: '2-digit',
@@ -111,10 +199,6 @@ function DayTimeline({ asOf, subtitle }: { asOf: string; subtitle: string }) {
                   hourCycle: 'h23',
                 }).format(new Date(item.startUtc))}
               </time>
-              <span className={s.eventCopy}>
-                <b>{item.classTitle}</b>
-                <small>{item.title}</small>
-              </span>
               <span
                 className={s.eventBadge}
                 data-online={!!safeMeetingUrl(item.meetingUrl) || undefined}

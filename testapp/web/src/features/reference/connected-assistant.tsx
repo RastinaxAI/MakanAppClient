@@ -1,11 +1,11 @@
 'use client';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import { useEffect, useId, useRef, useState, type MutableRefObject } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { LoaderCircle } from 'lucide-react';
-import { Textarea } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useAutosizeTextarea } from '@/components/hooks/use-autosize-textarea';
 import { Dialog, DialogContent, DialogStyleContext } from '@/components/ui/dialog';
@@ -16,6 +16,9 @@ import { useViewState } from '@/components/hooks/use-view-state';
 import { useSidebarLayout } from '@/components/navigation/sidebar-layout';
 import { DesktopSidebarToggle } from '@/components/navigation/sidebar-toggle';
 import { uiClass } from '@/components/v5/classes';
+import { useMediaQuery } from '@/components/hooks/use-media-query';
+import { SceneLead } from '@/components/ui/page-lead';
+import { Composer, ComposerField } from '@/components/ui/composer';
 import { V5Scene } from '@/components/v5/scene';
 import { usePersonal } from '@/features/personal/provider';
 import { useWorkspaceSnapshot } from '@/features/personal/workspaces';
@@ -43,15 +46,26 @@ import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
 import { aiConversationId } from '@/lib/api/ai-stream';
 import { contextSignature } from '@/lib/client-surface';
-import * as uiText from '@/content/fa';
-import {
-  v103Ui as t,
-  aiIntegration as ai,
-  assistantPreparedPrompts,
-  adaptiveUi,
-} from '@/content/fa';
+
+import { assistantPreparedPrompts } from '@/content/fa';
 import appearance from './assistant.module.css';
 import tokens from '../../../design/tokens.json';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForAssistantWorkspace = {
+  text_313cbecb4dd3: defaultInterfaceCopy.text_313cbecb4dd3,
+  text_a3dd80a69e93: defaultInterfaceCopy.text_a3dd80a69e93,
+  text_c3fd8e948061: defaultInterfaceCopy.text_c3fd8e948061,
+  v101Ui: defaultInterfaceCopy.v101Ui,
+  v102Ui: defaultInterfaceCopy.v102Ui,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+  v7Ui: defaultInterfaceCopy.v7Ui,
+};
+const interfaceCopyForAssistantWorkspace1 = {
+  adaptiveUi: defaultInterfaceCopy.adaptiveUi,
+  aiIntegration: defaultInterfaceCopy.aiIntegration,
+  assistantPreparedPrompts: defaultInterfaceCopy.assistantPreparedPrompts,
+  v103Ui: defaultInterfaceCopy.v103Ui,
+};
 
 const SourceCatalog = dynamic(
   () => import('@/features/personal/sources/catalog').then((module) => module.SourceCatalog),
@@ -163,6 +177,15 @@ function AssistantWorkspace({
   onAcknowledged: (id: string) => void;
   onHistorySelect: (id: string) => void;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAssistantWorkspace);
+  const { t: translate } = useI18n();
+  const {
+    v103Ui: t,
+    aiIntegration: ai,
+    assistantPreparedPrompts,
+    adaptiveUi,
+  } = useInterfaceCopy(interfaceCopyForAssistantWorkspace1);
+
   const { session, call } = usePersonal();
   const params = useSearchParams();
   const promptsOpen = params.get('view') === 'prompts' || params.get('tab') === 'outputs';
@@ -179,16 +202,31 @@ function AssistantWorkspace({
       ? 'makan:draft:view:' + session.user.id + ':account:assistant:question'
       : undefined,
   );
-  const [sources, setSources] = useState<AssistantSourceChoice[]>([]);
+  const [sources, setSources, sourcesRestored] = useViewState<AssistantSourceChoice[]>(
+    memory + 'sources',
+    [],
+    (value): value is AssistantSourceChoice[] =>
+      Array.isArray(value) &&
+      value.length <= 32 &&
+      value.every(
+        (item) =>
+          item &&
+          typeof item === 'object' &&
+          validGuid(item.id) &&
+          typeof item.title === 'string' &&
+          item.title.length <= 1000,
+      ),
+  );
   const [turns, setTurns] = useState<Turn[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [conversationContext, setConversationContext] = useState('');
   const request = useAssistantRequest(
     owner === 'new:0' ? 'conversation' : 'conversation:' + owner,
-    policy.unmetered ? (assistantContext.data?.version ?? 'personal') : undefined,
+    assistantContext.requestBinding,
   );
   const blocked = request.busy || !!request.pending;
-  const discoveryPending = policy.isPending || (policy.unmetered && assistantContext.isPending);
+  const discoveryPending =
+    !sourcesRestored || policy.isPending || (policy.unmetered && assistantContext.isPending);
   const [notice, setNotice] = useState('');
   const library = useAssistantSources(
     sources,
@@ -196,6 +234,7 @@ function AssistantWorkspace({
     () => setNotice(t.sourceRemoved),
     blocked,
   );
+  const requestedSourceDrawer = params.get('tab') === 'sources';
   const [drawerOpen, setDrawerOpen] = useState(
     params.get('view') === 'history' || params.get('tab') === 'sources',
   );
@@ -274,6 +313,8 @@ function AssistantWorkspace({
   const scroll = useRef<HTMLDivElement>(null);
   const compose = useRef<HTMLTextAreaElement>(null);
   const composeRef = useAutosizeTextarea(compose, draft);
+  const focusAfterSend = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(focusAfterSend.current), []);
   useEffect(() => {
     if (autoFocus && request.restored) compose.current?.focus({ preventScroll: true });
   }, [autoFocus, request.restored]);
@@ -286,10 +327,10 @@ function AssistantWorkspace({
   const { preferences, toggle, isDesktop } = useSidebarLayout();
   const contextPaneId = useId();
   const contextWidth = isDesktop ? tokens.layout.desktopContext : tokens.layout.tabletContext;
-  const workspaceInset = isDesktop ? tokens.layout.desktopGutter : tokens.layout.tabletGutter;
-  const workspaceGap = isDesktop ? tokens.layout.desktopGap : tokens.layout.tabletGap;
+  const workspaceGap = tokens.layout.featureGap;
+  const splitViewport = useMediaQuery('(min-width: 820px)');
   const canInline =
-    bounds.width >= contextWidth + workspaceInset * 2 + workspaceGap + tokens.layout.chatMinWidth;
+    splitViewport && bounds.width >= contextWidth + workspaceGap + tokens.layout.chatMinWidth;
   const inlinePanel = canInline && (!isDesktop || preferences.assistantContextExpanded);
   useEffect(() => {
     const node = container.current;
@@ -310,8 +351,8 @@ function AssistantWorkspace({
     };
   }, []);
   useEffect(() => {
-    if (canInline) setDrawerOpen(false);
-  }, [canInline]);
+    if (canInline && !requestedSourceDrawer) setDrawerOpen(false);
+  }, [canInline, requestedSourceDrawer]);
   useEffect(() => {
     const current = turns.filter(
       (turn) =>
@@ -413,6 +454,11 @@ function AssistantWorkspace({
       setOptions(true);
       return;
     }
+    const editorAtSend = compose.current;
+    const originAtSend = document.activeElement;
+    const initiatedHere = !!originAtSend && !!container.current?.contains(originAtSend);
+    const routeAtSend = window.location.pathname + window.location.search;
+    let expectedFocusRoute = routeAtSend;
     if (scroll.current)
       followResponse.current =
         !visibleTurns.length ||
@@ -501,7 +547,30 @@ function AssistantWorkspace({
         if (validGuid(value.conversationId)) {
           history.remember(value.conversationId);
           onAcknowledged(value.conversationId);
+          const acknowledgedRoute = new URL(routeAtSend, window.location.origin);
+          acknowledgedRoute.searchParams.set('conversationId', value.conversationId);
+          expectedFocusRoute = acknowledgedRoute.pathname + acknowledgedRoute.search;
         }
+      }
+      if (initiatedHere && editorAtSend) {
+        cancelAnimationFrame(focusAfterSend.current);
+        focusAfterSend.current = requestAnimationFrame(() => {
+          focusAfterSend.current = 0;
+          const active = document.activeElement;
+          const focusLost =
+            active === document.body ||
+            (active === originAtSend &&
+              originAtSend instanceof HTMLElement &&
+              originAtSend.matches(':disabled'));
+          if (
+            compose.current === editorAtSend &&
+            editorAtSend.isConnected &&
+            expectedFocusRoute === window.location.pathname + window.location.search &&
+            focusLost &&
+            !document.querySelector('[role="dialog"][data-state="open"]')
+          )
+            editorAtSend.focus({ preventScroll: true });
+        });
       }
     }
   }
@@ -577,14 +646,14 @@ function AssistantWorkspace({
       {!canInline && (
         <Button
           ref={contextTrigger}
-          variant="ghost"
+          variant="secondary"
           size="icon"
           className={appearance.contextTrigger}
           aria-label={t.openContext}
           aria-expanded={drawerOpen}
           onClick={() => setDrawerOpen(true)}
         >
-          <FigmaIcon name="v103-context" size={22} />
+          <FigmaIcon name="composer-context" size={22} />
         </Button>
       )}
       <h1 aria-label={t.title}>
@@ -604,7 +673,6 @@ function AssistantWorkspace({
         onClick={() => switchView(!promptsOpen)}
       >
         <span>{promptsOpen ? t.backToChat : t.prompts}</span>
-        <FigmaIcon name="v103-sparkles" size={20} />
       </Button>
     </header>
   );
@@ -620,7 +688,7 @@ function AssistantWorkspace({
         }
         title={t.title}
         back="/personal"
-        header={header}
+        header={<></>}
         deep={false}
         layout="messenger"
         suppressDefaultMenu
@@ -643,6 +711,7 @@ function AssistantWorkspace({
             {canInline && <AssistantContextPanel {...contextProps} />}
           </aside>
           <div className={appearance.chatPane}>
+            {header}
             <div
               ref={scroll}
               className={appearance.body}
@@ -684,8 +753,7 @@ function AssistantWorkspace({
               )}
               {promptsOpen ? (
                 <section className={appearance.prepared} data-assistant-prompts>
-                  <h2>{t.prompts}</h2>
-                  <p>{t.promptsHint}</p>
+                  <SceneLead scene="AST03" />
                   <div className={appearance.promptGrid}>
                     {assistantPreparedPrompts.map((prompt) => (
                       <button
@@ -880,7 +948,7 @@ function AssistantWorkspace({
               </p>
             )}
             <div className={appearance.composeDock}>
-              <form
+              <Composer
                 className={appearance.composer}
                 data-ui="composer"
                 onSubmit={(event) => {
@@ -889,8 +957,9 @@ function AssistantWorkspace({
                 }}
                 aria-busy={request.busy}
               >
-                <Textarea
+                <ComposerField
                   ref={composeRef}
+                  placeholder={translate('assistant.write')}
                   rows={1}
                   enterKeyHint="enter"
                   className={appearance.composeInput}
@@ -898,19 +967,19 @@ function AssistantWorkspace({
                   maxLength={4000}
                   disabled={deepLinkBlocked || !request.restored}
                   aria-label={uiText.text_c3fd8e948061}
-                  placeholder={t.placeholder}
                   onChange={(event) => setDraft(event.target.value)}
                 />
                 <div className={appearance.composeControls}>
-                  <p>{t.optionalSources}</p>
+                  <p className={uiClass('sr-only')}>{t.optionalSources}</p>
+                  <span className={appearance.composeSpacer} aria-hidden="true" />
                   <Button
                     type="button"
                     size="icon"
-                    variant="ghost"
+                    variant="secondary"
                     aria-label={t.addSource}
                     onClick={() => openAdd()}
                   >
-                    <FigmaIcon name="v103-plus" size={22} />
+                    <FigmaIcon name="composer-plus" size={22} />
                   </Button>
                   <Button
                     type="submit"
@@ -922,21 +991,20 @@ function AssistantWorkspace({
                     {request.busy ? (
                       <LoaderCircle size={22} className="spinner" />
                     ) : (
-                      <FigmaIcon name="v103-send" size={22} monochrome={canSend} />
+                      <FigmaIcon name="composer-send" size={22} />
                     )}
                   </Button>
                 </div>
-              </form>
+              </Composer>
             </div>
           </div>
         </div>
       </V5Scene>
-      {!canInline && (
+      {(!canInline || requestedSourceDrawer) && (
         <AssistantContextDrawer
           open={drawerOpen}
           onOpenChange={setDrawerOpen}
-          bounds={bounds}
-          returnFocus={() => contextTrigger.current?.focus()}
+          returnFocus={() => (contextTrigger.current ?? contextTitle.current)?.focus()}
         >
           <AssistantContextPanel
             {...contextProps}

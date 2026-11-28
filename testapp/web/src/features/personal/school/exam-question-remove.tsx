@@ -1,9 +1,10 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { v5ExamQuestion as t } from '@/content/fa';
+
 import type { components } from '@/generated/api/schema';
 import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
@@ -11,6 +12,9 @@ import { ApiError } from '@/lib/api/errors';
 import { ErrorState } from '@/components/ui/states';
 import { persianDigits } from '@/lib/formatting';
 import { usePersonal } from '../provider';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForExamQuestionRemove = { v5ExamQuestion: defaultInterfaceCopy.v5ExamQuestion };
+
 type S = components['schemas'];
 
 /** Only the server's versioned 204 confirms removal from this organization draft. */
@@ -33,6 +37,8 @@ export function ExamQuestionRemove({
   open?: boolean;
   hideTrigger?: boolean;
 }) {
+  const { v5ExamQuestion: t } = useInterfaceCopy(interfaceCopyForExamQuestionRemove);
+
   const { call, session } = usePersonal(),
     cache = useQueryClient();
   const [localOpen, setLocalOpen] = useState(false);

@@ -117,7 +117,7 @@ export function learningReportRoute({ auth, state, url, send }) {
     status: 'Present',
     assignmentStatus: 'Published',
     submissionStatus: 'Submitted',
-    latestAttemptStatus: 'Submitted',
+    latestAttemptStatus: 'Finalized',
     attemptStatus: 'Submitted',
     score: 18,
     currentScore: teacher ? 18 : null,

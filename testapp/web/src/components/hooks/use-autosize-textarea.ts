@@ -20,7 +20,15 @@ export function useAutosizeTextarea(ref: RefObject<HTMLTextAreaElement | null>, 
         element.style.height = `${element.scrollHeight + border}px`;
         const overflowing = element.scrollHeight > element.clientHeight + 1;
         element.style.overflowY = overflowing ? 'auto' : 'hidden';
-        if (overflowing) element.scrollTop = top;
+        if (overflowing) {
+          const caretAtEnd =
+            document.activeElement === element &&
+            element.selectionStart === element.value.length &&
+            element.selectionEnd === element.value.length;
+          // Growing a capped draft can otherwise restore a stale scroll offset
+          // and leave the last typed line below the visible editing area.
+          element.scrollTop = caretAtEnd ? element.scrollHeight : top;
+        }
       };
       measure.current = resize;
       const schedule = () => {

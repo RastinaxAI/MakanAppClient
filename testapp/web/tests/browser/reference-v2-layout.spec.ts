@@ -8,7 +8,7 @@ async function roles(page: Page) {
   await expect(dialog).toBeVisible();
   return dialog;
 }
-test('V10.1 entry keeps phone and code in the same form column beside the desktop identity panel', async ({
+test('V1 entry keeps phone and code in one centered form at tablet and desktop widths', async ({
   page,
 }) => {
   for (const width of [834, 1440, 1920]) {
@@ -16,10 +16,8 @@ test('V10.1 entry keeps phone and code in the same form column beside the deskto
     await page.goto('/enter');
     const phone = page.getByLabel('شماره همراه', { exact: true });
     const box = (await page.locator('[data-ui="phone-field"]').boundingBox())!;
-    expect(box.width).toBeLessThanOrEqual(780);
-    expect(
-      Math.abs(box.x + box.width / 2 - (width >= 1200 ? (width - 1120) / 2 + 240 : width / 2)),
-    ).toBeLessThan(2);
+    expect(box.width).toBeCloseTo(352, 1);
+    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(2);
     await phone.fill('09120000199');
     await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
     await expect(page.getByLabel('کد شش‌رقمی', { exact: true })).toBeVisible();
@@ -56,14 +54,18 @@ test('V5 education destinations preserve contextual navigation and use the full 
     }
   }
 });
-test('V6 settings lists its nine account destinations and applies the selected theme', async ({
+test('V1 settings keeps the prior account destinations, adds language selection and persists theme', async ({
   page,
   context,
 }) => {
   await login(context, 'Student');
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/personal/settings');
-  await expect(page.locator('.v5-list .v5-row')).toHaveCount(9);
+  await expect(page.locator('.v5-list .v5-row')).toHaveCount(10);
+  await expect(page.getByRole('link', { name: /همگام‌سازی مخاطبین/ })).toHaveAttribute(
+    'href',
+    '/personal/contacts?view=sync',
+  );
   // V6 keeps this account page full-width; context is reachable only where the page supplies it.
   await expect(page.locator('.rx-context-panel')).toBeHidden();
   await page.getByRole('link', { name: /ظاهر برنامه/ }).click();

@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Select as NativeSelect } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -80,6 +81,132 @@ import {
   ConversationInteractionProvider,
 } from './management';
 import { SettingRow, UnavailableSetting, MuteAction } from './conversation-controls';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForConversationPageState = { common_back: defaultInterfaceCopy.common_back };
+const interfaceCopyForResolvedConversationPage1 = {
+  liveFigmaConversation: defaultInterfaceCopy.liveFigmaConversation,
+  messengerPdf: defaultInterfaceCopy.messengerPdf,
+  navigation_messages: defaultInterfaceCopy.navigation_messages,
+  text_0de00f83cacf: defaultInterfaceCopy.text_0de00f83cacf,
+  text_12512b4e3543: defaultInterfaceCopy.text_12512b4e3543,
+  text_52d7d84bf065: defaultInterfaceCopy.text_52d7d84bf065,
+  text_563cba00d087: defaultInterfaceCopy.text_563cba00d087,
+  text_692d5f61506b: defaultInterfaceCopy.text_692d5f61506b,
+  text_8f421b73047d: defaultInterfaceCopy.text_8f421b73047d,
+  text_9f3597ff2f66: defaultInterfaceCopy.text_9f3597ff2f66,
+  text_b3fb229e6d10: defaultInterfaceCopy.text_b3fb229e6d10,
+  text_c3641f8544d7: defaultInterfaceCopy.text_c3641f8544d7,
+  text_cc139334bedd: defaultInterfaceCopy.text_cc139334bedd,
+  v5Product: defaultInterfaceCopy.v5Product,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+const interfaceCopyForDirectInfo2 = {
+  liveFigmaMessaging: defaultInterfaceCopy.liveFigmaMessaging,
+  text_16be3d3db4fc: defaultInterfaceCopy.text_16be3d3db4fc,
+  text_563cba00d087: defaultInterfaceCopy.text_563cba00d087,
+  text_db8eb8579dae: defaultInterfaceCopy.text_db8eb8579dae,
+};
+const interfaceCopyForConversationEditOptions3 = { v5Product: defaultInterfaceCopy.v5Product };
+const interfaceCopyForManagedInfo4 = {
+  text_01793b42b2ba: defaultInterfaceCopy.text_01793b42b2ba,
+  text_0b9e68551045: defaultInterfaceCopy.text_0b9e68551045,
+  text_1b68cebe6d65: defaultInterfaceCopy.text_1b68cebe6d65,
+  text_25e26909e1ab: defaultInterfaceCopy.text_25e26909e1ab,
+  text_2b09c8612d26: defaultInterfaceCopy.text_2b09c8612d26,
+  text_4d3401e58f25: defaultInterfaceCopy.text_4d3401e58f25,
+  text_526e310df41f: defaultInterfaceCopy.text_526e310df41f,
+  text_563cba00d087: defaultInterfaceCopy.text_563cba00d087,
+  text_747182bc8309: defaultInterfaceCopy.text_747182bc8309,
+  text_757dc74803e0: defaultInterfaceCopy.text_757dc74803e0,
+  text_7e55ad7a8ca8: defaultInterfaceCopy.text_7e55ad7a8ca8,
+  text_7f018872aab1: defaultInterfaceCopy.text_7f018872aab1,
+  text_88712bbe9ebc: defaultInterfaceCopy.text_88712bbe9ebc,
+  text_9299c9dc14c6: defaultInterfaceCopy.text_9299c9dc14c6,
+  text_a5f9af4e336a: defaultInterfaceCopy.text_a5f9af4e336a,
+  text_b9eed0dd74cd: defaultInterfaceCopy.text_b9eed0dd74cd,
+  text_c693180e811e: defaultInterfaceCopy.text_c693180e811e,
+  text_c71a9ac02f77: defaultInterfaceCopy.text_c71a9ac02f77,
+  text_c72d0ff183f6: defaultInterfaceCopy.text_c72d0ff183f6,
+  text_d03ebcbee43f: defaultInterfaceCopy.text_d03ebcbee43f,
+  text_e205d3a7a33e: defaultInterfaceCopy.text_e205d3a7a33e,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForManagementRows5 = {
+  text_10c263e49b58: defaultInterfaceCopy.text_10c263e49b58,
+  text_1b68cebe6d65: defaultInterfaceCopy.text_1b68cebe6d65,
+  text_2226ed46e579: defaultInterfaceCopy.text_2226ed46e579,
+  text_30b5f221253e: defaultInterfaceCopy.text_30b5f221253e,
+  text_4e95f3ce6edd: defaultInterfaceCopy.text_4e95f3ce6edd,
+  text_526e310df41f: defaultInterfaceCopy.text_526e310df41f,
+  text_53c8f001930c: defaultInterfaceCopy.text_53c8f001930c,
+  text_659615a7e539: defaultInterfaceCopy.text_659615a7e539,
+  text_6e0960982174: defaultInterfaceCopy.text_6e0960982174,
+  text_76c4dcda8d25: defaultInterfaceCopy.text_76c4dcda8d25,
+  text_7ac728600e49: defaultInterfaceCopy.text_7ac728600e49,
+  text_7d03f42270a4: defaultInterfaceCopy.text_7d03f42270a4,
+  text_7d6bf52fbd3e: defaultInterfaceCopy.text_7d6bf52fbd3e,
+  text_93241310d77c: defaultInterfaceCopy.text_93241310d77c,
+  text_a5f9af4e336a: defaultInterfaceCopy.text_a5f9af4e336a,
+  text_ab5201540315: defaultInterfaceCopy.text_ab5201540315,
+  text_b2c00b4bfc07: defaultInterfaceCopy.text_b2c00b4bfc07,
+  text_b9eed0dd74cd: defaultInterfaceCopy.text_b9eed0dd74cd,
+  text_c693180e811e: defaultInterfaceCopy.text_c693180e811e,
+  text_e205d3a7a33e: defaultInterfaceCopy.text_e205d3a7a33e,
+};
+const interfaceCopyForConversationMembers6 = {
+  text_12ca1a58c6ca: defaultInterfaceCopy.text_12ca1a58c6ca,
+  text_2714496eef16: defaultInterfaceCopy.text_2714496eef16,
+  text_2c34dd61a34f: defaultInterfaceCopy.text_2c34dd61a34f,
+  text_568c1cd99f89: defaultInterfaceCopy.text_568c1cd99f89,
+  text_88e65319d694: defaultInterfaceCopy.text_88e65319d694,
+  text_fe9630da3708: defaultInterfaceCopy.text_fe9630da3708,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForConversationMedia7 = {
+  liveFigmaMessaging: defaultInterfaceCopy.liveFigmaMessaging,
+  messengerPdf: defaultInterfaceCopy.messengerPdf,
+  text_102f79b3f87c: defaultInterfaceCopy.text_102f79b3f87c,
+  text_12e9b2eceeab: defaultInterfaceCopy.text_12e9b2eceeab,
+  text_35c84a68f506: defaultInterfaceCopy.text_35c84a68f506,
+  text_3fb47eb71ac7: defaultInterfaceCopy.text_3fb47eb71ac7,
+  text_648cc23ae875: defaultInterfaceCopy.text_648cc23ae875,
+  text_745ae2a160df: defaultInterfaceCopy.text_745ae2a160df,
+  text_80516c4adbbe: defaultInterfaceCopy.text_80516c4adbbe,
+  text_85a801ba9df1: defaultInterfaceCopy.text_85a801ba9df1,
+  text_8a1583a102ac: defaultInterfaceCopy.text_8a1583a102ac,
+  text_972d6b378a7b: defaultInterfaceCopy.text_972d6b378a7b,
+  text_d099cfd756e0: defaultInterfaceCopy.text_d099cfd756e0,
+};
+const interfaceCopyForConversationSettings8 = {
+  text_077b680f5a66: defaultInterfaceCopy.text_077b680f5a66,
+  text_0f50f4779d8f: defaultInterfaceCopy.text_0f50f4779d8f,
+  text_2db356b462dd: defaultInterfaceCopy.text_2db356b462dd,
+  text_360204aefeab: defaultInterfaceCopy.text_360204aefeab,
+  text_364d7031b847: defaultInterfaceCopy.text_364d7031b847,
+  text_526e310df41f: defaultInterfaceCopy.text_526e310df41f,
+  text_5a085de59e41: defaultInterfaceCopy.text_5a085de59e41,
+  text_6b8cef37f4f4: defaultInterfaceCopy.text_6b8cef37f4f4,
+  text_6d2331f083cb: defaultInterfaceCopy.text_6d2331f083cb,
+  text_6d85705a8779: defaultInterfaceCopy.text_6d85705a8779,
+  text_747182bc8309: defaultInterfaceCopy.text_747182bc8309,
+  text_774668d4acc7: defaultInterfaceCopy.text_774668d4acc7,
+  text_88712bbe9ebc: defaultInterfaceCopy.text_88712bbe9ebc,
+  text_8d780fc7d678: defaultInterfaceCopy.text_8d780fc7d678,
+  text_aa46bc41d37e: defaultInterfaceCopy.text_aa46bc41d37e,
+  text_ad01ea1c94b6: defaultInterfaceCopy.text_ad01ea1c94b6,
+  text_b0faa1b686ee: defaultInterfaceCopy.text_b0faa1b686ee,
+  text_b2764e825c30: defaultInterfaceCopy.text_b2764e825c30,
+  text_b5ef00b1806f: defaultInterfaceCopy.text_b5ef00b1806f,
+  text_c693180e811e: defaultInterfaceCopy.text_c693180e811e,
+  text_cb504fe8648a: defaultInterfaceCopy.text_cb504fe8648a,
+  text_e205d3a7a33e: defaultInterfaceCopy.text_e205d3a7a33e,
+};
+const interfaceCopyForPermissionCatalog9 = {
+  text_38ec5214a232: defaultInterfaceCopy.text_38ec5214a232,
+  text_4ccd6c829701: defaultInterfaceCopy.text_4ccd6c829701,
+  text_a84fa232d06f: defaultInterfaceCopy.text_a84fa232d06f,
+};
+
 type S = components['schemas'];
 export type ConversationSection =
   | 'info'
@@ -136,6 +263,8 @@ function ConversationPageContent({ id, section }: { id: string; section: Convers
 }
 /** Keep back/retry available while the page-owned header waits for authorized data. */
 function ConversationPageState({ id, children }: { id: string; children: ReactNode }) {
+  const uiText = useInterfaceCopy(interfaceCopyForConversationPageState);
+
   return (
     <MessagingSurface className={uiClass(c.page)}>
       <PageBack href={route(id)} />
@@ -157,6 +286,8 @@ function ResolvedConversationPage({
   section: ConversationSection;
   summary: S['ConversationSummaryResult'];
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForResolvedConversationPage1);
+
   const { session } = usePersonal();
   const params = useSearchParams();
   const inviteView = params.get('view');
@@ -368,6 +499,8 @@ function ConversationSubscription({ id }: { id: string }) {
   return null;
 }
 function DirectInfo({ summary }: { summary: S['ConversationSummaryResult'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForDirectInfo2);
+
   const [block, setBlock] = useState(false);
   const blockTrigger = useRef<HTMLElement | null>(null);
   return (
@@ -461,6 +594,8 @@ function ManagedPage({
   );
 }
 function ConversationEditOptions({ value }: { value: S['ManagedConversationResult'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForConversationEditOptions3);
+
   const closeMenu = useContext(SceneMenuClose);
   const [photo, setPhoto] = useState(false);
   const photoTrigger = useRef<HTMLDivElement>(null);
@@ -518,6 +653,8 @@ function ManagedInfo({
   value: S['ManagedConversationResult'];
   summary: S['ConversationSummaryResult'];
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForManagedInfo4);
+
   const { call, session } = usePersonal(),
     router = useRouter();
   const cache = useQueryClient();
@@ -689,6 +826,8 @@ function ManagedInfo({
   );
 }
 function ManagementRows({ value }: { value: S['ManagedConversationResult'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForManagementRows5);
+
   if (!canManageConversation(value)) return null;
   const base = route(value.conversationId),
     channel = value.type === 'Channel';
@@ -759,6 +898,8 @@ function ManagementRows({ value }: { value: S['ManagedConversationResult'] }) {
   );
 }
 function ConversationMembers({ id, value }: { id: string; value: S['ManagedConversationResult'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForConversationMembers6);
+
   const { session } = usePersonal();
   const owner = canManageMembers(value, session.user.id);
   const memory =
@@ -929,6 +1070,8 @@ function ConversationMedia({
   membersError?: unknown;
   retryMembers: () => void;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForConversationMedia7);
+
   const selectId = useId();
   const params = useSearchParams();
   const requested = params.get('library');
@@ -1142,6 +1285,8 @@ function ConversationMedia({
   );
 }
 function ConversationSettings({ value }: { value: S['ManagedConversationResult'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForConversationSettings8);
+
   const visibilityId = useId(),
     historyId = useId();
   const { session, call } = usePersonal(),
@@ -1307,6 +1452,8 @@ function ConversationSettings({ value }: { value: S['ManagedConversationResult']
 }
 
 function PermissionCatalog({ value }: { value: S['ManagedConversationResult'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForPermissionCatalog9);
+
   const q = usePersonalApi<S['ConversationPermissionDescriptor'][]>(
     '/api/v1/conversations/permissions',
   );

@@ -387,7 +387,7 @@
   flex-direction: column;
   min-width: 0;
   width: 100%;
-  gap: 24px;
+  gap: 16px;
 }
 .composeContacts {
   gap: 12px;
@@ -467,18 +467,13 @@
 .composeTools {
   min-width: 0;
 }
-@media (min-width: 1200px) {
-  .composeWorkspace[data-with-tools='true'] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
-    grid-template-areas: 'contacts tools';
-    align-items: start;
-  }
-  .composeTools {
-    grid-area: tools;
-  }
-  .composeContacts {
-    grid-area: contacts;
+.creationActions:global(.v5-list) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1100px) {
+  .creationActions:global(.v5-list) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 .recipientSearch {

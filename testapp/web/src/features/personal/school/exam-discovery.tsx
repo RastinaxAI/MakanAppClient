@@ -1,12 +1,12 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { vnext as t } from '@/content/fa';
-import * as uiText from '@/content/fa';
+
 import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
@@ -14,8 +14,20 @@ import { usePersonalApi } from '../provider';
 import { SchoolSearch } from './directory';
 import { base, Card, Field, Pager, SchoolHeading } from './shared';
 import s from './school.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForExamDiscovery = {
+  text_00f6d8e48e00: defaultInterfaceCopy.text_00f6d8e48e00,
+  text_41b23f4e8fe0: defaultInterfaceCopy.text_41b23f4e8fe0,
+  text_588da4105320: defaultInterfaceCopy.text_588da4105320,
+  text_dfe5265ec744: defaultInterfaceCopy.text_dfe5265ec744,
+};
+const interfaceCopyForExamDiscovery1 = { vnext: defaultInterfaceCopy.vnext };
+
 type S = components['schemas'];
 export function ExamDiscovery({ classId }: { classId?: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForExamDiscovery);
+  const { vnext: t } = useInterfaceCopy(interfaceCopyForExamDiscovery1);
+
   const [chosen, setChosen] = useState(classId ?? ''),
     [status, setStatus] = useState(''),
     [search, setSearch] = useState(''),

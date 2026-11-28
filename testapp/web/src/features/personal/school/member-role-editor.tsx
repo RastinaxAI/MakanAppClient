@@ -1,11 +1,11 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect, Textarea as NativeTextarea } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useState } from 'react';
-import { vnext as t } from '@/content/fa';
+
 import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { ErrorState, label } from '@/components/ui/states';
@@ -16,6 +16,12 @@ import { useResourceCommand } from '../use-resource-command';
 import { Card, Field } from './shared';
 import { applyMembershipReceipt } from './vnext-model';
 import s from './school.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForMemberRoleEditor = {
+  text_588da4105320: defaultInterfaceCopy.text_588da4105320,
+};
+const interfaceCopyForMemberRoleEditor1 = { vnext: defaultInterfaceCopy.vnext };
+
 type S = components['schemas'];
 type Action = 'grant' | 'change' | 'end-role' | 'end-membership';
 export function MemberRoleEditor({
@@ -27,6 +33,9 @@ export function MemberRoleEditor({
   refresh: () => Promise<S['SchoolMemberResult'] | undefined>;
   onClose: () => void;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForMemberRoleEditor);
+  const { vnext: t } = useInterfaceCopy(interfaceCopyForMemberRoleEditor1);
+
   const { session, reload } = usePersonal();
   const [baseline, setBaseline] = useState(member),
     [action, setAction] = useState<Action>('grant');

@@ -1,6 +1,16 @@
 import { test, expect, login, fixture, ids } from './test';
-import { aiIntegration as ai, v6Ui as t } from '../../src/content/fa';
-import { chooseAssistantPayer } from './assistant-controls';
+import {
+  aiIntegration as ai,
+  v6Ui as t,
+  v103Ui,
+  assistantPreparedPrompts,
+} from '../../src/content/fa';
+import {
+  chooseAssistantPayer,
+  openAssistantChat,
+  openAssistantContext,
+  closeAssistantContext,
+} from './assistant-controls';
 import type { Page } from '@playwright/test';
 async function parentContext(page: Page) {
   await page.goto('/personal/profile');
@@ -18,22 +28,25 @@ test.beforeEach(async ({ request }) => {
   await request.post(fixture + '/__test__/ai-integration', { data: { lostAck: true } });
   await request.post(fixture + '/__test__/v6-contexts', { data: {} });
 });
-test('assistant home leads into the real chat, preserves its draft and keeps the fixed-100% composer reachable', async ({
+test('assistant home opens the real chat, prompts edit its draft and the composer remains reachable', async ({
   page,
   context,
   request,
 }) => {
   await login(context, 'Teacher');
   await page.goto('/personal/assistant');
-  await expect(page.locator('[data-ui="composer"]')).toHaveCount(0);
+  await openAssistantChat(page);
   const choose = page
     .getByRole('banner')
     .getByRole('button', { name: /^(انتخاب سهمیه|سهمیه عادی|سهمیه آموزشگاه)$/ });
   await choose.click();
   await page.keyboard.press('Escape');
   await expect(choose).toBeFocused();
-  await page.getByRole('button', { name: new RegExp('^' + t.assistantReview) }).click();
-  await expect(page).toHaveURL(/view=chat/);
+  await page.getByRole('button', { name: v103Ui.prompts, exact: true }).click();
+  await page
+    .locator('[data-assistant-prompts]')
+    .getByRole('button', { name: new RegExp(assistantPreparedPrompts[0].title) })
+    .click();
   const field = page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true });
   await field.fill('پیش‌نویس فارسی و Latin بدون ارسال');
   for (const theme of ['light', 'dark'])
@@ -50,7 +63,7 @@ test('assistant home leads into the real chat, preserves its draft and keeps the
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2),
       ).toBe(true);
-      if (width < 768)
+      if (width < 600)
         await expect(
           page.locator('[data-app-navigation][data-navigation-presentation="dock"]'),
         ).toBeVisible();
@@ -85,14 +98,19 @@ for (const payer of ['Individual', 'Organization'])
       )
       .toBe('Parent');
     await page.getByRole('button', { name: ai.retry, exact: true }).click();
-    if (payer === 'Individual') await expect(page.locator('[data-assistant-result]')).toBeVisible();
-    else
+    // A lost streamed acknowledgement is reconciled by the server. Its 409
+    // completed-operation response is not a second successful generated answer.
+    if (payer === 'Individual') {
+      await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
+      await expect(page.locator('[data-assistant-result]')).toHaveCount(0);
+    } else
       await expect(page.getByRole('main').getByRole('alert')).toContainText(
         t.assistantContextChanged,
       );
     const state = await (await request.get(fixture + '/__test__/state')).json();
     const calls = state.requests.filter(
-      (r: { path: string; method: string }) => r.path === '/api/v1/ai/chat' && r.method === 'POST',
+      (r: { path: string; method: string }) =>
+        r.path === '/api/v1/ai/chat/stream' && r.method === 'POST',
     );
     expect(calls).toHaveLength(payer === 'Individual' ? 2 : 1);
     if (payer === 'Individual') {
@@ -155,9 +173,9 @@ test('V7 assistant uses a source sidebar, preserves the draft on resize and neve
     const sources = page.locator('[data-assistant-source-panel]');
     await expect(inbox).toHaveCount(0);
     await expect(sources).toHaveCount(0);
-    await page.getByRole('tab', { name: 'منابع', exact: true }).click();
-    await expect(page.locator('[data-assistant-source-selection]')).toBeVisible();
-    await page.getByRole('tab', { name: 'گفتگو', exact: true }).click();
+    await openAssistantContext(page);
+    await expect(page.locator('[data-assistant-source-list]')).toBeVisible();
+    await closeAssistantContext(page);
     await expect(field).toHaveValue('پیش‌نویس با ستون منابع مجاز');
     await expect(field).toBeInViewport();
   }

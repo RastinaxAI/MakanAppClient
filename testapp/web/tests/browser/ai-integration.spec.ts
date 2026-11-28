@@ -249,7 +249,15 @@ test('parent AI uses the acknowledged selected child and clears the earlier resp
     .locator('[data-assistant-studio]')
     .getByLabel('انتخاب فرزند', { exact: true })
     .selectOption('00000000-0000-4000-8000-000000000501');
-  // Selection remounts the workspace from the server-confirmed child context.
+  // Wait for the acknowledged child before navigating away from the selecting form.
+  await expect(page.getByLabel('انتخاب فرزند', { exact: true })).toBeEnabled();
+  await expect
+    .poll(
+      async () =>
+        (await (await context.request.get('/api/client/session')).json()).context
+          .subjectOrganizationPersonId,
+    )
+    .toBe('00000000-0000-4000-8000-000000000501');
   await assistantTools(page);
   await chooseAssistantPayer(page, 'Organization');
   const dialog = page.locator('[data-assistant-studio]');
@@ -497,7 +505,7 @@ test('school quota is not silently carried into a different authorized role cont
   expect(events).toHaveLength(0);
 });
 
-test('fixed 100% app text preserves the new header and specialist controls on narrow mobile', async ({
+test('V1 200 percent text preserves the header and specialist controls on narrow mobile', async ({
   page,
   context,
   request,
@@ -511,8 +519,8 @@ test('fixed 100% app text preserves the new header and specialist controls on na
     document.documentElement.dataset.reading = 'large';
   });
   const heading = page.getByRole('heading', { name: 'دستیار ماکان', level: 1, exact: true });
-  expect(await heading.evaluate((el) => getComputedStyle(el).fontSize)).toBe('16px');
-  expect((await page.getByRole('banner').boundingBox())!.height).toBe(64);
+  expect(await heading.evaluate((el) => getComputedStyle(el).fontSize)).toBe('30px');
+  expect((await page.getByRole('banner').boundingBox())!.height).toBeGreaterThanOrEqual(60);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const studio = await assistantTools(page);
   const tool = studio.getByRole('tab', { name: t.operations.plan, exact: true });

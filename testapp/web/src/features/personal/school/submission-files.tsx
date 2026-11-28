@@ -1,10 +1,11 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
 import { useAcademicScope } from './academic-scope';
-import * as uiText from '@/content/fa';
+
 import { Button } from '@/components/ui/button';
 import { useUnsavedChanges } from '@/components/hooks/use-unsaved-changes';
 import { ErrorState } from '@/components/ui/states';
@@ -17,6 +18,33 @@ import { useEffect, useRef, useState } from 'react';
 import { usePersonal } from '../provider';
 import { Card } from './shared';
 import s from './school.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForSubmissionFiles = {
+  text_07aba39257cf: defaultInterfaceCopy.text_07aba39257cf,
+  text_1126b74c039f: defaultInterfaceCopy.text_1126b74c039f,
+  text_1cf79c5c02d8: defaultInterfaceCopy.text_1cf79c5c02d8,
+  text_1e229eb338a6: defaultInterfaceCopy.text_1e229eb338a6,
+  text_324fedf3e688: defaultInterfaceCopy.text_324fedf3e688,
+  text_35cb5e51737d: defaultInterfaceCopy.text_35cb5e51737d,
+  text_376e9c9561e2: defaultInterfaceCopy.text_376e9c9561e2,
+  text_454d4aebcf48: defaultInterfaceCopy.text_454d4aebcf48,
+  text_4748e6b9891c: defaultInterfaceCopy.text_4748e6b9891c,
+  text_64197e65a1c9: defaultInterfaceCopy.text_64197e65a1c9,
+  text_6bbd07a24946: defaultInterfaceCopy.text_6bbd07a24946,
+  text_78887da22764: defaultInterfaceCopy.text_78887da22764,
+  text_802918533a64: defaultInterfaceCopy.text_802918533a64,
+  text_9778ed17625c: defaultInterfaceCopy.text_9778ed17625c,
+  text_9e8687e29590: defaultInterfaceCopy.text_9e8687e29590,
+  text_a6419190d700: defaultInterfaceCopy.text_a6419190d700,
+  text_ac916da78819: defaultInterfaceCopy.text_ac916da78819,
+  text_bd9a4d172538: defaultInterfaceCopy.text_bd9a4d172538,
+  text_cf473a776359: defaultInterfaceCopy.text_cf473a776359,
+  text_e6375898a5b5: defaultInterfaceCopy.text_e6375898a5b5,
+  text_f03f62ba4a5a: defaultInterfaceCopy.text_f03f62ba4a5a,
+  text_f1b5427c160c: defaultInterfaceCopy.text_f1b5427c160c,
+  text_f71cd91dad22: defaultInterfaceCopy.text_f71cd91dad22,
+};
+
 type S = components['schemas'];
 export function SubmissionFiles({
   value,
@@ -31,6 +59,8 @@ export function SubmissionFiles({
   onSaved?: (value: S['SubmissionAttemptResult']) => Promise<void>;
   onBusy?: (busy: boolean) => void;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSubmissionFiles);
+
   const { call, transfer } = usePersonal();
   const scope = useAcademicScope();
   const [busy, setBusy] = useState(false),

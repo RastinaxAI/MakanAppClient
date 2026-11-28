@@ -89,7 +89,7 @@ for (const theme of ['light', 'dark'] as const)
     [834, 1112],
     [1440, 1000],
   ]) {
-    test(`V10 messenger ${theme} ${width}: native list, composer, choices and sheets`, async ({
+    test(`V1 messenger ${theme} ${width}: native list, composer, choices and sheets`, async ({
       page,
       context,
       request,
@@ -107,7 +107,7 @@ for (const theme of ['light', 'dark'] as const)
       await expect(page.locator('[data-chat-list] .skeleton-wrap')).toHaveCount(0);
       const search = page.locator('[data-ui="search"]').first();
       await expect(search).toBeVisible();
-      expect((await search.boundingBox())!.height).toBeCloseTo(48, 0);
+      expect((await search.boundingBox())!.height).toBeCloseTo(56, 0);
       if (width === 375) {
         const firstRow = (await page
           .locator('[data-chat-list] a[aria-current], [data-chat-list] [class*="chatItem"]')
@@ -145,7 +145,7 @@ for (const theme of ['light', 'dark'] as const)
       await expect(input).toBeVisible();
       await expect(page.locator('[data-message-id]')).toHaveCount(4);
       expect(
-        Math.abs((await page.locator('[data-chat-header]').boundingBox())!.height - 64),
+        Math.abs((await page.locator('[data-chat-header]').boundingBox())!.height - 68),
       ).toBeLessThan(4);
       await capture(
         page,
@@ -670,9 +670,15 @@ for (const theme of ['light', 'dark'])
     await page.getByRole('button', { name: fa.v71Ui.inboxMore, exact: true }).click();
     expect(
       await page
-        .locator('[data-design-scenario="UPD71-MSG-INBOX-MORE"] .v5-row')
-        .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label'))),
-    ).toEqual([fa.text_9f3597ff2f66, fa.v71Ui.archive, fa.v71Ui.folders, fa.text_feab3764e510]);
+        .locator('[data-design-scenario="UPD71-MSG-INBOX-MORE"] .v5-row strong')
+        .allTextContents(),
+    ).toEqual([
+      'جستجو',
+      fa.text_9f3597ff2f66,
+      fa.v71Ui.archive,
+      fa.v71Ui.folders,
+      fa.text_feab3764e510,
+    ]);
     await page.keyboard.press('Escape');
     await page.getByRole('link', { name: fa.v71Ui.newMessage, exact: true }).click();
     await expect(page.getByRole('heading', { name: copy.newMessage, exact: true })).toBeVisible();
@@ -745,17 +751,18 @@ for (const theme of ['light', 'dark'])
     await expect(image).toBeVisible();
     const tile = page.locator('[data-compact][data-visual]').first();
     const rect = (await tile.boundingBox())!;
-    expect(rect.width).toBeCloseTo(109, 0);
-    expect(rect.height).toBeCloseTo(132, 0);
+    const grid = (await page.locator('[data-media-tile]').first().locator('..').boundingBox())!;
+    expect(rect.width).toBeCloseTo((grid.width - 16) / 3, 0);
+    expect(rect.height).toBeCloseTo((rect.width * 132) / 109, 0);
     const searchBox = (await page.getByRole('search').boundingBox())!;
     expect(rect.y).toBeGreaterThan(searchBox.y + searchBox.height);
     expect(searchBox.height).toBeGreaterThanOrEqual(48);
     const videoTile = page.locator('[data-compact][data-visual]').nth(1);
-    expect((await videoTile.boundingBox())!.height).toBeCloseTo(132, 0);
+    expect((await videoTile.boundingBox())!.height).toBeCloseTo((rect.width * 132) / 109, 0);
     await capture(
       page,
       `media-library-${theme}-375`,
-      'Light/Dark 35; 109x132 reference tiles, gap8, unavailable video thumbnail stays an honest playable cover',
+      'Historical Light/Dark35 tile ratio109:132 and gap8; three fluid columns fit the V1 framed viewport. Unavailable video thumbnail stays an honest playable cover.',
     );
     await page.getByRole('tab', { name: fa.liveFigmaMessaging.files, exact: true }).click();
     const fileName = page.locator('[data-compact]').getByText('یادداشت آزمون.txt', { exact: true });
@@ -775,4 +782,54 @@ for (const theme of ['light', 'dark'])
       'Light/Dark 83; single-tap library video viewer and actual isolated MP4',
     );
     await page.keyboard.press('Escape');
+  });
+
+for (const theme of ['light', 'dark'])
+  test(`attachment menu stays above the full draft and remains keyboard reachable at short heights ${theme}`, async ({
+    page,
+    context,
+    request,
+  }) => {
+    await request.post(fixture + '/__test__/design');
+    await context.addInitScript((value) => localStorage.setItem('makan-theme', value), theme);
+    await login(context, 'Student', false);
+    await page.goto('/personal/messages/' + ids.chat);
+    const field = page.getByRole('textbox', { name: 'متن پیام', exact: true });
+    const trigger = page.getByRole('button', { name: fa.text_01eac8227680, exact: true });
+    for (const [width, height] of [
+      [375, 728],
+      [390, 420],
+    ]) {
+      await page.setViewportSize({ width, height });
+      for (const draft of ['', Array(12).fill('پیش‌نویس چندخطی').join('\n')]) {
+        await field.fill(draft);
+        await trigger.click();
+        const menu = page.getByRole('menu');
+        await expect(menu).toBeVisible();
+        await expect
+          .poll(async () => {
+            const box = (await menu.boundingBox())!;
+            const compose = (await page.locator('[data-ui="composer"]').boundingBox())!;
+            return box.y >= 0 && box.y + box.height <= Math.min(height, compose.y) + 1;
+          })
+          .toBe(true);
+        await page.keyboard.press('End');
+        const focused = menu.locator('[data-highlighted]');
+        await expect(focused).toBeFocused();
+        const item = (await focused.boundingBox())!;
+        const bounds = (await menu.boundingBox())!;
+        expect(item.y).toBeGreaterThanOrEqual(bounds.y - 1);
+        expect(item.y + item.height).toBeLessThanOrEqual(bounds.y + bounds.height + 1);
+        await page.keyboard.press('Escape');
+        await expect(trigger).toBeFocused();
+        await expect(field).toHaveValue(draft);
+      }
+    }
+    const state = await (await request.get(fixture + '/__test__/state')).json();
+    expect(
+      state.requests.filter(
+        (row: { method: string; path: string }) =>
+          row.method === 'POST' && (row.path === '/api/v1/files' || row.path.endsWith('/messages')),
+      ),
+    ).toHaveLength(0);
   });

@@ -10,6 +10,8 @@ import './jalali-date-input.css';
 import foundations from '@/components/v5/foundations.module.css';
 import fields from '@/components/ui/field.module.css';
 import { RootProviders } from '@/components/providers';
+import { cookies } from 'next/headers';
+import { locales, resolveLocale } from '@/content/translate';
 export const metadata: Metadata = {
   title: { default: uiText.text_3ddc4fb260f2, template: uiText.text_9f26748fd7d4 },
   description: uiText.text_5d42da0bfff2,
@@ -21,19 +23,17 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  minimumScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   interactiveWidget: 'resizes-content',
   themeColor: tokens.light.bg,
   viewportFit: 'cover',
 };
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = resolveLocale((await cookies()).get('makan-locale')?.value);
   return (
     <html
-      lang="fa"
-      dir="rtl"
-      data-design-version="10"
+      lang={locale}
+      dir={locales[locale].direction}
+      data-design-version="1"
       data-reading="standard"
       suppressHydrationWarning
     >
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </script>
         <link
           rel="preload"
-          href="/fonts/makan-reference/Vazirmatn.woff2"
+          href="/fonts/estedad/Estedad.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
@@ -52,12 +52,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           id="makan-theme-bootstrap"
           dangerouslySetInnerHTML={{
-            __html: `document.documentElement.dataset.reading='standard';try{localStorage.removeItem('makan-reading');}catch{}try{document.documentElement.dataset.motion=localStorage.getItem('makan-motion')==='reduce'?'reduce':'system';var p=localStorage.getItem('makan-theme');var t=p==='dark'?'dark':p==='light'?'light':matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.themePreference=p==='dark'||p==='light'?p:'system';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',${JSON.stringify({ light: tokens.light.bg, dark: tokens.dark.bg })}[t]);}catch{document.documentElement.dataset.theme='light';}`,
+            __html: `try{document.documentElement.dataset.reading=localStorage.getItem('makan-reading')==='large'?'large':'standard';}catch{document.documentElement.dataset.reading='standard';}try{document.documentElement.dataset.motion=localStorage.getItem('makan-motion')==='reduce'?'reduce':'system';var p=localStorage.getItem('makan-theme');var t=p==='dark'?'dark':p==='light'?'light':matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.dataset.themePreference=p==='dark'||p==='light'?p:'system';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',${JSON.stringify({ light: tokens.light.bg, dark: tokens.dark.bg })}[t]);}catch{document.documentElement.dataset.theme='light';}`,
           }}
         />
       </head>
       <body className={uiClass(`${foundations.scope} ${fields.scope}`)}>
-        <RootProviders>{children}</RootProviders>
+        <RootProviders locale={locale}>{children}</RootProviders>
         {process.env.MAKAN_TEST_MODE === 'fixture' && (
           <div className={uiClass('fixture-indicator')} aria-hidden="true">
             {uiText.text_b2e9c858df63}

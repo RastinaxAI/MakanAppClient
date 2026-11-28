@@ -1,3 +1,3 @@
-import settings from '../../config/network.json';
-/** Canonical settings live in web/config/network.json; environment overrides are optional. */
-export const network = Object.freeze(settings);
+import { clientApiPrefix, timeouts, limits } from '../../config/network.json';
+/** Public BFF settings only. Operator origins belong exclusively to the server. */
+export const network = Object.freeze({ clientApiPrefix, timeouts, limits });

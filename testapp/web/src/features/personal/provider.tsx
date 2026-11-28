@@ -3,7 +3,7 @@ import { uiClass } from '@/components/v5/classes';
 
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
-import { network } from '@/config/network';
+import { useRuntimeConfig } from '@/components/runtime-bootstrap';
 import { request, type ContextGuard, type ApiRequestInit } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import { fileTransfer, type TransferOptions } from '@/lib/api/file-transfer';
@@ -58,6 +58,7 @@ const contextQuery = (query: { queryKey: readonly unknown[] }) =>
   query.queryKey[0] === 'personal' && query.queryKey[2] !== 'account';
 const PersonalContext = createContext<ClientAccess | null>(null);
 export function PersonalProvider({ children }: { children: ReactNode }) {
+  const config = useRuntimeConfig();
   const router = useRouter();
   const [cache] = useState(
     () =>
@@ -160,9 +161,6 @@ export function PersonalProvider({ children }: { children: ReactNode }) {
     [cache, router],
   );
   useEffect(() => {
-    if (session) void cache.invalidateQueries({ queryKey: ['personal', session.user.id] });
-  }, [cache, session]);
-  useEffect(() => {
     void reload(false, true, true);
     const channel = new BroadcastChannel('makan-client-session');
     const update = () => void reload(true);
@@ -239,7 +237,7 @@ export function PersonalProvider({ children }: { children: ReactNode }) {
     const result = await request<T>(
       path.startsWith('/api/client/security/sessions')
         ? path
-        : network.clientApiPrefix + '/backend' + path,
+        : config.apiBaseUrl + '/backend' + path,
       options,
       guard,
     );

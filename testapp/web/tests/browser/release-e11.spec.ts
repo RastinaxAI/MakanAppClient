@@ -208,7 +208,7 @@ test('personal commerce shows unknown usage honestly and an order never activate
   await captureExactState(page, ['MK-384']);
 
   await page.goto('/personal/subscription?scope=organization');
-  await expect(page.getByRole('main').getByRole('alert')).toContainText('دسترسی محدود');
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('این بخش برای تو باز نیست');
 });
 test('personal class invitation needs recipient acceptance and grants no organization role', async ({
   page,

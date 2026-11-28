@@ -1,10 +1,11 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import { BadgeCheck } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { v6Ui as t } from '@/content/fa';
+
 import { ApiError } from '@/lib/api/errors';
 import type { components } from '@/generated/api/schema';
 import { usePersonal, usePersonalApi } from '../provider';
@@ -15,12 +16,16 @@ import {
   type OfficialPair,
 } from './official-model';
 import s from '../school/official-spaces.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForOfficialIdentity = { v6Ui: defaultInterfaceCopy.v6Ui };
 
 export function OfficialIdentity({
   summary,
 }: {
   summary: components['schemas']['ConversationSummaryResult'];
 }) {
+  const { v6Ui: t } = useInterfaceCopy(interfaceCopyForOfficialIdentity);
+
   if (!officialMetadataMatches(summary) || !summary.official) return null;
   const source = summary.official;
   const href =

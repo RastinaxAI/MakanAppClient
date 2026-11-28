@@ -102,6 +102,7 @@ describe('client navigation contract', () => {
     ]);
     expect(activeNavigation('/personal/settings/blocked')).toBe(routes.profile);
     expect(activeNavigation(routes.contacts)).toBe(routes.messages);
+    expect(activeNavigation('/personal/settings/messaging')).toBe(routes.messages);
     expect(activeNavigation('/personal/education/classes/abc')).toBe(routes.education);
     expect(activeNavigation('/admin')).toBeUndefined();
   });

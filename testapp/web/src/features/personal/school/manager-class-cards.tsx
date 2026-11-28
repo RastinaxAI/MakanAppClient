@@ -1,8 +1,7 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import { v4Text as t } from '@/content/fa';
-import * as uiText from '@/content/fa';
 import { useContext, type ReactNode } from 'react';
 import { ProductContext } from '@/components/v5/scene';
 import Link from 'next/link';
@@ -14,10 +13,47 @@ import { number } from '@/lib/formatting';
 import { base } from './shared';
 import s from './v4-classes.module.css';
 import { useClassRosterSummary, useVisibleClassRosterSummary } from './manager-class-summary';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForManagerClassContext = {
+  text_01772a20d830: defaultInterfaceCopy.text_01772a20d830,
+  text_3c19c6f1ae0d: defaultInterfaceCopy.text_3c19c6f1ae0d,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForManagerClassContext1 = { v4Text: defaultInterfaceCopy.v4Text };
+const interfaceCopyForManagerClassCards2 = { v5Product: defaultInterfaceCopy.v5Product };
+const interfaceCopyForManagerClassCards3 = { v4Text: defaultInterfaceCopy.v4Text };
+const interfaceCopyForSelectedClassDetails4 = {
+  text_01772a20d830: defaultInterfaceCopy.text_01772a20d830,
+  text_3c19c6f1ae0d: defaultInterfaceCopy.text_3c19c6f1ae0d,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForSelectedClassDetails5 = { v4Text: defaultInterfaceCopy.v4Text };
+const interfaceCopyForTeacherName6 = { v5Product: defaultInterfaceCopy.v5Product };
+const interfaceCopyForEnrollmentCount7 = { v5Product: defaultInterfaceCopy.v5Product };
+const interfaceCopyForManagerClassRow8 = {
+  text_ea1397131af1: defaultInterfaceCopy.text_ea1397131af1,
+};
+const interfaceCopyForManagerClassRow9 = { v4Text: defaultInterfaceCopy.v4Text };
+const interfaceCopyForManagerClassCard10 = {
+  text_e0c1b3a8ec7a: defaultInterfaceCopy.text_e0c1b3a8ec7a,
+  text_ea1397131af1: defaultInterfaceCopy.text_ea1397131af1,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForManagerClassCard11 = { v4Text: defaultInterfaceCopy.v4Text };
+const interfaceCopyForV4ClassList12 = {
+  text_535e99805ced: defaultInterfaceCopy.text_535e99805ced,
+  text_d77e2ea74d81: defaultInterfaceCopy.text_d77e2ea74d81,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForV4ClassList13 = { v4Text: defaultInterfaceCopy.v4Text };
+
 type ClassItem = components['schemas']['ClassResult'];
 const url = (id: string) => `${base}/classes/${id}`;
 
 export function ManagerClassContext({ item }: { item?: ClassItem }) {
+  const uiText = useInterfaceCopy(interfaceCopyForManagerClassContext);
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForManagerClassContext1);
+
   const place = useContext(ProductContext);
   if (!item) return null;
   return (
@@ -53,6 +89,9 @@ export function ManagerClassCards({
   search: ReactNode;
   counts?: components['schemas']['ManagerOperationalCounts'];
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForManagerClassCards2);
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForManagerClassCards3);
+
   const selected = items.find((c) => c.id === selectedId) ?? items[0];
   return (
     <div className={uiClass(s.managerBody)} data-v4-view="MK-455">
@@ -119,6 +158,9 @@ export function ManagerClassCards({
 }
 
 function SelectedClassDetails({ item }: { item: ClassItem }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSelectedClassDetails4);
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForSelectedClassDetails5);
+
   const summary = useClassRosterSummary(item);
   return (
     <>
@@ -166,6 +208,8 @@ function SelectedClassDetails({ item }: { item: ClassItem }) {
 }
 type RowProps = { item: ClassItem; selected: boolean; onSelect: (id: string) => void };
 function TeacherName({ summary }: { summary: ReturnType<typeof useClassRosterSummary> }) {
+  const uiText = useInterfaceCopy(interfaceCopyForTeacherName6);
+
   return (
     <span
       aria-label={summary.teacher === undefined ? uiText.v5Product.summaryUnavailable : undefined}
@@ -184,6 +228,8 @@ function EnrollmentCount({
   summary: ReturnType<typeof useClassRosterSummary>;
   capacity: number;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForEnrollmentCount7);
+
   return (
     <bdi
       dir="ltr"
@@ -194,6 +240,9 @@ function EnrollmentCount({
   );
 }
 function ManagerClassRow({ item, selected, onSelect }: RowProps) {
+  const uiText = useInterfaceCopy(interfaceCopyForManagerClassRow8);
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForManagerClassRow9);
+
   const { ref, summary } = useVisibleClassRosterSummary(item);
   return (
     <tr ref={ref} data-selected={selected}>
@@ -228,6 +277,9 @@ function ManagerClassRow({ item, selected, onSelect }: RowProps) {
   );
 }
 function ManagerClassCard({ item, selected, onSelect }: RowProps) {
+  const uiText = useInterfaceCopy(interfaceCopyForManagerClassCard10);
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForManagerClassCard11);
+
   const { ref, summary } = useVisibleClassRosterSummary(item);
   return (
     <article ref={ref} className={uiClass('card')}>
@@ -287,6 +339,9 @@ export function V4ClassList({
   learners?: Map<string, number>;
   id?: string;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForV4ClassList12);
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForV4ClassList13);
+
   if (!items.length) return <EmptyState title={t.noClass} />;
   return (
     <div className={uiClass(s.page + ' ' + s.learnerList)} data-v4-view={id}>

@@ -1,9 +1,10 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
+import { SceneLead } from '@/components/ui/page-lead';
 import { Select as NativeSelect, Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -33,6 +34,66 @@ import {
   quoteAllowsPurchase,
 } from './commerce-model';
 import s from './service-layout.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForCommerce = {
+  messagingMediaReview: defaultInterfaceCopy.messagingMediaReview,
+  paymentCopy: defaultInterfaceCopy.paymentCopy,
+  serverAlignedUi: defaultInterfaceCopy.serverAlignedUi,
+  text_06e54bf7afe6: defaultInterfaceCopy.text_06e54bf7afe6,
+  text_0c2133fae476: defaultInterfaceCopy.text_0c2133fae476,
+  text_13877f13269f: defaultInterfaceCopy.text_13877f13269f,
+  text_16d1d8fb88d8: defaultInterfaceCopy.text_16d1d8fb88d8,
+  text_194fed9c2345: defaultInterfaceCopy.text_194fed9c2345,
+  text_257b66a50f43: defaultInterfaceCopy.text_257b66a50f43,
+  text_2a70b317c5f5: defaultInterfaceCopy.text_2a70b317c5f5,
+  text_2ae205425d42: defaultInterfaceCopy.text_2ae205425d42,
+  text_2b18443f7114: defaultInterfaceCopy.text_2b18443f7114,
+  text_2b1bf830baea: defaultInterfaceCopy.text_2b1bf830baea,
+  text_2f1247d5894e: defaultInterfaceCopy.text_2f1247d5894e,
+  text_3225fab3cd96: defaultInterfaceCopy.text_3225fab3cd96,
+  text_353836470669: defaultInterfaceCopy.text_353836470669,
+  text_4097df6f7123: defaultInterfaceCopy.text_4097df6f7123,
+  text_588da4105320: defaultInterfaceCopy.text_588da4105320,
+  text_5adab0015a6e: defaultInterfaceCopy.text_5adab0015a6e,
+  text_5de725f5f494: defaultInterfaceCopy.text_5de725f5f494,
+  text_6ff6f7651ca5: defaultInterfaceCopy.text_6ff6f7651ca5,
+  text_6ff723ebc69c: defaultInterfaceCopy.text_6ff723ebc69c,
+  text_7168a3799fbf: defaultInterfaceCopy.text_7168a3799fbf,
+  text_7341b0ece9cc: defaultInterfaceCopy.text_7341b0ece9cc,
+  text_7ed97f2495a5: defaultInterfaceCopy.text_7ed97f2495a5,
+  text_82752778baed: defaultInterfaceCopy.text_82752778baed,
+  text_86a2d2d4def4: defaultInterfaceCopy.text_86a2d2d4def4,
+  text_8731cd667f6e: defaultInterfaceCopy.text_8731cd667f6e,
+  text_9abd6e4940e3: defaultInterfaceCopy.text_9abd6e4940e3,
+  text_9ae95d6b5b73: defaultInterfaceCopy.text_9ae95d6b5b73,
+  text_a1dbc531a2cd: defaultInterfaceCopy.text_a1dbc531a2cd,
+  text_a5ebe3e6fe5e: defaultInterfaceCopy.text_a5ebe3e6fe5e,
+  text_a92c3461295f: defaultInterfaceCopy.text_a92c3461295f,
+  text_ab67aa4d93be: defaultInterfaceCopy.text_ab67aa4d93be,
+  text_b15663c9902c: defaultInterfaceCopy.text_b15663c9902c,
+  text_bae7e088f1e1: defaultInterfaceCopy.text_bae7e088f1e1,
+  text_bca8396dc77f: defaultInterfaceCopy.text_bca8396dc77f,
+  text_c47e8cf0803f: defaultInterfaceCopy.text_c47e8cf0803f,
+  text_c71eb9b208c8: defaultInterfaceCopy.text_c71eb9b208c8,
+  text_cdc6409eb6a5: defaultInterfaceCopy.text_cdc6409eb6a5,
+  text_d2160f8eb18d: defaultInterfaceCopy.text_d2160f8eb18d,
+  text_d86b9666ec8d: defaultInterfaceCopy.text_d86b9666ec8d,
+  text_d9772fd00176: defaultInterfaceCopy.text_d9772fd00176,
+  text_dc39ddb24c12: defaultInterfaceCopy.text_dc39ddb24c12,
+  text_e2229ea0cb31: defaultInterfaceCopy.text_e2229ea0cb31,
+  text_ed47f8b6e65c: defaultInterfaceCopy.text_ed47f8b6e65c,
+  text_f22a3f010537: defaultInterfaceCopy.text_f22a3f010537,
+  text_f596b5c9d314: defaultInterfaceCopy.text_f596b5c9d314,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+  vnext: defaultInterfaceCopy.vnext,
+};
+const interfaceCopyForOrders1 = {
+  text_588da4105320: defaultInterfaceCopy.text_588da4105320,
+  text_efb1be1f18cb: defaultInterfaceCopy.text_efb1be1f18cb,
+  text_f0452fb92a5a: defaultInterfaceCopy.text_f0452fb92a5a,
+  text_f53c7f5829aa: defaultInterfaceCopy.text_f53c7f5829aa,
+};
+
 type S = components['schemas'];
 export function CommercePage() {
   const { session } = usePersonal();
@@ -70,6 +131,8 @@ function Commerce({
   returnedOrderId?: string;
   returnedAttemptId?: string;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForCommerce);
+
   const { session, call } = usePersonal();
   const allowed =
     !organization ||
@@ -232,6 +295,7 @@ function Commerce({
         kind="status"
         deep
       >
+        <SceneLead scene="BIL03" />
         <OrderPayment
           orderId={returnedOrderId}
           organization={organization}
@@ -247,6 +311,7 @@ function Commerce({
         back="/personal/profile"
         kind="list"
       >
+        <SceneLead scene="BIL02" />
         <Button asChild variant="outline">
           <Link href={'/personal/subscription' + (organization ? '?scope=organization' : '')}>
             {uiText.serverAlignedUi.planUsage}
@@ -268,10 +333,7 @@ function Commerce({
         kind="list"
         deep
       >
-        <div className={s.planLead}>
-          <h2>{uiText.v6Ui.plansLead}</h2>
-          <p>{uiText.v6Ui.planCatalogHint}</p>
-        </div>
+        <SceneLead scene="BIL01" />
         {plans.isPending ? (
           <LoadingSkeleton />
         ) : plans.isError ? (
@@ -544,6 +606,8 @@ function Orders({
   returnedAttemptId?: string;
   paymentPlanId?: string;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForOrders1);
+
   const q = usePersonalApi<S['OrderListResult']>(
     '/api/v1/commerce/' + (organization ? '' : 'personal/') + 'orders?limit=20',
     {

@@ -43,6 +43,27 @@ export function PhoneField({
 export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
   return <textarea {...props} className={uiClass(s.control, s.multiline, className)} />;
 }
+
+/** One native, autofill-compatible input; visual cells do not add focus stops. */
+export function OtpField({
+  className,
+  digits = 6,
+  ...props
+}: ComponentProps<'input'> & { digits?: number }) {
+  const value = String(props.value ?? '');
+  return (
+    <span className={s.otpField} dir="ltr" data-ui="otp-field">
+      <span className={s.otpCells} aria-hidden="true">
+        {Array.from({ length: digits }, (_, index) => (
+          <span key={index} data-active={index === value.length || undefined}>
+            {value[index] ?? '–'}
+          </span>
+        ))}
+      </span>
+      <input {...props} className={uiClass(s.otpControl, className)} maxLength={digits} dir="ltr" />
+    </span>
+  );
+}
 export function FieldGroup({ children }: { children: ReactNode }) {
   return (
     <div className={s.group} data-ui="field-group">
@@ -67,7 +88,7 @@ export function SearchField({
 }) {
   return (
     <div className={uiClass(s.search, containerClassName)} data-ui="search">
-      {action ?? <Search size={22} aria-hidden="true" />}
+      {action === undefined ? <Search size={22} aria-hidden="true" /> : action}
       <Input {...props} className={uiClass(s.searchInput, props.className)} />
       {onClear && (!!props.value || showEmptyClear) && (
         <button

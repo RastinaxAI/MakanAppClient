@@ -1,8 +1,9 @@
 /* Page regions follow the V5 viewport, independent of the reference document frames. */
 .scene {
-  --v5-layout-gap: 24px;
+  --v5-layout-gap: 20px;
   display: flex;
   flex-direction: column;
+  gap: 20px;
   width: 100%;
   height: 100%;
   min-width: 0;
@@ -11,7 +12,7 @@
 }
 .scene :global(.rx-head) {
   min-height: var(--header-height);
-  padding: 10px 16px;
+  padding: 0;
   gap: 8px;
 }
 .scene :global(.rx-crumb) {
@@ -19,13 +20,11 @@
 }
 .scene :global(.rx-head h1) {
   letter-spacing: normal;
-  font-size: calc(16px * var(--text-scale, 1));
-  font-weight: 500;
-  line-height: 1.625;
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 600;
+  line-height: 28px;
   margin: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   min-height: calc(26px * var(--text-scale, 1));
 }
 .scene :global(.rx-head p) {
@@ -33,9 +32,7 @@
   line-height: 1.6364;
   margin-top: 0;
   min-height: calc(18px * var(--text-scale, 1));
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .headingLink {
   display: flex;
@@ -64,7 +61,7 @@
   max-width: var(--scene-content-max-width, none);
 }
 .scene :global(.rx-content) {
-  padding: 24px;
+  padding: 0;
 }
 .scene :global(.rx-body-grid) {
   gap: var(--v5-layout-gap);
@@ -103,7 +100,7 @@
 .scene :global(.rx-bottom-actions > .button) {
   flex: 1;
 }
-@media (min-width: 768px) {
+@media (min-width: 600px) {
   .scene :global(.rx-bottom-actions > .button) {
     flex: none;
     min-width: 180px;
@@ -119,7 +116,7 @@
 .scene :global(button.input > svg) {
   flex: none;
 }
-@media (min-width: 1200px) {
+@media (min-width: 1100px) {
   .scene[data-desktop-action-placement='footer'] {
     --desktop-footer-display: flex;
     --desktop-header-action-display: none;
@@ -134,12 +131,12 @@
     display: var(--desktop-footer-display, none);
   }
 }
-@media (min-width: 768px) and (max-width: 1199px) {
+@media (min-width: 600px) and (max-width: 1099px) {
   .scene :global(.rx-head) {
-    padding: 10px 16px;
+    padding: 0;
   }
   .scene :global(.rx-content) {
-    padding: 16px;
+    padding: 0;
   }
   .scene :global(.rx-workspace[data-with-context]) {
     display: block;
@@ -148,7 +145,7 @@
     display: none;
   }
 }
-@media (max-width: 1199px) {
+@media (max-width: 1099px) {
   .scene :global(.rx-head .head-action) {
     display: none;
   }
@@ -156,27 +153,23 @@
     display: grid;
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 599px) {
   .scene {
     --v5-layout-gap: 20px;
   }
   .scene :global(.rx-head) {
-    padding: 10px 16px;
+    padding: 0;
     gap: 8px;
   }
   .scene :global(.rx-content) {
-    padding: 16px;
+    padding: 0;
   }
-  .scene :global(.rx-head h1) {
-    font-size: calc(16px * var(--text-scale, 1));
-    font-weight: 500;
-    line-height: 1.625;
-  }
+
   .scene :global(.rx-bottom-actions) {
     padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
   .scene :global(.rx-bottom-actions .button) {
-    font-size: calc(16px * var(--text-scale, 1));
+    font-size: calc(18px * var(--text-scale, 1));
   }
   .scene :global(.rx-body-grid > form),
   .scene:global(.kind-form) :global(.app-body) {
@@ -214,14 +207,6 @@
 .scene:global(.layout-editor) :global(.rx-workspace),
 .scene:global([data-v5-restricted]) :global(.rx-workspace) {
   display: block;
-}
-@media (max-width: 359px) {
-  .scene :global(.rx-head) {
-    padding-inline: 16px;
-  }
-  .scene :global(.rx-content) {
-    padding-inline: 16px;
-  }
 }
 @container content (min-width: 640px) {
   .scene :global(.rx-body-grid > form),

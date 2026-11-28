@@ -1,11 +1,16 @@
 // Public/offline UI is generated from the same editable catalog, not a second copy source.
 import fs from 'node:fs/promises';
-import ts from 'typescript';
-const source = await fs.readFile('src/content/fa.ts', 'utf8');
-const code = ts.transpileModule(source, {
-  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
-}).outputText;
-const copy = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
+import './generate-copy.mjs';
+const catalog = JSON.parse(await fs.readFile('src/content/locales/fa.json', 'utf8'));
+const copy = {
+  brand_name: catalog.catalog.brand.name,
+  notification_title: catalog.catalog.public.notificationTitle,
+  notification_description: catalog.catalog.public.notificationDescription,
+  offline_pageTitle: catalog.catalog.public.offlinePageTitle,
+  offline_heading: catalog.catalog.public.offlineHeading,
+  offline_description: catalog.catalog.public.offlineDescription,
+  offline_retry: catalog.catalog.public.offlineRetry,
+};
 const tokens = JSON.parse(await fs.readFile('design/tokens.json', 'utf8'));
 const escape = (s) =>
   s
@@ -15,7 +20,7 @@ const escape = (s) =>
     .replaceAll('"', '&quot;');
 await fs.writeFile(
   'public/ui-copy.js',
-  '/* Generated from src/content/fa.ts. */\nself.MAKAN_PUBLIC_COPY=Object.freeze(' +
+  '/* Generated from src/content/locales/fa.json. */\nself.MAKAN_PUBLIC_COPY=Object.freeze(' +
     JSON.stringify({
       notificationTitle: copy.notification_title,
       notificationBody: copy.notification_description,

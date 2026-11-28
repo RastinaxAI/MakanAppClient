@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import Link from 'next/link';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Megaphone, ShieldCheck, Plus, Paperclip } from 'lucide-react';
@@ -12,13 +13,18 @@ import { useViewState } from '@/components/hooks/use-view-state';
 import { contextSignature } from '@/lib/client-surface';
 import { ApiError } from '@/lib/api/errors';
 import { date } from '@/lib/formatting';
-import { v7Ui as t } from '@/content/fa';
+
 import type { components } from '@/generated/api/schema';
 import { usePersonal, usePersonalApi } from '../provider';
 import { readableOfficialEndpoint, type OfficialPair } from '../messaging/official-model';
 import { personalMessageQueue, type QueuedMessage } from '../messaging/outbox';
 import { base, Field } from './shared';
 import s from './notices.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForSchoolNotices = { v7Ui: defaultInterfaceCopy.v7Ui };
+const interfaceCopyForNoticeChannel1 = { v7Ui: defaultInterfaceCopy.v7Ui };
+const interfaceCopyForNoticeForm2 = { v7Ui: defaultInterfaceCopy.v7Ui };
+
 type S = components['schemas'];
 function matchesSchool(pair: OfficialPair, organizationId: string | null) {
   return (
@@ -34,6 +40,8 @@ function canPublish(pair: OfficialPair) {
   );
 }
 export function SchoolNotices({ compose = false }: { compose?: boolean }) {
+  const { v7Ui: t } = useInterfaceCopy(interfaceCopyForSchoolNotices);
+
   const { session } = usePersonal();
   const permitted = session.context.workspaceType === 'Organization';
   const q = usePersonalApi<OfficialPair>('/api/v1/organization/official-spaces', {
@@ -72,6 +80,8 @@ export function SchoolNotices({ compose = false }: { compose?: boolean }) {
   );
 }
 function NoticeChannel({ pair, compose }: { pair: OfficialPair; compose: boolean }) {
+  const { v7Ui: t } = useInterfaceCopy(interfaceCopyForNoticeChannel1);
+
   const id = pair.channel.conversationId!;
   const [before, setBefore] = useState<number | null>(null);
   const [search, setSearch] = useState('');
@@ -194,6 +204,8 @@ function NoticeForm({
   pair: OfficialPair;
   messages: S['ConversationMessageResult'][];
 }) {
+  const { v7Ui: t } = useInterfaceCopy(interfaceCopyForNoticeForm2);
+
   const { session, call } = usePersonal();
   const id = pair.channel.conversationId!;
   const scopeKey = contextSignature(session.context);

@@ -1,5 +1,5 @@
 import { reviewPath } from './review-output';
-import { test, expect, login, fixture, ids } from './test';
+import { test, expect, login, fixture, ids, settleLayout } from './test';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 test('manager class rows read real active roster totals and defer offscreen reads without granting another role access', async ({
@@ -36,7 +36,7 @@ test('manager class rows read real active roster totals and defer offscreen read
   expect(after.requests.slice(marker).filter(rosterRead)).toHaveLength(0);
 });
 
-test('a legacy enlarged preference keeps fixed 100% text and form controls above the safe area', async ({
+test('200% text keeps profile controls fully reachable above the safe area at short mobile heights', async ({
   page,
   context,
 }) => {
@@ -61,7 +61,42 @@ test('a legacy enlarged preference keeps fixed 100% text and form controls above
       await name.scrollIntoViewIfNeeded();
       await name.focus();
       await expect(name).toHaveValue('نام بلند فارسی و Latin 123');
-      await expect(name).toBeInViewport({ ratio: 1 });
+      await settleLayout(name);
+      await expect(page.locator('html')).toHaveAttribute('data-reading', 'large');
+      await expect(name).toBeFocused();
+      // At320px the observer clips1/64CSS px after integral scroll rounding.
+      // Check every visible edge to subpixel tolerance and actual hit targets,
+      // rather than demand an exactly1.0 floating-point area ratio.
+      await expect
+        .poll(() =>
+          name.evaluate(async (element) => {
+            const entry = await new Promise<IntersectionObserverEntry>((resolve) => {
+              const observer = new IntersectionObserver(([value]) => {
+                observer.disconnect();
+                resolve(value);
+              });
+              observer.observe(element);
+            });
+            const a = entry.boundingClientRect,
+              b = entry.intersectionRect;
+            return Math.max(
+              0,
+              b.top - a.top,
+              a.bottom - b.bottom,
+              b.left - a.left,
+              a.right - b.right,
+            );
+          }),
+        )
+        .toBeLessThanOrEqual(0.5);
+      expect(
+        await name.evaluate((element) => {
+          const r = element.getBoundingClientRect();
+          return [r.top + 2, r.bottom - 2].every((y) =>
+            element.contains(document.elementFromPoint(r.left + r.width / 2, y)),
+          );
+        }),
+      ).toBe(true);
       const action = page.getByRole('button', { name: 'ذخیره تغییرات', exact: true });
       const a = (await action.boundingBox())!,
         input = (await name.boundingBox())!;
@@ -92,7 +127,7 @@ test('a legacy enlarged preference keeps fixed 100% text and form controls above
   await writeFile(out + '/results.json', JSON.stringify(records, null, 2) + '\n');
 });
 
-test('V10 auth keeps its compact larger-screen action and its policy dialog restores focus', async ({
+test('V1 auth keeps its compact larger-screen action and its policy dialog restores focus', async ({
   page,
 }) => {
   await page.goto('/enter');
@@ -102,8 +137,11 @@ test('V10 auth keeps its compact larger-screen action and its policy dialog rest
     const action = (await page
       .getByRole('button', { name: 'دریافت کد تأیید', exact: true })
       .boundingBox())!;
-    if (width < 768) expect(action.width).toBe(width - 48);
-    else expect(action.width).toBe(180);
+    if (width < 768)
+      expect(action.width).toBe(
+        (await page.locator('[data-ui="phone-field"]').boundingBox())!.width,
+      );
+    else expect(action.width).toBe(176);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
@@ -119,7 +157,7 @@ test('V10 auth keeps its compact larger-screen action and its policy dialog rest
   }
 });
 
-test('fixed 100% text keeps primary navigation in one row and deep form navigation hidden', async ({
+test('V1 large text reflows primary navigation to 3+2 and keeps deep form navigation hidden', async ({
   page,
   context,
   request,
@@ -128,7 +166,7 @@ test('fixed 100% text keeps primary navigation in one row and deep form navigati
   await context.addInitScript(() => localStorage.setItem('makan-reading', 'large'));
   await login(context, 'Manager', true);
   await page.goto('/personal/profile');
-  await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
+  await expect(page.locator('html')).toHaveAttribute('data-reading', 'large');
   for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 740 });
     const dock = page.locator('[data-navigation-presentation="dock"]');
@@ -139,7 +177,7 @@ test('fixed 100% text keeps primary navigation in one row and deep form navigati
       items.map((e) => e.getBoundingClientRect().toJSON()),
     );
     expect(Math.abs(boxes[0].y - boxes[2].y)).toBeLessThan(1);
-    expect(Math.abs(boxes[3].y - boxes[0].y)).toBeLessThan(1);
+    expect(boxes[3].y).toBeGreaterThanOrEqual(boxes[0].y + boxes[0].height);
     expect(Math.abs(boxes[3].y - boxes[4].y)).toBeLessThan(1);
     expect(boxes.every((b) => b.width >= 44 && b.height >= 44)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -194,8 +232,8 @@ test('V10 messenger retains its draft across two panes, mobile and theme changes
     const inspector = page.locator('[data-chat-context]');
     await expect(inspector).toBeHidden();
     const list = page.locator('[data-chat-list]');
-    await expect(list).toBeVisible({ visible: width >= 768 });
-    if (width >= 768) expect((await list.boundingBox())!.width).toBe(width >= 1200 ? 360 : 320);
+    await expect(list).toBeVisible({ visible: width >= 820 });
+    if (width >= 820) expect((await list.boundingBox())!.width).toBe(width >= 1100 ? 340 : 274);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

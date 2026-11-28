@@ -14,7 +14,7 @@ test('client entry, install targets and former platform surfaces', async ({ brow
   try {
     await page.goto('/');
     await expect(page).toHaveURL(/\/enter$/);
-    await expect(page.getByRole('heading', { name: 'شماره همراه شما', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'سلام، خوش آمدی', exact: true })).toBeVisible();
     await expect(page.locator('body')).not.toContainText('مالک پلتفرم');
     expect(
       await page.locator('a[href^="/admin"],a[href^="/login"],a[href^="/organization"]').count(),
@@ -57,8 +57,15 @@ test('client entry, install targets and former platform surfaces', async ({ brow
     ]);
     expect((await context.request.get('/api/client/session')).status()).toBe(401);
     const personal = await context.request.get('/personal', { maxRedirects: 0 });
-    expect(personal.status()).toBe(307);
-    expect(personal.headers().location).toBe('/enter');
+    // Next may stream the parent shell before the protected layout redirects.
+    if (personal.status() === 307) expect(personal.headers().location).toBe('/enter');
+    else {
+      expect(personal.status()).toBe(200);
+      expect(await personal.text()).toContain('NEXT_REDIRECT;replace;/enter;307;');
+    }
+    await page.goto('/personal');
+    await expect(page).toHaveURL(/\/enter$/);
+    await expect(page.locator('#phone-number')).toBeVisible();
     const manifest = await (await context.request.get('/manifest.webmanifest')).json();
     expect(manifest.start_url).toBe('/personal');
     expect(

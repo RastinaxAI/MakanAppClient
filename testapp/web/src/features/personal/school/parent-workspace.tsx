@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 import { SegmentedNavigation } from '@/components/ui/tabs';
 
@@ -22,11 +23,27 @@ import { ParentDaily } from './parent-daily';
 import { SchoolQuickActions } from './quick-actions';
 import { NotificationLink } from '@/components/navigation/notification-link';
 import { Pager } from './shared';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForParentWorkspace = {
+  navigation_education: defaultInterfaceCopy.navigation_education,
+  schoolDashboard: defaultInterfaceCopy.schoolDashboard,
+  text_8e87c1832a1e: defaultInterfaceCopy.text_8e87c1832a1e,
+};
+const interfaceCopyForParentResults1 = {
+  text_248322604318: defaultInterfaceCopy.text_248322604318,
+  text_2675dd46965d: defaultInterfaceCopy.text_2675dd46965d,
+  text_8b56533a0281: defaultInterfaceCopy.text_8b56533a0281,
+  text_a624a1e41ffd: defaultInterfaceCopy.text_a624a1e41ffd,
+  text_b90ffe172b6d: defaultInterfaceCopy.text_b90ffe172b6d,
+};
+
 type S = components['schemas'];
 type Report = S['ParentAssignmentReportItem'] | S['ParentExamReportItem'];
 const t = uiText.v5Parent;
 const root = '/personal/education';
 export function ParentWorkspace({ reports }: { reports?: 'assignments' | 'exams' }) {
+  const uiText = useInterfaceCopy(interfaceCopyForParentWorkspace);
+
   const { session } = usePersonal(),
     selection = useAuthorizedChildren();
   const params = useSearchParams(),
@@ -192,6 +209,8 @@ function ParentResults({
   child: S['AuthorizedChildResult'];
   kind: 'assignments' | 'exams';
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForParentResults1);
+
   const [page, setPage] = useState(1),
     [selectedKey, setSelectedKey] = useState<string>();
   const q = usePersonalApi<

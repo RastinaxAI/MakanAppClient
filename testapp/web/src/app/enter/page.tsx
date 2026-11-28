@@ -9,7 +9,12 @@ import type { Metadata } from 'next';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: { absolute: uiText.loginPresentation.documentTitle } };
 export default async function Enter() {
-  const canonical = canonicalLocalLoginUrl((await headers()).get('host'), serverConfig().origin);
+  let canonical: string | null = null;
+  try {
+    canonical = canonicalLocalLoginUrl((await headers()).get('host'), serverConfig().origin);
+  } catch {
+    /* The client bootstrap renders a localized configuration failure before auth. */
+  }
   if (canonical) {
     const target = new URL(canonical);
     target.pathname = '/enter';

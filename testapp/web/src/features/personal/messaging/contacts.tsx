@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, SearchField } from '@/components/ui/input';
 import { uiClass } from '@/components/v5/classes';
 import * as uiText from '@/content/fa';
@@ -6,6 +7,8 @@ import d from './directory.module.css';
 import t from './messaging-theme.module.css';
 import { Button } from '@/components/ui/button';
 import { V5Scene } from '@/components/v5/scene';
+import { SceneLead } from '@/components/ui/page-lead';
+import { NewConversationActions } from './recipient-actions';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
@@ -18,7 +21,6 @@ import {
   ChevronLeft,
   ChevronRight,
   MessageCircle,
-  Plus,
   Pencil,
   RefreshCw,
   Info,
@@ -36,6 +38,43 @@ import { startPersonalConversation } from './directory';
 import { usePersonal, usePersonalApi } from '../provider';
 import { safeAuthReturnPath } from '@/lib/auth-return';
 import { messagingNextLabels } from '../status-labels';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForContactsPage = {
+  deviceContacts: defaultInterfaceCopy.deviceContacts,
+  text_17f6af62f546: defaultInterfaceCopy.text_17f6af62f546,
+  text_1b9ffc2a9963: defaultInterfaceCopy.text_1b9ffc2a9963,
+  text_2714496eef16: defaultInterfaceCopy.text_2714496eef16,
+  text_2a93eb7f06ce: defaultInterfaceCopy.text_2a93eb7f06ce,
+  text_2c54ecc60e86: defaultInterfaceCopy.text_2c54ecc60e86,
+  text_514b1fbad09d: defaultInterfaceCopy.text_514b1fbad09d,
+  text_51dd685556b8: defaultInterfaceCopy.text_51dd685556b8,
+  text_5fde423d6a3f: defaultInterfaceCopy.text_5fde423d6a3f,
+  text_759044ca1d2d: defaultInterfaceCopy.text_759044ca1d2d,
+  text_8cfe257aece4: defaultInterfaceCopy.text_8cfe257aece4,
+  text_8d1b81ec1aa1: defaultInterfaceCopy.text_8d1b81ec1aa1,
+  text_8e4123c40ba0: defaultInterfaceCopy.text_8e4123c40ba0,
+  text_9620a4294e2d: defaultInterfaceCopy.text_9620a4294e2d,
+  text_9f2a436a61f3: defaultInterfaceCopy.text_9f2a436a61f3,
+  text_a0b6f49670b9: defaultInterfaceCopy.text_a0b6f49670b9,
+  text_a7009e9019ab: defaultInterfaceCopy.text_a7009e9019ab,
+  text_c69ebbd6ae2f: defaultInterfaceCopy.text_c69ebbd6ae2f,
+  text_dae5c09caaa2: defaultInterfaceCopy.text_dae5c09caaa2,
+  text_dae770ce3334: defaultInterfaceCopy.text_dae770ce3334,
+  text_dc1e77f52af9: defaultInterfaceCopy.text_dc1e77f52af9,
+};
+const interfaceCopyForContactActions1 = {
+  text_24417444e3d1: defaultInterfaceCopy.text_24417444e3d1,
+  text_539f52498828: defaultInterfaceCopy.text_539f52498828,
+  text_796ebc9a8741: defaultInterfaceCopy.text_796ebc9a8741,
+  text_aa46bc41d37e: defaultInterfaceCopy.text_aa46bc41d37e,
+  text_b41fe8563d7d: defaultInterfaceCopy.text_b41fe8563d7d,
+  text_b5ef00b1806f: defaultInterfaceCopy.text_b5ef00b1806f,
+  text_b7d4e6239152: defaultInterfaceCopy.text_b7d4e6239152,
+  text_c4749ec2c895: defaultInterfaceCopy.text_c4749ec2c895,
+  text_d5499ef00124: defaultInterfaceCopy.text_d5499ef00124,
+  text_dae770ce3334: defaultInterfaceCopy.text_dae770ce3334,
+};
+
 const ContactPhoneForm = dynamic(() => import('./contact-form').then((m) => m.ContactPhoneForm), {
   loading: () => <LoadingSkeleton />,
 });
@@ -54,6 +93,8 @@ export function ContactsPage({
   embedded = false,
   initialQuery,
 }: { embedded?: boolean; initialQuery?: string } = {}) {
+  const uiText = useInterfaceCopy(interfaceCopyForContactsPage);
+
   const { session, call } = usePersonal(),
     router = useRouter(),
     cache = useQueryClient();
@@ -454,6 +495,7 @@ export function ContactsPage({
       }
     >
       <div className={d.directoryContent} data-contacts-directory>
+        <SceneLead scene="MSG04" />
         <form
           role="search"
           onSubmit={(event) => {
@@ -484,15 +526,7 @@ export function ContactsPage({
             }
           />
         </form>
-        <Button
-          variant="outline"
-          className={d.addContact}
-          aria-label={uiText.text_5fde423d6a3f}
-          onClick={() => changeTab('add')}
-        >
-          <Plus size={20} />
-          {text.addContactByPhone}
-        </Button>
+        <NewConversationActions from="/personal/contacts" onAddContact={() => changeTab('add')} />
         {contents}
         <button type="button" className={d.syncContact} onClick={() => setSync(true)}>
           <span className={d.syncIcon}>
@@ -523,6 +557,8 @@ function ContactActions({
   onChanged: () => void;
   triggerLabel?: string;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForContactActions1);
+
   const { call } = usePersonal();
   const cache = useQueryClient();
   const [open, setOpen] = useState(false),

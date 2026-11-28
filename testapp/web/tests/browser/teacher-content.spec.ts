@@ -51,7 +51,9 @@ for (const role of ['Student', 'Parent', 'Manager'])
     await login(context, role);
     const marker = (await (await request.get(fixture + '/__test__/state')).json()).requests.length;
     await page.goto('/personal/education/content');
-    await expect(page.getByRole('main').getByRole('alert')).toContainText('دسترسی محدود');
+    await expect(page.getByRole('main').getByRole('alert')).toContainText(
+      'این بخش برای تو باز نیست',
+    );
     const state = await (await request.get(fixture + '/__test__/state')).json();
     expect(
       state.requests

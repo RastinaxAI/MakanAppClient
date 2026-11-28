@@ -1,10 +1,11 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
 import { useAcademicScope } from './academic-scope';
-import * as uiText from '@/content/fa';
+
 import { useEffect, useRef, useState } from 'react';
 import { Download, Paperclip, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,37 @@ import { examFileIssue } from '@/lib/exam-attachment';
 import { formatFileSize } from '../messaging/media-model';
 import { usePersonal } from '../provider';
 import s from './exam-files.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForExamFileDownload = {
+  text_1e229eb338a6: defaultInterfaceCopy.text_1e229eb338a6,
+  text_6373daa09bbc: defaultInterfaceCopy.text_6373daa09bbc,
+  text_80516c4adbbe: defaultInterfaceCopy.text_80516c4adbbe,
+};
+const interfaceCopyForExamAnswerFiles1 = {
+  text_03708fe63973: defaultInterfaceCopy.text_03708fe63973,
+  text_0cce97418be8: defaultInterfaceCopy.text_0cce97418be8,
+  text_1cff2dd80daa: defaultInterfaceCopy.text_1cff2dd80daa,
+  text_25e99a8def0a: defaultInterfaceCopy.text_25e99a8def0a,
+  text_2a65835729e2: defaultInterfaceCopy.text_2a65835729e2,
+  text_2b54916cf17a: defaultInterfaceCopy.text_2b54916cf17a,
+  text_47e46ddabacf: defaultInterfaceCopy.text_47e46ddabacf,
+  text_64197e65a1c9: defaultInterfaceCopy.text_64197e65a1c9,
+  text_82ab4ab38d75: defaultInterfaceCopy.text_82ab4ab38d75,
+  text_8db870221ba1: defaultInterfaceCopy.text_8db870221ba1,
+  text_99018e28b4f5: defaultInterfaceCopy.text_99018e28b4f5,
+  text_b439b4e56bb0: defaultInterfaceCopy.text_b439b4e56bb0,
+  text_b7504f07794e: defaultInterfaceCopy.text_b7504f07794e,
+  text_b964b3c3580f: defaultInterfaceCopy.text_b964b3c3580f,
+  text_d3f1f47d3218: defaultInterfaceCopy.text_d3f1f47d3218,
+  text_d50adbf6e0b9: defaultInterfaceCopy.text_d50adbf6e0b9,
+  text_d5b9e3a11d42: defaultInterfaceCopy.text_d5b9e3a11d42,
+  text_d8fbdcdc1e91: defaultInterfaceCopy.text_d8fbdcdc1e91,
+  text_e3ec7a8925bb: defaultInterfaceCopy.text_e3ec7a8925bb,
+  text_f403362f5b06: defaultInterfaceCopy.text_f403362f5b06,
+  text_f5bcc4fdc106: defaultInterfaceCopy.text_f5bcc4fdc106,
+  text_f8f86f78eba4: defaultInterfaceCopy.text_f8f86f78eba4,
+};
+
 type S = components['schemas'];
 export function ExamFileDownload({
   attemptId,
@@ -26,6 +58,8 @@ export function ExamFileDownload({
   questionId: string;
   file: S['AcademicAnswerAttachmentDto'];
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForExamFileDownload);
+
   const scope = useAcademicScope();
   const { transfer } = usePersonal();
   const [busy, setBusy] = useState(false),
@@ -102,6 +136,8 @@ export function ExamAnswerFiles({
   onSaved: () => Promise<void>;
   onPending: (value: boolean) => void;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForExamAnswerFiles1);
+
   const scope = useAcademicScope();
   const { call, transfer } = usePersonal();
   const input = useRef<HTMLInputElement>(null),

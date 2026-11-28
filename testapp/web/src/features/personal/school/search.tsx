@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -17,6 +18,24 @@ import { usePersonal } from '../provider';
 import { Card, Field, SchoolHeading } from './shared';
 import { filterSchoolSearch, mapSchoolSearch, type SchoolSearchItem } from './search-model';
 import s from './school.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForSchoolSearch = {
+  text_042fb068891a: defaultInterfaceCopy.text_042fb068891a,
+  text_11735aabd336: defaultInterfaceCopy.text_11735aabd336,
+  text_2a93eb7f06ce: defaultInterfaceCopy.text_2a93eb7f06ce,
+  text_2b19287411ee: defaultInterfaceCopy.text_2b19287411ee,
+  text_408dd141549d: defaultInterfaceCopy.text_408dd141549d,
+  text_4f7293cf5780: defaultInterfaceCopy.text_4f7293cf5780,
+  text_8e87c1832a1e: defaultInterfaceCopy.text_8e87c1832a1e,
+  text_8ea79cd585d1: defaultInterfaceCopy.text_8ea79cd585d1,
+  text_a13e10143f9c: defaultInterfaceCopy.text_a13e10143f9c,
+  text_b548ad60076f: defaultInterfaceCopy.text_b548ad60076f,
+  text_c3f4bea9320d: defaultInterfaceCopy.text_c3f4bea9320d,
+  text_cd5cdd750175: defaultInterfaceCopy.text_cd5cdd750175,
+  text_e984dd22d5e3: defaultInterfaceCopy.text_e984dd22d5e3,
+  text_ecf4dfe1fb25: defaultInterfaceCopy.text_ecf4dfe1fb25,
+};
+
 type S = components['schemas'];
 const labels = {
   all: uiText.text_15270886eadd,
@@ -25,6 +44,8 @@ const labels = {
   exams: uiText.text_4f7293cf5780,
 };
 export function SchoolSearch() {
+  const uiText = useInterfaceCopy(interfaceCopyForSchoolSearch);
+
   const { session, call } = usePersonal(),
     router = useRouter(),
     params = useSearchParams();

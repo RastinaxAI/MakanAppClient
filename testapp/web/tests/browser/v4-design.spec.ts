@@ -104,7 +104,7 @@ test('V4 scheduled message uses a real timestamp and cancellation is confirmed b
   await expect(dialog).toBeVisible();
   await captureExactState(page, ['MK-253']);
 
-  await dialog.getByRole('button', { name: t.cancel, exact: true }).last().click();
+  await dialog.getByRole('button', { name: 'لغو ارسال', exact: true }).click();
   await expect(dialog).not.toBeVisible();
   await expect(page.getByText(/لغوشده|لغو شده|باطل/)).toBeVisible();
 });
@@ -156,7 +156,12 @@ test('V4 proposal screens perform no account mutation and owner reference screen
   await login(context, 'Student', false);
   for (const section of ['phone', 'delete-account', 'support']) {
     await page.goto('/personal/settings/' + section);
-    await expect(page.getByText(t.proposalHint, { exact: true })).toBeVisible();
+    if (section === 'delete-account')
+      await expect(page.getByText(t.proposalHint, { exact: true })).toBeVisible();
+    else if (section === 'phone')
+      await expect(page.getByRole('textbox', { name: 'شماره جدید', exact: true })).toBeVisible();
+    else
+      await expect(page.getByRole('button', { name: 'ثبت تیکت تازه', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: t.save, exact: true })).toHaveCount(0);
   }
   const calls = (await (await request.get(fixture + '/__test__/state')).json()).requests;

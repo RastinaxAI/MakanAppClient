@@ -1,7 +1,8 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { useRef, useState } from 'react';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
-import { v6Ui as t, v101Ui, text_c068733f39cf } from '@/content/fa';
+
 import { V5Scene } from '@/components/v5/scene';
 import { Button } from '@/components/ui/button';
 import { Input, PhoneField } from '@/components/ui/input';
@@ -15,6 +16,13 @@ import { ApiError } from '@/lib/api/errors';
 import { usePersonal } from '../provider';
 import type { components } from '@/generated/api/schema';
 import s from './directory.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForContactPhoneForm = {
+  text_c068733f39cf: defaultInterfaceCopy.text_c068733f39cf,
+  v101Ui: defaultInterfaceCopy.v101Ui,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+
 type S = components['schemas'];
 export function ContactPhoneForm({
   onBack,
@@ -23,6 +31,8 @@ export function ContactPhoneForm({
   onBack: () => void;
   onSaved: () => Promise<void>;
 }) {
+  const { v6Ui: t, text_c068733f39cf, v101Ui } = useInterfaceCopy(interfaceCopyForContactPhoneForm);
+
   const { session, call } = usePersonal();
   const submitting = useRef(false);
   const [name, setName] = useState(''),

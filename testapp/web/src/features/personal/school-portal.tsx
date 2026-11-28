@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
@@ -35,6 +36,28 @@ import { SchoolCatalog } from './school/catalog';
 import { LearningReports } from './school/learning-reports';
 import { SchoolSectionMenu } from './school/section-menu';
 import { ScheduleRules } from './school/schedule-rules';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForPersonalEducation = {
+  learningReports: defaultInterfaceCopy.learningReports,
+  text_016c18389868: defaultInterfaceCopy.text_016c18389868,
+  text_102f79b3f87c: defaultInterfaceCopy.text_102f79b3f87c,
+  text_13e372aa992c: defaultInterfaceCopy.text_13e372aa992c,
+  text_589d5004f227: defaultInterfaceCopy.text_589d5004f227,
+  text_5dc634b07b21: defaultInterfaceCopy.text_5dc634b07b21,
+  text_82ec67c14936: defaultInterfaceCopy.text_82ec67c14936,
+  text_8fa4122032f4: defaultInterfaceCopy.text_8fa4122032f4,
+  text_9a8e4bfdd18e: defaultInterfaceCopy.text_9a8e4bfdd18e,
+  text_ca3c4420b9b8: defaultInterfaceCopy.text_ca3c4420b9b8,
+  text_d61b3d58a5e7: defaultInterfaceCopy.text_d61b3d58a5e7,
+  text_e7b1ccd0bda3: defaultInterfaceCopy.text_e7b1ccd0bda3,
+  v7Ui: defaultInterfaceCopy.v7Ui,
+};
+const interfaceCopyForWorkspaceList1 = {
+  text_0cff2209b91a: defaultInterfaceCopy.text_0cff2209b91a,
+  text_aa11114d1a2f: defaultInterfaceCopy.text_aa11114d1a2f,
+  text_d738b763f126: defaultInterfaceCopy.text_d738b763f126,
+};
+
 const dynamicLoading = () => <LoadingSkeleton />;
 const LessonFormPage = dynamic(() => import('./school/lessons').then((m) => m.LessonFormPage), {
   loading: dynamicLoading,
@@ -203,6 +226,8 @@ const ManagerInvitations = dynamic(
 );
 
 export function PersonalEducation({ section = [] }: { section?: string[] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForPersonalEducation);
+
   const { session } = usePersonal();
   const active = session.context.workspaceType === 'Organization';
   const role = session.context.activeRole;
@@ -475,6 +500,8 @@ export function PersonalEducation({ section = [] }: { section?: string[] }) {
   );
 }
 function WorkspaceList() {
+  const uiText = useInterfaceCopy(interfaceCopyForWorkspaceList1);
+
   const { selectWorkspace } = usePersonal();
   const q = useWorkspaceSnapshot();
   const [busy, setBusy] = useState(false),

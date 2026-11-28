@@ -68,6 +68,7 @@ test('schedule filtering is confined to authorized classes and survives width, t
   await request.post(fixture + '/__test__/design');
   await login(context, 'Teacher');
   await page.goto('/personal/education/schedule');
+  await page.getByText('نمای هفته و فیلترهای برنامه', { exact: true }).click();
   const first = await page
     .getByRole('navigation', { name: 'جابه‌جایی هفته', exact: true })
     .getAttribute('data-week-start');
@@ -97,6 +98,7 @@ test('schedule filtering is confined to authorized classes and survives width, t
     },
   });
   await page.reload();
+  await page.getByText('نمای هفته و فیلترهای برنامه', { exact: true }).click();
   await expect(page.getByRole('link', { name: 'جلسه لغوشده مجاز', exact: true })).toHaveCount(0);
   const trigger = page.getByRole('button', { name: filters.title, exact: true });
   await trigger.click();
@@ -113,6 +115,7 @@ test('schedule filtering is confined to authorized classes and survives width, t
   await expect(page.getByRole('link', { name: 'جلسه لغوشده مجاز', exact: true })).toBeVisible();
   await captureExactState(page, ['RX-011']);
   await page.reload();
+  await page.getByText('نمای هفته و فیلترهای برنامه', { exact: true }).click();
   await trigger.click();
   await expect(dialog.getByRole('radio', { name: 'ریاضی نهم', exact: true })).toBeChecked();
   await expect(dialog.getByLabel(filters.cancelled, { exact: true })).toBeChecked();

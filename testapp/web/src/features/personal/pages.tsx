@@ -1,7 +1,7 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { V5Scene } from '@/components/v5/scene';
 import { V4List, V4Row } from '@/components/v4/page';
 import { PageBack } from '@/components/navigation/page-back';
@@ -27,8 +27,72 @@ import { usePersonal, usePersonalApi } from './provider';
 import { useWorkspaceSnapshot } from './workspaces';
 import { visibleWorkspaces } from './workspace-model';
 import { ageCategoryLabels, ageVerificationLabels, messagingNextLabels } from './status-labels';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForPersonalHome = {
+  format_3d34ebe177d6: defaultInterfaceCopy.format_3d34ebe177d6,
+  text_2cb3fe307efb: defaultInterfaceCopy.text_2cb3fe307efb,
+  text_338907839d78: defaultInterfaceCopy.text_338907839d78,
+  text_38f053ad5286: defaultInterfaceCopy.text_38f053ad5286,
+  text_3a2a401438ce: defaultInterfaceCopy.text_3a2a401438ce,
+  text_4ee5ce4fd1a6: defaultInterfaceCopy.text_4ee5ce4fd1a6,
+  text_52fa408fc93a: defaultInterfaceCopy.text_52fa408fc93a,
+  text_58b634557905: defaultInterfaceCopy.text_58b634557905,
+  text_6b1ac4d74206: defaultInterfaceCopy.text_6b1ac4d74206,
+  text_7298890ac877: defaultInterfaceCopy.text_7298890ac877,
+  text_774f1d6b2910: defaultInterfaceCopy.text_774f1d6b2910,
+  text_7efe1b3a70de: defaultInterfaceCopy.text_7efe1b3a70de,
+  text_878db5df132b: defaultInterfaceCopy.text_878db5df132b,
+  text_8fa4122032f4: defaultInterfaceCopy.text_8fa4122032f4,
+  text_97abd9bfcbc0: defaultInterfaceCopy.text_97abd9bfcbc0,
+  text_ab3c684df5df: defaultInterfaceCopy.text_ab3c684df5df,
+  text_b929671ed22f: defaultInterfaceCopy.text_b929671ed22f,
+  text_b9c5b60f445c: defaultInterfaceCopy.text_b9c5b60f445c,
+  text_bc5dba82dc68: defaultInterfaceCopy.text_bc5dba82dc68,
+  text_be6ad26a2907: defaultInterfaceCopy.text_be6ad26a2907,
+  text_cd91c90b6565: defaultInterfaceCopy.text_cd91c90b6565,
+  text_d4a1c2a050f1: defaultInterfaceCopy.text_d4a1c2a050f1,
+  text_dc1e77f52af9: defaultInterfaceCopy.text_dc1e77f52af9,
+  text_faa9d5e66033: defaultInterfaceCopy.text_faa9d5e66033,
+};
+const interfaceCopyForPersonalProfile1 = {
+  account_logout: defaultInterfaceCopy.account_logout,
+  text_2690bee9ac93: defaultInterfaceCopy.text_2690bee9ac93,
+  text_3fe7ba4a2131: defaultInterfaceCopy.text_3fe7ba4a2131,
+  text_5749a86140fa: defaultInterfaceCopy.text_5749a86140fa,
+  text_5903c1c121cb: defaultInterfaceCopy.text_5903c1c121cb,
+  text_61d235c5d463: defaultInterfaceCopy.text_61d235c5d463,
+  text_69c1e5b1fe20: defaultInterfaceCopy.text_69c1e5b1fe20,
+  text_7511feb9767e: defaultInterfaceCopy.text_7511feb9767e,
+  text_7f941e8233a2: defaultInterfaceCopy.text_7f941e8233a2,
+  text_8aa6893911d9: defaultInterfaceCopy.text_8aa6893911d9,
+  text_96b3a0fde540: defaultInterfaceCopy.text_96b3a0fde540,
+  text_becb77371bdf: defaultInterfaceCopy.text_becb77371bdf,
+  text_c97a6f291fe6: defaultInterfaceCopy.text_c97a6f291fe6,
+  text_d34d90474c92: defaultInterfaceCopy.text_d34d90474c92,
+  text_d7429b08c9cf: defaultInterfaceCopy.text_d7429b08c9cf,
+  text_f56cfcd67f9c: defaultInterfaceCopy.text_f56cfcd67f9c,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForAccountIdentifier2 = {
+  text_59a007742acf: defaultInterfaceCopy.text_59a007742acf,
+  text_72c0b5c79c22: defaultInterfaceCopy.text_72c0b5c79c22,
+  text_89b515f684ce: defaultInterfaceCopy.text_89b515f684ce,
+  text_a0a416aef2e7: defaultInterfaceCopy.text_a0a416aef2e7,
+};
+const interfaceCopyForPersonalPending3 = {
+  text_177460222287: defaultInterfaceCopy.text_177460222287,
+  text_3a2a401438ce: defaultInterfaceCopy.text_3a2a401438ce,
+  text_ab3c684df5df: defaultInterfaceCopy.text_ab3c684df5df,
+  text_ab67aa4d93be: defaultInterfaceCopy.text_ab67aa4d93be,
+  text_b929671ed22f: defaultInterfaceCopy.text_b929671ed22f,
+  text_bf28dfb51c5d: defaultInterfaceCopy.text_bf28dfb51c5d,
+  text_dfa644fe2ec0: defaultInterfaceCopy.text_dfa644fe2ec0,
+  text_fb5f200e68b3: defaultInterfaceCopy.text_fb5f200e68b3,
+};
 
 export function PersonalHome() {
+  const uiText = useInterfaceCopy(interfaceCopyForPersonalHome);
+
   const { session } = usePersonal();
   const spaces = useWorkspaceSnapshot();
   const organizationCount = spaces.data
@@ -132,6 +196,8 @@ export function PersonalHome() {
   );
 }
 export function PersonalProfile() {
+  const uiText = useInterfaceCopy(interfaceCopyForPersonalProfile1);
+
   const { session, logout } = usePersonal();
   const status = usePersonalApi<components['schemas']['MessagingStatusResult']>(
     '/api/v1/me/messaging-status',
@@ -220,6 +286,8 @@ export function PersonalProfile() {
 }
 export { PersonalProfileEdit } from './profile-edit';
 function AccountIdentifier({ id }: { id: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAccountIdentifier2);
+
   const [copied, setCopied] = useState(false),
     [failed, setFailed] = useState(false);
   return (
@@ -248,6 +316,8 @@ function AccountIdentifier({ id }: { id: string }) {
   );
 }
 export function PersonalPending({ area }: { area: 'resources' | 'ai' | 'subscription' }) {
+  const uiText = useInterfaceCopy(interfaceCopyForPersonalPending3);
+
   const info = {
     resources: {
       title: uiText.text_3a2a401438ce,

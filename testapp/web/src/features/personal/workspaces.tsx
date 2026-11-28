@@ -1,7 +1,7 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import type { components } from '@/generated/api/schema';
 import { usePersonalApi } from './provider';
 import { usePersonal } from './provider';
@@ -13,7 +13,14 @@ import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/
 import { visibleWorkspaces, canEnterWorkspace } from './workspace-model';
 import { ApiError } from '@/lib/api/errors';
 import w from './workspaces.module.css';
+import { V4List, V4Row, V4Note } from '@/components/v4/page';
+import { FigmaIcon } from '@/components/ui/figma-icon';
 import s from './personal.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForWorkspaceVisibilityNotice = {
+  text_2c65dfd06215: defaultInterfaceCopy.text_2c65dfd06215,
+};
+const interfaceCopyForSchoolContextPicker1 = { v6Ui: defaultInterfaceCopy.v6Ui };
 
 export function useWorkspaceSnapshot() {
   return usePersonalApi<components['schemas']['WorkspaceSnapshotResult']>(
@@ -26,6 +33,8 @@ export function WorkspaceVisibilityNotice({
 }: {
   snapshot?: components['schemas']['WorkspaceSnapshotResult'];
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForWorkspaceVisibilityNotice);
+
   return snapshot?.personalWorkspaceVisible === null ? (
     <p className={uiClass(s.muted)} role="status">
       {uiText.text_2c65dfd06215}
@@ -42,12 +51,16 @@ export function SchoolContextPicker({
   readOnly = false,
   organizationId,
   destination = '/personal/education',
+  layout = 'dialog',
 }: {
   onSelected?: () => void;
   readOnly?: boolean;
   organizationId?: string;
   destination?: '/personal/education' | '/personal/notifications';
+  layout?: 'dialog' | 'page';
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSchoolContextPicker1);
+
   const { session, selectWorkspace } = usePersonal();
   const submitting = useRef(false);
   const q = useWorkspaceSnapshot();
@@ -74,35 +87,63 @@ export function SchoolContextPicker({
   const groups = [...new Set(organizations.map((row) => row.organizationId))].map((id) =>
     organizations.filter((row) => row.organizationId === id),
   );
+  async function choose(row: Workspace | undefined) {
+    if (submitting.current || readOnly || !row || !canEnterWorkspace(row)) return;
+    submitting.current = true;
+    setBusy(true);
+    setError(undefined);
+    try {
+      await selectWorkspace(
+        { workspaceType: row.workspaceType, membershipId: row.membershipId, role: row.role },
+        row.workspaceType === 'Personal' ? '/personal/profile' : destination,
+      );
+      onSelected?.();
+    } catch (e) {
+      setError(e);
+      if (e instanceof ApiError && [403, 409].includes(e.status)) void q.refetch();
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
+  }
   if (q.isPending) return <LoadingSkeleton />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
+  if (layout === 'page')
+    return (
+      <div className={w.picker} data-school-context-picker aria-busy={busy}>
+        <V4List variant="separated">
+          {rows.map((row) => (
+            <V4Row
+              key={workspaceKey(row)}
+              title={row.organizationName ?? row.displayName}
+              description={
+                row.workspaceType === 'Personal'
+                  ? uiText.v6Ui.personalSpace
+                  : [
+                      label(row.role ?? ''),
+                      canEnterWorkspace(row)
+                        ? uiText.v6Ui.verifiedMembership
+                        : uiText.v6Ui.unavailable,
+                    ].join(' · ')
+              }
+              icon={<FigmaIcon name="school" size={24} />}
+              disabled={busy || readOnly || !canEnterWorkspace(row)}
+              onClick={() => void choose(row)}
+            />
+          ))}
+        </V4List>
+        {!rows.length && <EmptyState />}
+        <V4Note>{uiText.v6Ui.schoolOnly}</V4Note>
+        {!!error && <ErrorState error={error} />}
+      </div>
+    );
   return (
     <form
       className={w.picker}
       data-school-context-picker
-      onSubmit={async (event) => {
+      onSubmit={(event) => {
         event.preventDefault();
-        if (submitting.current || readOnly || !chosen || !canEnterWorkspace(chosen)) return;
-        submitting.current = true;
-        setBusy(true);
-        setError(undefined);
-        try {
-          await selectWorkspace(
-            {
-              workspaceType: chosen.workspaceType,
-              membershipId: chosen.membershipId,
-              role: chosen.role,
-            },
-            destination,
-          );
-          onSelected?.();
-        } catch (e) {
-          setError(e);
-          if (e instanceof ApiError && [403, 409].includes(e.status)) void q.refetch();
-        } finally {
-          submitting.current = false;
-          setBusy(false);
-        }
+        void choose(chosen);
       }}
     >
       <div className={w.notice}>

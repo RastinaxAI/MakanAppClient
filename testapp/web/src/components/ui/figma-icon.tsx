@@ -2,6 +2,14 @@ import type { CSSProperties } from 'react';
 import s from './figma-icon.module.css';
 
 type Name =
+  | 'system-folder'
+  | 'system-shield'
+  | 'system-upload'
+  | 'quick-attendance'
+  | 'composer-send'
+  | 'composer-plus'
+  | 'composer-context'
+  | 'compose-action'
   | 'bell'
   | 'key-round'
   | 'credit-card'
@@ -68,12 +76,27 @@ export function FigmaIcon({
   name,
   size = 21,
   monochrome = false,
+  navigationState,
 }: {
   name: Name;
   size?: number;
   monochrome?: boolean;
+  navigationState?: 'selected' | 'muted';
 }) {
-  const assetName = name === 'v103-plus' ? 'assistant-start-plus' : name;
+  const navigationNames: Partial<Record<Name, string>> = {
+    school: 'school',
+    'users-round': 'extra',
+    sparkles: 'assistant',
+    'message-circle': 'messages',
+    'circle-user-round': 'profile',
+  };
+  const navigationName = navigationNames[name];
+  const assetName =
+    navigationState && navigationName
+      ? `navigation-${navigationName}-${size}-${navigationState}`
+      : name === 'v103-plus'
+        ? 'assistant-start-plus'
+        : name;
   const style = {
     width: name === 'chevron-down' ? 10 : size,
     height: name === 'chevron-down' ? 6 : size,

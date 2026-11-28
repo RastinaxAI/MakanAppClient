@@ -1,9 +1,9 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Textarea as NativeTextarea } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useAcademicScope } from './academic-scope';
 import { useState } from 'react';
 import { PublicationReceipt } from './publication-receipt';
@@ -24,8 +24,53 @@ import { Field, Status, toUtc } from './shared';
 import { AssignmentFiles } from './assignment-files';
 import e from './evaluation.module.css';
 import s from './school.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForAssignmentEditPage = {
+  text_1d3577cf9675: defaultInterfaceCopy.text_1d3577cf9675,
+  text_75b3b6a69681: defaultInterfaceCopy.text_75b3b6a69681,
+};
+const interfaceCopyForAssignmentEditor1 = {
+  text_0e469bc1ffab: defaultInterfaceCopy.text_0e469bc1ffab,
+  text_187e46cf3b71: defaultInterfaceCopy.text_187e46cf3b71,
+  text_1acb0e529075: defaultInterfaceCopy.text_1acb0e529075,
+  text_1d3c268468ff: defaultInterfaceCopy.text_1d3c268468ff,
+  text_25823dfdfd3f: defaultInterfaceCopy.text_25823dfdfd3f,
+  text_2b26e703adf2: defaultInterfaceCopy.text_2b26e703adf2,
+  text_44e4555f21d7: defaultInterfaceCopy.text_44e4555f21d7,
+  text_5c7f069cd852: defaultInterfaceCopy.text_5c7f069cd852,
+  text_74190f4bb095: defaultInterfaceCopy.text_74190f4bb095,
+  text_8dd151936022: defaultInterfaceCopy.text_8dd151936022,
+  text_9f129855c90d: defaultInterfaceCopy.text_9f129855c90d,
+  text_c864088e1061: defaultInterfaceCopy.text_c864088e1061,
+  text_d70d2d795615: defaultInterfaceCopy.text_d70d2d795615,
+  text_dd322d284113: defaultInterfaceCopy.text_dd322d284113,
+  text_fa2690fb6104: defaultInterfaceCopy.text_fa2690fb6104,
+  text_fbf33464a790: defaultInterfaceCopy.text_fbf33464a790,
+  text_fea95daa2cd8: defaultInterfaceCopy.text_fea95daa2cd8,
+};
+const interfaceCopyForAssignmentPublish2 = {
+  text_1acb0e529075: defaultInterfaceCopy.text_1acb0e529075,
+  text_2391d7b29480: defaultInterfaceCopy.text_2391d7b29480,
+  text_250a7c7f7fe9: defaultInterfaceCopy.text_250a7c7f7fe9,
+  text_31b5276a70f5: defaultInterfaceCopy.text_31b5276a70f5,
+  text_410c47c7f8b7: defaultInterfaceCopy.text_410c47c7f8b7,
+  text_56c43e096bb9: defaultInterfaceCopy.text_56c43e096bb9,
+  text_5c7f069cd852: defaultInterfaceCopy.text_5c7f069cd852,
+  text_a6eef9f48911: defaultInterfaceCopy.text_a6eef9f48911,
+  text_b48aed6cd968: defaultInterfaceCopy.text_b48aed6cd968,
+  text_c23a4b046c4e: defaultInterfaceCopy.text_c23a4b046c4e,
+  text_d165c340ec56: defaultInterfaceCopy.text_d165c340ec56,
+  text_d70d2d795615: defaultInterfaceCopy.text_d70d2d795615,
+  text_e4f1cf0d1e04: defaultInterfaceCopy.text_e4f1cf0d1e04,
+  text_e6701e88678e: defaultInterfaceCopy.text_e6701e88678e,
+  text_fbf33464a790: defaultInterfaceCopy.text_fbf33464a790,
+  text_fcd548d11d3f: defaultInterfaceCopy.text_fcd548d11d3f,
+};
+
 type S = components['schemas'];
 export function AssignmentEditPage({ id, publish = false }: { id: string; publish?: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAssignmentEditPage);
+
   const { base } = useAcademicScope();
   return (
     <WorkflowPage
@@ -51,6 +96,8 @@ function AssignmentLoader({ id, publish }: { id: string; publish: boolean }) {
   );
 }
 function AssignmentEditor({ value }: { value: S['AssignmentResult'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAssignmentEditor1);
+
   const scope = useAcademicScope();
   const { base } = useAcademicScope();
   const d = useWorkflowDraft(
@@ -196,6 +243,8 @@ function AssignmentPublish({
   value: S['AssignmentResult'];
   refresh: () => Promise<unknown>;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAssignmentPublish2);
+
   const { base } = useAcademicScope();
   const scope = useAcademicScope();
   const { call } = usePersonal();

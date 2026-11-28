@@ -152,7 +152,9 @@ for (const role of ['Personal', 'Student', 'Teacher', 'Parent', 'Manager']) {
       await page.evaluate(() => document.fonts.ready);
       const links = await nav.getByRole('link').evaluateAll((nodes) =>
         nodes.map((n) => {
-          const icon = n.querySelector('svg, [style*="mask-image"]')!.getBoundingClientRect(),
+          const icon = [...n.querySelectorAll('svg, [style*="mask-image"], img')]
+              .find((node) => node.getBoundingClientRect().width > 0)!
+              .getBoundingClientRect(),
             text = n.getBoundingClientRect(),
             box = n.getBoundingClientRect();
           return {
@@ -167,7 +169,8 @@ for (const role of ['Personal', 'Student', 'Teacher', 'Parent', 'Manager']) {
       );
       for (const link of links) {
         expect(link.height).toBeGreaterThanOrEqual(44);
-        expect(link.iconWidth).toBe(21);
+        // Native V1 exports use 22px in the mobile dock and 24px in the rail.
+        expect(link.iconWidth).toBe(width < 600 ? 22 : 24);
         const row = links.filter((x) => Math.abs(x.top - link.top) < 2);
         expect(
           Math.max(...row.map((x) => x.iconY)) - Math.min(...row.map((x) => x.iconY)),

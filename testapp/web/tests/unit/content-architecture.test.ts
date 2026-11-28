@@ -41,7 +41,12 @@ describe('editable content and endpoint architecture', () => {
     expect(copy.navigation_extracurricular).toBe('فوق‌برنامه');
   });
   it('loads the editable endpoint settings from one JSON file', () => {
-    expect(network).toEqual(JSON.parse(fs.readFileSync('config/network.json', 'utf8')));
+    const { clientApiPrefix, timeouts, limits } = JSON.parse(
+      fs.readFileSync('config/network.json', 'utf8'),
+    );
+    expect(network).toEqual({ clientApiPrefix, timeouts, limits });
+    expect(network).not.toHaveProperty('backendOrigin');
+    expect(network).not.toHaveProperty('appOrigin');
     expect(network.timeouts.authentication).toBeLessThan(network.timeouts.upstream);
   });
   it('returns the study studio to the assistant even on direct entry', () => {

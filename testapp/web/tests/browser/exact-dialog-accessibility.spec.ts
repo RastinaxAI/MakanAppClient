@@ -23,7 +23,7 @@ test('a long dialog title at200percent keeps the primary action reachable and th
     },
   );
   await page.goto('/personal/education/classes/' + ids.class + '/members');
-  await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
+  await expect(page.locator('html')).toHaveAttribute('data-reading', 'large');
   const trigger = page.getByRole('button', { name: copy.text_276cb596ac92 + name, exact: true });
   for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
@@ -49,6 +49,8 @@ test('a long dialog title at200percent keeps the primary action reachable and th
       return Math.max(0, bottom - top);
     });
     expect(visible).toBeGreaterThanOrEqual(44);
+    await page.keyboard.press('Tab');
+    await expect(dialog.getByRole('button', { name: 'انصراف', exact: true })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(
       dialog.getByRole('button', { name: copy.text_313cbecb4dd3, exact: true }),

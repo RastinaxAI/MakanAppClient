@@ -1,12 +1,21 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForLoginResume = {
+  text_9b009e657294: defaultInterfaceCopy.text_9b009e657294,
+  text_b5e55332516d: defaultInterfaceCopy.text_b5e55332516d,
+  text_d8b2159d59fd: defaultInterfaceCopy.text_d8b2159d59fd,
+  v4Text: defaultInterfaceCopy.v4Text,
+};
 
 /** Only mounted after the existing provider has preserved an expired-session destination. */
 export default function LoginResume({ onClose }: { onClose: () => void }) {
+  const uiText = useInterfaceCopy(interfaceCopyForLoginResume);
+
   return (
     <Dialog
       open

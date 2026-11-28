@@ -135,7 +135,7 @@ for (const [scene, role] of [
     for (const [device, width, height] of [
       ['mobile', 390, 844],
       ['tablet', 834, 1112],
-      ['desktop', 1440, 900],
+      ['desktop', 1440, 1000],
     ] as const)
       test(`${scene} inline day, rail geometry and production screenshot ${device} ${theme}`, async ({
         page,
@@ -154,30 +154,33 @@ for (const [scene, role] of [
         ).toBeVisible();
         const quick = page.getByRole('navigation', { name: 'دسترسی سریع', exact: true });
         await expect(quick).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
         const card = (await quick.locator(':scope > a').first().boundingBox())!;
-        if (width < 1200) {
-          expect(card.width).toBeCloseTo(120, 0);
-          expect(card.height).toBeCloseTo(112, 0);
+        // Native V1 frames 531:648, 531:350 and 531:2 use 128px cards.
+        expect(card.height).toBeCloseTo(128, 0);
+        if (width < 1100) {
+          expect(card.width).toBeCloseTo(width < 600 ? 140 : 180, 0);
+          expect(await quick.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
         } else {
-          // V10.5 stretches the actual permitted shortcuts equally, including extra entries.
-          const tiles = await quick.locator(':scope > a, :scope > button').evaluateAll((nodes) =>
-            nodes.map((node) => ({
-              width: node.getBoundingClientRect().width,
-              height: node.getBoundingClientRect().height,
-            })),
+          const total = (await quick.boundingBox())!.width;
+          expect(card.width).toBeCloseTo((total - 36) / 4, 0);
+          // Additional working shortcuts remain available in the same horizontal rail.
+          expect(await quick.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(
+            (await quick.locator(':scope > a').count()) > 4,
           );
-          expect(
-            Math.max(...tiles.map((tile) => tile.width)) -
-              Math.min(...tiles.map((tile) => tile.width)),
-          ).toBeLessThan(1);
-          expect(new Set(tiles.map((tile) => tile.height)).size).toBe(1);
-          expect(card.height).toBeGreaterThanOrEqual(88);
-          expect(await quick.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
         }
-        const icon = quick.locator(':scope > a').first().locator('svg');
-        await expect(icon).toHaveAttribute('width', '26');
-        await expect(icon).toHaveAttribute('height', '26');
-        await expect(icon).toHaveAttribute('stroke-width', '1.8');
+        const icon = quick.locator(':scope > a').first().locator('img:visible');
+        await expect(icon).toHaveAttribute('src', /\/icons\/figma-live\//);
+        const iconBox = (await icon.boundingBox())!;
+        expect(iconBox.width).toBeCloseTo(24, 0);
+        expect(iconBox.height).toBeCloseTo(24, 0);
+        const railBox = (await quick.boundingBox())!;
+        expect(railBox.height).toBeCloseTo(128, 0);
+        const timelineBox = (await page.locator('[data-school-timeline]').boundingBox())!;
+        expect(timelineBox.y - railBox.y - railBox.height).toBeCloseTo(24, 0);
+        if (role === 'Student') {
+          await expect(page.locator('[data-school-welcome] h2')).toHaveCSS('font-size', '32px');
+        }
         const geometry = await quick.evaluate((rail) => ({
           overflowX: getComputedStyle(rail).overflowX,
           scrollbar: getComputedStyle(rail).scrollbarWidth,
@@ -187,8 +190,8 @@ for (const [scene, role] of [
         expect(geometry.scrollbar).toBe('none');
         expect(new Set(geometry.top).size).toBe(1);
         const date = (await choose(page, day).boundingBox())!;
-        expect(date.width).toBeCloseTo(width < 768 ? 72 : width < 1200 ? 84 : 104, 0);
-        expect(date.height).toBeCloseTo(76, 0);
+        expect(date.width).toBeCloseTo(88, 0);
+        expect(date.height).toBeCloseTo(44, 0);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,
         );
@@ -218,7 +221,7 @@ for (const [scene, role] of [
           }
           return {
             boxes: result,
-            fontLoaded: document.fonts.check('400 16px Vazirmatn'),
+            fontLoaded: document.fonts.check('400 16px Estedad'),
             documentOverflow: document.documentElement.scrollWidth > innerWidth + 1,
             theme: document.documentElement.dataset.theme,
           };
@@ -375,8 +378,13 @@ test('context changes cancel the old day and preserve private message drafts', a
       ],
     },
   });
+  const requestedDay = page.waitForRequest((r) => r.url().includes('/api/v1/academic/schedule?'));
   await choose(page, emptyDay).click();
-  await expect(page.locator('[data-school-events]')).toHaveAttribute('aria-busy', 'true');
+  await expect(page.locator('[data-school-events]')).toHaveAttribute(
+    'data-selected-date',
+    emptyDay,
+  );
+  await requestedDay;
   await page.getByRole('button', { name: 'ماکان؛ انتخاب نقش و فضای کار', exact: true }).click();
   const picker = page.getByRole('dialog', { name: v6Ui.schoolPicker, exact: true });
   await expect(picker).toBeVisible();
@@ -436,7 +444,17 @@ test('long events, large text and narrow or short viewports retain every control
         .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
     ).toBe(true);
     await choose(page, emptyDay).click();
-    await expect(choose(page, emptyDay)).toBeInViewport();
+    const dateGeometry = await dates(page).evaluate((rail) => ({
+      rail: rail.getBoundingClientRect().height,
+      buttons: Math.max(
+        ...[...rail.querySelectorAll('button')].map((e) => e.getBoundingClientRect().height),
+      ),
+    }));
+    expect(dateGeometry.rail).toBeLessThanOrEqual(dateGeometry.buttons + 1);
+    await expect(
+      choose(page, emptyDay),
+      `Selected date remains visible at ${width}x${height}`,
+    ).toBeInViewport();
     await choose(page, day).click();
   }
 });

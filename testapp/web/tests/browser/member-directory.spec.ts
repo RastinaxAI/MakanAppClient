@@ -87,7 +87,7 @@ test('read-only person flags remain authoritative and a failed member read can b
   await expect(page.getByRole('heading', { name: 'دانش‌آموز دوم', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'ویرایش پرونده', exact: true })).toHaveCount(0);
   await page.goto(base + '/people/00000000-0000-4000-8000-000000000833/edit');
-  await expect(page.getByRole('main').getByRole('alert')).toContainText('دسترسی محدود');
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('این بخش برای تو باز نیست');
   await page.route('**/api/client/backend/api/v1/organization/members?*', async (route) => {
     const restored = await page.evaluate(() =>
       document.documentElement.hasAttribute('data-fixture-directory-restored'),

@@ -1,10 +1,9 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="21" height="21" viewBox="0 0 21 21" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Icon/School">
-<path id="Vector" d="M12.25 18.375V15.75C12.25 15.2859 12.0656 14.8408 11.7374 14.5126C11.4092 14.1844 10.9641 14 10.5 14C10.0359 14 9.59075 14.1844 9.26256 14.5126C8.93437 14.8408 8.75 15.2859 8.75 15.75V18.375" stroke-width="1.4875" stroke-linecap="round" stroke-linejoin="round" stroke="#B4C3D8"/>
-<path id="Vector_2" d="M15.75 4.31638V18.375" stroke-width="1.4875" stroke-linecap="round" stroke-linejoin="round" stroke="#B4C3D8"/>
-<path id="Vector_3" d="M3.5 5.25L9.71775 1.93375C9.96065 1.81237 10.2285 1.74918 10.5 1.74918C10.7715 1.74918 11.0394 1.81237 11.2822 1.93375L17.5 5.25" stroke-width="1.4875" stroke-linecap="round" stroke-linejoin="round" stroke="#B4C3D8"/>
-<path id="Vector_4" d="M5.25 9.625L2.17 11.5036C2.04177 11.5817 1.93578 11.6914 1.86223 11.8223C1.78867 11.9532 1.75002 12.1008 1.75 12.2509V16.625C1.75 17.0891 1.93437 17.5342 2.26256 17.8624C2.59075 18.1906 3.03587 18.375 3.5 18.375H17.5C17.9641 18.375 18.4092 18.1906 18.7374 17.8624C19.0656 17.5342 19.25 17.0891 19.25 16.625V12.25C19.2498 12.1 19.2111 11.9526 19.1376 11.8219C19.064 11.6912 18.9581 11.5816 18.83 11.5036L15.75 9.625" stroke-width="1.4875" stroke-linecap="round" stroke-linejoin="round" stroke="#B4C3D8"/>
-<path id="Vector_5" d="M5.25 4.31638V18.375" stroke-width="1.4875" stroke-linecap="round" stroke-linejoin="round" stroke="#B4C3D8"/>
-<path id="Vector_6" d="M12.25 7.875C12.25 8.8415 11.4665 9.625 10.5 9.625C9.5335 9.625 8.75 8.8415 8.75 7.875C8.75 6.9085 9.5335 6.125 10.5 6.125C11.4665 6.125 12.25 6.9085 12.25 7.875Z" stroke-width="1.4875" stroke-linecap="round" stroke-linejoin="round" stroke="#B4C3D8"/>
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Makan 1 / Icon / school">
+<path id="Vector" d="M10 12H14" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#F4F8FC"/>
+<path id="Vector_2" d="M10 8H14" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#F4F8FC"/>
+<path id="Vector_3" d="M14 21V18C14 17.4696 13.7893 16.9609 13.4142 16.5858C13.0391 16.2107 12.5304 16 12 16C11.4696 16 10.9609 16.2107 10.5858 16.5858C10.2107 16.9609 10 17.4696 10 18V21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#F4F8FC"/>
+<path id="Vector_4" d="M6 10H4C3.46957 10 2.96086 10.2107 2.58579 10.5858C2.21071 10.9609 2 11.4696 2 12V19C2 19.5304 2.21071 20.0391 2.58579 20.4142C2.96086 20.7893 3.46957 21 4 21H20C20.5304 21 21.0391 20.7893 21.4142 20.4142C21.7893 20.0391 22 19.5304 22 19V9C22 8.46957 21.7893 7.96086 21.4142 7.58579C21.0391 7.21071 20.5304 7 20 7H18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#F4F8FC"/>
+<path id="Vector_5" d="M6 21V5C6 4.46957 6.21071 3.96086 6.58579 3.58579C6.96086 3.21071 7.46957 3 8 3H16C16.5304 3 17.0391 3.21071 17.4142 3.58579C17.7893 3.96086 18 4.46957 18 5V21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#F4F8FC"/>
 </g>
 </svg>

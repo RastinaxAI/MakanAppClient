@@ -1,5 +1,5 @@
 import type { APIRequestContext, Page } from '@playwright/test';
-import { test, expect, fixture, login, ids, origin } from './test';
+import { test, expect, fixture, login, ids, origin, settleLayout } from './test';
 import { assistantPreparedPrompts, v103Ui as t, aiIntegration } from '../../src/content/fa';
 import { openAssistantContext, closeAssistantContext } from './assistant-controls';
 
@@ -40,26 +40,26 @@ for (const theme of ['light', 'dark'])
     for (const width of [320, 360, 390, 600, 768, 834, 1024, 1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: width === 834 ? 1112 : 900 });
       const root = page.locator('[data-assistant-workspace-root]');
-      // V10.5: framed shell includes outer gutters, a nav gap, and two borders.
-      const available = width - (width >= 1200 ? 262 : width >= 768 ? 98 : 0);
+      const available = width - (width >= 1100 ? 292 : width >= 600 ? 136 : 24);
+      await settleLayout(root);
       await expect.poll(async () => Math.round((await root.boundingBox())!.width)).toBe(available);
-      expect((await page.getByRole('banner').boundingBox())!.height).toBe(64);
-      if (width >= 834) {
+      expect((await page.getByRole('banner').boundingBox())!.height).toBe(60);
+      if (width >= 820) {
         await expect(root).toHaveAttribute('data-inline-context', 'true');
         expect((await page.locator('[data-assistant-context-panel]').boundingBox())!.width).toBe(
-          width >= 1200 ? 320 : 264,
+          width >= 1100 ? 296 : 252,
         );
       } else {
         await expect(root).not.toHaveAttribute('data-inline-context');
         await openAssistantContext(page);
         const drawer = page.getByRole('dialog', { name: t.context, exact: true });
-        expect((await drawer.boundingBox())!.width).toBe(320);
+        expect((await drawer.boundingBox())!.width).toBe(Math.min(380, width - 24));
         await page.keyboard.press('Escape');
         await expect(page.getByRole('button', { name: t.openContext, exact: true })).toBeFocused();
       }
       await expect(question(page)).toHaveValue('پیش‌نویس mixed Persian / Latin 123');
       await expect(send(page)).toBeInViewport();
-      if (width < 768)
+      if (width < 600)
         await expect(page.locator('[data-navigation-presentation="dock"]')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,

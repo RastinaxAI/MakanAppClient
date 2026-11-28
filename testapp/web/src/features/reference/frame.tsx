@@ -1,11 +1,17 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { type ReactNode, type ComponentProps } from 'react';
 import Link from 'next/link';
 import { V5Scene } from '@/components/v5/scene';
 import { Button } from '@/components/ui/button';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForReferenceFrame = {
+  navigation_settings: defaultInterfaceCopy.navigation_settings,
+  text_33f4cefcfd71: defaultInterfaceCopy.text_33f4cefcfd71,
+};
+
 /** Runtime pages no longer render the archived V4 screen tree. */
 export function ReferenceFrame({
   id,
@@ -24,6 +30,8 @@ export function ReferenceFrame({
   layout?: ComponentProps<typeof V5Scene>['layout'];
   contentWidth?: number;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForReferenceFrame);
+
   return (
     <V5Scene
       id={id}

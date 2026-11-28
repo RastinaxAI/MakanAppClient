@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
@@ -28,9 +28,12 @@ beforeAll(async () => {
   directory = await mkdtemp(path.join(tmpdir(), 'makan-unit-'));
   process.env.SESSION_DIRECTORY = directory;
   process.env.SESSION_SECRET = randomBytes(32).toString('hex');
+  vi.stubEnv('BACKEND_BASE_URL', 'http://127.0.0.1:3457');
+  vi.stubEnv('APP_ORIGIN', 'http://127.0.0.1:3132');
 });
 afterAll(async () => {
   await rm(directory, { recursive: true, force: true });
+  vi.unstubAllEnvs();
 });
 afterEach(() => vi.useRealTimers());
 describe('Server-only session storage', () => {
@@ -47,7 +50,27 @@ describe('Server-only session storage', () => {
   });
   it('persists encrypted sessions and reads them', async () => {
     await writeSession(id, sample);
-    expect(await readSession(id)).toEqual(sample);
+    expect(await readSession(id)).toEqual({ ...sample, backendOrigin: 'http://127.0.0.1:3457' });
+  });
+  it('preserves legacy sessions on the same target and never forwards them to a changed backend', async () => {
+    const legacyId = '00000000-0000-4000-8000-000000000002';
+    await writeFile(path.join(directory, legacyId), seal(sample));
+    expect(await readSession(legacyId)).toMatchObject({
+      ...sample,
+      backendOrigin: 'http://127.0.0.1:3457',
+    });
+    const original = process.env.BACKEND_BASE_URL;
+    try {
+      process.env.BACKEND_BASE_URL = 'http://127.0.0.1:3458';
+      expect(await readSession(legacyId)).toBeNull();
+      expect(await readSession(id)).toBeNull();
+      expect(await readFile(path.join(directory, legacyId))).toBeInstanceOf(Buffer);
+      const newId = '00000000-0000-4000-8000-000000000003';
+      await writeSession(newId, sample);
+      expect(await readSession(newId)).toMatchObject({ backendOrigin: 'http://127.0.0.1:3458' });
+    } finally {
+      process.env.BACKEND_BASE_URL = original;
+    }
   });
   it('serializes a session and releases locks after errors', async () => {
     let concurrent = 0,

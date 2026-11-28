@@ -1,5 +1,5 @@
 import { reviewPath } from './review-output';
-import { test, expect, login, schoolSections, fixture, ids } from './test';
+import { test, expect, login, schoolSections, fixture, ids, settleLayout } from './test';
 import { mkdir } from 'node:fs/promises';
 
 const output = reviewPath('output/review/chat-education-layout');
@@ -42,7 +42,7 @@ for (const theme of ['light', 'dark']) {
         });
         expect(geometry.title.x).toBeGreaterThanOrEqual(geometry.box.x);
         expect(geometry.title.right).toBeLessThanOrEqual(geometry.box.right);
-        expect(geometry.title.width).toBeGreaterThan(90);
+        expect(geometry.title.width).toBeGreaterThanOrEqual(72);
         expect(geometry.box.height).toBeGreaterThanOrEqual(44);
         const menu = header.getByRole('button', { name: 'گزینه‌های گفتگو', exact: true });
         const menuBox = (await menu.boundingBox())!;
@@ -71,7 +71,7 @@ for (const theme of ['light', 'dark']) {
   }
 }
 
-test('V7.1 dark inbox keeps readable previews, six filters and an accessible floating pencil', async ({
+test('V1 dark inbox keeps readable previews, six filters and an accessible floating pencil', async ({
   page,
   context,
   request,
@@ -127,6 +127,8 @@ test('V7.1 dark inbox keeps readable previews, six filters and an accessible flo
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     const compose = page.getByRole('link', { name: 'پیام جدید', exact: true });
+    await expect(compose).toBeVisible();
+    await settleLayout(compose);
     const box = (await compose.boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
@@ -139,7 +141,7 @@ test('V7.1 dark inbox keeps readable previews, six filters and an accessible flo
         );
       }),
     ).toBe(true);
-    if (width < 768) {
+    if (width < 600) {
       const bottomNav = (await page
         .getByRole('navigation', { name: 'ناوبری حساب شخصی', exact: true })
         .boundingBox())!;
@@ -157,7 +159,7 @@ test('V7.1 dark inbox keeps readable previews, six filters and an accessible flo
     }
   }
   await inbox.getByRole('textbox', { name: 'جستجوی گفتگو', exact: true }).fill('مریم');
-  await inbox.getByRole('button', { name: 'جستجوی گفتگو', exact: true }).click();
+  await inbox.getByRole('textbox', { name: 'جستجوی گفتگو', exact: true }).press('Enter');
   await expect(page).toHaveURL(/q=/);
   await page.goto('/personal/messages');
   await page.getByRole('button', { name: 'گروه‌ها', exact: true }).click();
@@ -189,6 +191,9 @@ for (const role of ['Student', 'Teacher']) {
       },
     });
     await page.goto('/personal/education/schedule');
+    // V1 keeps the day timeline first; the existing weekly range controls are
+    // deliberately available through its explicit secondary disclosure.
+    await page.getByText('نمای هفته و فیلترهای برنامه', { exact: true }).click();
     const controls = page.getByRole('navigation', { name: 'جابه‌جایی هفته', exact: true });
     const week = controls.locator('[aria-live]');
     const current = controls.getByRole('button', { name: 'هفتهٔ جاری', exact: true });
@@ -236,8 +241,8 @@ for (const role of ['Student', 'Teacher']) {
     const nav = await schoolSections(page);
     await nav.getByRole('link', { name: 'کلاس‌ها', exact: true }).click();
     await expect(page.getByRole('link', { name: /کلاس آزمایشی ریاضی/ })).toBeVisible();
-    await schoolSections(page);
-    await nav.getByRole('link', { name: 'دعوت‌ها', exact: true }).click();
+    const classNav = await schoolSections(page);
+    await classNav.getByRole('link', { name: 'دعوت‌ها', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'دعوت‌های من', exact: true })).toBeVisible();
   });
 }

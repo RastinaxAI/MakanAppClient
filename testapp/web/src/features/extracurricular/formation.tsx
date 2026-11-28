@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy, useI18n } from '@/content/i18n';
 import {
   Select as NativeSelect,
   Input as NativeInput,
@@ -7,12 +8,12 @@ import {
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import appearance from './formation.module.css';
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { integration80c as t } from '@/content/fa';
+
 import { Button, buttonClass } from '@/components/ui/button';
+import { PageLead } from '@/components/ui/page-lead';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { ErrorState, LoadingSkeleton, EmptyState } from '@/components/ui/states';
 import { usePersonalApi } from '@/features/personal/provider';
@@ -31,8 +32,20 @@ import { StaticConnectedFrame, useClassViewState } from './frame';
 import { usePersonal } from '@/features/personal/provider';
 import { V4List, V4Row, V4Note } from '@/components/v4/page';
 import { CheckCircle2, Clock3, AlertCircle, Users, MessagesSquare, Megaphone } from 'lucide-react';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForFormationList = { integration80c: defaultInterfaceCopy.integration80c };
+const interfaceCopyForFormationDetail1 = {
+  text_45822f54a0d0: defaultInterfaceCopy.text_45822f54a0d0,
+  vnext: defaultInterfaceCopy.vnext,
+};
+const interfaceCopyForFormationDetail2 = { integration80c: defaultInterfaceCopy.integration80c };
+const interfaceCopyForFormationProgress3 = { v5Product: defaultInterfaceCopy.v5Product };
+const interfaceCopyForFormationProgress4 = { integration80c: defaultInterfaceCopy.integration80c };
+const interfaceCopyForRequestEdit5 = { integration80c: defaultInterfaceCopy.integration80c };
 
 export function FormationList({ embedded = false }: { embedded?: boolean } = {}) {
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForFormationList);
+
   const { session } = usePersonal();
   const memory = 'makan:draft:view:' + session.user.id + ':account:extra-requests:';
   const [page, setPage] = useClassViewState(
@@ -118,6 +131,10 @@ export function FormationList({ embedded = false }: { embedded?: boolean } = {})
   );
 }
 export function FormationDetail({ id, editing }: { id: string; editing?: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForFormationDetail1);
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForFormationDetail2);
+  const { t: copy } = useI18n();
+
   const q = usePersonalApi<S['PersonalClassRequestDto']>(api + '/' + id, {
     poll: editing ? undefined : 5000,
   });
@@ -189,6 +206,44 @@ export function FormationDetail({ id, editing }: { id: string; editing?: boolean
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : (
         <>
+          {!editing && (
+            <PageLead
+              title={
+                ['Submitted', 'UnderReview'].includes(q.data.status)
+                  ? copy('scenes.EXT03.title')
+                  : stateLabel(q.data.status)
+              }
+              description={q.data.details.title}
+            />
+          )}
+          {!editing && ['Submitted', 'UnderReview'].includes(q.data.status) && (
+            <>
+              <V4Note>
+                <strong>{stateLabel(q.data.status)}</strong>
+                <p>{copy('extra.requestReviewHint')}</p>
+              </V4Note>
+              <V4List variant="separated">
+                <V4Row
+                  title={copy('extra.requestStepSubmitted')}
+                  description={copy('extra.requestStepComplete')}
+                  icon={<CheckCircle2 size={24} />}
+                  showChevron={false}
+                />
+                <V4Row
+                  title={copy('extra.requestStepReview')}
+                  description={stateLabel(q.data.status)}
+                  icon={<Clock3 size={24} />}
+                  showChevron={false}
+                />
+                <V4Row
+                  title={copy('extra.requestStepSetup')}
+                  description={copy('extra.requestWaitingApproval')}
+                  icon={<Users size={24} />}
+                  showChevron={false}
+                />
+              </V4List>
+            </>
+          )}
           <div className={uiClass('card')}>
             <span className={uiClass('badge')}>{stateLabel(q.data.status)}</span>
             <p>{q.data.details.purpose}</p>
@@ -291,6 +346,9 @@ function FormationProgress({
   retryClass: () => void;
   history: ReactNode;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForFormationProgress3);
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForFormationProgress4);
+
   const progress = value.progress!;
   const validClass = !!classroom && classroom.id === value.createdClassId;
   const ready =
@@ -428,6 +486,8 @@ function FormationProgress({
   );
 }
 function RequestEdit({ value }: { value: S['PersonalClassRequestDto'] }) {
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForRequestEdit5);
+
   const [details, setDetails] = useState(value.details),
     [version, setVersion] = useState(value.version);
   const command = useClassCommand('edit-request:' + value.id);

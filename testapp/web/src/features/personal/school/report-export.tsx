@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -23,6 +24,10 @@ import { reportExport as t } from '@/content/fa';
 import { usePersonal, usePersonalApi } from '../provider';
 import { useResourceCommand } from '../use-resource-command';
 import { Field, toUtc } from './shared';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForReportExportDialog = { reportExport: defaultInterfaceCopy.reportExport };
+const interfaceCopyForReportExportStatus1 = { reportExport: defaultInterfaceCopy.reportExport };
+
 type S = components['schemas'];
 export type ManagerExportType = Extract<S['ReportExportType'], `Manager${string}`>;
 export const managerExportLabels: Record<ManagerExportType, string> = {
@@ -49,6 +54,8 @@ export function ReportExportDialog({
   returnFocus: RefObject<HTMLElement | null>;
   back: string;
 }) {
+  const { reportExport: t } = useInterfaceCopy(interfaceCopyForReportExportDialog);
+
   const { session } = usePersonal(),
     router = useRouter();
   const memory = session.user.id + ':' + contextSignature(session.context) + ':report-export';
@@ -186,6 +193,8 @@ export function ReportExportDialog({
 }
 
 export function ReportExportStatus({ jobId, back }: { jobId: string; back: string }) {
+  const { reportExport: t } = useInterfaceCopy(interfaceCopyForReportExportStatus1);
+
   const { transfer } = usePersonal();
   const job = usePersonalApi<S['ReportExportJobResult']>('/api/v1/reports/exports/' + jobId);
   const current = job.data;

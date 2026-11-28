@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Textarea as NativeTextarea } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -6,6 +7,7 @@ import { uiClass } from '@/components/v5/classes';
 import * as uiText from '@/content/fa';
 import { useAcademicScope } from './academic-scope';
 import { Button, buttonClass } from '@/components/ui/button';
+import { SceneLead } from '@/components/ui/page-lead';
 import { JalaliDateInput } from '@/components/ui/jalali-date-input';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
@@ -28,9 +30,86 @@ import { Field, toUtc, useSchoolAction } from './shared';
 import { WorkflowForm, WorkflowPage, useWorkflowDraft } from './workflow';
 import s from './school.module.css';
 import managerStyle from './manager-workspace.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForClassCreatePage = {
+  text_fc6eddd72380: defaultInterfaceCopy.text_fc6eddd72380,
+};
+const interfaceCopyForClassCreator1 = {
+  text_1227743339e4: defaultInterfaceCopy.text_1227743339e4,
+  text_29f48210ac93: defaultInterfaceCopy.text_29f48210ac93,
+  text_4e67bd8e3482: defaultInterfaceCopy.text_4e67bd8e3482,
+  text_51add6a204d5: defaultInterfaceCopy.text_51add6a204d5,
+  text_57400196e6de: defaultInterfaceCopy.text_57400196e6de,
+  text_5fb4677a90df: defaultInterfaceCopy.text_5fb4677a90df,
+  text_78535b54c92b: defaultInterfaceCopy.text_78535b54c92b,
+  text_946c6e906859: defaultInterfaceCopy.text_946c6e906859,
+  text_9f30c2048bc7: defaultInterfaceCopy.text_9f30c2048bc7,
+  text_a3fa2a3ffcb9: defaultInterfaceCopy.text_a3fa2a3ffcb9,
+  text_cc708e53902b: defaultInterfaceCopy.text_cc708e53902b,
+  text_e0c1b3a8ec7a: defaultInterfaceCopy.text_e0c1b3a8ec7a,
+  text_eabfbd7982f4: defaultInterfaceCopy.text_eabfbd7982f4,
+  text_f240dea8c236: defaultInterfaceCopy.text_f240dea8c236,
+  text_f911d7c42a09: defaultInterfaceCopy.text_f911d7c42a09,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForCatalogCreatePage2 = {
+  text_bc7837ca0bbb: defaultInterfaceCopy.text_bc7837ca0bbb,
+  v5SchoolForms: defaultInterfaceCopy.v5SchoolForms,
+};
+const interfaceCopyForCatalogCreator3 = {
+  text_55dd273e4ada: defaultInterfaceCopy.text_55dd273e4ada,
+  text_74190f4bb095: defaultInterfaceCopy.text_74190f4bb095,
+  text_75454f626ebf: defaultInterfaceCopy.text_75454f626ebf,
+  text_8ce15ef5c0a9: defaultInterfaceCopy.text_8ce15ef5c0a9,
+  text_9398dccd15ef: defaultInterfaceCopy.text_9398dccd15ef,
+  text_a8e9400f558e: defaultInterfaceCopy.text_a8e9400f558e,
+  text_e847e6618d02: defaultInterfaceCopy.text_e847e6618d02,
+  v5SchoolForms: defaultInterfaceCopy.v5SchoolForms,
+};
+const interfaceCopyForSessionCreatePage4 = { v5Product: defaultInterfaceCopy.v5Product };
+const interfaceCopyForSessionCreator5 = {
+  text_70786012eed4: defaultInterfaceCopy.text_70786012eed4,
+  text_73b7befc5afa: defaultInterfaceCopy.text_73b7befc5afa,
+  text_ea3eced42f9c: defaultInterfaceCopy.text_ea3eced42f9c,
+  v5Product: defaultInterfaceCopy.v5Product,
+  v5SchoolForms: defaultInterfaceCopy.v5SchoolForms,
+};
+const interfaceCopyForExamCreatePage6 = {
+  text_00f6d8e48e00: defaultInterfaceCopy.text_00f6d8e48e00,
+};
+const interfaceCopyForExamCreator7 = {
+  text_0fe100cdea24: defaultInterfaceCopy.text_0fe100cdea24,
+  text_25823dfdfd3f: defaultInterfaceCopy.text_25823dfdfd3f,
+  text_2cced62fbe37: defaultInterfaceCopy.text_2cced62fbe37,
+  text_3a48c2c3e3b8: defaultInterfaceCopy.text_3a48c2c3e3b8,
+  text_4a72e6b798a7: defaultInterfaceCopy.text_4a72e6b798a7,
+  text_5cff509ed1c9: defaultInterfaceCopy.text_5cff509ed1c9,
+  text_61f1cd67e9a3: defaultInterfaceCopy.text_61f1cd67e9a3,
+  text_6c1546f241c8: defaultInterfaceCopy.text_6c1546f241c8,
+  text_74190f4bb095: defaultInterfaceCopy.text_74190f4bb095,
+  text_8476a4fa8850: defaultInterfaceCopy.text_8476a4fa8850,
+  text_8ea5a5c720cd: defaultInterfaceCopy.text_8ea5a5c720cd,
+  text_938008426aca: defaultInterfaceCopy.text_938008426aca,
+  text_981230e1e35e: defaultInterfaceCopy.text_981230e1e35e,
+  text_a748d1afb9b2: defaultInterfaceCopy.text_a748d1afb9b2,
+};
+const interfaceCopyForGuardianCreatePage8 = {
+  text_c82d6822d030: defaultInterfaceCopy.text_c82d6822d030,
+};
+const interfaceCopyForClassMembersPage9 = {
+  text_0766ac45d984: defaultInterfaceCopy.text_0766ac45d984,
+  text_e82efffd7b2d: defaultInterfaceCopy.text_e82efffd7b2d,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForQuestionCreatePage10 = {
+  text_78bf2b9b9225: defaultInterfaceCopy.text_78bf2b9b9225,
+};
+
 type S = components['schemas'];
 const authors = ['Manager', 'Teacher'];
 export function ClassCreatePage() {
+  const uiText = useInterfaceCopy(interfaceCopyForClassCreatePage);
+
   const { base } = useAcademicScope();
   return (
     <WorkflowPage form title={uiText.text_fc6eddd72380} back={base + '/classes'}>
@@ -39,6 +118,8 @@ export function ClassCreatePage() {
   );
 }
 function ClassCreator() {
+  const uiText = useInterfaceCopy(interfaceCopyForClassCreator1);
+
   const { base } = useAcademicScope();
   const d = useWorkflowDraft('class:new', {
       title: '',
@@ -183,6 +264,8 @@ function ClassCreator() {
   );
 }
 export function CatalogCreatePage({ kind }: { kind: 'courses' | 'periods' }) {
+  const uiText = useInterfaceCopy(interfaceCopyForCatalogCreatePage2);
+
   const { base } = useAcademicScope();
   return (
     <WorkflowPage
@@ -195,6 +278,8 @@ export function CatalogCreatePage({ kind }: { kind: 'courses' | 'periods' }) {
   );
 }
 function CatalogCreator({ kind }: { kind: 'courses' | 'periods' }) {
+  const uiText = useInterfaceCopy(interfaceCopyForCatalogCreator3);
+
   const { base } = useAcademicScope();
   const { session } = usePersonal();
   const d = useWorkflowDraft('catalog:' + kind, { title: '', start: '', end: '' }),
@@ -288,6 +373,8 @@ function CatalogCreator({ kind }: { kind: 'courses' | 'periods' }) {
 }
 export { PersonFormPage, PersonDetailPage } from './person-records';
 export function SessionCreatePage({ classId }: { classId: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSessionCreatePage4);
+
   const { base } = useAcademicScope();
   return (
     <WorkflowPage
@@ -302,6 +389,8 @@ export function SessionCreatePage({ classId }: { classId: string }) {
   );
 }
 function SessionCreator({ classId }: { classId: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSessionCreator5);
+
   const { base } = useAcademicScope();
   const [timeZone, setTimeZone] = useState('');
   useEffect(() => setTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone), []);
@@ -399,6 +488,8 @@ function SessionCreator({ classId }: { classId: string }) {
   );
 }
 export function ExamCreatePage({ classId }: { classId: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForExamCreatePage6);
+
   const { classPath, personal } = useAcademicScope();
   return (
     <WorkflowPage
@@ -413,6 +504,8 @@ export function ExamCreatePage({ classId }: { classId: string }) {
   );
 }
 function ExamCreator({ classId }: { classId: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForExamCreator7);
+
   const { classApi } = useAcademicScope();
   const { base } = useAcademicScope();
   const d = useWorkflowDraft('exam:new:' + classId, {
@@ -534,6 +627,8 @@ function ExamCreator({ classId }: { classId: string }) {
   );
 }
 export function GuardianCreatePage() {
+  const uiText = useInterfaceCopy(interfaceCopyForGuardianCreatePage8);
+
   const { base } = useAcademicScope();
   return (
     <WorkflowPage title={uiText.text_c82d6822d030} back={base + '/guardians'}>
@@ -550,6 +645,8 @@ export function ClassMembersPage({
   classId: string;
   kind: 'learners' | 'teachers' | 'all';
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForClassMembersPage9);
+
   const { base } = useAcademicScope();
   const teachers = useSearchParams().get('member') === 'teachers';
   const { session } = usePersonal();
@@ -600,7 +697,10 @@ export function ClassMembersPage({
       back={`${base}/classes/${classId}`}
     >
       {kind === 'all' ? (
-        <ClassMembersOverview classId={classId} showSwitcher={false} />
+        <>
+          <SceneLead scene="SCH06" />
+          <ClassMembersOverview classId={classId} showSwitcher={false} />
+        </>
       ) : (
         <ClassMemberAssignment key={classId + ':' + kind} classId={classId} kind={kind} />
       )}
@@ -608,6 +708,8 @@ export function ClassMembersPage({
   );
 }
 export function QuestionCreatePage({ id }: { id: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForQuestionCreatePage10);
+
   const { base, personal } = useAcademicScope();
   return (
     <WorkflowPage

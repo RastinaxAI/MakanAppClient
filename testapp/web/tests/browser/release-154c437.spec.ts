@@ -2,6 +2,11 @@ import { reviewPath } from './review-output';
 import { captureExactState } from './exact-state-capture';
 import { test, expect, login, fixture, origin } from './test';
 import { mkdir } from 'node:fs/promises';
+import {
+  openAssistantContext,
+  closeAssistantContext,
+  chooseAssistantPayer,
+} from './assistant-controls';
 const group = '00000000-0000-4000-8000-000000000950',
   source = '00000000-0000-4000-8000-000000001500',
   library = '00000000-0000-4000-8000-000000001503';
@@ -147,23 +152,35 @@ test('assistant preflight preserves real source selection when retrieval is unav
 }) => {
   await login(context, 'Student', false);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/personal/assistant');
   await request.post(fixture + '/__test__/source-ai-ready', { data: { sourceId: source } });
-  await page.getByRole('tab', { name: 'منابع', exact: true }).click();
-  const real = page.getByRole('region', { name: 'منابع متصل به سرور', exact: true });
-  const selected = real.getByRole('checkbox', {
-    name: 'انتخاب منبع واقعی منبع شخصی آزمایشی',
-    exact: true,
-  });
+  await page.goto('/personal/assistant');
+  await openAssistantContext(page);
+  const selected = page.getByRole('checkbox', { name: /^منبع شخصی آزمایشی، sample.pdf$/ });
   await selected.check();
   await captureExactState(page, ['MK-366']);
-  await real.getByRole('button', { name: 'بررسی دسترسی منابع', exact: true }).click();
-  await expect(real.getByRole('status')).toContainText(
-    'بازیابی محتوای منابع برای هوش مصنوعی هنوز روی سرور فعال نیست',
+  await closeAssistantContext(page);
+  await chooseAssistantPayer(page, 'FreeTrial');
+  const question = page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true });
+  await question.fill('پرسش با منبع انتخاب‌شده');
+  const preflight = page.waitForResponse((response) =>
+    response.url().endsWith('/api/v1/ai/sources/preflight'),
   );
+  await page.getByRole('button', { name: 'ارسال سؤال', exact: true }).click();
+  const result = await preflight;
+  expect(result.status()).toBe(200);
+  expect(await result.json()).toMatchObject({
+    retrievalAvailable: false,
+    errorCode: 'AI_SOURCE_RETRIEVAL_NOT_AVAILABLE',
+  });
+  await expect(page.getByRole('main').getByRole('alert').first()).toBeVisible();
+  await expect(question).toHaveValue('پرسش با منبع انتخاب‌شده');
+  await openAssistantContext(page);
   await expect(selected).toBeChecked();
   const state = await (await request.get(fixture + '/__test__/state')).json(),
-    ai = state.requests.filter((r: { path: string }) => r.path.startsWith('/api/v1/ai/'));
+    ai = state.requests.filter(
+      (r: { path: string; method: string }) =>
+        r.path.startsWith('/api/v1/ai/') && r.method === 'POST',
+    );
   expect(ai).toHaveLength(1);
   expect(ai[0].path).toBe('/api/v1/ai/sources/preflight');
   expect(ai[0].body.selectedSourceIds).toEqual([source]);

@@ -21,11 +21,11 @@ const answer = '[data-assistant-result]';
 function openAssistantContext() {
   cy.get('[data-assistant-workspace-root]')
     .should(($root) => {
-      // ResizeObserver commits after cy.viewport; wait for the V10.5 layout contract,
+      // ResizeObserver commits after cy.viewport; wait for the V1 layout contract,
       // then choose the actual drawer trigger instead of a stale previous width.
-      const desktop = $root[0].ownerDocument.defaultView!.innerWidth >= 1200;
-      const tabletOrDesktop = $root[0].ownerDocument.defaultView!.innerWidth >= 768;
-      const required = (desktop ? 320 : 264) + 3 * (desktop ? 12 : 8) + 440;
+      const desktop = $root[0].ownerDocument.defaultView!.innerWidth >= 1100;
+      const tabletOrDesktop = $root[0].ownerDocument.defaultView!.innerWidth >= 820;
+      const required = (desktop ? 296 : 252) + 16 + 320;
       const inline = tabletOrDesktop && $root[0].getBoundingClientRect().width >= required;
       expect($root.is('[data-inline-context]'), 'settled responsive context mode').to.eq(inline);
     })
@@ -72,13 +72,13 @@ for (const [width, height] of [
         button('دریافت کد تأیید').click();
         cy.get('#otp-code').should('be.visible').and('be.focused');
         cy.get('#otp-code').type('000000', { delay: 0 });
-        button('تأیید و ادامه').click();
+        button('تأیید و ورود').click();
         cy.get('[role="alert"]').should('be.visible');
         cy.get('#otp-code').clear().type('۱۲۳۴۵۶', { delay: 0 }).should('have.value', '123456');
         cy.get('#otp-code').should('have.css', 'text-align', 'center');
         noOverflow();
         cy.screenshot('login-otp-' + theme + '-' + width, { capture: 'viewport' });
-        button('تأیید و ادامه').click();
+        button('تأیید و ورود').click();
         cy.location('pathname').should('eq', '/personal/workspaces');
         cy.request({ url: '/api/client/session', log: false })
           .its('body.user.id')
@@ -102,7 +102,11 @@ for (const [width, height] of [
         inViewport('[data-composer-trigger]', 44);
         cy.get('[data-app-navigation]:visible a').should('have.length', 5);
         button('بیشترِ فهرست پیام‌ها').click();
-        cy.get('[data-design-scenario="UPD71-MSG-INBOX-MORE"] .v5-row').should('have.length', 4);
+        cy.get('[data-design-scenario="UPD71-MSG-INBOX-MORE"] a[href*="search=1"]')
+          .should('be.visible')
+          .parent()
+          .children('a,button')
+          .should('have.length', 5);
         cy.get('body').type('{esc}');
         button('بیشترِ فهرست پیام‌ها').should('be.focused');
         cy.get('[data-composer-trigger]').click();
@@ -308,7 +312,8 @@ describe('Mobile recovery and resizing', () => {
   it('header search retains its query after reload and returns to the exact list filter', () => {
     login();
     visit('/personal/messages?filter=Direct&list=1', 'dark');
-    cy.get('[data-inbox-header] [aria-label="انجام جستجوی گفتگو"]').click();
+    button('بیشترِ فهرست پیام‌ها').click();
+    cy.get('[data-design-scenario="UPD71-MSG-INBOX-MORE"] a[href*="search=1"]').click();
     cy.get('input[aria-label="جستجوی گفتگوها"]')
       .should('have.length', 1)
       .type('نام طولانی فارسی Latin 2026{enter}', { delay: 0 });
@@ -362,44 +367,47 @@ describe('Mobile recovery and resizing', () => {
 });
 
 for (const theme of ['light', 'dark'] as Theme[]) {
-  it(
-    'a legacy 200% preference resets to 100% and short mobile controls remain reachable in ' +
-      theme,
-    () => {
-      login();
-      cy.viewport(320, 420);
-      visit('/personal/messages?list=1', theme, true);
-      cy.get('html').should('have.attr', 'data-reading', 'standard');
-      cy.get('html').should('have.css', '--text-scale', '1');
-      for (const width of [320, 390, 430]) {
-        cy.viewport(width, 420);
-        inViewport('[data-composer-trigger]', 44);
-        noOverflow();
-        cy.get('[data-app-navigation]:visible a').should(($links) => {
-          expect($links).to.have.length(5);
-          const firstRow = $links[0].getBoundingClientRect();
-          for (const link of $links.toArray())
-            expect(link.getBoundingClientRect().top).to.eq(firstRow.top);
-        });
-      }
-      cy.screenshot('inbox-large-short-' + theme, { capture: 'viewport' });
-      visit('/personal/messages/' + chatId, theme, true);
-      cy.get(composer).type('نام خیلی طولانی فارسی و English-file-2026.pdf', { delay: 0 });
-      for (const width of [320, 390, 430]) {
-        cy.viewport(width, 420);
-        inViewport(send, 44);
-        noOverflow();
-      }
-      cy.get('[data-app-navigation]:visible').should('not.exist');
-      visit('/personal/assistant?view=chat', theme, true);
-      cy.get(question).scrollIntoView().type('پیش‌نویس خوانا و قابل دسترس', { delay: 0 });
+  it('V1 200% text preserves the 3+2 navigation and short mobile controls in ' + theme, () => {
+    login();
+    cy.viewport(320, 420);
+    visit('/personal/messages?list=1', theme, true);
+    cy.get('html').should('have.attr', 'data-reading', 'large');
+    cy.get('html').should('have.css', '--text-scale', '2');
+    for (const width of [320, 390, 430]) {
+      cy.viewport(width, 420);
+      inViewport('[data-composer-trigger]', 44);
       noOverflow();
-      assistantPanels();
-      cy.get(question).should('have.value', 'پیش‌نویس خوانا و قابل دسترس');
-      cy.get('[data-app-navigation]:visible').should('be.visible');
-      cy.screenshot('assistant-large-short-' + theme, { capture: 'viewport' });
-    },
-  );
+      cy.get('[data-app-navigation]:visible a').should(($links) => {
+        expect($links).to.have.length(5);
+        const rows = new Map<number, number>();
+        for (const link of $links.toArray()) {
+          const y = link.getBoundingClientRect().top;
+          rows.set(y, (rows.get(y) ?? 0) + 1);
+        }
+        expect([...rows.values()].sort()).to.deep.eq([2, 3]);
+      });
+    }
+    cy.screenshot('inbox-large-short-' + theme, { capture: 'viewport' });
+    visit('/personal/messages/' + chatId, theme, true);
+    cy.get(composer).type('نام خیلی طولانی فارسی و English-file-2026.pdf', { delay: 0 });
+    for (const width of [320, 390, 430]) {
+      cy.viewport(width, 420);
+      inViewport(send, 44);
+      noOverflow();
+    }
+    cy.get('[data-app-navigation]:visible').should('be.visible');
+    cy.get(composer).should('have.css', 'font-size', '30px');
+    visit('/personal/assistant?view=chat', theme, true);
+    cy.get(question)
+      .should('have.css', 'font-size', '30px')
+      .scrollIntoView()
+      .type('پیش‌نویس خوانا و قابل دسترس', { delay: 0 });
+    noOverflow();
+    assistantPanels();
+    cy.get(question).should('have.value', 'پیش‌نویس خوانا و قابل دسترس');
+    cy.get('[data-app-navigation]:visible').should('be.visible');
+    cy.screenshot('assistant-large-short-' + theme, { capture: 'viewport' });
+  });
 }
 
 for (const role of ['Teacher', 'Parent', 'Manager'] as const) {

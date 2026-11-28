@@ -1,11 +1,11 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useState } from 'react';
-import { vnext as t } from '@/content/fa';
+
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { JalaliDateInput } from '@/components/ui/jalali-date-input';
 import type { components } from '@/generated/api/schema';
@@ -14,8 +14,19 @@ import { usePersonalApi } from '../provider';
 import { MemberPicker } from './directory';
 import { Card, Field, Pager } from './shared';
 import s from './school.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForContentActivities = {
+  text_45822f54a0d0: defaultInterfaceCopy.text_45822f54a0d0,
+  text_588da4105320: defaultInterfaceCopy.text_588da4105320,
+  text_78887da22764: defaultInterfaceCopy.text_78887da22764,
+};
+const interfaceCopyForContentActivities1 = { vnext: defaultInterfaceCopy.vnext };
+
 type S = components['schemas'];
 export function ContentActivities({ classId }: { classId: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForContentActivities);
+  const { vnext: t } = useInterfaceCopy(interfaceCopyForContentActivities1);
+
   const [page, setPage] = useState(1),
     [teacher, setTeacher] = useState<S['SchoolMemberResult'] | null>(null);
   const [kind, setKind] = useState(''),

@@ -1,7 +1,11 @@
 import { attendanceReference } from '../fixtures/attendance-reference.mjs';
 import { test, expect, login, fixture, ids } from './test';
 import { v7Ui as t, aiIntegration as ai } from '../../src/content/fa';
-import { chooseAssistantPayer } from './assistant-controls';
+import {
+  chooseAssistantPayer,
+  openAssistantContext,
+  closeAssistantContext,
+} from './assistant-controls';
 import { reviewPath } from './review-output';
 import { mkdir } from 'node:fs/promises';
 const sourceId = '00000000-0000-4000-8000-000000001500';
@@ -21,10 +25,10 @@ test('local AI cancellation keeps the frozen intent, never renders the late answ
   await chooseAssistantPayer(page, 'Individual');
   await page.getByLabel('سؤال از دستیار', { exact: true }).fill('پرسش ثابت برای توقف دریافت');
   await request.post(fixture + '/__test__/fault', {
-    data: { path: '/ai/chat', method: 'POST', delay: 1200 },
+    data: { path: '/ai/chat/stream', method: 'POST', delay: 1200 },
   });
   const transmitting = page.waitForRequest(
-    (value) => value.url().endsWith('/api/v1/ai/chat') && value.method() === 'POST',
+    (value) => value.url().endsWith('/api/v1/ai/chat/stream') && value.method() === 'POST',
   );
   await page.getByRole('button', { name: 'ارسال سؤال', exact: true }).click();
   await transmitting;
@@ -35,14 +39,17 @@ test('local AI cancellation keeps the frozen intent, never renders the late answ
   const before = await (await request.get(fixture + '/__test__/state')).json();
   expect(
     before.requests.filter(
-      (r: { path: string; method: string }) => r.path === '/api/v1/ai/chat' && r.method === 'POST',
+      (r: { path: string; method: string }) =>
+        r.path === '/api/v1/ai/chat/stream' && r.method === 'POST',
     ),
   ).toHaveLength(1);
   await page.getByRole('button', { name: ai.retry, exact: true }).click();
-  await expect(page.locator('[data-assistant-result]')).toBeVisible();
+  await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
+  await expect(page.locator('[data-assistant-result]')).toHaveCount(0);
   const after = await (await request.get(fixture + '/__test__/state')).json();
   const sends = after.requests.filter(
-    (r: { path: string; method: string }) => r.path === '/api/v1/ai/chat' && r.method === 'POST',
+    (r: { path: string; method: string }) =>
+      r.path === '/api/v1/ai/chat/stream' && r.method === 'POST',
   );
   expect(sends).toHaveLength(2);
   expect(sends[0].body).toEqual(sends[1].body);
@@ -79,12 +86,9 @@ async function readySources(
 ) {
   await request.post(fixture + '/__test__/ai-integration', { data: {} });
   await request.post(fixture + '/__test__/source-ai-ready', { data: { sourceId } });
-  await page.getByRole('tab', { name: 'منابع', exact: true }).click();
-  const picker = page.getByRole('tabpanel');
-  await picker
-    .getByRole('checkbox', { name: 'انتخاب منبع واقعی منبع شخصی آزمایشی', exact: true })
-    .check();
-  await page.getByRole('tab', { name: t.chat, exact: true }).click();
+  await openAssistantContext(page);
+  await page.getByRole('checkbox', { name: /^منبع شخصی آزمایشی، sample.pdf$/ }).check();
+  await closeAssistantContext(page);
 }
 test('V7 assistant has source navigation instead of a people inbox and preserves a private draft at every breakpoint', async ({
   page,
@@ -116,12 +120,11 @@ test('V7 assistant has source navigation instead of a people inbox and preserves
       await expect(composer).toBeInViewport();
       await expect(page.locator('[data-chat-list]')).toHaveCount(0);
       await expect(page.locator('[data-assistant-source-panel]')).toHaveCount(0);
-      await page.getByRole('tab', { name: t.sources, exact: true }).click();
+      await openAssistantContext(page);
       await expect(
-        page.getByRole('checkbox', { name: 'انتخاب منبع واقعی منبع شخصی آزمایشی', exact: true }),
+        page.getByRole('checkbox', { name: /^منبع شخصی آزمایشی، sample.pdf$/ }),
       ).toBeChecked();
-      await expect(page.getByRole('dialog')).toHaveCount(0);
-      await page.getByRole('tab', { name: t.chat, exact: true }).click();
+      await closeAssistantContext(page);
       await expect(composer).toHaveValue('پرسش از منبع با پیش‌نویس فارسی Latin 2026');
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
@@ -260,9 +263,11 @@ test('day/week selection, notice drafts and the class learner report survive rea
     ).toBeLessThanOrEqual(2);
   }
   await page.goto('/personal/education/schedule');
+  await page.locator('summary').filter({ hasText: 'نمای هفته و فیلترهای برنامه' }).click();
   await page.getByRole('button', { name: t.dayView, exact: true }).click();
   await expect(page.getByRole('combobox', { name: t.chooseDay, exact: true })).toBeVisible();
   await page.reload();
+  await page.locator('summary').filter({ hasText: 'نمای هفته و فیلترهای برنامه' }).click();
   await expect(page.getByRole('button', { name: t.dayView, exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',

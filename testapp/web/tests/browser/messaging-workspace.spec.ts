@@ -150,7 +150,7 @@ test('a failed workspace switch preserves the URL and personal context without l
   await expect(
     page
       .getByRole('alert')
-      .filter({ has: page.getByRole('heading', { name: 'اطلاعات دریافت نشد', exact: true }) }),
+      .filter({ has: page.getByRole('heading', { name: 'این بار انجام نشد', exact: true }) }),
   ).toBeVisible();
   await expect(page).toHaveURL(new RegExp(conversation));
   const session = await (await context.request.get(origin + '/api/client/session')).json();

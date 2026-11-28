@@ -86,7 +86,7 @@ for (const theme of ['light', 'dark']) {
       await expect(page.locator('body')).toBeAttached();
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       expect(await page.locator('meta[name="theme-color"]').getAttribute('content')).toBe(
-        theme === 'dark' ? '#0E1621' : '#F1F2F4',
+        theme === 'dark' ? '#0E1722' : '#F6F7F9',
       );
     } finally {
       release();

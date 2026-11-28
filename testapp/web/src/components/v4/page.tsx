@@ -19,8 +19,22 @@ export function V4Hero({ title, children }: { title: string; children?: ReactNod
     </Card>
   );
 }
-export function V4List({ children }: { children: ReactNode }) {
-  return <div className={uiClass('v5-list list')}>{children}</div>;
+export function V4List({
+  children,
+  variant = 'grouped',
+  className,
+}: {
+  children: ReactNode;
+  variant?: 'grouped' | 'separated';
+  className?: string;
+}) {
+  return (
+    <div
+      className={uiClass('v5-list list', variant === 'separated' && 'list-separated', className)}
+    >
+      {children}
+    </div>
+  );
 }
 export function V4Row({
   title,
@@ -65,7 +79,9 @@ export function V4Row({
         </span>
       )}
       <span className={uiClass('v5-row-copy grow')}>
-        <strong>{title}</strong>
+        <strong>
+          <bdi dir="auto">{title}</bdi>
+        </strong>
         {description && <small>{description}</small>}
       </span>
       {end ??
@@ -93,7 +109,9 @@ export function V4Row({
             </span>
           )}
           <span className={uiClass('v5-row-copy grow')}>
-            <strong>{title}</strong>
+            <strong>
+              <bdi dir="auto">{title}</bdi>
+            </strong>
             {description && <small>{description}</small>}
           </span>
         </button>
@@ -117,7 +135,11 @@ export function V4Row({
       {content}
     </button>
   ) : (
-    <div className={uiClass('v5-row row')} data-testid={testId}>
+    <div
+      className={uiClass('v5-row row')}
+      data-testid={testId}
+      aria-disabled={disabled || undefined}
+    >
       {content}
     </div>
   );

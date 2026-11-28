@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -7,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { components } from '@/generated/api/schema';
 import { clientValidator } from '@/lib/api/client-contract';
-import { aiIntegration as t } from '@/content/fa';
+
 import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
@@ -17,6 +18,9 @@ import { usePersonal } from '../provider';
 import { useResourceCommand } from '../use-resource-command';
 import { AssistantPayer } from '../assistant/payer';
 import type { AiPayer } from '../assistant/model';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForSourceKnowledge = { aiIntegration: defaultInterfaceCopy.aiIntegration };
+
 type S = components['schemas'];
 type Action = 'ingest' | 'reindex' | 'supersede' | 'delete';
 type Pending = { action: Action; command: S['KnowledgeMutationCommand']; version: number };
@@ -31,6 +35,8 @@ const working = new Set([
   'Indexing',
 ]);
 export function SourceKnowledge({ source }: { source: S['EducationalSourceResult'] }) {
+  const { aiIntegration: t } = useInterfaceCopy(interfaceCopyForSourceKnowledge);
+
   const { session, call } = usePersonal(),
     command = useResourceCommand('knowledge:' + source.sourceId);
   const key = `makan:draft:knowledge:${session.user.id}:${session.revision}:${source.sourceId}`;
