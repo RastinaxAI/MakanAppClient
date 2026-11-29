@@ -1,8 +1,14 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { useEffect, useRef, useState } from 'react';
-import * as copy from '@/content/fa';
+
 import { Pause, Play } from './messenger-icons';
 import s from './media.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForVoicePlayer = {
+  messengerPdf: defaultInterfaceCopy.messengerPdf,
+  text_5f11ce92fa61: defaultInterfaceCopy.text_5f11ce92fa61,
+};
 
 /** Bins contain actual decoded or microphone samples, never a random decorative recording. */
 export function samplePeaks(samples: Float32Array, count = 36) {
@@ -44,6 +50,8 @@ function time(seconds: number) {
     : '0:00';
 }
 export function VoicePlayer({ url, label }: { url: string; label: string }) {
+  const copy = useInterfaceCopy(interfaceCopyForVoicePlayer);
+
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [duration, setDuration] = useState(0);

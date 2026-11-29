@@ -1,9 +1,9 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Textarea as NativeTextarea } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -19,9 +19,72 @@ import { SchoolSearch } from './directory';
 import { WorkflowForm, WorkflowPage, WorkflowDraftConflict, useWorkflowDraft } from './workflow';
 import { DirectoryHeader, RecordIdentity } from './directory-view';
 import s from './people.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForPeople = {
+  text_028c8faf7935: defaultInterfaceCopy.text_028c8faf7935,
+  text_2b7ab2fd590c: defaultInterfaceCopy.text_2b7ab2fd590c,
+  text_33547bc78c38: defaultInterfaceCopy.text_33547bc78c38,
+  text_35c2efc6a99d: defaultInterfaceCopy.text_35c2efc6a99d,
+  text_490a4c57bf7a: defaultInterfaceCopy.text_490a4c57bf7a,
+  text_5d33f6812cd4: defaultInterfaceCopy.text_5d33f6812cd4,
+  text_5e535aba42de: defaultInterfaceCopy.text_5e535aba42de,
+  text_68d976ba9e81: defaultInterfaceCopy.text_68d976ba9e81,
+  text_761e229676b7: defaultInterfaceCopy.text_761e229676b7,
+  text_895400e35aa6: defaultInterfaceCopy.text_895400e35aa6,
+  text_8ca78e1b4814: defaultInterfaceCopy.text_8ca78e1b4814,
+  text_c28daebcd3bf: defaultInterfaceCopy.text_c28daebcd3bf,
+  text_c49da5be84b7: defaultInterfaceCopy.text_c49da5be84b7,
+  text_cefa283cd307: defaultInterfaceCopy.text_cefa283cd307,
+  text_d22a20b5f223: defaultInterfaceCopy.text_d22a20b5f223,
+  text_dd1b208f270b: defaultInterfaceCopy.text_dd1b208f270b,
+  text_e4b1c0f12b56: defaultInterfaceCopy.text_e4b1c0f12b56,
+  text_e52c421dff2c: defaultInterfaceCopy.text_e52c421dff2c,
+};
+const interfaceCopyForPersonFormPage1 = {
+  text_09de2f309ec3: defaultInterfaceCopy.text_09de2f309ec3,
+  text_5fe4a18d76e9: defaultInterfaceCopy.text_5fe4a18d76e9,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForPersonDetailPage2 = {
+  text_09de2f309ec3: defaultInterfaceCopy.text_09de2f309ec3,
+  text_520b2ae78d67: defaultInterfaceCopy.text_520b2ae78d67,
+};
+const interfaceCopyForExistingPerson3 = {
+  text_1a4e5a33c6e7: defaultInterfaceCopy.text_1a4e5a33c6e7,
+  text_3fe7ba4a2131: defaultInterfaceCopy.text_3fe7ba4a2131,
+  text_53437dbf427f: defaultInterfaceCopy.text_53437dbf427f,
+  text_53c9bf7c39f9: defaultInterfaceCopy.text_53c9bf7c39f9,
+  text_5749a86140fa: defaultInterfaceCopy.text_5749a86140fa,
+  text_5903c1c121cb: defaultInterfaceCopy.text_5903c1c121cb,
+  text_5fe4a18d76e9: defaultInterfaceCopy.text_5fe4a18d76e9,
+  text_61d235c5d463: defaultInterfaceCopy.text_61d235c5d463,
+  text_678da4712ae9: defaultInterfaceCopy.text_678da4712ae9,
+  text_69c1e5b1fe20: defaultInterfaceCopy.text_69c1e5b1fe20,
+  text_76e5a8315199: defaultInterfaceCopy.text_76e5a8315199,
+  text_7ff9b551cfbc: defaultInterfaceCopy.text_7ff9b551cfbc,
+  text_803b2a679970: defaultInterfaceCopy.text_803b2a679970,
+  text_808e1b11e334: defaultInterfaceCopy.text_808e1b11e334,
+  text_86c185646c12: defaultInterfaceCopy.text_86c185646c12,
+  text_9adbdd5ac00c: defaultInterfaceCopy.text_9adbdd5ac00c,
+  text_dd1b208f270b: defaultInterfaceCopy.text_dd1b208f270b,
+};
+const interfaceCopyForPersonEditor4 = {
+  text_0c372fe12c90: defaultInterfaceCopy.text_0c372fe12c90,
+  text_3fe7ba4a2131: defaultInterfaceCopy.text_3fe7ba4a2131,
+  text_5903c1c121cb: defaultInterfaceCopy.text_5903c1c121cb,
+  text_69c1e5b1fe20: defaultInterfaceCopy.text_69c1e5b1fe20,
+  text_97098199cc52: defaultInterfaceCopy.text_97098199cc52,
+  text_ac610f52cfdf: defaultInterfaceCopy.text_ac610f52cfdf,
+  text_c02ab0f896b2: defaultInterfaceCopy.text_c02ab0f896b2,
+  text_e3f9741e73bf: defaultInterfaceCopy.text_e3f9741e73bf,
+  text_ecaf3518c67b: defaultInterfaceCopy.text_ecaf3518c67b,
+};
+
 type S = components['schemas'];
 
 export function People() {
+  const uiText = useInterfaceCopy(interfaceCopyForPeople);
+
   const [page, setPage] = useState(1),
     [search, setSearch] = useState('');
   const q = usePersonalApi<S['OrganizationPeoplePage']>(
@@ -121,6 +184,8 @@ export function People() {
   );
 }
 export function PersonFormPage({ id }: { id?: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForPersonFormPage1);
+
   return (
     <WorkflowPage
       form
@@ -133,6 +198,8 @@ export function PersonFormPage({ id }: { id?: string }) {
   );
 }
 export function PersonDetailPage({ id }: { id: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForPersonDetailPage2);
+
   return (
     <WorkflowPage
       title={uiText.text_520b2ae78d67}
@@ -144,6 +211,8 @@ export function PersonDetailPage({ id }: { id: string }) {
   );
 }
 function ExistingPerson({ id, edit = false }: { id: string; edit?: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForExistingPerson3);
+
   const { session } = usePersonal();
   const q = usePersonalApi<S['OrganizationPersonDto']>(`${'/api/v1/organization/people/'}${id}`);
   if (q.isPending) return <LoadingSkeleton />;
@@ -246,6 +315,8 @@ function ExistingPerson({ id, edit = false }: { id: string; edit?: boolean }) {
 }
 
 function PersonEditor({ original }: { original?: S['OrganizationPersonDto'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForPersonEditor4);
+
   const d = useWorkflowDraft(
       'person:' + (original?.id ?? 'new'),
       {

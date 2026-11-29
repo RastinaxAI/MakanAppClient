@@ -9,6 +9,22 @@
   border: 0;
   background: transparent;
 }
+.weeklyTools {
+  min-width: 0;
+}
+.weeklyTools > summary {
+  min-height: 44px;
+  padding: 12px 16px;
+  border-radius: var(--radius-input);
+  color: var(--primary);
+  background: var(--surface);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: calc(24px * var(--text-scale, 1));
+  cursor: pointer;
+}
+.weeklyTools[open] > summary {
+  margin-bottom: 16px;
+}
 .viewControls {
   display: flex;
   gap: 12px;

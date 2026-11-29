@@ -1,5 +1,5 @@
 import type { paths } from '@/generated/api/schema';
-import { ApiError, parseProblem } from './errors';
+import { ApiError, isJsonContentType, isProblemPayload, parseProblem } from './errors';
 import { mediaPreviewKind } from '@/lib/moderation-policy';
 type GetPaths = { [K in keyof paths]: paths[K] extends { get: unknown } ? K : never }[keyof paths];
 type GetResult<P extends GetPaths> = paths[P] extends {
@@ -13,11 +13,17 @@ export type ContextGuard = {
   onPermissionDenied?: (path: string) => void;
   isCurrent?: () => boolean;
 };
+export type ResponseOptions = {
+  allowEmpty?: boolean;
+  allowAccepted?: boolean;
+};
 export async function request<T>(
   path: string,
   init: RequestInit = {},
   guard?: ContextGuard,
+  options: ResponseOptions = {},
 ): Promise<T> {
+  const method = (init.method ?? 'GET').toUpperCase();
   const ensureCurrent = () => {
     if (guard?.isCurrent && !guard.isCurrent())
       throw new DOMException('The request belongs to an earlier account or context.', 'AbortError');
@@ -40,7 +46,17 @@ export async function request<T>(
   } catch (error) {
     ensureCurrent();
     if (error instanceof Error && error.name === 'AbortError') throw error;
-    throw new ApiError(503, { code: 'NETWORK_ERROR' });
+    throw new ApiError(
+      null,
+      {
+        code:
+          error instanceof Error && error.name === 'TimeoutError'
+            ? 'CLIENT_TIMEOUT'
+            : 'NETWORK_ERROR',
+      },
+      error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'network',
+      method,
+    );
   }
   ensureCurrent();
   if (!response.ok) {
@@ -49,7 +65,12 @@ export async function request<T>(
       body = await response.json();
     } catch {}
     ensureCurrent();
-    const p = parseProblem(body, response.status, response.headers.get('Retry-After'));
+    const p = parseProblem(
+      body,
+      response.status,
+      response.headers.get('Retry-After'),
+      response.headers,
+    );
     if (p.code === 'CONTEXT_CHANGED') guard?.onContextChanged?.();
     if (response.status === 403) guard?.onPermissionDenied?.(path);
     if (
@@ -57,20 +78,68 @@ export async function request<T>(
       typeof window !== 'undefined'
     )
       window.dispatchEvent(new Event('makan:expired'));
-    throw new ApiError(response.status, p);
+    throw new ApiError(response.status, p, 'http', method);
   }
-  if (response.status === 204) return undefined as T;
-  const contentType = response.headers.get('Content-Type') ?? '';
-  if (contentType.includes('octet-stream') || mediaPreviewKind(contentType)) {
-    const blob = await response.blob();
+  const malformed = (code: string, body?: unknown) =>
+    new ApiError(
+      response.status,
+      {
+        ...parseProblem(body, response.status, undefined, response.headers),
+        ...(isProblemPayload(body) ? {} : { code }),
+      },
+      'invalid-response',
+      method,
+    );
+  if (method === 'HEAD') return undefined as T;
+  if (response.status === 204 || response.status === 205) {
+    if (method === 'GET' && !options.allowEmpty) throw malformed('EMPTY_RESPONSE');
+    return undefined as T;
+  }
+  const contentType = (response.headers.get('Content-Type') ?? '').toLowerCase();
+  try {
+    if (contentType.includes('octet-stream') || mediaPreviewKind(contentType)) {
+      const blob = await response.blob();
+      ensureCurrent();
+      if (response.status === 202 && !options.allowAccepted)
+        throw new ApiError(202, { code: 'OPERATION_ACCEPTED' }, 'pending', method);
+      return blob as T;
+    }
+    const text = await response.text();
     ensureCurrent();
-    return blob as T;
+    if (!text.trim()) {
+      if (!options.allowEmpty) throw malformed('EMPTY_RESPONSE');
+      if (response.status === 202 && !options.allowAccepted)
+        throw new ApiError(202, { code: 'OPERATION_ACCEPTED' }, 'pending', method);
+      return undefined as T;
+    }
+    if (!isJsonContentType(contentType)) throw malformed('UNEXPECTED_CONTENT_TYPE');
+    let body: unknown;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      throw malformed('INVALID_JSON');
+    }
+    if (contentType.includes('application/problem+json') || isProblemPayload(body))
+      throw malformed('INVALID_RESPONSE', body);
+    if (response.status === 202 && !options.allowAccepted)
+      throw new ApiError(
+        202,
+        { ...parseProblem({}, 202, undefined, response.headers), code: 'OPERATION_ACCEPTED' },
+        'pending',
+        method,
+      );
+    return body as T;
+  } catch (error) {
+    ensureCurrent();
+    if (error instanceof ApiError || (error instanceof Error && error.name === 'AbortError'))
+      throw error;
+    throw new ApiError(
+      response.status,
+      parseProblem({}, response.status, undefined, response.headers),
+      error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'network',
+      method,
+    );
   }
-  // Some documented command endpoints return 200 with no response body.
-  const text = await response.text();
-  ensureCurrent();
-  if (!text.trim()) return undefined as T;
-  return JSON.parse(text) as T;
 }
 export function get<P extends GetPaths>(
   template: P,

@@ -1,13 +1,12 @@
 import { test, expect, login, fixture, origin } from './test';
 import * as fa from '../../src/content/fa';
+import { v7Ui, v4_more, unsavedNavigation, text_69c1e5b1fe20 } from '../../src/content/fa';
 import {
-  v7Ui,
-  v4_more,
-  unsavedNavigation,
-  text_69c1e5b1fe20,
-  text_8e87c1832a1e,
-} from '../../src/content/fa';
-import { chooseAssistantPayer } from './assistant-controls';
+  chooseAssistantPayer,
+  openAssistantContext,
+  closeAssistantContext,
+  assistantTools,
+} from './assistant-controls';
 import type { Page } from '@playwright/test';
 const sourceId = '00000000-0000-4000-8000-000000001500';
 const back = (page: Page) =>
@@ -35,7 +34,7 @@ test('Latin contact name and handle share the right edge; phone and OTP values s
   await expect(otp).toHaveValue('123456');
   await expect(otp).toHaveCSS('text-align', 'center');
   await expect(otp).toHaveAttribute('autocomplete', 'one-time-code');
-  await page.getByRole('button', { name: 'تأیید و ادامه', exact: true }).click();
+  await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
   await page.waitForURL('**/personal/workspaces');
   const session = await (await context.request.get('/api/client/session')).json();
   const receipt = await context.request.post(origin + '/api/client/backend/api/v1/contacts', {
@@ -49,17 +48,19 @@ test('Latin contact name and handle share the right edge; phone and OTP values s
   await page.goto('/personal/messages/new?kind=direct');
   const name = page.getByText('Development Teacher', { exact: true });
   await expect(name).toBeVisible();
-  await expect(name).toHaveCSS('direction', 'rtl');
-  expect(await name.evaluate((el) => getComputedStyle(el).textAlign)).toMatch(/^(start|right)$/);
-  const edges = await name.evaluate((el) => {
-    const box = (node: Node) => {
-      const range = document.createRange();
-      range.selectNodeContents(node);
-      return range.getBoundingClientRect().right;
-    };
-    return { name: box(el), handle: box(el.parentElement!.querySelector('small')!) };
-  });
-  expect(Math.abs(edges.name - edges.handle)).toBeLessThan(2);
+  await expect(name).toHaveAttribute('dir', 'auto');
+  await expect(name).toHaveCSS('direction', 'ltr');
+  expect(await name.locator('..').evaluate((el) => getComputedStyle(el).textAlign)).toMatch(
+    /^(start|right)$/,
+  );
+  const contact = page.getByRole('button').filter({ has: name });
+  const handle = contact.locator('bdi[dir="ltr"]');
+  const right = (element: Element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range.getBoundingClientRect().right;
+  };
+  expect(Math.abs((await name.evaluate(right)) - (await handle.evaluate(right)))).toBeLessThan(2);
   await noOverflow(page);
   const state = await (await request.get(fixture + '/__test__/state')).json();
   expect(
@@ -147,7 +148,7 @@ test('independent class tabs keep one header and URL, preserve request filters a
   await expect(
     page.getByRole('banner').getByRole('button', { name: v4_more, exact: true }),
   ).toHaveCount(0);
-  await page.getByRole('tab', { name: 'درخواست‌ها', exact: true }).click();
+  await page.locator('a[href="/personal/extracurricular?tab=requests"]').click();
   expect(new URL(page.url()).pathname).toBe('/personal/extracurricular');
   await expect(page.getByRole('tabpanel')).toBeVisible();
   await expect(title).toBeVisible();
@@ -182,15 +183,16 @@ for (const route of ['requests', 'invitations'])
     );
   });
 
-test('assistant tabs change inline, preserve a draft, show real sources and the existing authorized output tools', async ({
+test('assistant context and prompts change inline, preserve the draft, and retain the existing role tools', async ({
   page,
   context,
   request,
 }) => {
   await request.post(fixture + '/__test__/ai-integration', { data: {} });
-  await request.post(fixture + '/__test__/source-ai-ready', { data: { sourceId } });
   await login(context, 'Teacher', false);
   await page.goto('/personal/assistant?view=chat');
+  await request.post(fixture + '/__test__/source-ai-ready', { data: { sourceId } });
+  await page.reload();
   const input = page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true });
   await input.fill('پیش‌نویس فارسی Latin 2026');
   await expect(page.getByRole('banner').locator('a[href="/personal/notifications"]')).toHaveCount(
@@ -204,22 +206,25 @@ test('assistant tabs change inline, preserve a draft, show real sources and the 
     [1440, 1000],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.getByRole('tab', { name: v7Ui.sources, exact: true }).click();
+    await openAssistantContext(page);
+    await expect(page.locator('[data-assistant-source-list]')).toBeVisible();
+    await closeAssistantContext(page);
+    await page.getByRole('button', { name: fa.v103Ui.prompts, exact: true }).click();
     expect(new URL(page.url()).pathname).toBe('/personal/assistant');
+    await expect(page.locator('[data-assistant-prompts]')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page.locator('[data-assistant-resources]')).toBeVisible();
-    await expect(page.getByRole('banner')).toHaveCount(1);
-    await page.getByRole('tab', { name: v7Ui.outputs, exact: true }).click();
-    await expect(
-      page
-        .locator('#assistant-panel-outputs')
-        .getByRole('tablist', { name: fa.aiIntegration.tools, exact: true }),
-    ).toBeVisible();
     await noOverflow(page);
-    await page.getByRole('tab', { name: v7Ui.chat, exact: true }).click();
+    await page.getByRole('button', { name: fa.v103Ui.backToChat, exact: true }).click();
     await expect(input).toHaveValue('پیش‌نویس فارسی Latin 2026');
+    await expect(page.getByRole('banner')).toHaveCount(1);
     await noOverflow(page);
   }
+  const studio = await assistantTools(page);
+  await expect(
+    studio.getByRole('tablist', { name: fa.aiIntegration.mode, exact: true }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(input).toHaveValue('پیش‌نویس فارسی Latin 2026');
   const state = await (await request.get(fixture + '/__test__/state')).json();
   expect(
     state.requests.filter(
@@ -229,17 +234,21 @@ test('assistant tabs change inline, preserve a draft, show real sources and the 
   ).toHaveLength(0);
 });
 
-test('a source opened from the assistant returns to that exact workspace tab after refresh', async ({
+test('a source opened from the assistant returns to the exact workspace after refresh with its draft', async ({
   page,
   context,
   request,
 }) => {
   await request.post(fixture + '/__test__/ai-integration', { data: {} });
-  await request.post(fixture + '/__test__/source-ai-ready', { data: { sourceId } });
   await login(context, 'Student', false);
   await page.goto('/personal/assistant?view=chat');
-  await page.getByRole('tab', { name: v7Ui.sources, exact: true }).click();
+  await request.post(fixture + '/__test__/source-ai-ready', { data: { sourceId } });
+  await page.reload();
+  const input = page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true });
+  await input.fill('پرسش هنگام بررسی جزئیات منبع');
   const start = page.url();
+  await openAssistantContext(page);
+  await page.getByRole('button', { name: fa.v103Ui.browseSources, exact: true }).click();
   await page
     .locator(`[data-assistant-resources] a[href="/personal/resources/${sourceId}"]`)
     .click();
@@ -248,10 +257,12 @@ test('a source opened from the assistant returns to that exact workspace tab aft
   await expect(back(page)).toHaveAttribute('href', new URL(start).pathname + new URL(start).search);
   await back(page).click();
   await expect(page).toHaveURL(start);
-  await expect(page.getByRole('tab', { name: v7Ui.sources, selected: true })).toBeVisible();
+  await expect(input).toHaveValue('پرسش هنگام بررسی جزئیات منبع');
+  await openAssistantContext(page);
+  await expect(page.locator('[data-assistant-source-list]')).toBeVisible();
 });
 
-test('switching assistant tabs during a response retains the pending operation and receives it once', async ({
+test('opening assistant context and prompts during a response retains its owner and receives it once', async ({
   page,
   context,
   request,
@@ -262,24 +273,27 @@ test('switching assistant tabs during a response retains the pending operation a
   await chooseAssistantPayer(page, 'Individual');
   await page
     .getByRole('textbox', { name: 'سؤال از دستیار', exact: true })
-    .fill('پرسش هم‌زمان با تغییر تب');
+    .fill('پرسش هم‌زمان با تغییر نما');
   await request.post(fixture + '/__test__/fault', {
-    data: { path: '/ai/chat', method: 'POST', delay: 1200 },
+    data: { path: '/api/v1/ai/chat/stream', method: 'POST', delay: 1200 },
   });
   const send = page.waitForRequest(
-    (r) => r.url().endsWith('/api/v1/ai/chat') && r.method() === 'POST',
+    (r) => r.url().endsWith('/api/v1/ai/chat/stream') && r.method() === 'POST',
   );
   await page.getByRole('button', { name: 'ارسال سؤال', exact: true }).click();
   await send;
-  await page.getByRole('tab', { name: v7Ui.sources, exact: true }).click();
-  await expect(page.locator('[data-assistant-resources]')).toBeVisible();
-  await page.waitForTimeout(1400);
-  await page.getByRole('tab', { name: v7Ui.chat, exact: true }).click();
+  await openAssistantContext(page);
+  await expect(page.locator('[data-assistant-source-list]')).toBeVisible();
+  await closeAssistantContext(page);
+  await page.getByRole('button', { name: fa.v103Ui.prompts, exact: true }).click();
+  await expect(page.locator('[data-assistant-prompts]')).toBeVisible();
+  await page.getByRole('button', { name: fa.v103Ui.backToChat, exact: true }).click();
   await expect(page.locator('[data-assistant-result]')).toBeVisible();
   const state = await (await request.get(fixture + '/__test__/state')).json();
   expect(
     state.requests.filter(
-      (r: { path: string; method: string }) => r.path === '/api/v1/ai/chat' && r.method === 'POST',
+      (r: { path: string; method: string }) =>
+        r.path === '/api/v1/ai/chat/stream' && r.method === 'POST',
     ),
   ).toHaveLength(1);
 });
@@ -304,7 +318,9 @@ for (const role of ['Student', 'Teacher', 'Parent', 'Manager'])
     const nav = page.getByRole('navigation', { name: v7Ui.quickAccess, exact: true });
     await expect(nav).toBeVisible();
     await expect(nav.locator('a[href="/personal/education/invitations"]')).toBeVisible();
-    await expect(page.getByRole('link', { name: text_8e87c1832a1e, exact: true })).toBeVisible();
+    const search = nav.locator('a[href="/personal/education/search"]');
+    await expect(search).toBeVisible();
+    await expect(search).toHaveAccessibleName(/جستجو.*آموزشگاه/);
     await noOverflow(page);
     await page.setViewportSize({ width: 320, height: 568 });
     await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
@@ -329,55 +345,53 @@ for (const role of ['Student', 'Teacher', 'Parent', 'Manager'])
   });
 
 // Current workflow: menus live with their target and tab changes retain one page shell.
-test('assistant tabs retain header geometry, bottom navigation, chosen sources and composer focus at mobile and desktop sizes', async ({
+test('assistant panels retain header geometry, navigation, selected sources and composer focus across widths', async ({
   page,
   context,
   request,
 }) => {
   await request.post(fixture + '/__test__/ai-integration', { data: {} });
-  await request.post(fixture + '/__test__/source-ai-ready', { data: { sourceId } });
   await login(context, 'Student', false);
   await page.goto('/personal/assistant?view=chat');
+  await request.post(fixture + '/__test__/source-ai-ready', { data: { sourceId } });
+  await page.reload();
   const input = page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true });
-  await input.fill('متن محفوظ میان تب‌ها Latin 2026');
+  await input.fill('متن محفوظ میان نماها Latin 2026');
   for (const width of [320, 390, 768, 834, 1024, 1440]) {
     await page.setViewportSize({ width, height: 844 });
-    const initial = await page.getByRole('banner').boundingBox();
-    for (const label of ['منابع', 'خروجی‌ها', 'گفتگو']) {
-      await page.getByRole('tab', { name: label, exact: true }).click();
-      await expect(page.getByRole('dialog')).toHaveCount(0);
-      const box = (await page
-        .getByRole('tablist', { name: v7Ui.assistantSections, exact: true })
-        .boundingBox())!;
-      // Live V10 has a multi-pane chat and full-width resource/output workspaces.
-      // The account header remains stable; each tab bar stays in its own content bounds.
-      const header = (await page.getByRole('banner').boundingBox())!;
-      expect(Math.abs(header.x - initial!.x)).toBeLessThan(2);
-      expect(Math.abs(header.y - initial!.y)).toBeLessThan(2);
-      expect(Math.abs(header.width - initial!.width)).toBeLessThan(2);
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
-      if (width < 768)
-        await expect(
-          page.locator('[data-app-navigation][data-navigation-presentation="dock"]'),
-        ).toBeVisible();
-      if (label === 'منابع') {
-        const selected = page.getByRole('checkbox', {
-          name: 'انتخاب منبع واقعی منبع شخصی آزمایشی',
-          exact: true,
-        });
-        await selected.check();
-        await expect(selected).toBeChecked();
-      }
-      await noOverflow(page);
-    }
-    await expect(input).toHaveValue('متن محفوظ میان تب‌ها Latin 2026');
+    // Wait for the responsive navigation transition before comparing view changes.
+    await expect
+      .poll(async () => Math.round((await page.getByRole('banner').boundingBox())!.width))
+      .toBe(
+        width - (width >= 1100 ? 292 + 312 : width >= 820 ? 136 + 268 : width >= 600 ? 136 : 24),
+      );
+    const initial = (await page.getByRole('banner').boundingBox())!;
+    await openAssistantContext(page);
+    const selected = page.getByRole('checkbox', { name: /^منبع شخصی آزمایشی، sample.pdf$/ });
+    await selected.check();
+    await expect(selected).toBeChecked();
+    await closeAssistantContext(page);
+    await page.getByRole('button', { name: fa.v103Ui.prompts, exact: true }).click();
+    const prompts = (await page.locator('[data-assistant-prompts]').boundingBox())!;
+    const header = (await page.getByRole('banner').boundingBox())!;
+    expect(Math.abs(header.x - initial.x)).toBeLessThan(2);
+    expect(Math.abs(header.y - initial.y)).toBeLessThan(2);
+    expect(Math.abs(header.width - initial.width)).toBeLessThan(2);
+    expect(prompts.x).toBeGreaterThanOrEqual(0);
+    expect(prompts.x + prompts.width).toBeLessThanOrEqual(width + 1);
+    await page.getByRole('button', { name: fa.v103Ui.backToChat, exact: true }).click();
+    await openAssistantContext(page);
+    await expect(selected).toBeChecked();
+    await closeAssistantContext(page);
+    await expect(input).toHaveValue('متن محفوظ میان نماها Latin 2026');
     await input.focus();
-    if (width < 768)
+    await expect(input).toBeFocused();
+    if (width < 600)
       await expect(
         page.locator('[data-app-navigation][data-navigation-presentation="dock"]'),
       ).toBeVisible();
     await expect(input).toBeInViewport();
+    await noOverflow(page);
   }
   const calls = (await (await request.get(fixture + '/__test__/state')).json()).requests;
   expect(
@@ -638,7 +652,8 @@ for (const state of ['Online', 'Offline', 'Hidden'])
     await login(context, 'Student', false);
     await page.goto('/personal/messages/00000000-0000-4000-8000-000000000009');
     const identity = page.locator('[data-chat-identity]');
-    await expect(identity.getByRole('heading', { level: 1 })).toHaveCSS('text-align', 'right');
+    await expect(identity.getByRole('heading', { level: 1 })).toHaveCSS('text-align', 'start');
+    await expect(identity.getByRole('heading', { level: 1 })).toHaveCSS('direction', 'rtl');
     if (state === 'Hidden') {
       await expect(identity.locator('[data-presence-state="Hidden"]')).toHaveCount(0);
       await expect(identity.locator('time')).toHaveCount(0);

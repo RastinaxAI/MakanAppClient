@@ -1,6 +1,6 @@
 /* Only public offline assets are cached. Authenticated pages and APIs are network-only. */
 importScripts('/ui-copy.js');
-const CACHE = 'makan-client-public-v10-fixed100';
+const CACHE = 'makan-client-public-v1';
 const isLegacyCache = (key) =>
   (key.startsWith('makan-client-public-') && key !== CACHE) ||
   /^makan-[a-f0-9]{12}$/.test(key) ||
@@ -59,6 +59,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || event.request.method !== 'GET') return;
+  // Runtime settings and authenticated data always bypass public cache handling.
+  if (url.pathname === '/app-config.json' || url.pathname.startsWith('/api/')) return;
   if (event.request.mode === 'navigate') {
     event.respondWith(
       (async () => {

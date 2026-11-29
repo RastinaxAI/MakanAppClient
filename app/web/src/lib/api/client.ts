@@ -7,7 +7,7 @@ export type ContextGuard = {
   onUnauthorized?: () => void;
 };
 export type ApiRequestInit = RequestInit & {
-  expectedStatus?: number;
+  expectedStatus?: number | readonly number[];
   responseReader?: (response: Response, ensureCurrent: () => void) => Promise<unknown>;
 };
 export async function request<T>(
@@ -36,16 +36,28 @@ export async function request<T>(
   } catch (error) {
     ensureCurrent();
     if (error instanceof Error && error.name === 'AbortError') throw error;
-    throw new ApiError(503, { code: 'NETWORK_ERROR' });
+    throw new ApiError(0, {
+      code:
+        error instanceof Error && error.name === 'TimeoutError'
+          ? 'REQUEST_TIMEOUT'
+          : 'NETWORK_ERROR',
+    });
   }
   ensureCurrent();
+  const contractMismatch = () =>
+    new ApiError(502, parseProblem({ code: 'CONTRACT_MISMATCH' }, 502, null, response.headers));
   if (!response.ok) {
     let body: unknown;
     try {
       body = await response.json();
     } catch {}
     ensureCurrent();
-    const p = parseProblem(body, response.status, response.headers.get('Retry-After'));
+    const p = parseProblem(
+      body,
+      response.status,
+      response.headers.get('Retry-After'),
+      response.headers,
+    );
     if (p.code === 'CONTEXT_CHANGED') guard?.onContextChanged?.();
     if (response.status === 401) {
       if (guard?.onUnauthorized) guard.onUnauthorized();
@@ -53,9 +65,20 @@ export async function request<T>(
     }
     throw new ApiError(response.status, p);
   }
-  if (expectedStatus !== undefined && response.status !== expectedStatus)
-    throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
-  if (response.status === 204) return undefined as T;
+  if (
+    expectedStatus !== undefined &&
+    !(typeof expectedStatus === 'number'
+      ? response.status === expectedStatus
+      : expectedStatus.includes(response.status))
+  )
+    throw contractMismatch();
+  if ((options.method ?? 'GET').toUpperCase() === 'HEAD' || response.status === 204)
+    return undefined as T;
+  if (
+    response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() ===
+    'application/problem+json'
+  )
+    throw contractMismatch();
   if (response.status === 202 && !response.headers.get('Content-Type')) return undefined as T;
   let result: unknown;
   try {
@@ -68,7 +91,7 @@ export async function request<T>(
     ensureCurrent();
     if (error instanceof Error && error.name === 'AbortError') throw error;
     if (error instanceof ApiError) throw error;
-    throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+    throw contractMismatch();
   }
   ensureCurrent();
   return result as T;

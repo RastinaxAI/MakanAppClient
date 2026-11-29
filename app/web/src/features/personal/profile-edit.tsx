@@ -1,7 +1,7 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { FieldGroup, Input as NativeInput, Textarea } from '@/components/ui/input';
 
-import * as uiText from '@/content/fa';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check } from 'lucide-react';
@@ -14,7 +14,25 @@ import { useUnsavedChanges } from '@/components/hooks/use-unsaved-changes';
 import { usePersonal } from './provider';
 import { ProfilePhotoEditor } from './profile-photo';
 import { localToday, profilePatch } from './profile-model';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForPersonalProfileEdit = {
+  text_173fec6019a6: defaultInterfaceCopy.text_173fec6019a6,
+  text_3fe7ba4a2131: defaultInterfaceCopy.text_3fe7ba4a2131,
+  text_5903c1c121cb: defaultInterfaceCopy.text_5903c1c121cb,
+  text_69c1e5b1fe20: defaultInterfaceCopy.text_69c1e5b1fe20,
+  text_79778d4644fa: defaultInterfaceCopy.text_79778d4644fa,
+  text_7bc42d578dfb: defaultInterfaceCopy.text_7bc42d578dfb,
+  text_7f941e8233a2: defaultInterfaceCopy.text_7f941e8233a2,
+  text_9329e1335db1: defaultInterfaceCopy.text_9329e1335db1,
+  text_a2af9c4ab7db: defaultInterfaceCopy.text_a2af9c4ab7db,
+  text_b5ef00b1806f: defaultInterfaceCopy.text_b5ef00b1806f,
+  v101Ui: defaultInterfaceCopy.v101Ui,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+
 export function PersonalProfileEdit() {
+  const uiText = useInterfaceCopy(interfaceCopyForPersonalProfileEdit);
+
   const { session, call, reload } = usePersonal(),
     router = useRouter();
   const [values, setValues] = useState({

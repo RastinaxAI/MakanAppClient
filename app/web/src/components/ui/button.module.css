@@ -1,20 +1,20 @@
-/* V10 button variants. Action layouts own width, controls own appearance. */
+/* Shared button variants. Action layouts own width, controls own appearance. */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 12px;
   min-width: 44px;
   max-width: 100%;
   min-height: 50px;
   width: auto;
   border: 1px solid transparent;
   border-radius: var(--radius-button, 11px);
-  padding: 11px 19px;
+  padding: 10px 19px;
   font: inherit;
-  font-size: calc(16px * var(--text-scale, 1));
-  font-weight: 500;
-  line-height: 1.625;
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 600;
+  line-height: 28px;
   text-align: center;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -45,8 +45,8 @@
   color: var(--primary);
 }
 .secondary {
-  background: var(--soft);
-  color: var(--text);
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 .outline:hover,
 .ghost:hover {
@@ -55,6 +55,10 @@
 .danger {
   background: var(--danger-button);
   color: var(--on-danger);
+}
+.dangerSoft {
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 .sm {
   min-height: 44px;
@@ -71,6 +75,10 @@
 }
 .icon.ghost {
   color: var(--muted);
+}
+.icon.secondary {
+  background: var(--soft);
+  color: var(--text);
 }
 .legacy svg {
   width: 21px;

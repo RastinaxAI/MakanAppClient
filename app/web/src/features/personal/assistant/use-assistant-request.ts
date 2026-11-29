@@ -11,12 +11,13 @@ import {
   assistantRequestScope,
   isAssistantIntent,
   type AssistantIntent,
+  type AssistantContextBinding,
   validGuid,
 } from './model';
 
 /** Requests may consume quota. Persist the exact intent before a single send;
  * a lost response never causes an automatic retry or a different payer. */
-export function useAssistantRequest(slot: string, assistantContextVersion?: string) {
+export function useAssistantRequest(slot: string, assistantContext?: AssistantContextBinding) {
   const { call, session } = usePersonal(),
     cache = useQueryClient();
   const key = `makan:draft:ai-request:${session.user.id}:account:${slot}`;
@@ -24,8 +25,8 @@ export function useAssistantRequest(slot: string, assistantContextVersion?: stri
   const initialContext = useRef(contextSignature(session.context));
   const currentContext = useRef(initialContext.current);
   currentContext.current = contextSignature(session.context);
-  const assistantVersion = useRef(assistantContextVersion);
-  assistantVersion.current = assistantContextVersion;
+  const assistantBinding = useRef(assistantContext);
+  assistantBinding.current = assistantContext;
   const [pending, setPending, restored] = useViewState<AssistantIntent | null>(
     key,
     null,
@@ -67,26 +68,32 @@ export function useAssistantRequest(slot: string, assistantContextVersion?: stri
     setError(undefined);
     setResult(undefined);
     controller.current = new AbortController();
+    activeIntent.current = null;
     try {
       const begunContext = currentContext.current;
+      const selectedVersion = pending
+        ? assistantBinding.current?.readVersion()
+        : await assistantBinding.current?.ensureSelected(controller.current.signal);
       const prepared = pending ?? (await prepare(controller.current.signal));
       if (!isAssistantIntent(prepared)) throw new ApiError(400, { code: 'VALIDATION_ERROR' });
       const contextOwner =
         prepared.contextOwner ??
-        (!pending && assistantVersion.current !== undefined ? ('assistant' as const) : undefined);
+        (!pending && assistantBinding.current ? ('assistant' as const) : undefined);
       const intent = {
         ...prepared,
         ...(contextOwner ? { contextOwner } : {}),
         contextKey:
           prepared.contextKey ??
           (contextOwner === 'assistant'
-            ? assistantVersion.current
+            ? selectedVersion
             : pending
               ? initialContext.current
               : begunContext),
       };
       const boundContext = () =>
-        intent.contextOwner === 'assistant' ? assistantVersion.current : currentContext.current;
+        intent.contextOwner === 'assistant'
+          ? assistantBinding.current?.readVersion()
+          : currentContext.current;
       if (
         (intent.contextOwner === 'assistant' || assistantRequestScope(intent) === 'context') &&
         intent.contextKey !== boundContext()

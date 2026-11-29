@@ -8,11 +8,16 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-it('uses the current backend and public app origin in production', () => {
+it('requires explicit operator settings in production and never falls back to an old target', () => {
   vi.stubEnv('NODE_ENV', 'production');
+  expect(() => serverConfig()).toThrow('BACKEND_BASE_URL is required');
+  vi.stubEnv('BACKEND_BASE_URL', 'https://api.example.invalid');
+  expect(() => serverConfig()).toThrow('APP_ORIGIN is required');
+  vi.stubEnv('APP_ORIGIN', 'https://app.example.invalid');
+  vi.stubEnv('COOKIE_SECURE', 'true');
   expect(serverConfig()).toMatchObject({
-    backend: 'http://94.184.32.84',
-    origin: 'https://app.makanapp.org',
+    backend: 'https://api.example.invalid',
+    origin: 'https://app.example.invalid',
   });
 });
 
@@ -26,9 +31,18 @@ it('keeps local fixture servers isolated through explicit settings', () => {
   });
 });
 
-it('uses the production backend in development without changing explicit environment settings', () => {
+it('requires an explicit development backend without changing operator settings', () => {
   vi.stubEnv('NODE_ENV', 'development');
-  expect(serverConfig().backend).toBe('http://94.184.32.84');
+  expect(() => serverConfig()).toThrow('BACKEND_BASE_URL is required');
   vi.stubEnv('BACKEND_BASE_URL', 'http://127.0.0.1:3457');
   expect(serverConfig().backend).toBe('http://127.0.0.1:3457');
+});
+it('rejects non-local HTTP app origins and insecure HTTPS cookies in production', () => {
+  vi.stubEnv('NODE_ENV', 'production');
+  vi.stubEnv('BACKEND_BASE_URL', 'https://api.example.invalid');
+  vi.stubEnv('APP_ORIGIN', 'http://app.example.invalid');
+  expect(() => serverConfig()).toThrow('HTTPS');
+  vi.stubEnv('APP_ORIGIN', 'https://app.example.invalid');
+  vi.stubEnv('COOKIE_SECURE', 'false');
+  expect(() => serverConfig()).toThrow('COOKIE_SECURE');
 });

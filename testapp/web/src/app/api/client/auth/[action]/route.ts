@@ -133,7 +133,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
       }
     }
   } catch (error) {
-    if (error instanceof ApiError) return problem(error.status, error.problem.code);
+    if (error instanceof ApiError) return problem(error.status, error.problem);
     return problem(
       error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name) ? 504 : 503,
       'UPSTREAM_UNAVAILABLE',

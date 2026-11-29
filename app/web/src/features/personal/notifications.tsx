@@ -1,9 +1,9 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { Button } from '@/components/ui/button';
 import { ProductContext, V5Scene } from '@/components/v5/scene';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
@@ -20,8 +20,26 @@ import { usePersonal, usePersonalApi } from './provider';
 import { Pager } from './school/shared';
 import s from './account-services.module.css';
 import centerStyle from './notification-center.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForNotificationsPage = {
+  text_15270886eadd: defaultInterfaceCopy.text_15270886eadd,
+  text_1999b6d24abb: defaultInterfaceCopy.text_1999b6d24abb,
+  text_49a3bb5d02f6: defaultInterfaceCopy.text_49a3bb5d02f6,
+  text_515ee981f4a0: defaultInterfaceCopy.text_515ee981f4a0,
+  text_98328e62b409: defaultInterfaceCopy.text_98328e62b409,
+  text_9f2a436a61f3: defaultInterfaceCopy.text_9f2a436a61f3,
+  text_b3e662eb0f81: defaultInterfaceCopy.text_b3e662eb0f81,
+  text_cb1e79eee77e: defaultInterfaceCopy.text_cb1e79eee77e,
+  text_f707420decb3: defaultInterfaceCopy.text_f707420decb3,
+  v101Ui: defaultInterfaceCopy.v101Ui,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+const interfaceCopyForNotificationContext1 = { v5Product: defaultInterfaceCopy.v5Product };
+
 type S = components['schemas'];
 export function NotificationsPage() {
+  const uiText = useInterfaceCopy(interfaceCopyForNotificationsPage);
+
   const { call, session } = usePersonal(),
     [page, setPage] = useState(1),
     [unread, setUnread] = useState(false),
@@ -217,6 +235,8 @@ export function NotificationsPage() {
 }
 
 function NotificationContext({ items }: { items: S['NotificationPage']['items'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForNotificationContext1);
+
   const place = useContext(ProductContext);
   return (
     <>

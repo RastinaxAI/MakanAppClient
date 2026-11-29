@@ -3,6 +3,60 @@ import { request } from '@/lib/api/client';
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+it('accepts an empty HEAD response without inventing a JSON parser failure', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
+  await expect(request('/head', { method: 'HEAD' })).resolves.toBeUndefined();
+});
+it('does not accept a ProblemDetails envelope as a successful HTTP200 response', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ status: 503, code: 'AI_SERVICE_UNAVAILABLE' }), {
+        headers: {
+          'Content-Type': 'application/problem+json',
+          'X-Correlation-ID': 'invalid-response',
+        },
+      }),
+    ),
+  );
+  await expect(request('/invalid-success')).rejects.toMatchObject({
+    status: 502,
+    problem: { code: 'CONTRACT_MISMATCH', correlationId: 'invalid-response' },
+  });
+});
+it('distinguishes a browser transport failure with no HTTP response from server503', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+  await expect(request('/unreachable')).rejects.toMatchObject({
+    status: 0,
+    problem: { code: 'NETWORK_ERROR' },
+  });
+});
+it.each([200, 201])('accepts only declared completed source-create status %i', async (status) => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(Response.json({ sourceId: 'created' }, { status })),
+  );
+  await expect(request('/source', { expectedStatus: [200, 201] })).resolves.toEqual({
+    sourceId: 'created',
+  });
+});
+it.each([202, 204])(
+  'does not turn source-create HTTP %i into a completed receipt',
+  async (status) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status })));
+    await expect(request('/source', { expectedStatus: [200, 201] })).rejects.toMatchObject({
+      status: 502,
+      problem: { code: 'CONTRACT_MISMATCH' },
+    });
+  },
+);
+it('retains strict single-status consumers when another endpoint accepts 201', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({}, { status: 201 })));
+  await expect(request('/different-operation', { expectedStatus: 200 })).rejects.toMatchObject({
+    status: 502,
+    problem: { code: 'CONTRACT_MISMATCH' },
+  });
+});
 describe('late responses from a previous personal account or context', () => {
   it.each([200, 401])(
     'discards HTTP %i when the context changes during response body decoding',

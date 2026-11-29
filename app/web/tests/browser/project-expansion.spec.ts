@@ -68,7 +68,7 @@ test('Teacher creates and edits a session on independent pages and cancellation 
   request,
 }) => {
   await login(context, 'Teacher');
-  await page.goto(`${base}/classes/${ids.class}`);
+  await page.goto(`${base}/classes/${ids.class}?tab=sessions`);
   await page.getByRole('link', { name: 'ایجاد جلسه', exact: true }).click();
   await page.getByLabel('عنوان جلسه', { exact: true }).fill('جلسهٔ آزمایشی مستقل');
   await page.getByLabel('شروع', { exact: true }).fill('1405/08/09 10:00');

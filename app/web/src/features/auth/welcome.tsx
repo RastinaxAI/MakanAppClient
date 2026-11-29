@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 import * as uiText from '@/content/fa';
 import Link from 'next/link';
@@ -12,9 +13,14 @@ import { V4List, V4Row } from '@/components/v4/page';
 import { AuthLayout } from './auth-layout';
 import s from './welcome.module.css';
 import { PageLead } from '@/components/ui/page-lead';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForWelcomePage = { text_9f2a436a61f3: defaultInterfaceCopy.text_9f2a436a61f3 };
+
 const LoginHelp = dynamic(() => import('./login-help'));
 const t = uiText.v6Ui;
 export function WelcomePage() {
+  const uiText = useInterfaceCopy(interfaceCopyForWelcomePage);
+
   const [help, setHelp] = useState(false);
   const trigger = useRef<HTMLButtonElement | null>(null);
   return (

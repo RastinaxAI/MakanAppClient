@@ -30,11 +30,19 @@ export async function GET(request: Request, { params }: { params: Promise<{ jobI
       const metadata = (await authenticatedFetch(id, session, path, { signal: request.signal }))
         .response;
       const raw = await metadata.json().catch(() => null);
-      if (!metadata.ok) throw new ApiError(metadata.status, parseProblem(raw, metadata.status));
+      if (!metadata.ok)
+        throw new ApiError(
+          metadata.status,
+          parseProblem(raw, metadata.status, null, metadata.headers),
+        );
       const validated = clientValidator({
         $ref: '#/components/schemas/ReportExportJobResult',
       }).safeParse(raw);
-      if (!validated.success) throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+      if (!validated.success)
+        throw new ApiError(
+          502,
+          parseProblem({ code: 'CONTRACT_MISMATCH' }, 502, null, metadata.headers),
+        );
       const job = validated.data as components['schemas']['ReportExportJobResult'];
       if (job.jobId !== jobId || job.format !== 'Csv')
         throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
@@ -97,7 +105,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ jobI
   } catch (error) {
     return problem(
       error instanceof ApiError ? error.status : 503,
-      error instanceof ApiError ? error.problem.code : 'UPSTREAM_UNAVAILABLE',
+      error instanceof ApiError ? error.problem : 'UPSTREAM_UNAVAILABLE',
     );
   }
 }

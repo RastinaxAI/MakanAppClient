@@ -59,7 +59,7 @@ for (const width of [320, 390, 430])
         });
         expect(layout.overflow, route).toBe(false);
         expect(layout.badSegments, route).toEqual([]);
-        expect(layout.reading).toBe('standard');
+        expect(layout.reading).toBe(reading === 'large' ? 'large' : 'standard');
         const image = reviewPath(
           `output/review/assistant-repair-20261110/${route.split('/').pop()}-${width}-${reading}.png`,
         );

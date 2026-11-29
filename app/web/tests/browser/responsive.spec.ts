@@ -56,7 +56,7 @@ test('V2 navigation stays labeled and clear at mobile, tablet, intermediate and 
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     ).toBeTruthy();
-    if (width < 768) {
+    if (width < 600) {
       const box = await nav.boundingBox();
       expect(box!.y).toBeGreaterThan(700);
       expect(box!.x).toBeGreaterThanOrEqual(0);
@@ -66,9 +66,10 @@ test('V2 navigation stays labeled and clear at mobile, tablet, intermediate and 
         expect(r!.height).toBeGreaterThanOrEqual(44);
         expect(
           await link
-            .locator('svg,[style*="mask-image"]')
+            .locator('img:visible')
+            .first()
             .evaluate((el) => el.getBoundingClientRect().width),
-        ).toBe(21);
+        ).toBe(22);
       }
     } else {
       const box = await nav.boundingBox();

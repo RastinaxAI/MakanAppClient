@@ -176,6 +176,7 @@ describe('general-account authentication isolated from the owner session', () =>
   });
   it('accepts the public HTTPS origin forwarded by Nginx to the internal HTTP server', async () => {
     vi.stubEnv('APP_ORIGIN', 'https://app.makanapp.org');
+    vi.stubEnv('COOKIE_SECURE', 'true');
     const request = new Request('http://web:3000/api/client/auth/verify', {
       method: 'POST',
       headers: {
@@ -192,6 +193,7 @@ describe('general-account authentication isolated from the owner session', () =>
   });
   it('rejects a different origin even if it supplies the public host and forwarded headers', async () => {
     vi.stubEnv('APP_ORIGIN', 'https://app.makanapp.org');
+    vi.stubEnv('COOKIE_SECURE', 'true');
     const request = new Request('http://web:3000/api/client/auth/verify', {
       method: 'POST',
       headers: {

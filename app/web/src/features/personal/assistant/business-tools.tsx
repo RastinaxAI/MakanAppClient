@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import {
   Select as NativeSelect,
   Textarea as NativeTextarea,
@@ -12,7 +13,7 @@ import dynamic from 'next/dynamic';
 import { Sparkles } from 'lucide-react';
 import { ViewTabs } from '@/components/ui/tabs';
 import type { components } from '@/generated/api/schema';
-import { aiIntegration as t } from '@/content/fa';
+
 import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
@@ -27,9 +28,23 @@ import { businessOperations, sourceVersions, type AiPayer, type BusinessOperatio
 import { useAssistantSources, type AssistantSourceChoice } from '../sources/assistant-connection';
 import { V5Scene } from '@/components/v5/scene';
 import { AssistantPayer, useAssistantPolicy } from './payer';
-import { v103Ui } from '@/content/fa';
+
 import { contextSignature } from '@/lib/client-surface';
 import { checkAssistantQuota } from './preflight';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForAssistantBusinessStudio = {
+  aiIntegration: defaultInterfaceCopy.aiIntegration,
+  v103Ui: defaultInterfaceCopy.v103Ui,
+};
+const interfaceCopyForAssistantRetrievalTool1 = {
+  aiIntegration: defaultInterfaceCopy.aiIntegration,
+  v103Ui: defaultInterfaceCopy.v103Ui,
+};
+const interfaceCopyForAssistantBusinessTools2 = {
+  aiIntegration: defaultInterfaceCopy.aiIntegration,
+};
+const interfaceCopyForBusinessForm3 = { aiIntegration: defaultInterfaceCopy.aiIntegration };
+
 type S = components['schemas'];
 const SourceCatalog = dynamic(
   () => import('../sources/catalog').then((module) => module.SourceCatalog),
@@ -54,6 +69,8 @@ const empty: Fields = {
 export type AssistantToolStatus = { busy: boolean; pendingPayer: AiPayer | null };
 /** Existing role-specific operations remain reachable; V10.3's main picker is text only. */
 export function AssistantBusinessStudio() {
+  const { v103Ui, aiIntegration: t } = useInterfaceCopy(interfaceCopyForAssistantBusinessStudio);
+
   const { session } = usePersonal();
   const policy = useAssistantPolicy();
   const [status, setStatus] = useState<AssistantToolStatus>({ busy: false, pendingPayer: null });
@@ -121,6 +138,8 @@ type ToolProps = {
 };
 /** The existing retrieval operation stays outside the new text-only prompt picker. */
 function AssistantRetrievalTool({ payer: chosenPayer, disabled, onStatus }: ToolProps) {
+  const { v103Ui, aiIntegration: t } = useInterfaceCopy(interfaceCopyForAssistantRetrievalTool1);
+
   const { session, call } = usePersonal();
   const [sources, setSources] = useState<AssistantSourceChoice[]>([]);
   const [notice, setNotice] = useState(false);
@@ -234,6 +253,8 @@ export function AssistantBusinessTools({
   onStatus,
   navigationClassName,
 }: ToolProps & { navigationClassName: string }) {
+  const { aiIntegration: t } = useInterfaceCopy(interfaceCopyForAssistantBusinessTools2);
+
   const { session } = usePersonal();
   const operations = (Object.keys(businessOperations) as BusinessOperation[]).filter(
     (key) =>
@@ -313,6 +334,8 @@ function BusinessForm({
   kind: BusinessOperation;
   childReady?: boolean;
 } & ToolProps) {
+  const { aiIntegration: t } = useInterfaceCopy(interfaceCopyForBusinessForm3);
+
   const { session, call } = usePersonal(),
     request = useAssistantRequest('tool:' + kind);
   const [values, setValues, loaded] = useViewState<Fields>(

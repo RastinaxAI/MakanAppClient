@@ -13,7 +13,8 @@ import { useRouter } from 'next/navigation';
 import { InstallPanel } from '@/features/pwa/install';
 import { Button } from '@/components/ui/button';
 import { request } from '@/lib/api/client';
-import { ApiError } from '@/lib/api/errors';
+import { ApiError, asApiError, retryDelay } from '@/lib/api/errors';
+import { ErrorDetails } from '@/components/ui/error-details';
 import { number } from '@/lib/formatting';
 import type { components } from '@/generated/api/schema';
 import {
@@ -74,6 +75,8 @@ export function LoginForm({ accessTesting = false }: { accessTesting?: boolean }
         const result = await request<components['schemas']['RequestOtpResult']>(
           '/api/auth/challenge',
           { method: 'POST', body: JSON.stringify({ phoneNumber: phone }) },
+          undefined,
+          { allowAccepted: true },
         );
         setChallenge(result);
         setNow(Date.now());
@@ -91,9 +94,14 @@ export function LoginForm({ accessTesting = false }: { accessTesting?: boolean }
         router.replace('/admin');
       }
     } catch (e) {
-      const err = e instanceof ApiError ? e : new ApiError(503);
+      const err = asApiError(e);
       setError(err);
-      if (err.status === 429) setRateUntil(Date.now() + (err.problem.retryAfter ?? 60) * 1000);
+      const delay = retryDelay(err);
+      if (delay !== undefined) {
+        const at = Date.now();
+        setNow(at);
+        setRateUntil(at + delay * 1000);
+      }
     } finally {
       setBusy(false);
     }
@@ -104,18 +112,28 @@ export function LoginForm({ accessTesting = false }: { accessTesting?: boolean }
     setError(null);
     try {
       setChallenge(
-        await request('/api/auth/challenge', {
-          method: 'POST',
-          body: JSON.stringify({
-            phoneNumber: normalizeMobile(phoneNumber),
-          }),
-        }),
+        await request(
+          '/api/auth/challenge',
+          {
+            method: 'POST',
+            body: JSON.stringify({
+              phoneNumber: normalizeMobile(phoneNumber),
+            }),
+          },
+          undefined,
+          { allowAccepted: true },
+        ),
       );
       setCodeInput('');
     } catch (e) {
-      const err = e instanceof ApiError ? e : new ApiError(503);
+      const err = asApiError(e);
       setError(err);
-      if (err.status === 429) setRateUntil(Date.now() + (err.problem.retryAfter ?? 60) * 1000);
+      const delay = retryDelay(err);
+      if (delay !== undefined) {
+        const at = Date.now();
+        setNow(at);
+        setRateUntil(at + delay * 1000);
+      }
     } finally {
       setBusy(false);
     }
@@ -284,11 +302,7 @@ export function LoginForm({ accessTesting = false }: { accessTesting?: boolean }
             {error && (
               <div className="form-message error" role="alert">
                 {error.message}
-                {error.problem.traceId && (
-                  <small className="block mt-2">
-                    کد پیگیری: <bdi dir="ltr">{error.problem.traceId}</bdi>
-                  </small>
-                )}
+                <ErrorDetails error={error} />
               </div>
             )}
             <Button

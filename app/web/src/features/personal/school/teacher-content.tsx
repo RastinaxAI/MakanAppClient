@@ -1,10 +1,11 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import * as text from '@/content/fa';
+
 import { V5Scene } from '@/components/v5/scene';
 import { V4List, V4Row } from '@/components/v4/page';
 import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
@@ -17,6 +18,15 @@ import { usePersonal, usePersonalApi } from '../provider';
 import { Field, Pager, base } from './shared';
 import { SchoolSearch, schoolQuery } from './directory';
 import s from './teacher-content.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForAuthorizedContent = {
+  text_36167d33608a: defaultInterfaceCopy.text_36167d33608a,
+  text_64a80eb6ce5b: defaultInterfaceCopy.text_64a80eb6ce5b,
+  v4Text: defaultInterfaceCopy.v4Text,
+  v5Product: defaultInterfaceCopy.v5Product,
+  vnext: defaultInterfaceCopy.vnext,
+};
+
 type S = components['schemas'];
 type Kind = 'Lesson' | 'Assignment' | 'Exam';
 const kinds: Kind[] = ['Lesson', 'Assignment', 'Exam'];
@@ -29,6 +39,8 @@ export function TeacherContentPage() {
 }
 
 function AuthorizedContent() {
+  const text = useInterfaceCopy(interfaceCopyForAuthorizedContent);
+
   const { session } = usePersonal();
   const router = useRouter(),
     params = useSearchParams();

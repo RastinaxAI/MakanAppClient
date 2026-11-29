@@ -1,6 +1,6 @@
-import { test, expect, login, fixture, origin, ids } from './test';
+import { test, expect, login, fixture, origin, ids, settleLayout } from './test';
 import { v101Ui as t, v6Ui } from '../../src/content/fa';
-import { text_515ee981f4a0, text_7f941e8233a2 } from '../../src/content/fa';
+import { auth_verify, text_515ee981f4a0, text_7f941e8233a2 } from '../../src/content/fa';
 import { mkdir } from 'node:fs/promises';
 
 test('Unmetered handles an unset 204 context, sends without a billing choice and changes only the assistant context', async ({
@@ -79,7 +79,7 @@ test('phone change keeps the verified request on reload and an invalid OTP never
   await page.getByRole('button', { name: t.phoneChangeAction, exact: true }).click();
   const code = page.getByRole('textbox', { name: 'کد شش‌رقمی', exact: true });
   await code.fill('000000');
-  await page.getByRole('button', { name: 'تأیید و ادامه', exact: true }).click();
+  await page.getByRole('button', { name: auth_verify, exact: true }).click();
   await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
   await page.reload();
   await expect(code).toBeVisible();
@@ -91,7 +91,7 @@ test('phone change keeps the verified request on reload and an invalid OTP never
   expect(requests).toHaveLength(1);
   expect(requests[0].body.newPhoneNumber).toBe('09125550199');
   await code.fill('۱۲۳۴۵۶');
-  await page.getByRole('button', { name: 'تأیید و ادامه', exact: true }).click();
+  await page.getByRole('button', { name: auth_verify, exact: true }).click();
   await expect(page.getByText(t.phoneChanged, { exact: true })).toBeVisible();
   const session = await (await context.request.get(origin + '/api/client/session')).json();
   expect(session.user.phoneNumber).toBe('09125550199');
@@ -144,10 +144,8 @@ test('V10.1 profile uses the available workspace and independent columns in both
       }, theme);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       const profile = page.locator('[data-v6-profile]');
-      const expectedWidth =
-        width -
-        (width < 768 ? 0 : width < 1200 ? 72 : 224) -
-        (width < 360 ? 24 : width < 768 ? 32 : width < 1200 ? 48 : 64);
+      await settleLayout(profile);
+      const expectedWidth = width - (width >= 1100 ? 292 : width >= 600 ? 136 : 24);
       await expect
         .poll(async () => Math.abs((await profile.boundingBox())!.width - expectedWidth))
         .toBeLessThan(1);
@@ -158,9 +156,10 @@ test('V10.1 profile uses the available workspace and independent columns in both
       const details = (await page
         .getByRole('region', { name: v6Ui.myDetails, exact: true })
         .boundingBox())!;
-      if (box.width >= 664) {
-        expect(Math.abs(identity.y - details.y)).toBeLessThan(1);
-        expect(identity.x).toBeGreaterThan(details.x + details.width);
+      if (box.width >= 900) {
+        // V1 keeps the edit action below the identity, within the right column.
+        // Native V1 places identity in the left column and account details on the right.
+        expect(identity.x + identity.width).toBeLessThan(details.x);
       } else expect(details.y).toBeGreaterThan(identity.y + identity.height);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
@@ -189,6 +188,9 @@ test('support keeps one create/reply intent after lost acknowledgements and neve
   await expect(dialog.getByRole('alert')).toBeVisible();
   await expect(dialog.getByLabel(t.ticketSubject, { exact: true })).toBeDisabled();
   await dialog.getByRole('button', { name: t.retry, exact: true }).click();
+  // The old form already contains this text; wait for the acknowledged ticket view.
+  dialog = page.getByRole('dialog', { name: t.myTickets, exact: true });
+  await expect(dialog.getByRole('status')).toHaveText(t.ticketStatuses.Open);
   await expect(dialog.getByText('شرح درخواست ایزوله', { exact: true })).toBeVisible();
   let state = await (await request.get(fixture + '/__test__/state')).json();
   const creates = state.requests.filter(

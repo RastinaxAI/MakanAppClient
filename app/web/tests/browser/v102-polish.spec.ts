@@ -26,7 +26,7 @@ test('unselected messenger has one caption and no room header, composer or selec
     if (width < 768) await expect(panel).toBeHidden();
     else {
       await expect(panel).toBeVisible();
-      await expect(panel).toHaveText(t.chooseConversation);
+      await expect(panel).toHaveText('برای شروع، یک گفتگو را انتخاب کن.');
       await expect(panel.getByRole('button')).toHaveCount(0);
       await expect(panel.locator('header')).toHaveCount(0);
     }
@@ -81,7 +81,10 @@ test('a custom folder uses the same icon-only state and never uses it for a fail
   await login(context, 'Student', false);
   await page.goto('/personal/messages/folders?folder=00000000-0000-4000-8000-000000001900');
   await expect(page.locator('[data-empty-folder]')).toBeVisible();
-  await expect(page.locator('[data-empty-folder] img:visible')).toHaveCount(1);
+  const glyph = page.locator('[data-empty-folder] [style*="mask-image"]');
+  await expect(glyph).toHaveCount(1);
+  await expect(glyph).toBeVisible();
+  await expect(page.locator('[data-empty-folder]')).toHaveAccessibleName('این پوشه خالی است');
   await request.post(fixture + '/__test__/fault', {
     data: { path: '/api/v1/conversations', method: 'GET', repeat: true, status: 503 },
   });
@@ -112,7 +115,7 @@ for (const theme of ['light', 'dark'])
         await expect(nav).toHaveAttribute('data-v102-persistent', 'true');
         await expect(nav.getByRole('link')).toHaveCount(5);
         expect(await nav.evaluate((el) => el.closest('aside')!.getBoundingClientRect().width)).toBe(
-          width >= 1200 ? 224 : 72,
+          width >= 1100 ? 232 : 76,
         );
       }
     }
@@ -129,13 +132,30 @@ test('a no-file question sends once and context/prompt pickers preserve the curr
   await page.goto('/personal/assistant');
   await expect(send(page)).toBeDisabled();
   await expect(page.locator('[data-assistant-start]')).toHaveCount(0);
-  await request.post(fixture + '/__test__/fault', {
-    data: { path: '/api/v1/ai/chat/stream', method: 'POST', delay: 1000 },
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
   });
-  await question(page).fill('پرسش بدون فایل');
-  await send(page).click();
-  await openAssistantContext(page);
-  await expect(page.locator('[data-assistant-history-list]')).toBeVisible();
+  const stream = '**/api/client/backend/api/v1/ai/chat/stream';
+  await page.route(stream, async (route) => {
+    const response = await route.fetch();
+    await held;
+    await route.fulfill({ response });
+  });
+  try {
+    await question(page).fill('پرسش بدون فایل');
+    await send(page).click();
+    await openAssistantContext(page);
+    await expect(page.locator('[data-assistant-history-list]')).toBeVisible();
+    const close = page.getByRole('button', { name: v103Ui.closeContext, exact: true });
+    await close.focus();
+    release();
+    await expect(page.locator('[data-assistant-result]')).toHaveCount(1);
+    await expect(close).toBeFocused();
+  } finally {
+    release();
+    await page.unroute(stream);
+  }
   await closeAssistantContext(page);
   await expect(page.locator('[data-assistant-result]')).toBeVisible();
   await question(page).fill('پیش‌نویس سؤال بعدی');

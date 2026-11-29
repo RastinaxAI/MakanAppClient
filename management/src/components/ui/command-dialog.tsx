@@ -12,7 +12,8 @@ import { label } from './states';
 import { useAccess } from '@/features/access-context/provider';
 import { operationFor, resolve, validator } from '@/lib/api/contract';
 import { request } from '@/lib/api/client';
-import { ApiError, isRecord } from '@/lib/api/errors';
+import { ApiError, asApiError, hasHttpStatus, isRecord, retryDelay } from '@/lib/api/errors';
+import { ErrorDetails } from './error-details';
 import { latinDigits, localDateTime, utcDateTime } from '@/lib/formatting';
 import { EntityPicker, PlanVersionPicker, referenceKind } from './entity-picker';
 type CommandProps = {
@@ -165,6 +166,8 @@ function CommandForm({
     [tick, setTick] = useState(Date.now());
   const inFlight = useRef(false);
   const [needsReload, setNeedsReload] = useState(false);
+  const intentLocked =
+    error?.kind === 'pending' || !!(error?.preserveIntent && !error.outcomeUnknown);
   const [submittedPayload, setSubmittedPayload] = useState<Record<string, unknown> | null>(
     recoveryPayload,
   );
@@ -182,7 +185,8 @@ function CommandForm({
     ...hidden,
   ];
   async function submit(data: Record<string, unknown>) {
-    if (disabled || Date.now() < waitUntil || inFlight.current || needsReload) return;
+    if (disabled || Date.now() < waitUntil || inFlight.current || needsReload || intentLocked)
+      return;
     inFlight.current = true;
     setError(null);
     const payload = submittedPayload ?? data;
@@ -195,6 +199,7 @@ function CommandForm({
         '/api/backend' + path,
         { method, body: op?.body ? JSON.stringify(payload) : undefined },
         guard,
+        { allowEmpty: op?.response === null },
       );
       rememberPayload(null);
       if (/^\/api\/admin\/v1\/role-assignments(?:\/|$)/.test(path)) await refreshPermissions(true);
@@ -207,7 +212,7 @@ function CommandForm({
         close();
       }
     } catch (e) {
-      const err = e instanceof ApiError ? e : new ApiError(503);
+      const err = asApiError(e);
       setError(err);
       if (err.status === 403) {
         void cache.invalidateQueries({
@@ -218,17 +223,26 @@ function CommandForm({
           },
         });
       }
-      if ([400, 401, 403, 404, 409, 410, 412, 422].includes(err.status)) {
+      if (
+        !err.preserveIntent &&
+        hasHttpStatus(err, 400, 401, 403, 404, 409, 410, 412, 413, 415, 422)
+      ) {
         setSubmittedPayload(null);
         rememberPayload(null);
         if (typeof payload.clientOperationId === 'string')
           form.setValue('clientOperationId', crypto.randomUUID());
       }
-      if ([409, 412].includes(err.status) && onReload) setNeedsReload(true);
-      for (const [key, messages] of Object.entries(err.problem.errors ?? {}))
-        form.setError(key, { message: messages.join(' ') });
-      if (err.status === 429) {
-        const until = Date.now() + (err.problem.retryAfter ?? 60) * 1000;
+      if (hasHttpStatus(err, 409, 412) && onReload && !err.preserveIntent) setNeedsReload(true);
+      for (const [key, messages] of Object.entries(err.problem.errors ?? {})) {
+        const field =
+          Object.keys(props).find((name) => name.toLowerCase() === key.toLowerCase()) ?? key;
+        form.setError(field, { message: messages.join(' ') });
+      }
+      const delay = retryDelay(err);
+      if (delay !== undefined) {
+        const now = Date.now();
+        setTick(now);
+        const until = now + delay * 1000;
         setWaitUntil(until);
       }
     } finally {
@@ -447,18 +461,15 @@ function CommandForm({
         </p>
       )}
       {error && (
-        <div className="form-message error" role="alert">
+        <div
+          className={error.kind === 'pending' ? 'form-message' : 'form-message error'}
+          role={error.kind === 'pending' ? 'status' : 'alert'}
+        >
           {error.message}
-          {error.problem.code && (
-            <small className="block mt-2" dir="ltr">
-              {error.problem.code}
-            </small>
-          )}
-          {error.problem.traceId && (
-            <small className="block mt-2" dir="ltr">
-              {error.problem.traceId}
-            </small>
-          )}
+          <ErrorDetails
+            error={error}
+            excludeFieldErrors={Object.keys(props).filter((key) => !versions.includes(key))}
+          />
           {needsReload && onReload && (
             <Button
               type="button"
@@ -480,14 +491,11 @@ function CommandForm({
                     setNeedsReload(false);
                     setError(null);
                   })
-                  .catch((e) => setError(e instanceof ApiError ? e : new ApiError(503)))
+                  .catch((e) => setError(asApiError(e)))
               }
             >
               دریافت نسخه تازه و حفظ ورودی
             </Button>
-          )}
-          {error.status === 504 && (
-            <p>نتیجه اقدام نامشخص است؛ پیش از ارسال دوباره وضعیت منبع را بررسی کنید.</p>
           )}
         </div>
       )}
@@ -501,7 +509,11 @@ function CommandForm({
         <Button
           type="submit"
           disabled={
-            disabled || form.formState.isSubmitting || Date.now() < waitUntil || needsReload
+            disabled ||
+            form.formState.isSubmitting ||
+            Date.now() < waitUntil ||
+            needsReload ||
+            intentLocked
           }
         >
           {form.formState.isSubmitting

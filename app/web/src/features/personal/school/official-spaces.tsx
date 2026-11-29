@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
@@ -10,13 +11,39 @@ import { ApiError } from '@/lib/api/errors';
 import { usePersonal, usePersonalApi } from '../provider';
 import { readableOfficialEndpoint, type OfficialPair } from '../messaging/official-model';
 import s from './official-spaces.module.css';
+import { V4List, V4Row } from '@/components/v4/page';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForOfficialSpaces = {
+  text_12bdeb2febff: defaultInterfaceCopy.text_12bdeb2febff,
+  text_26261794dfe5: defaultInterfaceCopy.text_26261794dfe5,
+  text_2db356b462dd: defaultInterfaceCopy.text_2db356b462dd,
+  text_2e9c466baa88: defaultInterfaceCopy.text_2e9c466baa88,
+  text_42fb54edaf34: defaultInterfaceCopy.text_42fb54edaf34,
+  text_50eee55c9937: defaultInterfaceCopy.text_50eee55c9937,
+  text_71d8ee4e0bc6: defaultInterfaceCopy.text_71d8ee4e0bc6,
+  text_75b5481cd1a2: defaultInterfaceCopy.text_75b5481cd1a2,
+  text_774668d4acc7: defaultInterfaceCopy.text_774668d4acc7,
+  text_872445576c9b: defaultInterfaceCopy.text_872445576c9b,
+  text_8889e15c5832: defaultInterfaceCopy.text_8889e15c5832,
+  text_cf473a776359: defaultInterfaceCopy.text_cf473a776359,
+  text_cf55a848d0e2: defaultInterfaceCopy.text_cf55a848d0e2,
+};
+
 const stateLabels: Record<string, string> = {
   Missing: uiText.text_ab55214d3f76,
   Pending: uiText.text_99f45229feff,
   Ready: uiText.text_376e9c9561e2,
   RepairRequired: uiText.text_7038382709a2,
 };
-export function OfficialSpaces({ classId }: { classId?: string }) {
+export function OfficialSpaces({
+  classId,
+  presentation = 'cards',
+}: {
+  classId?: string;
+  presentation?: 'cards' | 'rows';
+}) {
+  const uiText = useInterfaceCopy(interfaceCopyForOfficialSpaces);
+
   const { session } = usePersonal();
   const path = classId
     ? `/api/v1/organization/classes/${classId}/official-spaces`
@@ -42,6 +69,40 @@ export function OfficialSpaces({ classId }: { classId?: string }) {
     pair.sourceKind !== (classId ? 'Class' : 'Organization')
   )
     return <ErrorState error={new ApiError(502, { code: 'CONTRACT_MISMATCH' })} />;
+  if (presentation === 'rows')
+    return (
+      <section aria-label={title}>
+        <V4List variant="separated">
+          {(['Group', 'Channel'] as const).map((purpose) => {
+            const endpoint = purpose === 'Group' ? pair.group : pair.channel;
+            const readable = readableOfficialEndpoint(pair, purpose);
+            const Icon = purpose === 'Group' ? MessageCircle : Megaphone;
+            return (
+              <V4Row
+                key={purpose}
+                title={purpose === 'Group' ? uiText.text_50eee55c9937 : uiText.text_872445576c9b}
+                description={
+                  readable
+                    ? endpoint.capabilities.canSend
+                      ? uiText.text_26261794dfe5
+                      : uiText.text_2e9c466baa88
+                    : endpoint.state === 'Ready'
+                      ? uiText.text_8889e15c5832
+                      : (stateLabels[endpoint.state] ?? uiText.text_12bdeb2febff)
+                }
+                icon={<Icon size={24} />}
+                disabled={!readable}
+                href={
+                  readable
+                    ? `/personal/messages/${endpoint.conversationId}?view=organization`
+                    : undefined
+                }
+              />
+            );
+          })}
+        </V4List>
+      </section>
+    );
   return (
     <section className={uiClass(s.panel)} aria-label={title}>
       <header className={uiClass(s.heading)}>

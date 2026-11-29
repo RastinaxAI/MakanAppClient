@@ -8,7 +8,7 @@ import {
   chooseAssistantPayer,
   returnToAssistantQuestion,
 } from './assistant-controls';
-import { aiIntegration as ai } from '../../src/content/fa';
+import { aiIntegration as ai, v103Ui } from '../../src/content/fa';
 
 for (const role of ['Student', 'Teacher', 'Parent', 'Manager']) {
   test(`${role} keeps the selected role across tabs, reload and another browser tab`, async ({
@@ -78,19 +78,22 @@ test('connected assistant keeps its composer usable and separates the answer at 
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto('/personal/assistant/studio');
-    await expect(page).toHaveURL(/\/personal\/assistant$/);
+    await expect(page).toHaveURL(/\/personal\/assistant\/studio$/);
     await openAssistantChat(page);
     const field = page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true });
     await expect(field).toBeEnabled();
     const composer = (await field.boundingBox())!;
-    const form = (await field.locator('..').boundingBox())!;
+    const form = (await page.locator('[data-ui="composer"]').boundingBox())!;
     const send = (await page
       .getByRole('button', { name: 'ارسال سؤال', exact: true })
       .boundingBox())!;
     expect(form.height).toBeGreaterThanOrEqual(48);
     expect(send.width).toBeGreaterThanOrEqual(44);
     expect(send.height).toBeGreaterThanOrEqual(44);
-    expect(Math.abs(composer.y + composer.height - send.y - send.height)).toBeLessThanOrEqual(2);
+    // V1 has a text row above its action row, rather than an inline V9 composer.
+    expect(composer.y).toBeGreaterThanOrEqual(form.y);
+    expect(send.y).toBeGreaterThanOrEqual(composer.y + composer.height);
+    expect(send.y + send.height).toBeLessThanOrEqual(form.y + form.height);
     expect(form.y + form.height).toBeLessThanOrEqual(height);
     if (width < 768)
       await expect(page.getByRole('navigation', { name: 'ناوبری حساب شخصی' })).toBeVisible();
@@ -102,7 +105,8 @@ test('connected assistant keeps its composer usable and separates the answer at 
     );
     await expect(field).toBeEnabled();
     await expect(field).toHaveValue('');
-    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    await expect(page.locator('[data-assistant-response-status]')).toBeVisible();
+    await expect(field).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
@@ -110,12 +114,15 @@ test('connected assistant keeps its composer usable and separates the answer at 
     await returnToAssistantQuestion(page);
     const tools = await assistantTools(page);
     await expect(tools).toBeVisible();
-    await expect(tools).toContainText(ai.tools);
+    await expect(tools).toContainText(v103Ui.legacyTools);
     const box = (await tools.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
     expect(box.y).toBeGreaterThanOrEqual(0);
-    await page.getByRole('tab', { name: 'گفتگو', exact: true }).click();
+    await page
+      .locator('[data-app-navigation]:visible')
+      .getByRole('link', { name: 'دستیار', exact: true })
+      .click();
     await expect(tools).toBeHidden();
     await expect(field).toBeVisible();
     await page.goto('/personal/messages');
@@ -149,7 +156,7 @@ test('V9 never covers assistant, chat, forms or payment with an automatic instal
   await page.keyboard.press('Escape');
   await expect(options).toHaveCount(0);
   await expect(
-    page.getByRole('banner').getByRole('button', { name: ai.normalQuota, exact: true }),
+    page.getByRole('banner').getByRole('button', { name: 'انتخاب سهمیه', exact: true }),
   ).toBeFocused();
 });
 

@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy, useI18n } from '@/content/i18n';
 import { Input as NativeInput, Select as NativeSelect } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -6,7 +7,7 @@ import { uiClass } from '@/components/v5/classes';
 import * as uiText from '@/content/fa';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ChevronLeft, ChevronRight, Clock3, SlidersHorizontal, MoreHorizontal } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock3, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
@@ -18,6 +19,9 @@ import { useViewState } from '@/components/hooks/use-view-state';
 import { contextSignature } from '@/lib/client-surface';
 import { useWorkspaceSnapshot } from '../workspaces';
 import { V5Scene } from '@/components/v5/scene';
+import { SceneLead } from '@/components/ui/page-lead';
+import { SchoolTimeline } from './timeline';
+import { NotificationLink } from '@/components/navigation/notification-link';
 import Link from 'next/link';
 import {
   currentSchoolWeek,
@@ -27,26 +31,62 @@ import {
   sessionEndDayLabel,
 } from './calendar-model';
 import s from './schedule.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForSchedulePage = {
+  text_589d5004f227: defaultInterfaceCopy.text_589d5004f227,
+  v7Ui: defaultInterfaceCopy.v7Ui,
+};
+const interfaceCopyForSchedule1 = {
+  navigation_education: defaultInterfaceCopy.navigation_education,
+  scheduleFilters: defaultInterfaceCopy.scheduleFilters,
+  text_0ebd449a5ce9: defaultInterfaceCopy.text_0ebd449a5ce9,
+  text_2fdcd8a1bdba: defaultInterfaceCopy.text_2fdcd8a1bdba,
+  text_32ebb1abcc1c: defaultInterfaceCopy.text_32ebb1abcc1c,
+  text_4c6c8570d091: defaultInterfaceCopy.text_4c6c8570d091,
+  text_7168a3799fbf: defaultInterfaceCopy.text_7168a3799fbf,
+  text_85454321f228: defaultInterfaceCopy.text_85454321f228,
+  text_8a8bca7672c8: defaultInterfaceCopy.text_8a8bca7672c8,
+  text_a2a9b91a28ef: defaultInterfaceCopy.text_a2a9b91a28ef,
+  text_b1fa64d456bf: defaultInterfaceCopy.text_b1fa64d456bf,
+  text_ba5ec51d07a4: defaultInterfaceCopy.text_ba5ec51d07a4,
+  text_ba767b9a0d5e: defaultInterfaceCopy.text_ba767b9a0d5e,
+  text_be58b9137dd7: defaultInterfaceCopy.text_be58b9137dd7,
+  text_cf12b2fabd7e: defaultInterfaceCopy.text_cf12b2fabd7e,
+  text_d61ca8f948c8: defaultInterfaceCopy.text_d61ca8f948c8,
+  text_e32082a4e12f: defaultInterfaceCopy.text_e32082a4e12f,
+  text_fcd0612e300b: defaultInterfaceCopy.text_fcd0612e300b,
+  v4Text: defaultInterfaceCopy.v4Text,
+  v7Ui: defaultInterfaceCopy.v7Ui,
+};
+
 type S = components['schemas'];
 export function SchedulePage({ teach }: { teach: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSchedulePage);
+  const { t } = useI18n();
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const day = useSearchParams().get('day');
+  const asOf =
+    day && /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day))
+      ? `${day}T12:00:00Z`
+      : new Date().toISOString();
   return (
     <V5Scene
       id="ORG-27"
       title={uiText.v7Ui.weeklySchedule}
       back={base}
       kind="list"
-      headerTools={
-        <Button
-          size="icon"
-          variant="ghost"
-          aria-label={uiText.text_589d5004f227}
-          onClick={() => window.dispatchEvent(new Event('makan:education-sections'))}
-        >
-          <MoreHorizontal size={20} />
-        </Button>
-      }
+      headerTools={<NotificationLink />}
     >
-      <Schedule teach={teach} standalone />
+      <SceneLead scene="SCH05" />
+      <SchoolTimeline asOf={asOf} subtitle="" showHeading={false} />
+      <details
+        className={s.weeklyTools}
+        open={toolsOpen}
+        onToggle={(event) => setToolsOpen(event.currentTarget.open)}
+      >
+        <summary>{t('school.weeklyTools')}</summary>
+        {toolsOpen && <Schedule teach={teach} standalone />}
+      </details>
     </V5Scene>
   );
 }
@@ -59,6 +99,8 @@ export function Schedule({
   teach: boolean;
   standalone?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSchedule1);
+
   const { session } = usePersonal();
   const workspaces = useWorkspaceSnapshot();
   const organizationName =

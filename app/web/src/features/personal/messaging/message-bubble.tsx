@@ -1,7 +1,7 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { V4List, V4Row } from '@/components/v4/page';
 import { Forward, Bookmark, Flag } from 'lucide-react';
@@ -25,6 +25,22 @@ import Link from 'next/link';
 import { messageLinks, fileTransferPath } from './media-model';
 import { usePersonal } from '../provider';
 import s from './messenger.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForMessageBubble = {
+  liveFigmaMessaging: defaultInterfaceCopy.liveFigmaMessaging,
+  messengerPdf: defaultInterfaceCopy.messengerPdf,
+  text_02a2175c0160: defaultInterfaceCopy.text_02a2175c0160,
+  text_09d292dded16: defaultInterfaceCopy.text_09d292dded16,
+  text_479a5da6e735: defaultInterfaceCopy.text_479a5da6e735,
+  text_712d44364071: defaultInterfaceCopy.text_712d44364071,
+  text_78ddf2493e4e: defaultInterfaceCopy.text_78ddf2493e4e,
+  text_97a497a7284d: defaultInterfaceCopy.text_97a497a7284d,
+  text_a6340bbd29bf: defaultInterfaceCopy.text_a6340bbd29bf,
+  text_ab182e469ee4: defaultInterfaceCopy.text_ab182e469ee4,
+  text_e75b2f3a2657: defaultInterfaceCopy.text_e75b2f3a2657,
+  text_fcc5b6fed863: defaultInterfaceCopy.text_fcc5b6fed863,
+};
+
 type MessageAuthor = Pick<
   components['schemas']['SafeMessagingIdentityResult'],
   'displayName' | 'profilePhoto'
@@ -59,6 +75,8 @@ export function MessageBubble({
   onTogglePin?: () => Promise<void>;
   onRestoreFocus?: () => void;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForMessageBubble);
+
   const { transfer } = usePersonal();
   const downloadAbort = useRef<AbortController | null>(null);
   useEffect(() => () => downloadAbort.current?.abort(), []);

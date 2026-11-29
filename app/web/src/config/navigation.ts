@@ -87,10 +87,12 @@ export const navigation = [
 ] as const;
 export function activeNavigation(path: string) {
   if (path.startsWith('/personal/classes')) return routes.extracurricular;
-  if (path.startsWith('/personal/subscription')) return routes.profile;
+  if (path.startsWith('/personal/subscription') || path.startsWith('/personal/workspaces'))
+    return routes.profile;
   if (path === routes.personal) return routes.education;
   if (path === '/personal/ai') return routes.assistant;
   if (path === routes.contacts) return routes.messages;
+  if (path === '/personal/settings/messaging') return routes.messages;
   if (path.startsWith(routes.settings) || path === '/personal/privacy') return routes.profile;
   return navigation.find((item) => path === item.href || path.startsWith(item.href + '/'))?.href;
 }

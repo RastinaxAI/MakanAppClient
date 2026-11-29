@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import Link from 'next/link';
@@ -7,9 +8,12 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import { activeNavigation, navigation } from '@/config/navigation';
-import * as uiText from '@/content/fa';
+
 import s from './app-navigation.module.css';
 import tokens from '../../../design/tokens.json';
+import { useI18n } from '@/content/i18n';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForAppNavigation = { text_049e4c61b067: defaultInterfaceCopy.text_049e4c61b067 };
 
 const icons = {
   education: 'school',
@@ -29,6 +33,9 @@ export function AppNavigation({
   activeHref?: string;
   compact?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAppNavigation);
+
+  const { t } = useI18n();
   const pathname = usePathname();
   const tooltipId = useId();
   const [tooltip, setTooltip] = useState<{
@@ -52,7 +59,7 @@ export function AppNavigation({
     if (!viewport) return;
     const observer = new ResizeObserver(() => {
       const height = nav.getBoundingClientRect().height;
-      if (height > 0 && window.matchMedia('(max-width: 767px)').matches)
+      if (height > 0 && window.matchMedia('(max-width: 599px)').matches)
         viewport.style.setProperty('--mobile-nav-height', `${height}px`);
     });
     observer.observe(nav);
@@ -69,6 +76,17 @@ export function AppNavigation({
         style={{ '--navigation-icon-size': `${tokens.layout.navIcon}px` } as CSSProperties}
       >
         {navigation.map((item) => {
+          const label = t(
+            item.icon === 'education'
+              ? 'nav.school'
+              : item.icon === 'extracurricular'
+                ? 'nav.extra'
+                : item.icon === 'assistant'
+                  ? 'nav.assistant'
+                  : item.icon === 'messages'
+                    ? 'nav.messages'
+                    : 'nav.profile',
+          );
           const icon = icons[item.icon];
           const href = item.href;
           return (
@@ -96,12 +114,12 @@ export function AppNavigation({
                 }
               }}
               className={uiClass(s.item)}
-              aria-label={item.name}
-              title={item.name}
+              aria-label={label}
+              title={label}
               aria-describedby={tooltip?.href === href ? tooltipId : undefined}
-              onMouseEnter={(event) => showTooltip(event.currentTarget, href, item.name)}
+              onMouseEnter={(event) => showTooltip(event.currentTarget, href, label)}
               onMouseLeave={() => setTooltip(null)}
-              onFocus={(event) => showTooltip(event.currentTarget, href, item.name)}
+              onFocus={(event) => showTooltip(event.currentTarget, href, label)}
               onBlur={() => setTooltip(null)}
               onKeyDown={(event) => {
                 if (event.key === 'Escape') setTooltip(null);
@@ -110,9 +128,13 @@ export function AppNavigation({
               data-navigation-target={href}
             >
               <span className={uiClass(s.glyph)} aria-hidden="true">
-                <FigmaIcon name={icon} size={21} monochrome />
+                <FigmaIcon
+                  name={icon}
+                  size={presentation === 'dock' ? 22 : tokens.layout.navIcon}
+                  navigationState={current === item.href ? 'selected' : 'muted'}
+                />
               </span>
-              <span className={uiClass(s.label)}>{item.name}</span>
+              <span className={uiClass(s.label)}>{label}</span>
             </Link>
           );
         })}

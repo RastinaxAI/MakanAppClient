@@ -1,9 +1,9 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect, Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, buttonClass } from '@/components/ui/button';
@@ -19,6 +19,33 @@ import { useAcademicScope } from './academic-scope';
 import { useClassRosterSummary } from './manager-class-summary';
 import Link from 'next/link';
 import s from './member-assignment.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForClassMemberAssignment = {
+  common_back: defaultInterfaceCopy.common_back,
+  text_120de68a4876: defaultInterfaceCopy.text_120de68a4876,
+  text_26906f613c15: defaultInterfaceCopy.text_26906f613c15,
+  text_2747228563a9: defaultInterfaceCopy.text_2747228563a9,
+  text_36167d33608a: defaultInterfaceCopy.text_36167d33608a,
+  text_65ede2372929: defaultInterfaceCopy.text_65ede2372929,
+  text_895f00b2273b: defaultInterfaceCopy.text_895f00b2273b,
+  text_89e9053371c8: defaultInterfaceCopy.text_89e9053371c8,
+  text_a7752b98a99b: defaultInterfaceCopy.text_a7752b98a99b,
+  text_a91a0317a5d6: defaultInterfaceCopy.text_a91a0317a5d6,
+  text_a9562ef9a9c5: defaultInterfaceCopy.text_a9562ef9a9c5,
+  text_b3d6c9493f41: defaultInterfaceCopy.text_b3d6c9493f41,
+  text_b48606a1eeac: defaultInterfaceCopy.text_b48606a1eeac,
+  text_b4adb9469c50: defaultInterfaceCopy.text_b4adb9469c50,
+  text_b5ef00b1806f: defaultInterfaceCopy.text_b5ef00b1806f,
+  text_cd049afa6984: defaultInterfaceCopy.text_cd049afa6984,
+  text_d8d6fdf5ca72: defaultInterfaceCopy.text_d8d6fdf5ca72,
+  text_dc08253feac0: defaultInterfaceCopy.text_dc08253feac0,
+  text_e00915ec36cf: defaultInterfaceCopy.text_e00915ec36cf,
+  text_e40bbfa529e7: defaultInterfaceCopy.text_e40bbfa529e7,
+  text_e6abca191b09: defaultInterfaceCopy.text_e6abca191b09,
+  text_e896842afe7b: defaultInterfaceCopy.text_e896842afe7b,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+
 type S = components['schemas'];
 type Pick = {
   id: string;
@@ -33,6 +60,8 @@ export function ClassMemberAssignment({
   classId: string;
   kind: 'teachers' | 'learners';
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForClassMemberAssignment);
+
   const teacher = kind === 'teachers',
     { session, call } = usePersonal(),
     cache = useQueryClient();

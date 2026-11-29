@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -18,6 +19,10 @@ import { usePersonal, usePersonalApi } from '../provider';
 import { Field, Pager, base } from './shared';
 import { StudentAttendanceHistory } from './student-attendance';
 import s from './learning-reports.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForLearningReports = { learningReports: defaultInterfaceCopy.learningReports };
+const interfaceCopyForReportRows1 = { learningReports: defaultInterfaceCopy.learningReports };
+
 type S = components['schemas'];
 type Kind = 'grades' | 'attendance' | 'assignments' | 'exams';
 type Row =
@@ -43,6 +48,8 @@ const titles: Record<Kind, string> = {
 };
 
 export function LearningReports({ teacher }: { teacher: boolean }) {
+  const { learningReports: t } = useInterfaceCopy(interfaceCopyForLearningReports);
+
   const { session } = usePersonal(),
     params = useSearchParams();
   const permitted =
@@ -144,6 +151,8 @@ function ReportRows({
   kind: Kind;
   classId?: string;
 }) {
+  const { learningReports: t } = useInterfaceCopy(interfaceCopyForReportRows1);
+
   const [page, setPage] = useState(1);
   const endpoint = teacher
     ? `/api/v1/reports/teacher/classes/${classId}/${kind}`

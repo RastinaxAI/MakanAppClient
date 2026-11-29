@@ -1,0 +1,47 @@
+.surface {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  background: var(--surface);
+}
+.surface.wrapped {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  row-gap: 12px;
+  column-gap: 8px;
+}
+.surface .field {
+  width: 100%;
+  min-width: 0;
+  min-height: max(44px, calc(28px * var(--text-scale, 1) + 16px));
+  height: 44px;
+  max-height: min(260px, calc(var(--app-viewport-height, 100dvh) * 0.32));
+  margin-block: -8px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font: inherit;
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: 1.866667;
+  resize: none;
+  overflow-wrap: anywhere;
+}
+/* Empty dir=auto controls otherwise default to LTR even in the Persian shell.
+   Typed content retains native auto direction; only the placeholder inherits locale. */
+.surface .field:placeholder-shown {
+  direction: inherit;
+}
+.surface .field:focus-visible {
+  outline: none;
+  text-decoration-color: var(--text);
+}

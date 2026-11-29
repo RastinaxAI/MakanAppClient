@@ -2,6 +2,94 @@ import { test, expect, login, fixture, origin } from './test';
 import { captureExactState } from './exact-state-capture';
 import * as text from '../../src/content/fa';
 
+for (const theme of ['light', 'dark'])
+  for (const status of [401, 403, 404, 422, 429, 503])
+    test(`f8178a4 safe error feedback ${status} ${theme} keeps correlation, form feedback and read cooldown`, async ({
+      page,
+      context,
+    }, info) => {
+      await context.addInitScript((value) => localStorage.setItem('makan-theme', value), theme);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await login(context, 'Student');
+      const trace = `contract-error-${status}`;
+      let resourceReads = 0;
+      await page.route('**/api/client/backend/api/v1/academic/classes', (route) => {
+        resourceReads++;
+        return route.fulfill({
+          status,
+          headers: {
+            'Content-Type': status === 404 ? 'text/html' : 'application/problem+json',
+            'X-Correlation-ID': trace,
+            ...(status === 429 ? { 'Retry-After': '30.2' } : {}),
+          },
+          body: [401, 503].includes(status)
+            ? ''
+            : status === 404
+              ? '<html>PRIVATE_STACK</html>'
+              : JSON.stringify({
+                  code:
+                    status === 403
+                      ? 'WORKSPACE_NOT_ALLOWED'
+                      : status === 429
+                        ? 'RATE_LIMITED'
+                        : 'REQUEST_INVALID',
+                  detail: 'PRIVATE_STACK',
+                  ...(status === 422
+                    ? {
+                        errors: {
+                          phoneNumber: ['PRIVATE_PHONE'],
+                          answerText: ['PRIVATE_ANSWER'],
+                          $privateField: ['PRIVATE_FIELD'],
+                          constructor: ['PRIVATE_CONSTRUCTOR'],
+                          ['__proto__']: ['PRIVATE_PROTOTYPE'],
+                        },
+                      }
+                    : {}),
+                }),
+        });
+      });
+      await page.goto('/personal/education/classes');
+      const alert = page.getByRole('alert').filter({ hasText: trace });
+      await expect(alert).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await expect(alert).not.toContainText('PRIVATE_');
+      await expect(alert).not.toContainText('$privateField');
+      if (status === 422) {
+        await expect(alert).toContainText(text.apiErrorCopy.invalidPhone);
+        await expect(alert).toContainText(text.apiErrorCopy.invalidAnswer);
+      }
+      if (status === 401)
+        await expect(alert.getByRole('link', { name: text.text_6d2ae6f38c3f })).toHaveAttribute(
+          'href',
+          '/enter',
+        );
+      if (status === 403) await expect(alert.getByRole('button')).toHaveCount(0);
+      if (status === 429)
+        await expect(
+          alert.getByRole('button', { name: text.text_47eab78b8d28, exact: true }),
+        ).toBeDisabled();
+      for (const width of [390, 834, 1440]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+        await expect(alert).toBeVisible();
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1),
+        ).toBe(false);
+        if ([422, 503].includes(status))
+          await page.screenshot({
+            path: info.outputPath(`error-${status}-${theme}-${width}.png`),
+            fullPage: true,
+          });
+      }
+      if (status === 401) {
+        // Existing startup replay can independently invalidate the list. Observe
+        // stability after the error/viewport checks rather than require one GET.
+        const afterStartup = resourceReads;
+        await page.waitForTimeout(500);
+        expect(afterStartup).toBeGreaterThan(0);
+        expect(resourceReads).toBe(afterStartup);
+      }
+    });
+
 test('pending school classes expose one loading announcement and no fabricated records before the authorized response arrives', async ({
   page,
   context,

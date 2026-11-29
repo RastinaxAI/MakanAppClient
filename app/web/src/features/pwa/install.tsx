@@ -1,15 +1,25 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import appearance from './pwa.module.css';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, Download } from 'lucide-react';
 import { useState } from 'react';
 import { usePwa } from './provider';
 import { InstallHelp } from './install-help';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForInstallPanel = {
+  text_25b10b0d03ba: defaultInterfaceCopy.text_25b10b0d03ba,
+  text_49a81da8ae60: defaultInterfaceCopy.text_49a81da8ae60,
+  text_59e64a5b7f77: defaultInterfaceCopy.text_59e64a5b7f77,
+  text_637e02c8cc87: defaultInterfaceCopy.text_637e02c8cc87,
+  text_a26d8fb684dc: defaultInterfaceCopy.text_a26d8fb684dc,
+};
 
 export function InstallPanel({ compact = false }: { compact?: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForInstallPanel);
+
   const { installed, installPrompt, install, secure, error } = usePwa();
   const [help, setHelp] = useState(false);
   if (installed)

@@ -38,8 +38,8 @@ export async function returnToAssistantQuestion(page: Page) {
 export async function openAssistantContext(page: Page) {
   const root = page.locator('[data-assistant-workspace-root]');
   await expect(root).toBeVisible();
-  if ((await root.boundingBox())!.width < 720)
-    await page.getByRole('button', { name: v103Ui.openContext, exact: true }).click();
+  const opener = page.getByRole('button', { name: v103Ui.openContext, exact: true });
+  if (await opener.isVisible()) await opener.click();
   await expect(page.locator('[data-assistant-context-panel]')).toBeVisible();
 }
 export async function closeAssistantContext(page: Page) {

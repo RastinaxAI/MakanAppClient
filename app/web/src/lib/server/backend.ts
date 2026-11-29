@@ -3,12 +3,19 @@ import { isSessionRead, ExclusiveSessionRequired } from './session-lock';
 import { NextResponse } from 'next/server';
 import { serverConfig } from './config';
 import { writeSession, removeSession, type Session } from './session';
-import { parseProblem } from '@/lib/api/errors';
+import { parseProblem, retryAfter, type Problem } from '@/lib/api/errors';
 import { validator } from '@/lib/api/contract';
 import { network } from '@/config/network';
 import { upstreamUrl } from './upstream-url';
-export function problem(status: number, code?: string) {
-  return NextResponse.json({ status, code }, { status, headers: { 'Cache-Control': 'no-store' } });
+export function problem(status: number, code?: string | Problem, extraHeaders?: HeadersInit) {
+  const body = typeof code === 'object' ? parseProblem(code, status) : { status, code };
+  const headers = new Headers(extraHeaders);
+  if (!headers.has('Cache-Control')) headers.set('Cache-Control', 'no-store');
+  if ('correlationId' in body && body.correlationId)
+    headers.set('X-Correlation-ID', body.correlationId);
+  if ('retryAfter' in body && body.retryAfter !== undefined)
+    headers.set('Retry-After', String(body.retryAfter));
+  return NextResponse.json(body, { status, headers });
 }
 export function checkOrigin(request: Request) {
   const expected = new URL(serverConfig().origin);
@@ -91,13 +98,27 @@ export async function safeResponse(
 ) {
   const headers = new Headers({ 'Cache-Control': 'no-store, private', Vary: 'Cookie' });
   const retry = response.headers.get('retry-after');
-  if (retry) headers.set('Retry-After', retry);
+  const wait = retryAfter(retry);
+  if (wait !== undefined) headers.set('Retry-After', String(wait));
   if (!response.ok) {
     let body: unknown;
     try {
       body = await response.json();
     } catch {}
-    const p = parseProblem(body, response.status, retry);
+    const p = parseProblem(body, response.status, retry, response.headers);
+    if (p.correlationId) headers.set('X-Correlation-ID', p.correlationId);
+    const range = response.headers.get('Content-Range');
+    if (response.status === 416 && range && /^bytes \*\/\d+$/.test(range))
+      headers.set('Content-Range', range);
+    const allow = response.headers.get('Allow');
+    if (
+      response.status === 405 &&
+      allow &&
+      /^(?:GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)(?:,\s*(?:GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS))*$/.test(
+        allow,
+      )
+    )
+      headers.set('Allow', allow);
 
     return NextResponse.json(p, { status: response.status, headers });
   }
@@ -105,16 +126,20 @@ export async function safeResponse(
   if (response.status === 202 && !schema && !response.headers.get('content-type'))
     return new NextResponse(null, { status: 202, headers });
   const content = response.headers.get('content-type') ?? '';
+  const invalid = (code: string) =>
+    problem(502, parseProblem({ code }, 502, null, response.headers));
+  if (content.split(';')[0].trim().toLowerCase() === 'application/problem+json')
+    return invalid('CONTRACT_MISMATCH');
   if (content.includes('json') || schema) {
     let body: unknown;
     try {
       body = await response.json();
     } catch {
-      return problem(502, 'INVALID_JSON');
+      return invalid('INVALID_JSON');
     }
     if (schema) {
       const parsed = validate(schema).safeParse(body);
-      if (!parsed.success) return problem(502, 'CONTRACT_MISMATCH');
+      if (!parsed.success) return invalid('CONTRACT_MISMATCH');
       body = parsed.data;
     }
     return NextResponse.json(body, { status: response.status, headers });

@@ -1,9 +1,9 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import { buttonClass } from '@/components/ui/button';
 
-import * as uiText from '@/content/fa';
 import {
   createContext,
   useContext,
@@ -21,10 +21,11 @@ import { isPrimaryNavigationPage } from '@/config/navigation';
 import { currentLayouts, currentDeepViews } from '@/design/v5-layouts';
 import { useScrollMemory } from '@/components/navigation/scroll-memory';
 import { ContextBackLink } from '@/components/navigation/page-back';
-import { ChevronDown, ChevronRight, MoreHorizontal, PanelRight } from 'lucide-react';
+import { ChevronRight, MoreHorizontal, PanelRight } from 'lucide-react';
 import frameStyles from './frame.module.css';
 import sceneStyles from './scene.module.css';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Avatar } from '@/components/ui/avatar';
 import {
   SceneFormAction,
   SceneContextSummary,
@@ -35,6 +36,18 @@ import {
   type SceneHeading,
   type SceneSummary,
 } from './form-actions';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForV5Scene = {
+  brand_name: defaultInterfaceCopy.brand_name,
+  common_back: defaultInterfaceCopy.common_back,
+  navigation_profile: defaultInterfaceCopy.navigation_profile,
+  text_3a3510c0ba99: defaultInterfaceCopy.text_3a3510c0ba99,
+  text_e357d20c5ae7: defaultInterfaceCopy.text_e357d20c5ae7,
+  v4Text: defaultInterfaceCopy.v4Text,
+  v4_more: defaultInterfaceCopy.v4_more,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+
 export const ProductContext = createContext<{ title: string; role: string; memoryKey?: string }>({
   title: '',
   role: '',
@@ -70,6 +83,7 @@ export function V5Scene({
   footerSlot = false,
   desktopActionPlacement = 'footer',
   contentWidth,
+  contentGap = 20,
   suppressDefaultMenu = false,
   scrollHeaderOnCompactHeight = false,
 }: {
@@ -104,11 +118,14 @@ export function V5Scene({
   footerSlot?: boolean;
   desktopActionPlacement?: 'header' | 'footer';
   contentWidth?: number;
+  contentGap?: 16 | 20 | 24;
   /** Keep a plain header while still exposing registered, working page commands. */
   suppressDefaultMenu?: boolean;
   /** Let a dense workspace share the existing short-height page scroller. */
   scrollHeaderOnCompactHeight?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForV5Scene);
+
   const pathname = usePathname();
   const showBack = backWithinPage || overlayActive || !isPrimaryNavigationPage(pathname);
   const sceneKind = overlayActive ? 'modal' : kind || currentLayouts[id] || 'form';
@@ -211,9 +228,10 @@ export function V5Scene({
                 onClick={onBack}
                 aria-label={uiText.text_e357d20c5ae7}
               >
-                <ChevronDown />
+                <Avatar name={uiText.brand_name} size={40} decorative />
               </button>
             )}
+            {!showBack && !onBack && <Avatar name={uiText.brand_name} size={40} decorative />}
             <div className={uiClass('grow')}>
               <div className={uiClass('rx-crumb')}>
                 {contextTitle || (place.role ? place.title : uiText.brand_name) || title}
@@ -265,7 +283,14 @@ export function V5Scene({
         )}
         <div className={uiClass('rx-content')} ref={scroll}>
           <div className={uiClass('rx-workspace')} data-with-context={showContext || undefined}>
-            <div className={uiClass('rx-body-grid')}>{children}</div>
+            <div className={uiClass('rx-body-grid')}>
+              {children}
+              {tools && menuTools && (
+                <div className={uiClass('stack')} data-page-actions>
+                  {menuTools}
+                </div>
+              )}
+            </div>
             {showContext && (
               <aside className={uiClass('rx-context-panel')} aria-label={uiText.v5Product.context}>
                 {side}
@@ -288,9 +313,10 @@ export function V5Scene({
                 {onSubmit ? (
                   <form
                     style={
-                      contentWidth
-                        ? ({ '--scene-content-max-width': `${contentWidth}px` } as CSSProperties)
-                        : undefined
+                      {
+                        '--scene-content-max-width': contentWidth ? `${contentWidth}px` : undefined,
+                        '--v5-layout-gap': `${contentGap}px`,
+                      } as CSSProperties
                     }
                     className={uiClass(
                       frameStyles.frame +
@@ -316,9 +342,10 @@ export function V5Scene({
                 ) : (
                   <section
                     style={
-                      contentWidth
-                        ? ({ '--scene-content-max-width': `${contentWidth}px` } as CSSProperties)
-                        : undefined
+                      {
+                        '--scene-content-max-width': contentWidth ? `${contentWidth}px` : undefined,
+                        '--v5-layout-gap': `${contentGap}px`,
+                      } as CSSProperties
                     }
                     className={uiClass(
                       frameStyles.frame +

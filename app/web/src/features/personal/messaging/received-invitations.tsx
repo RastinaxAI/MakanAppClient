@@ -1,16 +1,14 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { Mail, ChevronLeft } from 'lucide-react';
-import {
-  messagingInvitations as t,
-  v71Ui as u,
-  text_197ebc70e3d9,
-  text_028b3c5809be,
-} from '@/content/fa';
+
 import { Button } from '@/components/ui/button';
+import { SceneLead } from '@/components/ui/page-lead';
+import { NotificationLink } from '@/components/navigation/notification-link';
 import { V5Scene } from '@/components/v5/scene';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
@@ -23,6 +21,19 @@ import { ConversationAvatar } from './conversation-photo';
 import { conversationTitle } from './model';
 import { OfficialBadge } from './official';
 import s from './received-invitations.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForMessagingInvitationsLink = { v71Ui: defaultInterfaceCopy.v71Ui };
+const interfaceCopyForMessagingInvitationsPage1 = {
+  messagingInvitations: defaultInterfaceCopy.messagingInvitations,
+  v71Ui: defaultInterfaceCopy.v71Ui,
+};
+const interfaceCopyForInvitationCard2 = {
+  messagingInvitations: defaultInterfaceCopy.messagingInvitations,
+  text_028b3c5809be: defaultInterfaceCopy.text_028b3c5809be,
+  text_197ebc70e3d9: defaultInterfaceCopy.text_197ebc70e3d9,
+  v71Ui: defaultInterfaceCopy.v71Ui,
+};
+
 type S = components['schemas'];
 type Invitation = S['ConversationInvitationResult'];
 const path = '/api/v1/messaging/invitations';
@@ -52,6 +63,8 @@ export function MessagingInvitationsLink({
   className: string;
   label?: string;
 }) {
+  const { v71Ui: u } = useInterfaceCopy(interfaceCopyForMessagingInvitationsLink);
+
   const { query, pendingCount } = useReceivedInvitations();
   return (
     <Link
@@ -83,6 +96,10 @@ export function MessagingInvitationsLink({
   );
 }
 export function MessagingInvitationsPage() {
+  const { messagingInvitations: t, v71Ui: u } = useInterfaceCopy(
+    interfaceCopyForMessagingInvitationsPage1,
+  );
+
   const { session, call } = usePersonal(),
     cache = useQueryClient(),
     router = useRouter();
@@ -125,8 +142,10 @@ export function MessagingInvitationsPage() {
       back={back}
       kind="list"
       deep
+      headerTools={<NotificationLink />}
     >
       <section className={s.body} data-messaging-invitations>
+        <SceneLead scene="MSG07" />
         <p>{t.explanation}</p>
         {invitations.isPending ? (
           <LoadingSkeleton />
@@ -174,6 +193,13 @@ function InvitationCard({
   busy: string | null;
   onAnswer: (item: Invitation, decision: 'accept' | 'decline') => Promise<void>;
 }) {
+  const {
+    v71Ui: u,
+    messagingInvitations: t,
+    text_028b3c5809be,
+    text_197ebc70e3d9,
+  } = useInterfaceCopy(interfaceCopyForInvitationCard2);
+
   const { session } = usePersonal();
   const ref = useRef<HTMLElement>(null),
     [visible, setVisible] = useState(false);

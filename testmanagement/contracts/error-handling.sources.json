@@ -1,0 +1,23 @@
+{
+  "referenceCommit": "f8178a47de94eae0ec2431adebcb9256a9789786",
+  "reviewedAt": "2026-11-29",
+  "guide": "MakanApp_Admin_Panel_Integration_Guide_f8178a4_FA.pdf",
+  "pages": [
+    12,
+    13
+  ],
+  "contract": "MakanApp-Frontend-Backend-Contract.html",
+  "handoff": {
+    "repository": "RastinaxAI/MakanApp",
+    "path": "reports/api-error-audit/20261125-api-errors-ac9a239-01/FRONTEND_ERROR_HANDOFF_FA.md",
+    "gitBlob": "a5e5e2d2ebddc12a85e25d722ee1ab319c8d601e",
+    "sha256": "c448cf06a3239c2ed4759985cc7b8645817462cd5e2a46a6c54b3bd9ab03fd37",
+    "catalogRows": 475
+  },
+  "policy": "Reviewed safe messages and recovery metadata only. No automatic mutation retry, role fallback, new operation ID after an unknown outcome, or raw detail display.",
+  "runtimeOpenApi": {
+    "paths": 442,
+    "schemas": 796,
+    "deployedCommitVerified": false
+  }
+}

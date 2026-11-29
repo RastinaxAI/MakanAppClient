@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import {
   Select as NativeSelect,
   Textarea as NativeTextarea,
@@ -7,10 +8,10 @@ import {
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useAcademicScope } from './academic-scope';
 import { ApiError } from '@/lib/api/errors';
 import { Button } from '@/components/ui/button';
+import { StudentActivities } from './student-activities';
 import { EmptyState, ErrorState, label, LoadingSkeleton } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
 import { date } from '@/lib/formatting';
@@ -18,12 +19,66 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { usePersonalApi } from '../provider';
+import { usePersonal, usePersonalApi } from '../provider';
 import { ActivityDeliveryStatus } from './activity-delivery';
 import { ExamDiscovery } from './exam-discovery';
 import { ExamQuestionRemove } from './exam-question-remove';
 import s from './school.module.css';
 import { Card, Field, SchoolHeading, Status, useSchoolAction } from './shared';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForLearnerExams = {
+  text_00f6d8e48e00: defaultInterfaceCopy.text_00f6d8e48e00,
+  text_14ec971a7899: defaultInterfaceCopy.text_14ec971a7899,
+  text_1fb335d2caf7: defaultInterfaceCopy.text_1fb335d2caf7,
+  text_36167d33608a: defaultInterfaceCopy.text_36167d33608a,
+  text_41b23f4e8fe0: defaultInterfaceCopy.text_41b23f4e8fe0,
+  text_484e7e05f519: defaultInterfaceCopy.text_484e7e05f519,
+  text_4f7293cf5780: defaultInterfaceCopy.text_4f7293cf5780,
+  text_5bdcd0107bdf: defaultInterfaceCopy.text_5bdcd0107bdf,
+  text_931d9d5a6b04: defaultInterfaceCopy.text_931d9d5a6b04,
+  text_b4e81abb82c3: defaultInterfaceCopy.text_b4e81abb82c3,
+  text_ccb46171db2d: defaultInterfaceCopy.text_ccb46171db2d,
+  text_dfe5265ec744: defaultInterfaceCopy.text_dfe5265ec744,
+  text_e4f0b64f490d: defaultInterfaceCopy.text_e4f0b64f490d,
+  text_f37ccc1e3278: defaultInterfaceCopy.text_f37ccc1e3278,
+  text_f6d897a5e343: defaultInterfaceCopy.text_f6d897a5e343,
+};
+const interfaceCopyForExamEditor1 = {
+  text_46c49ce8a96c: defaultInterfaceCopy.text_46c49ce8a96c,
+  text_588da4105320: defaultInterfaceCopy.text_588da4105320,
+  text_5c2e40bca3fb: defaultInterfaceCopy.text_5c2e40bca3fb,
+  text_5e2c83ade19c: defaultInterfaceCopy.text_5e2c83ade19c,
+  text_649c0357f354: defaultInterfaceCopy.text_649c0357f354,
+  text_795a6fe29020: defaultInterfaceCopy.text_795a6fe29020,
+  text_8125ff1a95fa: defaultInterfaceCopy.text_8125ff1a95fa,
+  text_931d9d5a6b04: defaultInterfaceCopy.text_931d9d5a6b04,
+  text_a6fc13e9473b: defaultInterfaceCopy.text_a6fc13e9473b,
+  text_a75c8aa4206a: defaultInterfaceCopy.text_a75c8aa4206a,
+  text_e109aef32077: defaultInterfaceCopy.text_e109aef32077,
+  text_eddf3e7e605e: defaultInterfaceCopy.text_eddf3e7e605e,
+  v5ExamQuestion: defaultInterfaceCopy.v5ExamQuestion,
+};
+const interfaceCopyForAddQuestion2 = {
+  text_1ac128e79e40: defaultInterfaceCopy.text_1ac128e79e40,
+  text_3366170495e9: defaultInterfaceCopy.text_3366170495e9,
+  text_36f2e5cc8da2: defaultInterfaceCopy.text_36f2e5cc8da2,
+  text_3a731fae4981: defaultInterfaceCopy.text_3a731fae4981,
+  text_3ec90e9522ae: defaultInterfaceCopy.text_3ec90e9522ae,
+  text_59612200f820: defaultInterfaceCopy.text_59612200f820,
+  text_5b0f84fa02d1: defaultInterfaceCopy.text_5b0f84fa02d1,
+  text_65f21708171c: defaultInterfaceCopy.text_65f21708171c,
+  text_6672f1a95acb: defaultInterfaceCopy.text_6672f1a95acb,
+  text_703606665166: defaultInterfaceCopy.text_703606665166,
+  text_8fc194cdb8aa: defaultInterfaceCopy.text_8fc194cdb8aa,
+  text_92d381e9e27f: defaultInterfaceCopy.text_92d381e9e27f,
+  text_93b036d10054: defaultInterfaceCopy.text_93b036d10054,
+  text_aacb94b9f8cb: defaultInterfaceCopy.text_aacb94b9f8cb,
+  text_bf8629a7be63: defaultInterfaceCopy.text_bf8629a7be63,
+  text_c1e5b4aacabd: defaultInterfaceCopy.text_c1e5b4aacabd,
+  text_e974ebd76aac: defaultInterfaceCopy.text_e974ebd76aac,
+  text_ed2595d209e5: defaultInterfaceCopy.text_ed2595d209e5,
+};
+
 type S = components['schemas'];
 const ExamQuestionForm = dynamic(
   () => import('./exam-question-form').then((m) => m.ExamQuestionForm),
@@ -32,13 +87,19 @@ const ExamQuestionForm = dynamic(
   },
 );
 export function Exams({ classId, teach }: { classId?: string; teach: boolean }) {
+  const { session } = usePersonal();
+  const { personal } = useAcademicScope();
   return teach ? (
     <ExamDiscovery classId={classId} />
+  ) : !personal && session.context.activeRole === 'Student' ? (
+    <StudentActivities kind="exams" classId={classId} />
   ) : (
     <LearnerExams classId={classId} teach={false} />
   );
 }
 function LearnerExams({ classId, teach }: { classId?: string; teach: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForLearnerExams);
+
   const { base } = useAcademicScope();
   const q = usePersonalApi<S['StudentExamSummary'][]>('/api/v1/academic/exams');
   const classes = usePersonalApi<S['ClassResult'][]>('/api/v1/academic/classes', {
@@ -49,6 +110,7 @@ function LearnerExams({ classId, teach }: { classId?: string; teach: boolean }) 
   return (
     <>
       <SchoolHeading
+        scene={!classId ? 'SCH04' : undefined}
         title={uiText.text_4f7293cf5780}
         description={uiText.text_484e7e05f519}
         action={
@@ -123,6 +185,8 @@ function LearnerExams({ classId, teach }: { classId?: string; teach: boolean }) 
   );
 }
 export function ExamEditor({ id }: { id: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForExamEditor1);
+
   const scope = useAcademicScope();
   const { base } = useAcademicScope();
   const params = useSearchParams(),
@@ -262,6 +326,8 @@ export function ExamEditor({ id }: { id: string }) {
   );
 }
 export function AddQuestion({ exam, onSaved }: { exam: S['ExamEditorDto']; onSaved?: () => void }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAddQuestion2);
+
   const [type, setType] = useState<'Descriptive' | 'ObjectiveSingleChoice'>('Descriptive');
   const [filesAllowed, setFilesAllowed] = useState(false);
   const [textRequired, setTextRequired] = useState(true);

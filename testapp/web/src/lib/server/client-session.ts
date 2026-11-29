@@ -40,9 +40,16 @@ async function loadClientState(id: string): Promise<ClientState | null> {
     const result = await authenticatedFetch(id, latest, path);
     const body = await result.response.json().catch(() => null);
     if (!result.response.ok)
-      throw new ApiError(result.response.status, parseProblem(body, result.response.status));
+      throw new ApiError(
+        result.response.status,
+        parseProblem(body, result.response.status, null, result.response.headers),
+      );
     const parsed = validator({ $ref: `#/components/schemas/${schema}` }).safeParse(body);
-    if (!parsed.success) throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+    if (!parsed.success)
+      throw new ApiError(
+        502,
+        parseProblem({ code: 'CONTRACT_MISMATCH' }, 502, null, result.response.headers),
+      );
     return parsed.data as T;
   }
   const readUser = () =>

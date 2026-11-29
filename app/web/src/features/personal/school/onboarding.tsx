@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import {
   Select as NativeSelect,
   Input as NativeInput,
@@ -7,7 +8,6 @@ import {
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { JalaliDateInput } from '@/components/ui/jalali-date-input';
@@ -19,9 +19,38 @@ import { usePersonalApi } from '../provider';
 import { SchoolSearch } from './directory';
 import s from './school.module.css';
 import { Field, Pager, toUtc, useSchoolAction, useSchoolCommand } from './shared';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForGuardianInvitationForm = {
+  text_05259033e1e7: defaultInterfaceCopy.text_05259033e1e7,
+  text_0fec1a89d5a8: defaultInterfaceCopy.text_0fec1a89d5a8,
+  text_173fec6019a6: defaultInterfaceCopy.text_173fec6019a6,
+  text_1bab9e2567d6: defaultInterfaceCopy.text_1bab9e2567d6,
+  text_1c5c1a8b7321: defaultInterfaceCopy.text_1c5c1a8b7321,
+  text_1f8d39cd6328: defaultInterfaceCopy.text_1f8d39cd6328,
+  text_20cd03b0aa71: defaultInterfaceCopy.text_20cd03b0aa71,
+  text_395ddde85cb3: defaultInterfaceCopy.text_395ddde85cb3,
+  text_41ffba3860cf: defaultInterfaceCopy.text_41ffba3860cf,
+  text_4de9dc5e06a0: defaultInterfaceCopy.text_4de9dc5e06a0,
+  text_64ab8ca6f7d1: defaultInterfaceCopy.text_64ab8ca6f7d1,
+  text_7c2cc959e773: defaultInterfaceCopy.text_7c2cc959e773,
+  text_82f595491fa2: defaultInterfaceCopy.text_82f595491fa2,
+  text_8e7fc76e5ae0: defaultInterfaceCopy.text_8e7fc76e5ae0,
+  text_ac3aaa5781dc: defaultInterfaceCopy.text_ac3aaa5781dc,
+  text_b9c23f90e92a: defaultInterfaceCopy.text_b9c23f90e92a,
+  text_bebe8d1190be: defaultInterfaceCopy.text_bebe8d1190be,
+  text_d7429b08c9cf: defaultInterfaceCopy.text_d7429b08c9cf,
+  text_de5049310272: defaultInterfaceCopy.text_de5049310272,
+  text_e1eb98be1ea1: defaultInterfaceCopy.text_e1eb98be1ea1,
+  text_e989f79e0442: defaultInterfaceCopy.text_e989f79e0442,
+  text_efca55591503: defaultInterfaceCopy.text_efca55591503,
+  text_fcd23a2b1bd3: defaultInterfaceCopy.text_fcd23a2b1bd3,
+};
+
 type S = components['schemas'];
 
 export function GuardianInvitationForm() {
+  const uiText = useInterfaceCopy(interfaceCopyForGuardianInvitationForm);
+
   const [target, setTarget] = useState(''),
     [mode, setMode] = useState('username'),
     [learner, setLearner] = useState(''),

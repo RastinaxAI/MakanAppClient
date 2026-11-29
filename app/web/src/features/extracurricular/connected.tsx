@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy, useI18n } from '@/content/i18n';
 import {
   Input as NativeInput,
   Textarea as NativeTextarea,
@@ -9,7 +10,7 @@ import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
 import Link from 'next/link';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Plus, UsersRound, Mail, ClipboardList, ChevronLeft, Link2, BookOpen } from 'lucide-react';
 import type { components } from '@/generated/api/schema';
 import { usePersonal, usePersonalApi } from '@/features/personal/provider';
@@ -28,7 +29,7 @@ import { ClassOverview, ClassInvitationList, ClassManagement } from './class-man
 import { IndependentLearning } from './learning';
 import { useClassCommand } from './use-class-command';
 import { requestInput, validRequest, requestApi } from './api-model';
-import { integration80c as integrationCopy } from '@/content/fa';
+
 import { StaticConnectedFrame, useFrameActions, FrameNotice } from './frame';
 import { emptyClassDraft, validateClassDraft, type ClassDraft } from './model';
 import { V5Scene } from '@/components/v5/scene';
@@ -36,9 +37,52 @@ import { V4Field, V4Note } from '@/components/v4/page';
 import wizard from './formation-wizard.module.css';
 import appearance from './connected.module.css';
 import { ViewTabs } from '@/components/ui/tabs';
-import { ModuleBanner } from '@/components/ui/module-banner';
+import { SceneLead } from '@/components/ui/page-lead';
 import { useSearchParams } from 'next/navigation';
-import { ClassPreviewSpaces } from './class-preview-spaces';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForExtracurricularHome = {
+  navigation_extracurricular: defaultInterfaceCopy.navigation_extracurricular,
+  text_00d537cc94bc: defaultInterfaceCopy.text_00d537cc94bc,
+  text_15270886eadd: defaultInterfaceCopy.text_15270886eadd,
+  text_2d5123fde88c: defaultInterfaceCopy.text_2d5123fde88c,
+  text_35c84a68f506: defaultInterfaceCopy.text_35c84a68f506,
+  text_410c47c7f8b7: defaultInterfaceCopy.text_410c47c7f8b7,
+  text_4a9ad5d23452: defaultInterfaceCopy.text_4a9ad5d23452,
+  text_512b7d535f79: defaultInterfaceCopy.text_512b7d535f79,
+  text_740e6f513649: defaultInterfaceCopy.text_740e6f513649,
+  text_74c3aeacf724: defaultInterfaceCopy.text_74c3aeacf724,
+  text_763a7141dfea: defaultInterfaceCopy.text_763a7141dfea,
+  text_7c552fd97407: defaultInterfaceCopy.text_7c552fd97407,
+  text_7c61d113156b: defaultInterfaceCopy.text_7c61d113156b,
+  text_7c8abbb43e1e: defaultInterfaceCopy.text_7c8abbb43e1e,
+  text_80516c4adbbe: defaultInterfaceCopy.text_80516c4adbbe,
+  text_80c38e90f3ff: defaultInterfaceCopy.text_80c38e90f3ff,
+  text_8a15f3eba711: defaultInterfaceCopy.text_8a15f3eba711,
+  text_9c0bec309b99: defaultInterfaceCopy.text_9c0bec309b99,
+  text_9defd77e1a5d: defaultInterfaceCopy.text_9defd77e1a5d,
+  text_ae57af37bd8e: defaultInterfaceCopy.text_ae57af37bd8e,
+  text_d034f3bcfe7f: defaultInterfaceCopy.text_d034f3bcfe7f,
+  text_d047c7316e02: defaultInterfaceCopy.text_d047c7316e02,
+  text_d77e2ea74d81: defaultInterfaceCopy.text_d77e2ea74d81,
+  text_d8fc6a9ac464: defaultInterfaceCopy.text_d8fc6a9ac464,
+  text_e33b10d290c6: defaultInterfaceCopy.text_e33b10d290c6,
+  text_f025323df559: defaultInterfaceCopy.text_f025323df559,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForClassRequestWizard1 = {
+  serverAlignedUi: defaultInterfaceCopy.serverAlignedUi,
+  text_3a6f00dc84e1: defaultInterfaceCopy.text_3a6f00dc84e1,
+  text_56bfaedd15bf: defaultInterfaceCopy.text_56bfaedd15bf,
+  text_7701570756c1: defaultInterfaceCopy.text_7701570756c1,
+  text_b7a54e700d6f: defaultInterfaceCopy.text_b7a54e700d6f,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForClassRequestWizard2 = { integration80c: defaultInterfaceCopy.integration80c };
+const interfaceCopyForClassLifecyclePending3 = {
+  text_a0d568059d0c: defaultInterfaceCopy.text_a0d568059d0c,
+  text_ac06972caa41: defaultInterfaceCopy.text_ac06972caa41,
+  text_d896a143e687: defaultInterfaceCopy.text_d896a143e687,
+};
 
 const base = '/personal/extracurricular';
 function useClassDraft() {
@@ -73,6 +117,9 @@ function useClassDraft() {
   return { draft, setDraft, loaded, storageIssue };
 }
 export function ExtracurricularHome() {
+  const { t: copy } = useI18n();
+  const uiText = useInterfaceCopy(interfaceCopyForExtracurricularHome);
+
   const params = useSearchParams();
   const tab =
     params.get('tab') === 'requests'
@@ -119,12 +166,7 @@ export function ExtracurricularHome() {
   const id = query.data?.items.length ? 'MK-11' : 'MK-10';
   const body = (
     <>
-      <ModuleBanner
-        eyebrow={uiText.v10Ui.extraIdentity}
-        title={uiText.v10Ui.extraTitle}
-        description={uiText.v10Ui.extraDescription}
-        icon={<UsersRound size={36} />}
-      />
+      <SceneLead scene="EXT01" />
       <ConnectionNotice
         cached={!!query.data}
         error={query.isError}
@@ -189,49 +231,50 @@ export function ExtracurricularHome() {
               )}
             </div>
           ) : (
-            items.map((value, index) => (
-              <Fragment key={value.id}>
-                <div className={appearance.classCard}>
-                  <Link className={appearance.classTitle} href={`${base}/classes/${value.id}`}>
-                    <BookOpen size={32} />
-                    <h3>{value.title}</h3>
-                  </Link>
-                  <div className={uiClass('between')}>
-                    <span className={uiClass('badge')}>
-                      {value.managerUserId === session.user.id
-                        ? uiText.text_d047c7316e02
-                        : uiText.text_740e6f513649}
-                    </span>
-                    {value.archived && (
-                      <span className={uiClass('badge neutral')}>{uiText.text_9defd77e1a5d}</span>
-                    )}
+            <div className={appearance.classGrid}>
+              {items.map((value) => (
+                <div key={value.id}>
+                  <div className={appearance.classCard}>
+                    <Link className={appearance.classTitle} href={`${base}/classes/${value.id}`}>
+                      <BookOpen size={24} />
+                      <h3>{value.title}</h3>
+                    </Link>
+                    <div className={uiClass('between')}>
+                      <span className={uiClass('badge')}>
+                        {value.managerUserId === session.user.id
+                          ? uiText.text_d047c7316e02
+                          : uiText.text_740e6f513649}
+                      </span>
+                      {value.archived && (
+                        <span className={uiClass('badge neutral')}>{uiText.text_9defd77e1a5d}</span>
+                      )}
+                    </div>
+                    <p>
+                      {copy(
+                        value.managerUserId === session.user.id
+                          ? 'extra.managerHint'
+                          : 'extra.memberHint',
+                      )}
+                    </p>
+                    <Link
+                      className={uiClass(
+                        buttonClass('button button-secondary'),
+                        appearance.classEnter,
+                      )}
+                      href={`${base}/classes/${value.id}`}
+                    >
+                      {uiText.text_d77e2ea74d81}
+                      <ChevronLeft size={16} />
+                    </Link>
                   </div>
-                  <p>
-                    {value.capabilities?.canAuthorAssignments || value.capabilities?.canAuthorExams
-                      ? uiText.text_763a7141dfea
-                      : uiText.text_8a15f3eba711}
-                  </p>
-                  <Link
-                    className={uiClass(buttonClass('button button-primary'), appearance.classEnter)}
-                    href={`${base}/classes/${value.id}`}
-                  >
-                    {uiText.text_d77e2ea74d81}
-                    <ChevronLeft size={16} />
-                  </Link>
                 </div>
-                {index === 0 && <ClassPreviewSpaces id={value.id} />}
-              </Fragment>
-            ))
+              ))}
+            </div>
           )}
           {query.data && items.length > 0 && (query.data.totalCount > 30 || page > 1) && (
             <Pager page={page} total={query.data.totalCount} onChange={setPage} />
           )}
-          {!query.data?.items.length ? (
-            <section className={uiClass('card ' + appearance.openClass)}>
-              <h3>{uiText.v5Product.extraAllAccounts}</h3>
-              <p>{uiText.v5Product.extraRequestPolicy}</p>
-            </section>
-          ) : (
+          {
             <div className={uiClass('list')}>
               <Link className={uiClass('row')} href={`${base}?tab=requests`}>
                 <span className={uiClass('tile-icon')}>
@@ -268,7 +311,7 @@ export function ExtracurricularHome() {
                 )}
               </Link>
             </div>
-          )}
+          }
           <Link
             className={uiClass(buttonClass('btn'), appearance.inlineCreate)}
             href={`${base}/requests/new?step=details`}
@@ -298,31 +341,26 @@ export function ExtracurricularHome() {
       title={uiText.navigation_extracurricular}
       subtitle={uiText.text_d034f3bcfe7f}
       back="/personal/education"
-      mobileFooter={
-        tab === 'classes' && query.data ? (
-          <Link className={uiClass(buttonClass('btn'))} href={`${base}/requests/new?step=details`}>
-            <Plus size={19} />
-            {uiText.text_2d5123fde88c}
-          </Link>
-        ) : undefined
-      }
     >
-      <ViewTabs
-        value={tab}
-        onChange={changeTab}
-        prefix="extra"
-        label={uiText.navigation_extracurricular}
-        className={appearance.tabs}
-        items={[
-          { value: 'classes', label: uiText.text_7c61d113156b },
-          { value: 'requests', label: uiText.v5Product.extraTabRequests },
-          { value: 'invitations', label: uiText.v5Product.extraTabInvites },
-        ]}
-      />
+      {tab !== 'classes' && (
+        <ViewTabs
+          value={tab}
+          onChange={changeTab}
+          prefix="extra"
+          label={uiText.navigation_extracurricular}
+          className={appearance.tabs}
+          items={[
+            { value: 'classes', label: uiText.text_7c61d113156b },
+            { value: 'requests', label: uiText.v5Product.extraTabRequests },
+            { value: 'invitations', label: uiText.v5Product.extraTabInvites },
+          ]}
+        />
+      )}
       <section
-        role="tabpanel"
+        role={tab === 'classes' ? 'region' : 'tabpanel'}
         id={`extra-panel-${tab}`}
-        aria-labelledby={`extra-tab-${tab}`}
+        aria-label={tab === 'classes' ? uiText.navigation_extracurricular : undefined}
+        aria-labelledby={tab === 'classes' ? undefined : `extra-tab-${tab}`}
         className={appearance.body}
       >
         {tab === 'requests' ? (
@@ -337,6 +375,9 @@ export function ExtracurricularHome() {
   );
 }
 export function ClassRequestWizard({ step = 'details' }: { step?: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForClassRequestWizard1);
+  const { integration80c: integrationCopy } = useInterfaceCopy(interfaceCopyForClassRequestWizard2);
+
   const frame = useFrameActions(),
     { draft, setDraft, loaded, storageIssue } = useClassDraft();
   const command = useClassCommand('formation-create');
@@ -491,6 +532,7 @@ export function ClassRequestWizard({ step = 'details' }: { step?: string }) {
           submit(event.currentTarget);
         }}
       >
+        {!management && !review && <SceneLead scene="EXT02" />}
         <ol className={wizard.steps} aria-label={v9.classRequest}>
           {copy.formationSteps.map((label, index) => (
             <li
@@ -737,6 +779,8 @@ export function ConnectedClassInvitations() {
   return <ClassInvitationList />;
 }
 export function ClassLifecyclePending({ screen = 'MK-20' }: { screen?: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForClassLifecyclePending3);
+
   return (
     <StaticConnectedFrame id={screen} title={uiText.text_a0d568059d0c}>
       <div className={uiClass('alert warn')}>{uiText.text_d896a143e687}</div>

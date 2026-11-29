@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
@@ -36,6 +37,43 @@ import {
   type NotificationPreference,
 } from './notification-preference-model';
 import s from './account-services.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForNotificationSettings = {
+  text_327a658aba96: defaultInterfaceCopy.text_327a658aba96,
+  text_4e67bd8e3482: defaultInterfaceCopy.text_4e67bd8e3482,
+  text_63693d28fdf3: defaultInterfaceCopy.text_63693d28fdf3,
+  text_86642a4557c6: defaultInterfaceCopy.text_86642a4557c6,
+  text_940319dcd7db: defaultInterfaceCopy.text_940319dcd7db,
+  text_a1e394cdbcf2: defaultInterfaceCopy.text_a1e394cdbcf2,
+  text_a3fa2a3ffcb9: defaultInterfaceCopy.text_a3fa2a3ffcb9,
+  text_b05e4b9892e2: defaultInterfaceCopy.text_b05e4b9892e2,
+  text_b8451239c1bb: defaultInterfaceCopy.text_b8451239c1bb,
+  text_d034f3bcfe7f: defaultInterfaceCopy.text_d034f3bcfe7f,
+  text_de7d3b6c7249: defaultInterfaceCopy.text_de7d3b6c7249,
+  text_fd171c24dcfc: defaultInterfaceCopy.text_fd171c24dcfc,
+  v5NotificationDevices: defaultInterfaceCopy.v5NotificationDevices,
+  vnext: defaultInterfaceCopy.vnext,
+};
+const interfaceCopyForPreferenceForm1 = {
+  text_083a0ab6b295: defaultInterfaceCopy.text_083a0ab6b295,
+  text_1d615f338733: defaultInterfaceCopy.text_1d615f338733,
+  text_631f359ae660: defaultInterfaceCopy.text_631f359ae660,
+  text_8c12a8350a0e: defaultInterfaceCopy.text_8c12a8350a0e,
+  text_9547b882b1cf: defaultInterfaceCopy.text_9547b882b1cf,
+  text_988da0ee1c79: defaultInterfaceCopy.text_988da0ee1c79,
+  text_aae95f355460: defaultInterfaceCopy.text_aae95f355460,
+  text_b5ef00b1806f: defaultInterfaceCopy.text_b5ef00b1806f,
+  text_c7362666bdce: defaultInterfaceCopy.text_c7362666bdce,
+  text_d79df76cab90: defaultInterfaceCopy.text_d79df76cab90,
+  text_e00522c63330: defaultInterfaceCopy.text_e00522c63330,
+};
+const interfaceCopyForNotificationPermissionPreferences2 = {
+  v5NotificationDevices: defaultInterfaceCopy.v5NotificationDevices,
+};
+const interfaceCopyForAccountPushSwitch3 = {
+  v5NotificationDevices: defaultInterfaceCopy.v5NotificationDevices,
+};
+
 type S = components['schemas'];
 const t = uiText.v5Notifications;
 export const notificationLabels: Record<S['NotificationPreferenceCategory'], string> = {
@@ -59,6 +97,8 @@ const categoryIcons = {
   ServiceUpdates: Bell,
 };
 export function NotificationSettings({ category }: { category?: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForNotificationSettings);
+
   const { session } = usePersonal(),
     scope = useSearchParams().get('scope') === 'organization' ? 'organization' : 'personal';
   const org = scope === 'organization' ? session.context.organizationId : null;
@@ -212,6 +252,8 @@ function PreferenceForm({
   suffix: string;
   reload: () => Promise<S['NotificationPreferenceItem'] | undefined>;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForPreferenceForm1);
+
   const formId = useId();
   const { call } = usePersonal();
   const closeMenu = useContext(SceneMenuClose);
@@ -402,6 +444,8 @@ function PreferenceForm({
 
 /** Two actual account preferences, independent from the browser's permission. */
 export function NotificationPermissionPreferences() {
+  const uiText = useInterfaceCopy(interfaceCopyForNotificationPermissionPreferences2);
+
   const query = usePersonalApi<NotificationPreference[]>('/api/v1/notification-preferences');
   const rows = query.data?.filter((row) => ['Messages', 'Assignments'].includes(row.category));
   const valid =
@@ -445,6 +489,8 @@ function AccountPushSwitch({
   original: NotificationPreference;
   reload: () => Promise<NotificationPreference | undefined>;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAccountPushSwitch3);
+
   const { call } = usePersonal();
   const [baseline, setBaseline] = useState(original);
   const [checked, setChecked] = useState(original.pushEnabled);

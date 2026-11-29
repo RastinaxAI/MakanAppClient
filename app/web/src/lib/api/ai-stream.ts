@@ -14,7 +14,8 @@ export function aiConversationId(value: unknown): string | null {
   if (!/^[\da-f]{32}$/i.test(value)) return null;
   return value.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5').toLowerCase();
 }
-const mismatch = () => new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+const mismatch = (headers: Pick<Headers, 'get'>) =>
+  new ApiError(502, parseProblem({ code: 'CONTRACT_MISMATCH' }, 502, null, headers));
 
 /** POST SSE: network chunks are not events. A terminal done is the sole success. */
 export async function readAiStream(
@@ -26,7 +27,7 @@ export async function readAiStream(
     !/^text\/event-stream(?:;|$)/i.test(response.headers.get('Content-Type') ?? '') ||
     !response.body
   )
-    throw mismatch();
+    throw mismatch(response.headers);
   const reader = response.body.getReader(),
     decoder = new TextDecoder('utf-8', { fatal: true });
   let buffer = '',
@@ -44,23 +45,25 @@ export async function readAiStream(
       event = '';
       return;
     }
-    if (terminal) throw mismatch();
+    if (terminal) throw mismatch(response.headers);
     let value: unknown;
     try {
       value = JSON.parse(data.join('\n'));
     } catch {
-      throw mismatch();
+      throw mismatch(response.headers);
     }
     data = [];
-    if (!isRecord(value)) throw mismatch();
+    if (!isRecord(value)) throw mismatch(response.headers);
     if (event === 'error') {
       terminal = true;
-      throw new ApiError(
-        typeof value.status === 'number' && value.status >= 400 && value.status <= 599
+      const status =
+        typeof value.status === 'number' &&
+        Number.isInteger(value.status) &&
+        value.status >= 400 &&
+        value.status <= 599
           ? value.status
-          : 502,
-        parseProblem(value, 502),
-      );
+          : 502;
+      throw new ApiError(status, parseProblem(value, status, null, response.headers));
     }
     if (event === 'start') {
       const conversationId = aiConversationId(value.conversationId);
@@ -73,7 +76,7 @@ export async function readAiStream(
           value.correlationId !== undefined &&
           typeof value.correlationId !== 'string')
       )
-        throw mismatch();
+        throw mismatch(response.headers);
       progress = {
         requestId: value.requestId,
         correlationId: (value.correlationId as string | null) ?? null,
@@ -89,10 +92,10 @@ export async function readAiStream(
         value.sequence !== sequence + 1 ||
         typeof value.text !== 'string'
       )
-        throw mismatch();
+        throw mismatch(response.headers);
       sequence++;
       progress.text += value.text;
-      if (progress.text.length > 1000000) throw mismatch();
+      if (progress.text.length > 1000000) throw mismatch(response.headers);
       onProgress({ ...progress });
     } else if (event === 'done') {
       if (
@@ -102,7 +105,7 @@ export async function readAiStream(
         aiConversationId(value.conversationId) !== progress.conversationId ||
         (value.correlationId ?? null) !== progress.correlationId
       )
-        throw mismatch();
+        throw mismatch(response.headers);
       terminal = true;
       // This is a presentation adapter for the acknowledged stream, not a fabricated JSON DTO.
       const metadata = isRecord(value.metadata) ? value.metadata : value;
@@ -116,7 +119,7 @@ export async function readAiStream(
           : {}),
         ...(metadata.citations !== undefined ? { citations: metadata.citations } : {}),
       };
-    } else throw mismatch();
+    } else throw mismatch(response.headers);
     event = '';
   }
   function lines(final = false) {
@@ -135,9 +138,9 @@ export async function readAiStream(
         if (field === 'event') event = value;
         if (field === 'data') data.push(value);
       }
-      if (data.join('\n').length > 131072) throw mismatch();
+      if (data.join('\n').length > 131072) throw mismatch(response.headers);
     }
-    if (buffer.length > 131072) throw mismatch();
+    if (buffer.length > 131072) throw mismatch(response.headers);
   }
   try {
     for (;;) {
@@ -151,7 +154,7 @@ export async function readAiStream(
         break;
       }
       bytes += chunk.value.byteLength;
-      if (bytes > 2097152) throw mismatch();
+      if (bytes > 2097152) throw mismatch(response.headers);
       buffer += decoder.decode(chunk.value, { stream: true });
       lines();
     }

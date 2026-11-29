@@ -1,9 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import spec from '../../design/responsive-reference.json';
 import supplied from '../../design/reference-v5/MakanApp_Responsive_Design_v5/design-tokens.json';
 import tokens from '../../design/tokens.json';
 import active from '../../design/v7-reference.json';
-import current from '../../design/v10-reference.json';
+import current from '../../design/figma-frames.json';
 import {
   currentDeepViews,
   currentLayouts,
@@ -11,9 +12,11 @@ import {
   v5Layouts,
 } from '../../src/design/v5-layouts';
 describe('current responsive reference integrity', () => {
-  it('pins V10 while retaining the historical identities and keeping proposals out of the operational scope', () => {
+  it('pins the active version 1 frame registry while preserving historical routes and disabled proposals', () => {
     expect(tokens.version).toBe(current.version);
-    expect(current.version).toBe('10.0');
+    expect(current.version).toBe(1);
+    expect(current.frames).toHaveLength(143);
+    expect(new Set(current.frames.map((frame) => frame.id)).size).toBe(143);
     expect(active.tokens.design_version).toBe('7.0');
     expect(active.scenes).toHaveLength(209);
     expect(new Set(active.scenes.map((scene) => scene.id)).size).toBe(209);
@@ -37,10 +40,23 @@ describe('current responsive reference integrity', () => {
     expect(tokens.layout.navIcon).toBe(24);
     expect(tokens.layout.icon).toBe(20);
     expect(tokens.layout.touchTarget).toBeGreaterThanOrEqual(44);
-    expect(tokens.light.brand).toBe(current.colors.brand.light);
-    expect(tokens.light['primary-button']).toBe(current.colors.brandFill.light);
-    expect(tokens.dark['on-primary']).toBe(current.colors.onBrand.dark);
-    expect(tokens.layout.tabletRail).toBe(72);
-    expect(tokens.layout.desktopNav).toBe(224);
+    expect(tokens.light.brand).toBe('#006CE0');
+    expect(tokens.light['primary-button']).toBe('#006CE0');
+    expect(tokens.dark['on-primary']).toBe('#0E1722');
+    expect(tokens.layout.tabletRail).toBe(76);
+    expect(tokens.layout.desktopNav).toBe(232);
+  });
+  it('keeps the same V1 composer icon geometry across light and dark themes', () => {
+    const geometry = (name: string, theme: string) => {
+      const svg = readFileSync(
+        new URL(`../../public/icons/figma-live/${name}-${theme}.svg`, import.meta.url),
+        'utf8',
+      );
+      const paths = [...svg.matchAll(/\bd="([^"]+)"/g)].map((match) => match[1]).sort();
+      expect(paths.length).toBeGreaterThan(0);
+      return { viewBox: svg.match(/viewBox="([^"]+)"/)?.[1], paths };
+    };
+    for (const name of ['composer-context', 'composer-plus', 'composer-send', 'compose-action'])
+      expect(geometry(name, 'dark'), name).toEqual(geometry(name, 'light'));
   });
 });

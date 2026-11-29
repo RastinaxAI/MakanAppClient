@@ -7399,6 +7399,7 @@ export interface paths {
         /**
          * عملیات CreateOrResumeDraft در قرارداد آموزشی مشترک
          * @description منبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.
+         *     مهلت با زمان پذیرش UTC سرور بررسی می‌شود؛ برابری با مهلت مجاز است. بعد از مهلت، allowLateSubmission=true مانع زمانی را برمی‌دارد و سایر مجوزها برقرارند. SUBMISSION_DEADLINE_PASSED=409 یعنی همین تغییر اعمال نشده؛ موفقیت Upload قبلی را نقض نمی‌کند. متن «مهلت تحویل این تکلیف به پایان رسیده است.» نمایش داده شود، تکلیف و تلاش دوباره خوانده شوند و فایل معتبر حفظ شود. ارسال مجدد نهاییِ تلاش قبلاً Submitشده، رسید قبلی را بدون بازنویسی IsLate برمی‌گرداند.
          */
         post: operations["post_api_v1_academic_assignments_by_assignmentId_attempts"];
         delete?: never;
@@ -7463,6 +7464,7 @@ export interface paths {
         /**
          * عملیات SaveDraft در قرارداد آموزشی مشترک
          * @description منبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.
+         *     مهلت با زمان پذیرش UTC سرور بررسی می‌شود؛ برابری با مهلت مجاز است. بعد از مهلت، allowLateSubmission=true مانع زمانی را برمی‌دارد و سایر مجوزها برقرارند. SUBMISSION_DEADLINE_PASSED=409 یعنی همین تغییر اعمال نشده؛ موفقیت Upload قبلی را نقض نمی‌کند. متن «مهلت تحویل این تکلیف به پایان رسیده است.» نمایش داده شود، تکلیف و تلاش دوباره خوانده شوند و فایل معتبر حفظ شود. ارسال مجدد نهاییِ تلاش قبلاً Submitشده، رسید قبلی را بدون بازنویسی IsLate برمی‌گرداند.
          */
         patch: operations["patch_api_v1_academic_submission_attempts_by_attemptId_draft"];
         trace?: never;
@@ -7479,6 +7481,7 @@ export interface paths {
         /**
          * عملیات AttachFile در قرارداد آموزشی مشترک
          * @description منبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.
+         *     مهلت با زمان پذیرش UTC سرور بررسی می‌شود؛ برابری با مهلت مجاز است. بعد از مهلت، allowLateSubmission=true مانع زمانی را برمی‌دارد و سایر مجوزها برقرارند. SUBMISSION_DEADLINE_PASSED=409 یعنی همین تغییر اعمال نشده؛ موفقیت Upload قبلی را نقض نمی‌کند. متن «مهلت تحویل این تکلیف به پایان رسیده است.» نمایش داده شود، تکلیف و تلاش دوباره خوانده شوند و فایل معتبر حفظ شود. ارسال مجدد نهاییِ تلاش قبلاً Submitشده، رسید قبلی را بدون بازنویسی IsLate برمی‌گرداند.
          */
         post: operations["post_api_v1_academic_submission_attempts_by_attemptId_attachments"];
         delete?: never;
@@ -7500,6 +7503,7 @@ export interface paths {
         /**
          * عملیات RemoveFile در قرارداد آموزشی مشترک
          * @description منبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.
+         *     مهلت با زمان پذیرش UTC سرور بررسی می‌شود؛ برابری با مهلت مجاز است. بعد از مهلت، allowLateSubmission=true مانع زمانی را برمی‌دارد و سایر مجوزها برقرارند. SUBMISSION_DEADLINE_PASSED=409 یعنی همین تغییر اعمال نشده؛ موفقیت Upload قبلی را نقض نمی‌کند. متن «مهلت تحویل این تکلیف به پایان رسیده است.» نمایش داده شود، تکلیف و تلاش دوباره خوانده شوند و فایل معتبر حفظ شود. ارسال مجدد نهاییِ تلاش قبلاً Submitشده، رسید قبلی را بدون بازنویسی IsLate برمی‌گرداند.
          */
         delete: operations["delete_api_v1_academic_submission_attempts_by_attemptId_attachments_by_fileAssetId"];
         options?: never;
@@ -7519,6 +7523,7 @@ export interface paths {
         /**
          * عملیات FinalSubmit در قرارداد آموزشی مشترک
          * @description منبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.
+         *     مهلت با زمان پذیرش UTC سرور بررسی می‌شود؛ برابری با مهلت مجاز است. بعد از مهلت، allowLateSubmission=true مانع زمانی را برمی‌دارد و سایر مجوزها برقرارند. SUBMISSION_DEADLINE_PASSED=409 یعنی همین تغییر اعمال نشده؛ موفقیت Upload قبلی را نقض نمی‌کند. متن «مهلت تحویل این تکلیف به پایان رسیده است.» نمایش داده شود، تکلیف و تلاش دوباره خوانده شوند و فایل معتبر حفظ شود. ارسال مجدد نهاییِ تلاش قبلاً Submitشده، رسید قبلی را بدون بازنویسی IsLate برمی‌گرداند.
          */
         post: operations["post_api_v1_academic_submission_attempts_by_attemptId_submit"];
         delete?: never;
@@ -7784,6 +7789,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/academic/assignments/{assignmentId}/submission-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * تمدید مهلت یا تغییر پذیرش پاسخ دیرهنگام تکلیف منتشرشده
+         * @description فقط dueAtUtc و allowLateSubmission تغییر می‌کنند. مهلت فقط به UTC آینده تمدید می‌شود؛ کوتاه‌کردن ممنوع است. برای تغییر Late به‌تنهایی همان مهلت قبلی، حتی گذشته، فرستاده می‌شود. عنوان، محتوا، MaxScore، تلاش‌های موجود و رسیدهای تاریخی ثابت می‌مانند. Manager سازمان یا Teacher دارای Assignment جاری همان کلاس مجاز است؛ در PersonalClass اختیار صریح و جاری AuthorAssignments لازم است. هر دو rowversion از GET تکلیف لازم‌اند. نسخهٔ stale، شامل Retry پس از تغییر موفق، مطابق قرارداد موجود 412 CONCURRENCY_CONFLICT است؛ ابتدا GET مجدد، سپس تصمیم آگاهانهٔ کاربر. درخواست یکسان با نسخه‌های جاری تغییر یا Audit اضافه نمی‌سازد. تغییر واقعی و Audit در یک تراکنش ثبت می‌شوند.
+         */
+        patch: operations["patch_api_v1_academic_assignments_by_assignmentId_submission_policy"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -7882,11 +7907,6 @@ export interface components {
         };
         /** @enum {string} */
         AcademicClassKind: "OrganizationClass" | "PersonalClass";
-        /**
-         * @default OrganizationClass
-         * @enum {string}
-         */
-        AcademicClassKind2: "OrganizationClass" | "PersonalClass";
         AcademicClassRefDto: {
             kind: components["schemas"]["AcademicClassKind"];
             /** Format: uuid */
@@ -9235,13 +9255,6 @@ export interface components {
         };
         /** @enum {string} */
         ConversationJoinRequestStatus: "Pending" | "Approved" | "Rejected" | "Cancelled" | "Expired";
-        /** @enum {string} */
-        ConversationListFilter: "All" | "Direct" | "Group" | "Channel" | "Unread" | "Archived" | "Saved";
-        /**
-         * @default All
-         * @enum {string}
-         */
-        ConversationListFilter2: "All" | "Direct" | "Group" | "Channel" | "Unread" | "Archived" | "Saved";
         /** @enum {string} */
         ConversationManagementPolicy: "None" | "UserManaged" | "SystemManagedAcademic";
         ConversationMediaItemResult: {
@@ -15529,6 +15542,24 @@ export interface components {
             /** Format: date-time */
             reviewedAtUtc: string | null;
         } | null;
+        UpdateAssignmentSubmissionPolicyCommand: {
+            /**
+             * Format: date-time
+             * @description UTC با پسوند Z و پس از زمان جاری سرور؛ deadline هنگام ساخت/ویرایش دوباره بررسی می‌شود.
+             */
+            dueAtUtc: string;
+            allowLateSubmission: boolean;
+            /**
+             * Format: byte
+             * @description Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.
+             */
+            expectedAssignmentRowVersion: string;
+            /**
+             * Format: byte
+             * @description Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.
+             */
+            expectedVersionRowVersion: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -24736,7 +24767,7 @@ export interface operations {
     get_api_v1_conversations_account: {
         parameters: {
             query?: {
-                Filter?: components["schemas"]["ConversationListFilter"];
+                Filter?: "All" | "Direct" | "Group" | "Channel" | "Unread" | "Archived" | "Saved";
                 Search?: string;
                 Limit?: number;
                 Cursor?: string;
@@ -25112,7 +25143,7 @@ export interface operations {
     get_api_v1_conversations: {
         parameters: {
             query?: {
-                filter?: components["schemas"]["ConversationListFilter2"];
+                filter?: "All" | "Direct" | "Group" | "Channel" | "Unread" | "Archived" | "Saved";
                 page?: number;
                 pageSize?: number;
                 q?: string;
@@ -28187,7 +28218,7 @@ export interface operations {
                 classId?: string;
                 reviewStatus?: string;
                 isLate?: boolean;
-                classKind?: components["schemas"]["AcademicClassKind2"];
+                classKind?: "OrganizationClass" | "PersonalClass";
                 page?: number;
                 pageSize?: number;
             };
@@ -51698,7 +51729,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                    "application/problem+json": {
+                        /** Format: uuid */
+                        assignmentId?: string;
+                        /** Format: uuid */
+                        assignmentVersionId?: string;
+                        /** Format: uuid */
+                        classId?: string;
+                        classKind?: string;
+                        /** Format: uuid */
+                        attemptId?: string | null;
+                        /**
+                         * Format: date-time
+                         * @description زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر.
+                         */
+                        requestTimeUtc?: string;
+                        /** Format: date-time */
+                        dueAtUtc?: string;
+                        allowLateSubmission?: boolean;
+                        attemptStatus?: string | null;
+                        assignmentStatus?: string;
+                        assignmentVersionIsPublished?: boolean;
+                        /** @example REFETCH_ASSIGNMENT_AND_ATTEMPT */
+                        requiredAction?: string;
+                        /** @example NotApplied */
+                        operationState?: string;
+                        /** @example false */
+                        retryable?: boolean;
+                    } & components["schemas"]["MakanProblemDetails"];
                 };
             };
             /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
@@ -52100,7 +52158,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                    "application/problem+json": {
+                        /** Format: uuid */
+                        assignmentId?: string;
+                        /** Format: uuid */
+                        assignmentVersionId?: string;
+                        /** Format: uuid */
+                        classId?: string;
+                        classKind?: string;
+                        /** Format: uuid */
+                        attemptId?: string | null;
+                        /**
+                         * Format: date-time
+                         * @description زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر.
+                         */
+                        requestTimeUtc?: string;
+                        /** Format: date-time */
+                        dueAtUtc?: string;
+                        allowLateSubmission?: boolean;
+                        attemptStatus?: string | null;
+                        assignmentStatus?: string;
+                        assignmentVersionIsPublished?: boolean;
+                        /** @example REFETCH_ASSIGNMENT_AND_ATTEMPT */
+                        requiredAction?: string;
+                        /** @example NotApplied */
+                        operationState?: string;
+                        /** @example false */
+                        retryable?: boolean;
+                    } & components["schemas"]["MakanProblemDetails"];
                 };
             };
             /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
@@ -52238,7 +52323,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                    "application/problem+json": {
+                        /** Format: uuid */
+                        assignmentId?: string;
+                        /** Format: uuid */
+                        assignmentVersionId?: string;
+                        /** Format: uuid */
+                        classId?: string;
+                        classKind?: string;
+                        /** Format: uuid */
+                        attemptId?: string | null;
+                        /**
+                         * Format: date-time
+                         * @description زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر.
+                         */
+                        requestTimeUtc?: string;
+                        /** Format: date-time */
+                        dueAtUtc?: string;
+                        allowLateSubmission?: boolean;
+                        attemptStatus?: string | null;
+                        assignmentStatus?: string;
+                        assignmentVersionIsPublished?: boolean;
+                        /** @example REFETCH_ASSIGNMENT_AND_ATTEMPT */
+                        requiredAction?: string;
+                        /** @example NotApplied */
+                        operationState?: string;
+                        /** @example false */
+                        retryable?: boolean;
+                    } & components["schemas"]["MakanProblemDetails"];
                 };
             };
             /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
@@ -52374,7 +52486,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                    "application/problem+json": {
+                        /** Format: uuid */
+                        assignmentId?: string;
+                        /** Format: uuid */
+                        assignmentVersionId?: string;
+                        /** Format: uuid */
+                        classId?: string;
+                        classKind?: string;
+                        /** Format: uuid */
+                        attemptId?: string | null;
+                        /**
+                         * Format: date-time
+                         * @description زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر.
+                         */
+                        requestTimeUtc?: string;
+                        /** Format: date-time */
+                        dueAtUtc?: string;
+                        allowLateSubmission?: boolean;
+                        attemptStatus?: string | null;
+                        assignmentStatus?: string;
+                        assignmentVersionIsPublished?: boolean;
+                        /** @example REFETCH_ASSIGNMENT_AND_ATTEMPT */
+                        requiredAction?: string;
+                        /** @example NotApplied */
+                        operationState?: string;
+                        /** @example false */
+                        retryable?: boolean;
+                    } & components["schemas"]["MakanProblemDetails"];
                 };
             };
             /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
@@ -52512,7 +52651,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                    "application/problem+json": {
+                        /** Format: uuid */
+                        assignmentId?: string;
+                        /** Format: uuid */
+                        assignmentVersionId?: string;
+                        /** Format: uuid */
+                        classId?: string;
+                        classKind?: string;
+                        /** Format: uuid */
+                        attemptId?: string | null;
+                        /**
+                         * Format: date-time
+                         * @description زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر.
+                         */
+                        requestTimeUtc?: string;
+                        /** Format: date-time */
+                        dueAtUtc?: string;
+                        allowLateSubmission?: boolean;
+                        attemptStatus?: string | null;
+                        assignmentStatus?: string;
+                        assignmentVersionIsPublished?: boolean;
+                        /** @example REFETCH_ASSIGNMENT_AND_ATTEMPT */
+                        requiredAction?: string;
+                        /** @example NotApplied */
+                        operationState?: string;
+                        /** @example false */
+                        retryable?: boolean;
+                    } & components["schemas"]["MakanProblemDetails"];
                 };
             };
             /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
@@ -53426,6 +53592,154 @@ export interface operations {
             };
             /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    patch_api_v1_academic_assignments_by_assignmentId_submission_policy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: date-time
+                     * @description UTC صریح؛ زمان آینده برای تمدید، یا عین مهلت فعلی برای تغییر Late.
+                     */
+                    dueAtUtc: string;
+                    /** @description اجباری؛ حذف فیلد با false یکسان نیست. */
+                    allowLateSubmission: boolean;
+                    /** @description نسخهٔ Base64 هشت‌بایتی aggregate از آخرین GET. */
+                    expectedAssignmentRowVersion: string;
+                    /** @description نسخهٔ Base64 هشت‌بایتی AssignmentVersion از همان GET. */
+                    expectedVersionRowVersion: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["AssignmentResult"];
+                    "application/json": components["schemas"]["AssignmentResult"];
+                    "text/json": components["schemas"]["AssignmentResult"];
+                };
+            };
+            /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description CONCURRENCY_CONFLICT؛ حداقل یکی از دو rowversion معتبر و جاری نیست. وضعیت تازه را بخوانید؛ Retry کور انجام نشود. */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

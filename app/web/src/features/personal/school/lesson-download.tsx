@@ -1,7 +1,7 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useEffect, useRef, useState } from 'react';
 import { Download, FileImage, FileText, Paperclip } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,15 @@ import type { TransferProgress } from '@/lib/api/file-transfer';
 import { formatFileSize } from '../messaging/media-model';
 import { usePersonal } from '../provider';
 import s from './lesson-attachments.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForLessonDownload = {
+  text_6373daa09bbc: defaultInterfaceCopy.text_6373daa09bbc,
+  text_6a835b3d71f3: defaultInterfaceCopy.text_6a835b3d71f3,
+  text_80516c4adbbe: defaultInterfaceCopy.text_80516c4adbbe,
+  text_854cc29ee49a: defaultInterfaceCopy.text_854cc29ee49a,
+  text_d26be2999a35: defaultInterfaceCopy.text_d26be2999a35,
+};
+
 type Asset = Omit<components['schemas']['LessonAttachmentResult'], 'downloadUrl'>;
 
 /** Keep the existing authorized, size-checked download in reading and review views. */
@@ -23,6 +32,8 @@ export function LessonDownload({
   asset: Asset;
   compact?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForLessonDownload);
+
   const { transfer } = usePersonal();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>(),

@@ -1,7 +1,7 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useAcademicScope } from './academic-scope';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -15,8 +15,51 @@ import { WorkflowPage } from './workflow';
 import { evaluationLabel } from './evaluation-model';
 import e from './evaluation.module.css';
 import s from './school.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForAssessmentHistory = {
+  text_47d0719f27c1: defaultInterfaceCopy.text_47d0719f27c1,
+  text_5592e226d3dc: defaultInterfaceCopy.text_5592e226d3dc,
+};
+const interfaceCopyForAssignmentHistory1 = {
+  text_24e566f7905f: defaultInterfaceCopy.text_24e566f7905f,
+  text_28a910fd0f3f: defaultInterfaceCopy.text_28a910fd0f3f,
+  text_410c47c7f8b7: defaultInterfaceCopy.text_410c47c7f8b7,
+  text_5b81f53beda1: defaultInterfaceCopy.text_5b81f53beda1,
+  text_6fd4ea2ac138: defaultInterfaceCopy.text_6fd4ea2ac138,
+  text_78887da22764: defaultInterfaceCopy.text_78887da22764,
+  text_9ea506c7898d: defaultInterfaceCopy.text_9ea506c7898d,
+};
+const interfaceCopyForExamHistory2 = {
+  text_1447bc999cc2: defaultInterfaceCopy.text_1447bc999cc2,
+  text_7dee19807d8f: defaultInterfaceCopy.text_7dee19807d8f,
+  text_cb86a53fa7a6: defaultInterfaceCopy.text_cb86a53fa7a6,
+  text_e82ba27cb37f: defaultInterfaceCopy.text_e82ba27cb37f,
+};
+const interfaceCopyForAssessmentResult3 = {
+  text_321d09514a3f: defaultInterfaceCopy.text_321d09514a3f,
+  text_8dc330a401b6: defaultInterfaceCopy.text_8dc330a401b6,
+  text_e53e2ee5f402: defaultInterfaceCopy.text_e53e2ee5f402,
+  text_f3bcbf2e028e: defaultInterfaceCopy.text_f3bcbf2e028e,
+};
+const interfaceCopyForExamResult4 = {
+  text_06cb849dea5b: defaultInterfaceCopy.text_06cb849dea5b,
+  text_993184c04686: defaultInterfaceCopy.text_993184c04686,
+};
+const interfaceCopyForResultCard5 = {
+  format_838449e97408: defaultInterfaceCopy.format_838449e97408,
+  text_4be8404a5b20: defaultInterfaceCopy.text_4be8404a5b20,
+  text_6310111c0383: defaultInterfaceCopy.text_6310111c0383,
+  text_928bdfd562d1: defaultInterfaceCopy.text_928bdfd562d1,
+  text_a592243bf557: defaultInterfaceCopy.text_a592243bf557,
+  text_de1696e646ee: defaultInterfaceCopy.text_de1696e646ee,
+  text_e4f1cf0d1e04: defaultInterfaceCopy.text_e4f1cf0d1e04,
+  text_f07a81a06253: defaultInterfaceCopy.text_f07a81a06253,
+};
+
 type S = components['schemas'];
 export function AssessmentHistory({ id, exam = false }: { id: string; exam?: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAssessmentHistory);
+
   const { base } = useAcademicScope();
   return (
     <WorkflowPage
@@ -29,6 +72,8 @@ export function AssessmentHistory({ id, exam = false }: { id: string; exam?: boo
   );
 }
 function AssignmentHistory({ id }: { id: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAssignmentHistory1);
+
   const scope = useAcademicScope();
   const { base } = useAcademicScope();
   const q = usePersonalApi<S['SubmissionAttemptResult'][]>(
@@ -75,6 +120,8 @@ function AssignmentHistory({ id }: { id: string }) {
   );
 }
 function ExamHistory({ id }: { id: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForExamHistory2);
+
   const { base } = useAcademicScope();
   const q = usePersonalApi<S['StudentExamAttemptSummaryDto'][]>(
     `/api/v1/academic/exams/${id}/attempts/me`,
@@ -117,6 +164,8 @@ function ExamHistory({ id }: { id: string }) {
   );
 }
 export function AssessmentResult({ id, exam = false }: { id: string; exam?: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAssessmentResult3);
+
   const { base } = useAcademicScope();
   const scope = useAcademicScope();
   return (
@@ -158,6 +207,8 @@ function AssignmentResult({ id, parent }: { id: string; parent: boolean }) {
   );
 }
 function ExamResult({ id, parent }: { id: string; parent: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForExamResult4);
+
   const q = usePersonalApi<S['StudentExamResultDto'] | S['GuardianExamResultDto']>(
     `/api/v1/academic/exam-attempts/${id}/${parent ? 'guardian-result' : 'result'}`,
     { poll: 15000 },
@@ -200,6 +251,8 @@ function ResultCard({
   released: string | null;
   revision: number | null;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForResultCard5);
+
   return (
     <section className={uiClass(e.panel)}>
       <Status>{uiText.text_e4f1cf0d1e04}</Status>

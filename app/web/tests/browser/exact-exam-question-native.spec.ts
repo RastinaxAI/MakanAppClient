@@ -237,7 +237,7 @@ async function menu(page: Page) {
 }
 async function policy(page: Page) {
   await page.getByRole('switch', { name: t.files, exact: true }).check();
-  await page.getByLabel(t.policy, { exact: true }).click();
+  await page.getByLabel(t.policy, { exact: true }).and(page.getByRole('button')).click();
   const dialog = page.getByRole('dialog', { name: t.policy, exact: true });
   await expect(dialog).toBeVisible();
   return dialog;
@@ -255,7 +255,9 @@ test('native question creation retains its real policy and scoped draft through 
   await rules.getByLabel(copy.text_5b0f84fa02d1, { exact: true }).fill('۲');
   await rules.getByLabel(copy.text_93b036d10054, { exact: true }).fill('۰٫۵');
   await rules.getByRole('button', { name: t.done, exact: true }).click();
-  await expect(page.getByLabel(t.policy, { exact: true })).toBeFocused();
+  await expect(
+    page.getByLabel(t.policy, { exact: true }).and(page.getByRole('button')),
+  ).toBeFocused();
   await captureExactState(
     page,
     ['MK-152'],

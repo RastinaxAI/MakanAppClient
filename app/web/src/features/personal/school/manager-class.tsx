@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
@@ -18,6 +19,21 @@ import { base, SchoolHeading } from './shared';
 import { OfficialSpaces } from './official-spaces';
 import { ClassSettings } from './class-settings';
 import s from './manager-workspace.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForManagerClass = {
+  format_3f95b308e154: defaultInterfaceCopy.format_3f95b308e154,
+  text_35e85a88a0fa: defaultInterfaceCopy.text_35e85a88a0fa,
+  text_46b599145ed6: defaultInterfaceCopy.text_46b599145ed6,
+  text_51a19c9825e6: defaultInterfaceCopy.text_51a19c9825e6,
+  text_63c576bd7637: defaultInterfaceCopy.text_63c576bd7637,
+  text_67d6351483d1: defaultInterfaceCopy.text_67d6351483d1,
+  text_8a4c6b93d372: defaultInterfaceCopy.text_8a4c6b93d372,
+  text_95aaae7b36b0: defaultInterfaceCopy.text_95aaae7b36b0,
+  text_bbdeb1d752d0: defaultInterfaceCopy.text_bbdeb1d752d0,
+  text_e0b35522cbd0: defaultInterfaceCopy.text_e0b35522cbd0,
+  vnext: defaultInterfaceCopy.vnext,
+};
+
 const tabs = [
   ['members', uiText.text_bbdeb1d752d0],
   ['reports', uiText.text_8a4c6b93d372],
@@ -26,6 +42,8 @@ const tabs = [
   ['assessments', uiText.text_3e76be8bc98c],
 ] as const;
 export function ManagerClass({ id }: { id: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForManagerClass);
+
   const { session } = usePersonal();
   const q = usePersonalApi<components['schemas']['ClassResult'][]>('/api/v1/academic/classes');
   const params = useSearchParams(),

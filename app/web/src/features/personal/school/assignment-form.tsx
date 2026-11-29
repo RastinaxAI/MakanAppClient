@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -20,11 +21,18 @@ import { LessonAttachmentEditor } from './lesson-attachments';
 import { useSchoolAttachments } from './use-school-attachments';
 import { WorkflowDraftConflict, useWorkflowDraft } from './workflow';
 import { useSchoolAction, toUtc, base } from './shared';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForAssignmentForm = {
+  text_fc2867f048ea: defaultInterfaceCopy.text_fc2867f048ea,
+};
+
 type S = components['schemas'];
 const t = copy.v5Assignments;
 
 /** The existing organization assignment command, split into its two native views. */
 export function AssignmentForm({ classId }: { classId: string }) {
+  const copy = useInterfaceCopy(interfaceCopyForAssignmentForm);
+
   const { session } = usePersonal();
   const router = useRouter(),
     path = usePathname(),

@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import {
   Input as NativeInput,
   Select as NativeSelect,
@@ -57,6 +58,132 @@ import { usePersonal, usePersonalApi } from '../provider';
 import { sourceScopes, sourceDownloadable, sourceReadiness, sourceAiSelectable } from './model';
 import s from '../service-layout.module.css';
 import catalogStyle from './source-catalog.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForSourceCatalog = {
+  text_12ca1a58c6ca: defaultInterfaceCopy.text_12ca1a58c6ca,
+  text_15270886eadd: defaultInterfaceCopy.text_15270886eadd,
+  text_1d488a965baa: defaultInterfaceCopy.text_1d488a965baa,
+  text_2714496eef16: defaultInterfaceCopy.text_2714496eef16,
+  text_28867895dae8: defaultInterfaceCopy.text_28867895dae8,
+  text_3043b5ecb0c3: defaultInterfaceCopy.text_3043b5ecb0c3,
+  text_376e9c9561e2: defaultInterfaceCopy.text_376e9c9561e2,
+  text_390a9cb6ef20: defaultInterfaceCopy.text_390a9cb6ef20,
+  text_3b83b26abcf0: defaultInterfaceCopy.text_3b83b26abcf0,
+  text_58b53f9acd41: defaultInterfaceCopy.text_58b53f9acd41,
+  text_5a1c9deed686: defaultInterfaceCopy.text_5a1c9deed686,
+  text_68bfe264e2cf: defaultInterfaceCopy.text_68bfe264e2cf,
+  text_76263ba743f2: defaultInterfaceCopy.text_76263ba743f2,
+  text_88e65319d694: defaultInterfaceCopy.text_88e65319d694,
+  text_8cc9dcd7a18e: defaultInterfaceCopy.text_8cc9dcd7a18e,
+  text_bbd429973d6e: defaultInterfaceCopy.text_bbd429973d6e,
+  text_be51a88d392d: defaultInterfaceCopy.text_be51a88d392d,
+  text_c7ffe2197db2: defaultInterfaceCopy.text_c7ffe2197db2,
+  text_d00189e07062: defaultInterfaceCopy.text_d00189e07062,
+  text_dab8b743e1f2: defaultInterfaceCopy.text_dab8b743e1f2,
+  text_e7b1ccd0bda3: defaultInterfaceCopy.text_e7b1ccd0bda3,
+  v5Product: defaultInterfaceCopy.v5Product,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+  v7Ui: defaultInterfaceCopy.v7Ui,
+};
+const interfaceCopyForSourceTypeChoice1 = { v7Ui: defaultInterfaceCopy.v7Ui };
+const interfaceCopyForSourceFrame2 = {
+  text_638b8573191f: defaultInterfaceCopy.text_638b8573191f,
+  text_8a52f7bc3f5c: defaultInterfaceCopy.text_8a52f7bc3f5c,
+  text_fe2fa4ad990a: defaultInterfaceCopy.text_fe2fa4ad990a,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+const interfaceCopyForSourceStatus3 = {
+  text_376e9c9561e2: defaultInterfaceCopy.text_376e9c9561e2,
+  text_410c47c7f8b7: defaultInterfaceCopy.text_410c47c7f8b7,
+  text_45822f54a0d0: defaultInterfaceCopy.text_45822f54a0d0,
+  text_4e67bd8e3482: defaultInterfaceCopy.text_4e67bd8e3482,
+  text_530d0a0f20e9: defaultInterfaceCopy.text_530d0a0f20e9,
+  text_78887da22764: defaultInterfaceCopy.text_78887da22764,
+  text_9defd77e1a5d: defaultInterfaceCopy.text_9defd77e1a5d,
+  text_a3fa2a3ffcb9: defaultInterfaceCopy.text_a3fa2a3ffcb9,
+  text_e4f1cf0d1e04: defaultInterfaceCopy.text_e4f1cf0d1e04,
+  text_f7b3cdaee0a4: defaultInterfaceCopy.text_f7b3cdaee0a4,
+};
+const interfaceCopyForSourceUpload4 = {
+  text_10312842c4e7: defaultInterfaceCopy.text_10312842c4e7,
+  text_1ae4d3eba9ba: defaultInterfaceCopy.text_1ae4d3eba9ba,
+  text_1d488a965baa: defaultInterfaceCopy.text_1d488a965baa,
+  text_1fa2b828a69e: defaultInterfaceCopy.text_1fa2b828a69e,
+  text_2ec5f09bb601: defaultInterfaceCopy.text_2ec5f09bb601,
+  text_376e9c9561e2: defaultInterfaceCopy.text_376e9c9561e2,
+  text_3f86e11c3190: defaultInterfaceCopy.text_3f86e11c3190,
+  text_5e89fc890d9e: defaultInterfaceCopy.text_5e89fc890d9e,
+  text_6037c81e20c1: defaultInterfaceCopy.text_6037c81e20c1,
+  text_6b5fcc9a7cd5: defaultInterfaceCopy.text_6b5fcc9a7cd5,
+  text_914c38333ec6: defaultInterfaceCopy.text_914c38333ec6,
+  text_9cf6d41e477e: defaultInterfaceCopy.text_9cf6d41e477e,
+  text_9efe7df540e7: defaultInterfaceCopy.text_9efe7df540e7,
+  text_a69eb3885a5b: defaultInterfaceCopy.text_a69eb3885a5b,
+  text_b4ea75ad2e71: defaultInterfaceCopy.text_b4ea75ad2e71,
+  text_b5ef00b1806f: defaultInterfaceCopy.text_b5ef00b1806f,
+  text_b7e453cfcea7: defaultInterfaceCopy.text_b7e453cfcea7,
+  text_be51a88d392d: defaultInterfaceCopy.text_be51a88d392d,
+  text_c83a7d86b4fd: defaultInterfaceCopy.text_c83a7d86b4fd,
+  text_db42134fccc6: defaultInterfaceCopy.text_db42134fccc6,
+  text_dc267e54e1df: defaultInterfaceCopy.text_dc267e54e1df,
+  text_e3963cf48bc3: defaultInterfaceCopy.text_e3963cf48bc3,
+  text_e3a6d4896346: defaultInterfaceCopy.text_e3a6d4896346,
+  text_f7b3cdaee0a4: defaultInterfaceCopy.text_f7b3cdaee0a4,
+  v103Ui: defaultInterfaceCopy.v103Ui,
+};
+const interfaceCopyForSourceDetail5 = {
+  aiIntegration: defaultInterfaceCopy.aiIntegration,
+  text_3ac20a5871e1: defaultInterfaceCopy.text_3ac20a5871e1,
+  text_4b761b981529: defaultInterfaceCopy.text_4b761b981529,
+  text_4b76e7195c0f: defaultInterfaceCopy.text_4b76e7195c0f,
+  text_c861d4a9c39f: defaultInterfaceCopy.text_c861d4a9c39f,
+  text_d90a435157c3: defaultInterfaceCopy.text_d90a435157c3,
+  text_e8300534d21f: defaultInterfaceCopy.text_e8300534d21f,
+};
+const interfaceCopyForResolvedSource6 = {
+  aiIntegration: defaultInterfaceCopy.aiIntegration,
+  navigation_assistant: defaultInterfaceCopy.navigation_assistant,
+  text_059af5880dc1: defaultInterfaceCopy.text_059af5880dc1,
+  text_113ab0e555a2: defaultInterfaceCopy.text_113ab0e555a2,
+  text_195904575930: defaultInterfaceCopy.text_195904575930,
+  text_1d51178c62a6: defaultInterfaceCopy.text_1d51178c62a6,
+  text_25634673d188: defaultInterfaceCopy.text_25634673d188,
+  text_28962a621bca: defaultInterfaceCopy.text_28962a621bca,
+  text_376e9c9561e2: defaultInterfaceCopy.text_376e9c9561e2,
+  text_3ac20a5871e1: defaultInterfaceCopy.text_3ac20a5871e1,
+  text_3e6fbac4aaf0: defaultInterfaceCopy.text_3e6fbac4aaf0,
+  text_3e94e3d48de6: defaultInterfaceCopy.text_3e94e3d48de6,
+  text_3fb8ed5c09ec: defaultInterfaceCopy.text_3fb8ed5c09ec,
+  text_4aed2158ed57: defaultInterfaceCopy.text_4aed2158ed57,
+  text_5d94e336834f: defaultInterfaceCopy.text_5d94e336834f,
+  text_5eb3967bfb0e: defaultInterfaceCopy.text_5eb3967bfb0e,
+  text_63298350bfb1: defaultInterfaceCopy.text_63298350bfb1,
+  text_68bfe264e2cf: defaultInterfaceCopy.text_68bfe264e2cf,
+  text_70050e6de11c: defaultInterfaceCopy.text_70050e6de11c,
+  text_7c12d530db7d: defaultInterfaceCopy.text_7c12d530db7d,
+  text_7f201a60b34b: defaultInterfaceCopy.text_7f201a60b34b,
+  text_85d9aa97ab20: defaultInterfaceCopy.text_85d9aa97ab20,
+  text_8cd1e858041b: defaultInterfaceCopy.text_8cd1e858041b,
+  text_8d637ce68405: defaultInterfaceCopy.text_8d637ce68405,
+  text_93865396d0f0: defaultInterfaceCopy.text_93865396d0f0,
+  text_a1aa9c6ac26b: defaultInterfaceCopy.text_a1aa9c6ac26b,
+  text_a1b4ad75b5a1: defaultInterfaceCopy.text_a1b4ad75b5a1,
+  text_a7659ef6327d: defaultInterfaceCopy.text_a7659ef6327d,
+  text_a94b0a08c898: defaultInterfaceCopy.text_a94b0a08c898,
+  text_b215b3cdccd3: defaultInterfaceCopy.text_b215b3cdccd3,
+  text_b731da1e2e04: defaultInterfaceCopy.text_b731da1e2e04,
+  text_bbd429973d6e: defaultInterfaceCopy.text_bbd429973d6e,
+  text_c17f0b65eb98: defaultInterfaceCopy.text_c17f0b65eb98,
+  text_c1a1a454512d: defaultInterfaceCopy.text_c1a1a454512d,
+  text_c7be60663550: defaultInterfaceCopy.text_c7be60663550,
+  text_e5a46d20e71d: defaultInterfaceCopy.text_e5a46d20e71d,
+  text_e81c80fd6d5f: defaultInterfaceCopy.text_e81c80fd6d5f,
+  text_e91f86d68e00: defaultInterfaceCopy.text_e91f86d68e00,
+  text_f5c836497867: defaultInterfaceCopy.text_f5c836497867,
+  text_f7b3cdaee0a4: defaultInterfaceCopy.text_f7b3cdaee0a4,
+  text_fe1f0c9b6301: defaultInterfaceCopy.text_fe1f0c9b6301,
+};
+
 type S = components['schemas'];
 type Scope = S['EducationalSourceScope'];
 export type SourceCreateTarget = { scope: Exclude<Scope, 'Library'>; classId: string | null };
@@ -101,6 +228,8 @@ export function SourceCatalog({
     disabled?: boolean;
   };
 } = {}) {
+  const uiText = useInterfaceCopy(interfaceCopyForSourceCatalog);
+
   const router = useRouter();
   const heading = useSourceHeading(upload ? 'upload' : chooseType ? 'types' : 'catalog');
   const searchInput = useRef<HTMLInputElement>(null);
@@ -449,6 +578,8 @@ export function SourceCatalog({
   );
 }
 function SourceTypeChoice({ scope, classId }: { scope: Scope; classId: string | null }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSourceTypeChoice1);
+
   const t = uiText.v7Ui;
   const suffix = new URLSearchParams({ upload: '1', scope, ...(classId ? { classId } : {}) });
   return (
@@ -518,6 +649,8 @@ function SourceFrame({
   summary?: SceneSummary;
   headingRef?: Ref<HTMLHeadingElement>;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSourceFrame2);
+
   return (
     <V5Scene
       headingRef={headingRef}
@@ -588,6 +721,8 @@ function sourceNavigation(source: S['EducationalSourceResult']) {
   ].filter((item) => item.allowed);
 }
 export function SourceStatus({ source }: { source: S['EducationalSourceResult'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSourceStatus3);
+
   return (
     <>
       <p className={uiClass(s.meta)}>
@@ -634,6 +769,8 @@ function SourceUpload({
   kind?: 'file' | 'text';
   onDirtyChange?: (dirty: boolean, busy: boolean) => void;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSourceUpload4);
+
   const formId = useId();
   const { session, call, transfer } = usePersonal(),
     router = useRouter(),
@@ -741,7 +878,9 @@ function SourceUpload({
         source ? `/api/v1/sources/${source.sourceId}/versions` : '/api/v1/sources',
         {
           method: 'POST',
-          expectedStatus: 200,
+          // The live server creates with 201 and replays with 200. Keep all
+          // ownership/scope/file/version checks below; 202 is not completion.
+          expectedStatus: source ? 200 : [200, 201],
           body: JSON.stringify(
             source
               ? {
@@ -952,6 +1091,8 @@ export function AssistantSourceUpload({
   );
 }
 export function SourceDetail({ id }: { id: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSourceDetail5);
+
   const params = useSearchParams();
   const raw = params.get('view');
   const view = ['content', 'versions', 'visibility', 'knowledge'].includes(raw ?? '')
@@ -1034,6 +1175,8 @@ function ResolvedSource({
   refresh: () => void;
   view: string;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForResolvedSource6);
+
   const { call, transfer, session } = usePersonal(),
     cache = useQueryClient();
   const [title, setTitle] = useState(source.title),

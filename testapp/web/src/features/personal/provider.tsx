@@ -185,7 +185,10 @@ export function PersonalProvider({ children }: { children: ReactNode }) {
     const expired = () => {
       if (!current.current || loggingOut.current || checkingExpiry.current) return;
       checkingExpiry.current = true;
-      void reload().finally(() => {
+      // A resource401 is not proof the session itself expired. A quiet check
+      // preserves the caller's error/draft if the same session is still valid.
+      // A confirmed session401 retains the existing bounded recheck/return flow.
+      void reload(true).finally(() => {
         checkingExpiry.current = false;
       });
     };

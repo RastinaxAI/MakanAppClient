@@ -48,6 +48,9 @@ playwright-report/
 output/
 release/
 artifacts/
+# Local API audits and browser evidence stay outside source commits and upgrades.
+/app/reports/
+/testapp/reports/
 tmp/
 *.log
 *.sqlite

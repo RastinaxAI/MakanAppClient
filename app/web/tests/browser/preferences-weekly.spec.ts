@@ -1,4 +1,4 @@
-import { test, expect, login, fixture, ids } from './test';
+import { test, expect, login, fixture, ids, settleLayout } from './test';
 import { mkdir } from 'node:fs/promises';
 test('preference links and dialog buttons share one aligned responsive layout and restore focus', async ({
   page,
@@ -8,13 +8,13 @@ test('preference links and dialog buttons share one aligned responsive layout an
   await mkdir('test-results/preferences-weekly', { recursive: true });
   await page.goto('/personal/profile/preferences');
   const list = page.locator('.v5-list').first(),
-    rows = list.locator(':scope > a');
+    rows = list.locator(':scope > :is(a,button)');
   await expect(rows.locator('strong')).toHaveText([
+    'زبان برنامه',
     'ظاهر برنامه',
-    'اعلان‌ها',
-    'حریم خصوصی',
     'دستگاه‌ها و امنیت',
-    'همگام‌سازی مخاطبین',
+    'حریم خصوصی',
+    'اعلان‌ها',
   ]);
   for (const [width, height] of [
     [320, 844],
@@ -151,6 +151,7 @@ test('weekly agenda groups real session DTOs, keeps navigation clear and handles
     [1440, 1000],
   ]) {
     await page.setViewportSize({ width, height });
+    await settleLayout(nav);
     const box = await nav.boundingBox();
     for (const button of await nav.getByRole('button').all()) {
       const b = await button.boundingBox();

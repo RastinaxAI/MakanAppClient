@@ -52,12 +52,18 @@ export function SubmissionFiles({
   disabled = false,
   onSaved,
   onBusy,
+  onRefresh,
+  refreshing,
+  onPendingChange,
 }: {
   value: S['SubmissionAttemptResult'];
   editable?: boolean;
   disabled?: boolean;
   onSaved?: (value: S['SubmissionAttemptResult']) => Promise<void>;
   onBusy?: (busy: boolean) => void;
+  onRefresh?: () => void;
+  refreshing?: boolean;
+  onPendingChange?: (pending: boolean) => void;
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForSubmissionFiles);
 
@@ -73,9 +79,13 @@ export function SubmissionFiles({
   useEffect(() => () => abort.current?.abort(), []);
   useUnsavedChanges(busy || !!pending);
   useEffect(() => {
-    onBusy?.(busy || !!pending);
+    onBusy?.(busy);
     return () => onBusy?.(false);
-  }, [busy, !!pending, onBusy]);
+  }, [busy, onBusy]);
+  useEffect(() => {
+    onPendingChange?.(!!pending);
+    return () => onPendingChange?.(false);
+  }, [!!pending, onPendingChange]);
   const base = '/api/v1/academic/submission-attempts/' + value.id;
   async function latest(signal: AbortSignal) {
     const v = await call<S['SubmissionAttemptResult']>(base, { signal });
@@ -162,6 +172,8 @@ export function SubmissionFiles({
           });
         } catch (problem) {
           if (controller.signal.aborted) throw problem;
+          if (problem instanceof ApiError && problem.problem.operationState === 'NotApplied')
+            throw problem;
           const reconciled = await latest(controller.signal);
           if (!reconciled.attachments.some((a) => a.fileAssetId === asset!.id)) throw problem;
           result = reconciled;
@@ -309,7 +321,7 @@ export function SubmissionFiles({
         </div>
       )}
       {notice && <p role="status">{notice}</p>}
-      {!!error && <ErrorState error={error} />}
+      {!!error && <ErrorState error={error} onRefresh={onRefresh} busy={busy || refreshing} />}
     </Card>
   );
 }

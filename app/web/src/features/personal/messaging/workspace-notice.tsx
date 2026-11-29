@@ -1,11 +1,12 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Building2, ArrowRight } from 'lucide-react';
-import { messagingWorkspace as t } from '@/content/fa';
+
 import type { components } from '@/generated/api/schema';
 import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
@@ -13,6 +14,10 @@ import { usePersonal } from '../provider';
 import { useWorkspaceSnapshot } from '../workspaces';
 import { conversationWorkspaceChoices, conversationWorkspaceDestination } from './workspace-model';
 import s from './workspace-notice.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForConversationWorkspaceNotice = {
+  messagingWorkspace: defaultInterfaceCopy.messagingWorkspace,
+};
 
 export function ConversationWorkspaceNotice({
   id,
@@ -25,6 +30,8 @@ export function ConversationWorkspaceNotice({
   error?: unknown;
   onRetry?: () => void;
 }) {
+  const { messagingWorkspace: t } = useInterfaceCopy(interfaceCopyForConversationWorkspaceNotice);
+
   const { session, selectWorkspace } = usePersonal();
   const snapshot = useWorkspaceSnapshot(),
     search = useSearchParams();

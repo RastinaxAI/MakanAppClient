@@ -5,7 +5,7 @@ import { uiClass } from '@/components/v5/classes';
 import * as uiText from '@/content/fa';
 import Link from '@/components/ui/app-link';
 import { roleLabels } from '@/config/navigation';
-import { ApiError } from '@/lib/api/errors';
+import { ApiError, validationMessages } from '@/lib/api/errors';
 import { date } from '@/lib/formatting';
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useState, type ReactNode, type ComponentProps } from 'react';
@@ -19,6 +19,7 @@ const interfaceCopyForLoadingSkeleton = {
 };
 const interfaceCopyForEmptyFolderState1 = { v102Ui: defaultInterfaceCopy.v102Ui };
 const interfaceCopyForErrorState2 = {
+  apiErrorCopy: defaultInterfaceCopy.apiErrorCopy,
   text_47eab78b8d28: defaultInterfaceCopy.text_47eab78b8d28,
   text_6d2ae6f38c3f: defaultInterfaceCopy.text_6d2ae6f38c3f,
   text_825e019cb09c: defaultInterfaceCopy.text_825e019cb09c,
@@ -121,11 +122,13 @@ export function EmptyFolderState({ className, ...props }: ComponentProps<'sectio
 export function ErrorState({
   error,
   onRetry,
+  onRefresh,
   staleDataAt,
   busy = false,
 }: {
   error: unknown;
   onRetry?: () => void;
+  onRefresh?: () => void;
   staleDataAt?: string;
   busy?: boolean;
 }) {
@@ -133,6 +136,13 @@ export function ErrorState({
   const { t: copy } = useI18n();
 
   const err = error instanceof ApiError ? error : new ApiError(503);
+  const fields = validationMessages(err.problem);
+  const recoveryHints: Record<string, string> = {
+    REFETCH_ASSIGNMENT_AND_ATTEMPT: uiText.apiErrorCopy.refreshAssignmentHint,
+    WAIT_FOR_MEDIA_REVIEW: uiText.apiErrorCopy.waitForMedia,
+    MEDIA_REJECTED_KEEP_DRAFT: uiText.apiErrorCopy.mediaRejected,
+    KEEP_DRAFT_NO_AUTO_RETRY: uiText.apiErrorCopy.keepDraft,
+  };
   const [retryAt, setRetryAt] = useState(0),
     [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -148,7 +158,7 @@ export function ErrorState({
       : err.problem.code === 'NETWORK_ERROR'
         ? 'system-upload'
         : 'system-folder';
-  if (staleDataAt && err.status >= 500)
+  if (staleDataAt && (err.status === 0 || err.status >= 500))
     return (
       <div className={uiClass('v5-stale-notice')} role="alert">
         <RefreshCw size={20} />
@@ -187,8 +197,25 @@ export function ErrorState({
               )}
       </h3>
       <p>{err.message}</p>
+      {!!fields.length && (
+        <ul>
+          {fields.map((message) => (
+            <li key={message}>{message}</li>
+          ))}
+        </ul>
+      )}
+      {recoveryHints[err.problem.requiredAction ?? ''] &&
+        recoveryHints[err.problem.requiredAction ?? ''] !== err.message && (
+          <p>{recoveryHints[err.problem.requiredAction ?? '']}</p>
+        )}
+      {onRefresh && err.problem.requiredAction === 'REFETCH_ASSIGNMENT_AND_ATTEMPT' && (
+        <Button variant="outline" disabled={busy} onClick={onRefresh}>
+          <RefreshCw size={16} />
+          {uiText.apiErrorCopy.refreshStatus}
+        </Button>
+      )}
       {err.problem.code === 'PERMISSION_MAPPING_UNVERIFIED' && <p>{uiText.text_dc60f0f99394}</p>}
-      {err.problem.retryAfter && (
+      {(err.problem.retryAfter ?? 0) > 0 && (
         <p>
           {uiText.text_825e019cb09c}
           {err.problem.retryAfter}
@@ -208,7 +235,7 @@ export function ErrorState({
       ) : (
         onRetry &&
         err.status !== 403 && (
-          <Button variant="outline" disabled={now < retryAt} onClick={onRetry}>
+          <Button variant="outline" disabled={busy || now < retryAt} onClick={onRetry}>
             <RefreshCw size={16} />
             {uiText.text_47eab78b8d28}
           </Button>

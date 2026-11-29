@@ -35,6 +35,7 @@ const files = [
   'tsconfig.json',
   'postcss.config.mjs',
   'contracts/platform-permissions.json',
+  'contracts/error-handling.sources.json',
   'scripts/docker-start.mjs',
   'docs/SERVER.md',
   'docs/DEVELOPMENT.md',
@@ -48,6 +49,7 @@ const files = [
   'docs/INTEGRATION-484e448.md',
   'docs/INTEGRATION-6741767.md',
   'docs/INTEGRATION-ac9a239.md',
+  'docs/INTEGRATION-f8178a4.md',
   'docs/PERSONAL-CLASSES.md',
 ];
 async function collect(directory) {

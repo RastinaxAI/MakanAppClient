@@ -3,7 +3,7 @@ import { assertBinaryContent } from '@/lib/api/binary-response';
 import { NextResponse } from 'next/server';
 import { clientSessionId, getClientState } from '@/lib/server/client-session';
 import { readSession, withSessionLock } from '@/lib/server/session';
-import { authenticatedFetch, checkOrigin, safeResponse } from '@/lib/server/backend';
+import { authenticatedFetch, checkOrigin, problem, safeResponse } from '@/lib/server/backend';
 import { serverConfig } from '@/lib/server/config';
 import { validator as clientValidator } from '@/lib/api/contract';
 import { ApiError, parseProblem } from '@/lib/api/errors';
@@ -23,9 +23,17 @@ async function decode<T>(
   schema: Parameters<typeof clientValidator>[0],
 ): Promise<T> {
   const body = await response.json().catch(() => null);
-  if (!response.ok) throw new ApiError(response.status, parseProblem(body, response.status));
+  if (!response.ok)
+    throw new ApiError(
+      response.status,
+      parseProblem(body, response.status, null, response.headers),
+    );
   const value = clientValidator(schema).safeParse(body);
-  if (!value.success) throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+  if (!value.success)
+    throw new ApiError(
+      502,
+      parseProblem({ code: 'CONTRACT_MISMATCH' }, 502, null, response.headers),
+    );
   return value.data as T;
 }
 async function handler(request: Request, { params }: { params: Promise<{ path?: string[] }> }) {
@@ -263,10 +271,7 @@ async function handler(request: Request, { params }: { params: Promise<{ path?: 
   } catch (error) {
     const e =
       error instanceof ApiError ? error : new ApiError(503, { code: 'FILE_TRANSFER_UNAVAILABLE' });
-    return NextResponse.json(
-      { ...e.problem, status: e.status },
-      { status: e.status, headers: privateHeaders },
-    );
+    return problem(e.status, e.problem, privateHeaders);
   }
 }
 export { handler as GET, handler as POST };

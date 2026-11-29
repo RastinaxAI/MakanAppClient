@@ -1,4 +1,5 @@
 import 'server-only';
+import { randomUUID } from 'node:crypto';
 import { isSessionRead, ExclusiveSessionRequired } from './session-lock';
 import { NextResponse } from 'next/server';
 import { serverConfig } from './config';
@@ -10,15 +11,48 @@ import {
   COOKIE,
   type Session,
 } from './session';
-import { ApiError, parseProblem } from '@/lib/api/errors';
+import { ApiError, isProblemPayload, parseProblem, type Problem } from '@/lib/api/errors';
 import { contract, validator } from '@/lib/api/contract';
 import { hasVerifiedPermission } from '@/lib/permissions';
 import { isPlatformOwner, ownerPolicyConfigured } from '@/lib/owner-policy';
 import type { components } from '@/generated/api/schema';
 import { deferredOperation } from '@/lib/current-release';
 import { mediaPreviewKind } from '@/lib/moderation-policy';
-export function problem(status: number, code?: string) {
-  return NextResponse.json({ status, code }, { status, headers: { 'Cache-Control': 'no-store' } });
+const frameworkCodes: Record<number, string> = {
+  400: 'REQUEST_INVALID',
+  401: 'AUTH_REQUIRED',
+  403: 'AUTH_FORBIDDEN',
+  404: 'RESOURCE_NOT_FOUND',
+  405: 'METHOD_NOT_ALLOWED',
+  412: 'CONCURRENCY_CONFLICT',
+  413: 'REQUEST_TOO_LARGE',
+  415: 'UNSUPPORTED_MEDIA_TYPE',
+  500: 'UNEXPECTED_ERROR',
+};
+export function problem(
+  status: number,
+  code?: string,
+  extensions: Problem = {},
+  upstreamHeaders?: HeadersInit,
+) {
+  const headers = new Headers(upstreamHeaders);
+  const value = parseProblem(
+    { ...extensions, code: code ?? extensions.code ?? frameworkCodes[status] },
+    status,
+    undefined,
+    headers,
+  );
+  const localId = randomUUID();
+  value.correlationId ??= localId;
+  value.traceId ??= localId;
+  headers.set('Cache-Control', 'no-store, private');
+  headers.set('Content-Type', 'application/problem+json');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('X-Correlation-ID', value.correlationId);
+  if (value.allow) headers.set('Allow', value.allow);
+  if (value.retryAfter !== undefined && !headers.has('Retry-After'))
+    headers.set('Retry-After', String(value.retryAfter));
+  return NextResponse.json(value, { status, headers });
 }
 export function checkOrigin(request: Request) {
   const expected = new URL(serverConfig().origin);
@@ -61,7 +95,7 @@ export async function authenticatedFetch(
       return response;
     }
     const value = validator({ $ref: '#/components/schemas/RefreshSessionResult' }).safeParse(
-      await response.json(),
+      await response.json().catch(() => null),
     );
     if (!value.success) return problem(502, 'CONTRACT_MISMATCH');
     const tokens = value.data as {
@@ -98,20 +132,40 @@ export async function safeResponse(
 ) {
   const headers = new Headers({ 'Cache-Control': 'no-store, private', Vary: 'Cookie' });
   headers.set('X-Content-Type-Options', 'nosniff');
-  const retry = response.headers.get('retry-after');
-  if (retry) headers.set('Retry-After', retry);
+  for (const key of [
+    'Retry-After',
+    'Allow',
+    'X-Correlation-ID',
+    'X-Request-ID',
+    'Content-Range',
+    'Accept-Ranges',
+  ]) {
+    const value = response.headers.get(key);
+    if (value !== null) headers.set(key, value);
+  }
+  const errorResponse = (body: unknown) => {
+    const value = parseProblem(body, response.status, undefined, response.headers);
+    value.correlationId ??= randomUUID();
+    if (!headers.has('X-Correlation-ID')) headers.set('X-Correlation-ID', value.correlationId);
+    headers.set('Content-Type', 'application/problem+json');
+    return NextResponse.json(value, { status: response.status, headers });
+  };
   if (!response.ok) {
+    if (response.status === 416 && !response.headers.get('Content-Type')?.includes('json')) {
+      const content = response.headers.get('Content-Type');
+      if (content) headers.set('Content-Type', content);
+      return new NextResponse(response.body, { status: 416, headers });
+    }
     let body: unknown;
     try {
       body = await response.json();
     } catch {}
-    const p = parseProblem(body, response.status, retry);
-    p.traceId ??=
-      response.headers.get('x-correlation-id') ?? response.headers.get('x-request-id') ?? undefined;
-
-    return NextResponse.json(p, { status: response.status, headers });
+    return errorResponse(body);
   }
-  if (response.status === 204) return new NextResponse(null, { status: 204, headers });
+  if (response.status === 204)
+    return schema
+      ? problem(502, 'CONTRACT_MISMATCH', {}, headers)
+      : new NextResponse(null, { status: 204, headers });
   const content = response.headers.get('content-type') ?? '';
   if (!schema && !content.includes('json') && !content.includes('octet-stream')) {
     const body = await response.arrayBuffer();
@@ -128,13 +182,18 @@ export async function safeResponse(
   if (content.includes('json') || schema) {
     let body: unknown;
     try {
-      body = await response.json();
+      const text = await response.text();
+      if (!text.trim() && !schema)
+        return new NextResponse(null, { status: response.status, headers });
+      body = JSON.parse(text);
     } catch {
-      return problem(502, 'INVALID_JSON');
+      return problem(502, 'INVALID_JSON', {}, headers);
     }
+    if (content.toLowerCase().includes('application/problem+json') || isProblemPayload(body))
+      return errorResponse(body);
     if (schema) {
       const parsed = validate(schema).safeParse(body);
-      if (!parsed.success) return problem(502, 'CONTRACT_MISMATCH');
+      if (!parsed.success) return problem(502, 'CONTRACT_MISMATCH', {}, headers);
       body = parsed.data;
     }
     return NextResponse.json(body, { status: response.status, headers });
@@ -145,13 +204,18 @@ export async function safeResponse(
 }
 export async function validateOwnerResponse(response: Response, userId: string | undefined) {
   if (!response.ok) {
+    const normalized = await safeResponse(response);
+    const metadata = await normalized
+      .clone()
+      .json()
+      .catch(() => ({}));
     return {
       error:
         response.status === 401
-          ? problem(401, 'AUTH_REQUIRED')
+          ? problem(401, 'AUTH_REQUIRED', metadata, normalized.headers)
           : [403, 404].includes(response.status)
-            ? problem(403, 'PLATFORM_OWNER_REQUIRED')
-            : await safeResponse(response),
+            ? problem(403, 'PLATFORM_OWNER_REQUIRED', metadata, normalized.headers)
+            : normalized,
     };
   }
   if (!ownerPolicyConfigured(serverConfig().ownerRoleKeys))
@@ -159,7 +223,10 @@ export async function validateOwnerResponse(response: Response, userId: string |
   const parsed = validator({ $ref: '#/components/schemas/PlatformMeResult' }).safeParse(
     await response.json().catch(() => null),
   );
-  if (!parsed.success) return { error: problem(502, 'CONTRACT_MISMATCH') };
+  if (!parsed.success)
+    return {
+      error: problem(502, 'CONTRACT_MISMATCH', parseProblem({}, 502, undefined, response.headers)),
+    };
   const platform = parsed.data as components['schemas']['PlatformMeResult'];
   if (
     !userId ||
@@ -194,12 +261,17 @@ export async function getAuthorizedState(id: string) {
   const me = await authenticatedFetch(id, (await readSession(id))!, '/api/v1/me');
   if (!me.response.ok) {
     if (me.response.status === 401) return null;
-    throw new ApiError(me.response.status);
+    const normalized = await safeResponse(me.response);
+    throw new ApiError(me.response.status, await normalized.json());
   }
   const user = validator({ $ref: '#/components/schemas/CurrentUserResult' }).safeParse(
-    await me.response.json(),
+    await me.response.json().catch(() => null),
   );
-  if (!user.success) throw new ApiError(502);
+  if (!user.success)
+    throw new ApiError(502, {
+      ...parseProblem({}, 502, undefined, me.response.headers),
+      code: 'CONTRACT_MISMATCH',
+    });
   const latest = await readSession(id);
   if (!latest) return null;
   const platform = owner.platform;

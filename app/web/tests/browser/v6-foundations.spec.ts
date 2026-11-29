@@ -1,4 +1,4 @@
-import { test, expect, login, fixture, ids } from './test';
+import { test, expect, login, fixture, ids, settleLayout } from './test';
 import { v6Ui as t } from '../../src/content/fa';
 import { mkdir } from 'node:fs/promises';
 
@@ -13,7 +13,7 @@ test('phone contact validates before resolving, keeps the draft after rejection 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/personal/contacts');
   await page.getByRole('button', { name: 'مخاطب جدید', exact: true }).click();
-  await expect(page.locator('[data-app-navigation]:visible')).toHaveCount(0);
+  await expect(page.locator('[data-navigation-presentation="dock"]')).toBeVisible();
   await page.getByLabel(t.contactName, { exact: true }).fill('مخاطب تست شماره');
   const phone = page.getByLabel(t.contactPhone, { exact: true });
   await phone.fill('۱۲۳');
@@ -28,7 +28,7 @@ test('phone contact validates before resolving, keeps the draft after rejection 
     data: { path: '/contacts', method: 'POST', status: 503 },
   });
   await page.getByRole('button', { name: t.saveContact, exact: true }).click();
-  await expect(page.getByRole('alert').filter({ hasText: 'اطلاعات دریافت نشد' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'این بار انجام نشد' })).toBeVisible();
   await expect(phone).toHaveValue('9120000102');
   await expect(page.getByLabel(t.contactName, { exact: true })).toHaveValue('مخاطب تست شماره');
   await page.getByRole('button', { name: t.saveContact, exact: true }).click();
@@ -105,17 +105,18 @@ test('chat keeps its draft while reflowing and its composer remains outside the 
       document.documentElement.dataset.theme = 'dark';
     });
     const inbox = page.locator('[data-chat-list]');
-    if (width < 768) await expect(inbox).toBeHidden();
+    if (width < 820) await expect(inbox).toBeHidden();
     else {
       await expect(inbox).toBeVisible();
-      expect((await inbox.boundingBox())!.width).toBe(width >= 1200 ? 360 : 320);
-      if (width < 1200) {
+      await settleLayout(inbox);
+      expect((await inbox.boundingBox())!.width).toBe(width >= 1100 ? 340 : 274);
+      if (width < 1100) {
         const destinations = page
           .getByRole('navigation', { name: 'ناوبری حساب شخصی', exact: true })
           .getByRole('link');
         const first = (await destinations.first().boundingBox())!;
         const last = (await destinations.last().boundingBox())!;
-        expect(Math.abs(last.y - first.y - 256)).toBeLessThan(2);
+        expect(Math.abs(last.y - first.y - 264)).toBeLessThan(2);
       }
     }
     await expect(composer).toHaveValue('پیش‌نویس گفتگو با نام فایل example-long-file.pdf');

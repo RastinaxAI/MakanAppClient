@@ -12,8 +12,11 @@ export type QueuedMessage = {
   state: 'sending' | 'uncertain' | 'rate-limited' | 'rejected';
   error?: string;
   errorCode?: string;
+  errorStatus?: number;
   retryAt?: number;
   retryable?: boolean;
+  requiredAction?: string;
+  operationState?: string;
 };
 export interface QueueStorage {
   list(): Promise<QueuedMessage[]>;
@@ -51,9 +54,17 @@ export class MessageQueue {
     )
       throw new ApiError(409, { code: 'CONTEXT_CHANGED' });
     if (message.retryAt && message.retryAt > Date.now())
-      throw new ApiError(429, { code: 'RATE_LIMITED' });
+      throw new ApiError(message.errorStatus ?? 429, {
+        code: message.errorCode ?? 'RATE_LIMITED',
+        retryAfter: Math.ceil((message.retryAt - Date.now()) / 1000),
+      });
     if (message.retryable === false)
-      throw new ApiError(422, { code: 'MESSAGE_SAFETY_REVIEW_REQUIRED' });
+      throw new ApiError(message.errorStatus ?? 422, {
+        code: message.errorCode ?? 'MESSAGE_SAFETY_REVIEW_REQUIRED',
+        requiredAction: message.requiredAction,
+        operationState: message.operationState,
+        retryable: false,
+      });
     await this.storage.put({ ...message, state: 'sending', error: undefined });
     try {
       const receipt = await transport(message.command);
@@ -70,7 +81,8 @@ export class MessageQueue {
       const state: QueuedMessage['state'] =
         status === 429
           ? 'rate-limited'
-          : status >= 400 && status < 500 && ![401, 408, 409].includes(status)
+          : (error instanceof ApiError && error.problem.operationState === 'NotApplied') ||
+              (status >= 400 && status < 500 && ![401, 408, 409].includes(status))
             ? 'rejected'
             : 'uncertain';
       const retryAfter = error instanceof ApiError ? error.problem.retryAfter : undefined;
@@ -78,6 +90,9 @@ export class MessageQueue {
         ...message,
         state,
         errorCode: error instanceof ApiError ? error.problem.code : undefined,
+        errorStatus: status,
+        requiredAction: error instanceof ApiError ? error.problem.requiredAction : undefined,
+        operationState: error instanceof ApiError ? error.problem.operationState : undefined,
         retryable:
           error instanceof ApiError &&
           (error.problem.code === 'MESSAGE_SAFETY_REVIEW_REQUIRED' ||
@@ -92,7 +107,10 @@ export class MessageQueue {
             : state === 'rate-limited'
               ? uiText.text_80457c1dd4a2
               : uiText.text_27fa67add2f7,
-        retryAt: status === 429 && retryAfter ? Date.now() + retryAfter * 1000 : undefined,
+        retryAt:
+          [429, 503].includes(status) && retryAfter !== undefined
+            ? Date.now() + retryAfter * 1000
+            : undefined,
       });
       throw error;
     }

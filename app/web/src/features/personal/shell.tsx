@@ -1,7 +1,7 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { BrandMark } from '@/components/ui/brand';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import { Button } from '@/components/ui/button';
@@ -30,6 +30,56 @@ import { PageHeadingProvider, usePageHeading } from '@/components/navigation/pag
 import messengerTheme from './messaging/messaging-theme.module.css';
 import { SidebarLayoutProvider, useSidebarLayout } from '@/components/navigation/sidebar-layout';
 import { DesktopSidebarToggle } from '@/components/navigation/sidebar-toggle';
+import { useI18n } from '@/content/i18n';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForPersonalShellContent = {
+  brand_name: defaultInterfaceCopy.brand_name,
+  common_back: defaultInterfaceCopy.common_back,
+  navigation_assistant: defaultInterfaceCopy.navigation_assistant,
+  navigation_education: defaultInterfaceCopy.navigation_education,
+  navigation_messages: defaultInterfaceCopy.navigation_messages,
+  navigation_settings: defaultInterfaceCopy.navigation_settings,
+  text_016c18389868: defaultInterfaceCopy.text_016c18389868,
+  text_05508133d927: defaultInterfaceCopy.text_05508133d927,
+  text_0de00f83cacf: defaultInterfaceCopy.text_0de00f83cacf,
+  text_10c263e49b58: defaultInterfaceCopy.text_10c263e49b58,
+  text_11a6a5d76e76: defaultInterfaceCopy.text_11a6a5d76e76,
+  text_1313fa70e766: defaultInterfaceCopy.text_1313fa70e766,
+  text_2a93eb7f06ce: defaultInterfaceCopy.text_2a93eb7f06ce,
+  text_2cbe62e265bd: defaultInterfaceCopy.text_2cbe62e265bd,
+  text_33f4cefcfd71: defaultInterfaceCopy.text_33f4cefcfd71,
+  text_34e7820beb9d: defaultInterfaceCopy.text_34e7820beb9d,
+  text_3a3510c0ba99: defaultInterfaceCopy.text_3a3510c0ba99,
+  text_4f7293cf5780: defaultInterfaceCopy.text_4f7293cf5780,
+  text_4fdfc489ee16: defaultInterfaceCopy.text_4fdfc489ee16,
+  text_589d5004f227: defaultInterfaceCopy.text_589d5004f227,
+  text_6347d5e56150: defaultInterfaceCopy.text_6347d5e56150,
+  text_6ddab36198ac: defaultInterfaceCopy.text_6ddab36198ac,
+  text_6eccd825a0c4: defaultInterfaceCopy.text_6eccd825a0c4,
+  text_7168b7bf2f42: defaultInterfaceCopy.text_7168b7bf2f42,
+  text_78887da22764: defaultInterfaceCopy.text_78887da22764,
+  text_7c61d113156b: defaultInterfaceCopy.text_7c61d113156b,
+  text_7f018872aab1: defaultInterfaceCopy.text_7f018872aab1,
+  text_7f941e8233a2: defaultInterfaceCopy.text_7f941e8233a2,
+  text_8aa6893911d9: defaultInterfaceCopy.text_8aa6893911d9,
+  text_8b4cb595cd35: defaultInterfaceCopy.text_8b4cb595cd35,
+  text_8b5bf435319d: defaultInterfaceCopy.text_8b5bf435319d,
+  text_9aaef6f3e9c3: defaultInterfaceCopy.text_9aaef6f3e9c3,
+  text_9f2a436a61f3: defaultInterfaceCopy.text_9f2a436a61f3,
+  text_ab3c684df5df: defaultInterfaceCopy.text_ab3c684df5df,
+  text_ad01ea1c94b6: defaultInterfaceCopy.text_ad01ea1c94b6,
+  text_b05e4b9892e2: defaultInterfaceCopy.text_b05e4b9892e2,
+  text_b119e3358137: defaultInterfaceCopy.text_b119e3358137,
+  text_d034f3bcfe7f: defaultInterfaceCopy.text_d034f3bcfe7f,
+  text_d61b3d58a5e7: defaultInterfaceCopy.text_d61b3d58a5e7,
+  text_dd307ff5e667: defaultInterfaceCopy.text_dd307ff5e667,
+  text_e3ca4bcedb43: defaultInterfaceCopy.text_e3ca4bcedb43,
+  text_e8fed4d47d62: defaultInterfaceCopy.text_e8fed4d47d62,
+  text_ea58c94d0d26: defaultInterfaceCopy.text_ea58c94d0d26,
+  v104Ui: defaultInterfaceCopy.v104Ui,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+
 export function PersonalShell({ children }: { children: ReactNode }) {
   const { session } = usePersonal();
   const pathname = usePathname();
@@ -42,6 +92,7 @@ export function PersonalShell({ children }: { children: ReactNode }) {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const occluded = visual.scale === 1 && visual.height < innerHeight - 80;
+        viewport.current?.toggleAttribute('data-keyboard-open', occluded);
         if (occluded) {
           viewport.current?.style.setProperty('--app-viewport-height', `${visual.height}px`);
           document.documentElement.style.setProperty('--app-visual-height', `${visual.height}px`);
@@ -60,6 +111,7 @@ export function PersonalShell({ children }: { children: ReactNode }) {
       document.removeEventListener('focusin', update);
       document.removeEventListener('focusout', update);
       document.documentElement.style.removeProperty('--app-visual-height');
+      viewport.current?.removeAttribute('data-keyboard-open');
     };
   }, []);
   return (
@@ -89,6 +141,9 @@ export function PersonalShell({ children }: { children: ReactNode }) {
   );
 }
 function PersonalShellContent({ children }: { children: ReactNode }) {
+  const uiText = useInterfaceCopy(interfaceCopyForPersonalShellContent);
+
+  const { t: copy } = useI18n();
   const { preferences, toggle, isDesktop } = useSidebarLayout();
   const heading = usePageHeading();
   const backTarget = usePageBackTarget();
@@ -243,6 +298,14 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
               : undefined
       }
       data-focused={isFocusedPage(pathname) || undefined}
+      data-keep-navigation={
+        isMessageRoom(pathname) ||
+        /^\/personal\/(messages(?:\/new|\/invitations)?|contacts|profile|workspaces|settings(?:\/messaging)?|subscription)$/.test(
+          pathname,
+        ) ||
+        pathname.startsWith('/personal/extracurricular') ||
+        undefined
+      }
       data-messaging={messageLayout || undefined}
       data-messaging-page={messagingPage || undefined}
       data-messaging-header-owned={messagingHeaderOwned || undefined}
@@ -256,7 +319,7 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
       <aside className={uiClass(s.sidebar)} id="personal-main-navigation">
         <div className={s.brandRow}>
           <Link className={s.brand} href="/personal/profile" aria-label={uiText.brand_name}>
-            <BrandMark />
+            <BrandMark letter={copy('auth.mark')} />
             <span>{uiText.brand_name}</span>
           </Link>
           <DesktopSidebarToggle
@@ -323,9 +386,6 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
             </DialogContent>
           </Dialog>
           <div className={uiClass(s.headerTitle)}>
-            <div className={uiClass('rx-crumb')}>
-              {educationLayout ? workspaceTitle : uiText.brand_name}
-            </div>
             <HeaderHeading
               className={uiClass(s.pageTitle)}
               aria-label={

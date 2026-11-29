@@ -52,8 +52,9 @@
 }
 .classPage {
   display: grid;
-  gap: 24px;
-  max-width: 1000px;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
   margin-inline: auto;
 }
 .back {
@@ -185,6 +186,6 @@
     line-height: calc(19px * var(--text-scale, 1));
   }
   .classPage {
-    gap: 20px;
+    gap: 16px;
   }
 }

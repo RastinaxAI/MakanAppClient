@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import {
   Select as NativeSelect,
   Input as NativeInput,
@@ -7,7 +8,6 @@ import {
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { ContactRound, Users, Megaphone, ArrowLeft, UserPlus, Search } from 'lucide-react';
 import { readCreationDraft, creationWasRejected } from './creation-draft';
 import { startPersonalConversation, groupContactsByInitial } from './directory';
@@ -35,10 +35,64 @@ const ContactPhoneForm = dynamic(() =>
 const DeviceContactsDialog = dynamic(() => import('./device-contacts'));
 import { useRouter, useSearchParams } from 'next/navigation';
 import { NotificationLink } from '@/components/navigation/notification-link';
+import { SceneLead } from '@/components/ui/page-lead';
+import { NewConversationActions } from './recipient-actions';
 import { useEffect, useRef, useState } from 'react';
 import s from '../personal.module.css';
 import { usePersonal, usePersonalApi } from '../provider';
 import { messagingNextLabels } from '../status-labels';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForCreateConversation = {
+  liveFigmaConversation: defaultInterfaceCopy.liveFigmaConversation,
+  text_07379c3f080e: defaultInterfaceCopy.text_07379c3f080e,
+  text_079e2f4cd4d2: defaultInterfaceCopy.text_079e2f4cd4d2,
+  text_0e1567f71aa6: defaultInterfaceCopy.text_0e1567f71aa6,
+  text_12ca1a58c6ca: defaultInterfaceCopy.text_12ca1a58c6ca,
+  text_185fb1725ae8: defaultInterfaceCopy.text_185fb1725ae8,
+  text_20acc600bc80: defaultInterfaceCopy.text_20acc600bc80,
+  text_25384e522776: defaultInterfaceCopy.text_25384e522776,
+  text_2a93eb7f06ce: defaultInterfaceCopy.text_2a93eb7f06ce,
+  text_398ac1b17cdd: defaultInterfaceCopy.text_398ac1b17cdd,
+  text_3bd2ff842bd4: defaultInterfaceCopy.text_3bd2ff842bd4,
+  text_3fb47eb71ac7: defaultInterfaceCopy.text_3fb47eb71ac7,
+  text_4339e868ff4c: defaultInterfaceCopy.text_4339e868ff4c,
+  text_526e310df41f: defaultInterfaceCopy.text_526e310df41f,
+  text_588da4105320: defaultInterfaceCopy.text_588da4105320,
+  text_671a1dcda1c2: defaultInterfaceCopy.text_671a1dcda1c2,
+  text_67f771b12e76: defaultInterfaceCopy.text_67f771b12e76,
+  text_6f96c570c24b: defaultInterfaceCopy.text_6f96c570c24b,
+  text_78c43fe4c4d4: defaultInterfaceCopy.text_78c43fe4c4d4,
+  text_88e65319d694: defaultInterfaceCopy.text_88e65319d694,
+  text_903259a26e2b: defaultInterfaceCopy.text_903259a26e2b,
+  text_93792447ba47: defaultInterfaceCopy.text_93792447ba47,
+  text_99f51b9ca3db: defaultInterfaceCopy.text_99f51b9ca3db,
+  text_9c8e4fa37d9f: defaultInterfaceCopy.text_9c8e4fa37d9f,
+  text_b462d2f2ea47: defaultInterfaceCopy.text_b462d2f2ea47,
+  text_c3641f8544d7: defaultInterfaceCopy.text_c3641f8544d7,
+  text_c693180e811e: defaultInterfaceCopy.text_c693180e811e,
+  text_ca7549e86e0e: defaultInterfaceCopy.text_ca7549e86e0e,
+  text_d30d3aa840fa: defaultInterfaceCopy.text_d30d3aa840fa,
+  text_d6aa12d559e9: defaultInterfaceCopy.text_d6aa12d559e9,
+  text_e0318aee0f47: defaultInterfaceCopy.text_e0318aee0f47,
+  text_e205d3a7a33e: defaultInterfaceCopy.text_e205d3a7a33e,
+  text_e282736ca3cc: defaultInterfaceCopy.text_e282736ca3cc,
+  text_ee786ae11865: defaultInterfaceCopy.text_ee786ae11865,
+  text_f00bc0f210dc: defaultInterfaceCopy.text_f00bc0f210dc,
+  text_f43b73d65e75: defaultInterfaceCopy.text_f43b73d65e75,
+  v5Product: defaultInterfaceCopy.v5Product,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+  v71Ui: defaultInterfaceCopy.v71Ui,
+};
+const interfaceCopyForNewMessage1 = {
+  deviceContacts: defaultInterfaceCopy.deviceContacts,
+  liveFigmaConversation: defaultInterfaceCopy.liveFigmaConversation,
+  text_12e9b2eceeab: defaultInterfaceCopy.text_12e9b2eceeab,
+  text_3fb47eb71ac7: defaultInterfaceCopy.text_3fb47eb71ac7,
+  text_88e65319d694: defaultInterfaceCopy.text_88e65319d694,
+  text_c8acf4fa9c84: defaultInterfaceCopy.text_c8acf4fa9c84,
+  v71Ui: defaultInterfaceCopy.v71Ui,
+};
+
 type Command = components['schemas']['CreateManagedConversationCommand'];
 export function CreateConversationPage() {
   const requested = useSearchParams().get('kind');
@@ -47,6 +101,8 @@ export function CreateConversationPage() {
   return <CreateConversation key={kind} kind={kind} />;
 }
 function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
+  const uiText = useInterfaceCopy(interfaceCopyForCreateConversation);
+
   const search = useSearchParams();
   const members = search.get('step') === 'members';
   const { session, call } = usePersonal(),
@@ -537,6 +593,8 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
 
 /** Only saved account contacts are searched here; public usernames stay in MSG-02. */
 function NewMessage() {
+  const uiText = useInterfaceCopy(interfaceCopyForNewMessage1);
+
   const { session, call } = usePersonal();
   const router = useRouter(),
     search = useSearchParams();
@@ -627,6 +685,7 @@ function NewMessage() {
       headerTools={<NotificationLink />}
     >
       <section className={d.recipientPicker} data-recipient-picker>
+        <SceneLead scene="MSG03" />
         <form
           className={d.recipientSearch}
           role="search"
@@ -656,32 +715,10 @@ function NewMessage() {
             }
           />
         </form>
-        <div className={d.composeWorkspace} data-with-tools={!query && !draft}>
+        <div className={d.composeWorkspace}>
           {!query && !draft && (
             <aside className={d.composeTools} aria-label={uiText.v71Ui.newMessage}>
-              <V4List>
-                <V4Row
-                  title={uiText.v71Ui.newGroup}
-                  ariaLabel={uiText.v71Ui.newGroup}
-                  description={uiText.liveFigmaConversation.newGroupHint}
-                  icon={<Users />}
-                  href={'/personal/messages/new?kind=groups&' + from}
-                />
-                <V4Row
-                  title={uiText.v71Ui.newChannel}
-                  ariaLabel={uiText.v71Ui.newChannel}
-                  description={uiText.liveFigmaConversation.newChannelHint}
-                  icon={<Megaphone />}
-                  href={'/personal/messages/new?kind=channels&' + from}
-                />
-                <V4Row
-                  title={uiText.v71Ui.newContact}
-                  ariaLabel={uiText.v71Ui.newContact}
-                  description={uiText.liveFigmaConversation.newContactHint}
-                  icon={<UserPlus />}
-                  href={pickerUrl + '&view=add'}
-                />
-              </V4List>
+              <NewConversationActions from={returnPath} />
             </aside>
           )}
           <div className={d.composeContacts}>

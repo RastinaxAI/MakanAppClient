@@ -3,6 +3,34 @@ import { request } from '@/lib/api/client';
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+it('accepts an empty HEAD response without inventing a JSON parser failure', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
+  await expect(request('/head', { method: 'HEAD' })).resolves.toBeUndefined();
+});
+it('does not accept a ProblemDetails envelope as a successful HTTP200 response', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ status: 503, code: 'AI_SERVICE_UNAVAILABLE' }), {
+        headers: {
+          'Content-Type': 'application/problem+json',
+          'X-Correlation-ID': 'invalid-response',
+        },
+      }),
+    ),
+  );
+  await expect(request('/invalid-success')).rejects.toMatchObject({
+    status: 502,
+    problem: { code: 'CONTRACT_MISMATCH', correlationId: 'invalid-response' },
+  });
+});
+it('distinguishes a browser transport failure with no HTTP response from server503', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+  await expect(request('/unreachable')).rejects.toMatchObject({
+    status: 0,
+    problem: { code: 'NETWORK_ERROR' },
+  });
+});
 it.each([200, 201])('accepts only declared completed source-create status %i', async (status) => {
   vi.stubGlobal(
     'fetch',

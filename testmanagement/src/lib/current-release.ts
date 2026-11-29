@@ -1,7 +1,7 @@
-// Release policy from the ac9a239 frontend integration handoff. API presence and
+// Release policy reviewed against the f8178a4 frontend integration handoff. API presence and
 // an administrative permission do not enable deferred product capabilities.
 export const currentRelease = {
-  contractCommit: 'ac9a23968c1449c037cd1eb7f4bae6812252b73d',
+  contractCommit: 'f8178a47de94eae0ec2431adebcb9256a9789786',
   mediaReviewMode: 'Manual',
   communicationAgeRuntime: 'MetadataOnly',
   ageBasedProductGatingEnabled: false,

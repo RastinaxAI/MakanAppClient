@@ -1,15 +1,20 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import { useContext, type ReactNode } from 'react';
 import appearance from './school.module.css';
 import { usePersonal } from '@/features/personal/provider';
 import { ProductContext, V5Scene } from '@/components/v5/scene';
-import * as uiText from '@/content/fa';
+
 import { label } from '@/components/ui/states';
 import { NotificationLink } from '@/components/navigation/notification-link';
-import Link from 'next/link';
-import { Search } from 'lucide-react';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForReferenceSchoolFrame = {
+  navigation_education: defaultInterfaceCopy.navigation_education,
+  serverAlignedUi: defaultInterfaceCopy.serverAlignedUi,
+};
+
 export function ReferenceSchoolFrame({
   children,
   context,
@@ -17,6 +22,8 @@ export function ReferenceSchoolFrame({
   children?: ReactNode;
   context?: ReactNode;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForReferenceSchoolFrame);
+
   const { session } = usePersonal();
   const place = useContext(ProductContext);
   const role = session.context.activeRole;
@@ -50,18 +57,7 @@ export function ReferenceSchoolFrame({
       deep={false}
       kind="list"
       context={context}
-      headerTools={
-        <>
-          <NotificationLink />
-          <Link
-            href="/personal/education/search"
-            className={uiClass('rx-icon-button')}
-            aria-label={uiText.text_8e87c1832a1e}
-          >
-            <Search size={20} aria-hidden="true" />
-          </Link>
-        </>
-      }
+      headerTools={<NotificationLink />}
       onBack={() => window.dispatchEvent(new Event('makan:workspace-picker'))}
     >
       <div className={uiClass('v5-school ' + appearance.school)} data-mk-view={id}>

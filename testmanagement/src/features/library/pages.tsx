@@ -12,7 +12,7 @@ import { LoadingSkeleton, ErrorState } from '@/components/ui/states';
 import { useAccess } from '@/features/access-context/provider';
 import { useApi } from '@/lib/api/hooks';
 import { request } from '@/lib/api/client';
-import { ApiError } from '@/lib/api/errors';
+import { ApiError, hasHttpStatus, retryDelay } from '@/lib/api/errors';
 import { libraryActionAllowed, type LibrarySource } from '@/lib/library-policy';
 import type { components } from '@/generated/api/schema';
 
@@ -67,7 +67,7 @@ export function LibraryDetail({ id }: { id: string }) {
     can(path + suffix, method) && libraryActionAllowed(source, method, path + suffix);
   const reload = async () => {
     const result = await q.refetch();
-    if (!result.data || result.error) throw result.error ?? new ApiError(503);
+    if (!result.data || result.error) throw result.error ?? new ApiError(null, {}, 'client');
     return { expectedVersion: result.data.version };
   };
   async function download() {
@@ -232,6 +232,13 @@ function SourceEditor({
   const [stale, setStale] = useState(false);
   const lock = useRef(false);
   const [waitUntil, setWaitUntil] = useState(0);
+  const [clock, setClock] = useState(Date.now());
+  useEffect(() => {
+    setClock(Date.now());
+    if (waitUntil <= Date.now()) return;
+    const timer = setInterval(() => setClock(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, [waitUntil]);
   useEffect(() => {
     if (!open) setVersion(source?.version);
   }, [open, source?.version]);
@@ -276,9 +283,15 @@ function SourceEditor({
       router.push('/admin/library/' + result.sourceId);
     } catch (e) {
       setError(e);
-      if (e instanceof ApiError && [409, 412].includes(e.status)) setStale(true);
-      if (e instanceof ApiError && e.status === 429)
-        setWaitUntil(Date.now() + (e.problem.retryAfter ?? 60) * 1000);
+      if (e instanceof ApiError && hasHttpStatus(e, 409, 412)) setStale(true);
+      if (e instanceof ApiError) {
+        const delay = retryDelay(e);
+        if (delay !== undefined) {
+          const now = Date.now();
+          setClock(now);
+          setWaitUntil(now + delay * 1000);
+        }
+      }
     } finally {
       lock.current = false;
       setPending(false);
@@ -346,12 +359,13 @@ function SourceEditor({
             {!!error && (
               <>
                 <ErrorState error={error} />
-                {error instanceof ApiError && [503, 504].includes(error.status) && (
-                  <p className="notice">
-                    نتیجه نامشخص است؛ ابتدا فهرست را بررسی کنید. شناسه پیگیری همین فرم در تلاش مجدد
-                    حفظ می‌شود.
-                  </p>
-                )}
+                {error instanceof ApiError &&
+                  (hasHttpStatus(error, 503, 504) || error.outcomeUnknown) && (
+                    <p className="notice">
+                      نتیجه نامشخص است؛ ابتدا فهرست را بررسی کنید. شناسه پیگیری همین فرم در تلاش
+                      مجدد حفظ می‌شود.
+                    </p>
+                  )}
               </>
             )}
             {stale && reload && (
@@ -376,7 +390,9 @@ function SourceEditor({
             <div className="form-actions">
               <Button
                 type="submit"
-                disabled={pending || stale || !file || !name.trim() || !reason.trim()}
+                disabled={
+                  pending || stale || clock < waitUntil || !file || !name.trim() || !reason.trim()
+                }
               >
                 {pending ? 'در حال ثبت…' : title}
               </Button>

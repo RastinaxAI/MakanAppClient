@@ -1,7 +1,7 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { BookOpen, ClipboardList, FileQuestion, RefreshCw, CalendarDays } from 'lucide-react';
@@ -12,6 +12,29 @@ import type { components } from '@/generated/api/schema';
 import { usePersonal } from '../provider';
 import { academicActivityHref, academicActivityMatches } from './official-model';
 import s from '../school/official-spaces.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForAcademicActivity = {
+  text_15f8a8202db0: defaultInterfaceCopy.text_15f8a8202db0,
+  text_206d5b48e297: defaultInterfaceCopy.text_206d5b48e297,
+  text_24bd7a24b162: defaultInterfaceCopy.text_24bd7a24b162,
+  text_25384e522776: defaultInterfaceCopy.text_25384e522776,
+  text_2b26e703adf2: defaultInterfaceCopy.text_2b26e703adf2,
+  text_2b89c5e7c77c: defaultInterfaceCopy.text_2b89c5e7c77c,
+  text_2c7adbf2d789: defaultInterfaceCopy.text_2c7adbf2d789,
+  text_382037f6b1a3: defaultInterfaceCopy.text_382037f6b1a3,
+  text_51f78cd291fd: defaultInterfaceCopy.text_51f78cd291fd,
+  text_5cff509ed1c9: defaultInterfaceCopy.text_5cff509ed1c9,
+  text_69450aad3cb7: defaultInterfaceCopy.text_69450aad3cb7,
+  text_734d018ac4a2: defaultInterfaceCopy.text_734d018ac4a2,
+  text_8ea5a5c720cd: defaultInterfaceCopy.text_8ea5a5c720cd,
+  text_9097c960cf50: defaultInterfaceCopy.text_9097c960cf50,
+  text_b9bdf50e5da3: defaultInterfaceCopy.text_b9bdf50e5da3,
+  text_dbc69e9ad1f5: defaultInterfaceCopy.text_dbc69e9ad1f5,
+  text_e8d6542230fa: defaultInterfaceCopy.text_e8d6542230fa,
+  text_ea1fc651da61: defaultInterfaceCopy.text_ea1fc651da61,
+  text_fb55e9f21f27: defaultInterfaceCopy.text_fb55e9f21f27,
+};
+
 type S = components['schemas'];
 
 export function AcademicActivity({
@@ -23,6 +46,8 @@ export function AcademicActivity({
   summary: S['ConversationSummaryResult'];
   onRefresh: () => Promise<unknown>;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAcademicActivity);
+
   const { session, call } = usePersonal();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>();

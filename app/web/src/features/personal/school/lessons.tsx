@@ -1,9 +1,9 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { PageBack } from '@/components/navigation/page-back';
 import { ReferenceFrame } from '@/features/reference/frame';
 import { ActivityDeliveryStatus } from './activity-delivery';
@@ -33,9 +33,49 @@ import { LessonAttachmentEditor } from './lesson-attachments';
 import { LessonFields } from './lesson-fields';
 import { LessonDraftReview } from './lesson-review';
 import { LessonDownload } from './lesson-download';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForResourcesClasses = {
+  text_2aea2dc372bf: defaultInterfaceCopy.text_2aea2dc372bf,
+  text_4f96bdc2ea91: defaultInterfaceCopy.text_4f96bdc2ea91,
+  text_588da4105320: defaultInterfaceCopy.text_588da4105320,
+  text_596683be71f8: defaultInterfaceCopy.text_596683be71f8,
+  text_b3d98309e169: defaultInterfaceCopy.text_b3d98309e169,
+  text_cd953dadaced: defaultInterfaceCopy.text_cd953dadaced,
+};
+const interfaceCopyForClassLessons1 = {
+  text_0f5761aef3d3: defaultInterfaceCopy.text_0f5761aef3d3,
+  text_1fe9a8f47a21: defaultInterfaceCopy.text_1fe9a8f47a21,
+  text_4038de890cd2: defaultInterfaceCopy.text_4038de890cd2,
+  text_46b99be686ec: defaultInterfaceCopy.text_46b99be686ec,
+  text_4f96bdc2ea91: defaultInterfaceCopy.text_4f96bdc2ea91,
+  text_588da4105320: defaultInterfaceCopy.text_588da4105320,
+  text_9b8c98558df1: defaultInterfaceCopy.text_9b8c98558df1,
+  text_ab0182186a14: defaultInterfaceCopy.text_ab0182186a14,
+  text_b2bae9b56399: defaultInterfaceCopy.text_b2bae9b56399,
+  text_b2e65fbf129d: defaultInterfaceCopy.text_b2e65fbf129d,
+};
+const interfaceCopyForLessonDetail2 = {
+  text_2c00c0223035: defaultInterfaceCopy.text_2c00c0223035,
+  text_3dd42711b07e: defaultInterfaceCopy.text_3dd42711b07e,
+  text_631a55a22187: defaultInterfaceCopy.text_631a55a22187,
+  text_a842a0ba8b1d: defaultInterfaceCopy.text_a842a0ba8b1d,
+  text_bc7a8f5bd5c0: defaultInterfaceCopy.text_bc7a8f5bd5c0,
+  text_d14bfeb0a316: defaultInterfaceCopy.text_d14bfeb0a316,
+};
+const interfaceCopyForLessonEditor3 = {
+  text_083a698e8bdd: defaultInterfaceCopy.text_083a698e8bdd,
+  text_31929c77bbbc: defaultInterfaceCopy.text_31929c77bbbc,
+  text_631a55a22187: defaultInterfaceCopy.text_631a55a22187,
+  text_d1e71009180d: defaultInterfaceCopy.text_d1e71009180d,
+  text_fc2867f048ea: defaultInterfaceCopy.text_fc2867f048ea,
+  v5Lessons: defaultInterfaceCopy.v5Lessons,
+};
+
 type S = components['schemas'];
 
 export function ResourcesClasses() {
+  const uiText = useInterfaceCopy(interfaceCopyForResourcesClasses);
+
   const q = usePersonalApi<S['ClassResult'][]>('/api/v1/academic/classes');
   return (
     <>
@@ -74,6 +114,8 @@ export function ResourcesClasses() {
   );
 }
 export function ClassLessons({ classId, teach }: { classId: string; teach: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForClassLessons1);
+
   const [page, setPage] = useState(1),
     [search, setSearch] = useState('');
   const q = usePersonalApi<S['SchoolPageOfClassLessonResult']>(
@@ -154,6 +196,8 @@ export function LessonDetail({
   teach: boolean;
   review?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForLessonDetail2);
+
   const q = usePersonalApi<S['ClassLessonResult']>('/api/v1/academic/lessons/' + id, {
     poll: 5000,
   });
@@ -282,6 +326,8 @@ function LessonEditor({
   original?: S['ClassLessonResult'];
   onSaved?: (value: S['ClassLessonResult']) => Promise<void>;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForLessonEditor3);
+
   const { session } = usePersonal();
   const titleInput = useRef<HTMLInputElement>(null);
   const labels = uiText.v5Lessons;

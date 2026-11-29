@@ -30,7 +30,7 @@ export function SidebarLayoutProvider({
   const key = 'makan:layout:sidebars:' + accountId;
   const [preferences, setPreferences] = useState(defaults);
   const [restored, setRestored] = useState(false);
-  const isDesktop = useMediaQuery('(min-width: 1200px)');
+  const isDesktop = useMediaQuery('(min-width: 1100px)');
   useEffect(() => {
     try {
       const saved: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');

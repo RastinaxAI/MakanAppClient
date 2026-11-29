@@ -31,14 +31,6 @@
   margin: 0;
   max-width: none;
 }
-.portal .heading h1 {
-  font-size: calc(26px * var(--text-scale, 1));
-  line-height: 1.6;
-}
-.portal .heading p {
-  font-size: calc(13px * var(--text-scale, 1));
-  line-height: 1.9;
-}
 .context {
   display: flex;
   align-items: center;
@@ -92,23 +84,13 @@
   border-color: var(--primary);
 }
 .heading {
-  margin: 8px 0 24px;
+  margin: 0;
 }
 .heading > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-}
-.heading h1 {
-  font-size: calc(28px * var(--text-scale, 1));
-  font-weight: 800;
-}
-.heading p {
-  font-size: calc(13px * var(--text-scale, 1));
-  color: var(--muted);
-  line-height: 2;
-  margin-top: 8px;
 }
 .back {
   display: inline-flex;
@@ -120,12 +102,12 @@
   margin-bottom: 12px;
 }
 .card {
-  padding: 24px;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
   margin-bottom: 20px;
   min-width: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  padding: 24px;
 }
 .cardHeading {
   display: flex;
@@ -136,7 +118,8 @@
 }
 .card h2 {
   font-size: calc(18px * var(--text-scale, 1));
-  font-weight: 750;
+  font-weight: 700;
+  line-height: 30px;
 }
 .grid {
   display: grid;
@@ -146,12 +129,12 @@
 .classCard {
   display: flex;
   flex-direction: column;
-  gap: 12px;
   background: var(--surface);
-  padding: 18px;
   border: 1px solid var(--border);
-  border-radius: 20px;
-  min-height: 0;
+  gap: 16px;
+  min-height: 205px;
+  border-radius: var(--radius-card);
+  padding: 24px;
 }
 .classCard:hover {
   border-color: var(--primary);
@@ -375,9 +358,6 @@
   .context strong {
     font-size: calc(15px * var(--text-scale, 1));
   }
-  .heading h1 {
-    font-size: calc(24px * var(--text-scale, 1));
-  }
   .heading > div {
     align-items: flex-start;
     flex-direction: column;
@@ -495,26 +475,8 @@
   background: var(--primary-soft);
   color: var(--primary);
 }
-.heading h1 {
-  font-weight: 750;
-}
-.heading p {
-  font-size: calc(14px * var(--text-scale, 1));
-}
-.card,
-.classCard {
-  border-radius: 12px;
-  padding: 20px;
-}
-.classCard {
-  gap: 16px;
-  min-height: 205px;
-}
 .classCard h2 {
   font-size: calc(20px * var(--text-scale, 1));
-}
-.card h2 {
-  font-size: calc(18px * var(--text-scale, 1));
 }
 
 .field label {
@@ -539,12 +501,6 @@
   min-height: 116px;
 }
 @media (max-width: 767px) {
-  .portal .heading h1 {
-    font-size: calc(22px * var(--text-scale, 1));
-  }
-  .heading h1 {
-    font-size: calc(25px * var(--text-scale, 1));
-  }
   .heading > div {
     flex-wrap: wrap;
     gap: 16px;
@@ -553,15 +509,6 @@
   .classCard {
     padding: 20px 16px;
   }
-}
-@media (max-width: 767px) {
-}
-@media (max-width: 767px) {
-}
-.card,
-.classCard {
-  border-radius: 16px;
-  box-shadow: none;
 }
 .flowPage {
   max-width: 720px;
@@ -858,4 +805,6 @@
 }
 .attendancePolicy p {
   margin: 0;
+}
+@media (min-width: 600px) {
 }

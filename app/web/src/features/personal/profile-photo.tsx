@@ -1,9 +1,9 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
@@ -14,6 +14,31 @@ import { Camera, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import s from './profile-photo.module.css';
 import { usePersonal } from './provider';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForProfileAvatar = { text_988ada1c5b97: defaultInterfaceCopy.text_988ada1c5b97 };
+const interfaceCopyForProfilePhotoEditor1 = {
+  format_8d561def130a: defaultInterfaceCopy.format_8d561def130a,
+  text_13f81bac7421: defaultInterfaceCopy.text_13f81bac7421,
+  text_15c9eafb834f: defaultInterfaceCopy.text_15c9eafb834f,
+  text_1f91726d3ebc: defaultInterfaceCopy.text_1f91726d3ebc,
+  text_2295bdb30596: defaultInterfaceCopy.text_2295bdb30596,
+  text_43bcd5743f72: defaultInterfaceCopy.text_43bcd5743f72,
+  text_5113d0e0e0e8: defaultInterfaceCopy.text_5113d0e0e0e8,
+  text_56ec52fa6f01: defaultInterfaceCopy.text_56ec52fa6f01,
+  text_679d612cbfb1: defaultInterfaceCopy.text_679d612cbfb1,
+  text_6d2f60a19929: defaultInterfaceCopy.text_6d2f60a19929,
+  text_6e3ddb3deb6e: defaultInterfaceCopy.text_6e3ddb3deb6e,
+  text_81387363cbf9: defaultInterfaceCopy.text_81387363cbf9,
+  text_8474776a5a95: defaultInterfaceCopy.text_8474776a5a95,
+  text_8b4cb595cd35: defaultInterfaceCopy.text_8b4cb595cd35,
+  text_a0a04eb3df38: defaultInterfaceCopy.text_a0a04eb3df38,
+  text_a8c3522a70b0: defaultInterfaceCopy.text_a8c3522a70b0,
+  text_b3b3f1b6a329: defaultInterfaceCopy.text_b3b3f1b6a329,
+  text_c54182000e02: defaultInterfaceCopy.text_c54182000e02,
+  text_cb7c102e0609: defaultInterfaceCopy.text_cb7c102e0609,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+
 type Photo = components['schemas']['ProfilePhotoResult'];
 type Asset = components['schemas']['FileAssetResult'];
 
@@ -26,6 +51,8 @@ export function ProfileAvatar({
   name: string;
   className?: string;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForProfileAvatar);
+
   const { session, transfer } = usePersonal();
   const query = useQuery({
     queryKey: ['profile-photo', session.user.id, session.revision, photo?.fileAssetId],
@@ -68,6 +95,8 @@ export function ProfilePhotoEditor({
   onBusyChange?: (busy: boolean) => void;
   compact?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForProfilePhotoEditor1);
+
   const { session, transfer, call, reload } = usePersonal();
   const [file, setFile] = useState<File>();
   const [preview, setPreview] = useState<string>();

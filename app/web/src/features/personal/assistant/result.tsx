@@ -1,7 +1,8 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 import Link from 'next/link';
-import { aiIntegration as t, v102Ui, adaptiveUi } from '@/content/fa';
+
 import { clientValidator } from '@/lib/api/client-contract';
 import { isRecord } from '@/lib/api/errors';
 import { number } from '@/lib/formatting';
@@ -14,7 +15,22 @@ import { FigmaIcon } from '@/components/ui/figma-icon';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { usePersonal } from '../provider';
 import { citationSourceMatches } from './model';
-import { v7Ui } from '@/content/fa';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForRecords = { aiIntegration: defaultInterfaceCopy.aiIntegration };
+const interfaceCopyForAssistantCitation1 = {
+  aiIntegration: defaultInterfaceCopy.aiIntegration,
+  v7Ui: defaultInterfaceCopy.v7Ui,
+};
+const interfaceCopyForCitationSource2 = {
+  aiIntegration: defaultInterfaceCopy.aiIntegration,
+  v7Ui: defaultInterfaceCopy.v7Ui,
+};
+const interfaceCopyForAssistantResult3 = {
+  adaptiveUi: defaultInterfaceCopy.adaptiveUi,
+  aiIntegration: defaultInterfaceCopy.aiIntegration,
+  v102Ui: defaultInterfaceCopy.v102Ui,
+};
+
 type Citation = components['schemas']['KnowledgeCitation'];
 function Strings({ value, title }: { value: unknown; title: string }) {
   const items = Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
@@ -32,6 +48,8 @@ function Strings({ value, title }: { value: unknown; title: string }) {
   ) : null;
 }
 function Records({ value, title, schema }: { value: unknown; title: string; schema: string }) {
+  const { aiIntegration: t } = useInterfaceCopy(interfaceCopyForRecords);
+
   const items = Array.isArray(value)
     ? value.flatMap((v) => {
         const p = clientValidator({ $ref: `#/components/schemas/${schema}` }).safeParse(v);
@@ -63,6 +81,8 @@ function Records({ value, title, schema }: { value: unknown; title: string; sche
   ) : null;
 }
 export function AssistantCitation({ citation: c }: { citation: Citation }) {
+  const { aiIntegration: t, v7Ui } = useInterfaceCopy(interfaceCopyForAssistantCitation1);
+
   const [open, setOpen] = useState(false);
   const { session } = usePersonal();
   return (
@@ -103,6 +123,8 @@ export function AssistantCitation({ citation: c }: { citation: Citation }) {
   );
 }
 function CitationSource({ citation }: { citation: Citation }) {
+  const { v7Ui, aiIntegration: t } = useInterfaceCopy(interfaceCopyForCitationSource2);
+
   const { call } = usePersonal();
   const [source, setSource] = useState<components['schemas']['EducationalSourceResult']>();
   const [error, setError] = useState<unknown>();
@@ -193,6 +215,12 @@ export function AssistantResult({
   question?: string;
   conversation?: boolean;
 }) {
+  const {
+    aiIntegration: t,
+    v102Ui,
+    adaptiveUi,
+  } = useInterfaceCopy(interfaceCopyForAssistantResult3);
+
   const [copyNotice, setCopyNotice] = useState('');
   const citations = [
     ...(Array.isArray(value.citations) ? value.citations : []),

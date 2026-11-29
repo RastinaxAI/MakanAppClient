@@ -39,6 +39,65 @@ const receipt = {
 };
 afterEach(() => vi.useRealTimers());
 describe('account and scope bound pending messages', () => {
+  it('does not call an authoritative NotApplied rejection an unknown or successful outcome', async () => {
+    const { queue, rows, remove } = setup();
+    const transport = vi.fn().mockRejectedValue(
+      new ApiError(409, {
+        code: 'VERSION_CONFLICT',
+        operationState: 'NotApplied',
+        retryable: false,
+      }),
+    );
+    await expect(queue.send(pending, owner, transport)).rejects.toMatchObject({ status: 409 });
+    expect(rows.get(id)).toMatchObject({
+      state: 'rejected',
+      operationState: 'NotApplied',
+      retryable: false,
+    });
+    expect(remove).not.toHaveBeenCalled();
+    expect(transport).toHaveBeenCalledTimes(1);
+  });
+  it.each(['WAIT_FOR_MEDIA_REVIEW', 'MEDIA_REJECTED_KEEP_DRAFT'])(
+    'retains %s and the original denial without replaying the message',
+    async (requiredAction) => {
+      const { queue, rows, remove } = setup();
+      const transport = vi.fn().mockRejectedValue(
+        new ApiError(422, {
+          code: 'MESSAGE_SAFETY_REVIEW_REQUIRED',
+          retryable: false,
+          requiredAction,
+          operationState: 'NotApplied',
+        }),
+      );
+      await expect(queue.send(pending, owner, transport)).rejects.toMatchObject({ status: 422 });
+      expect(rows.get(id)).toMatchObject({
+        retryable: false,
+        requiredAction,
+        operationState: 'NotApplied',
+      });
+      await expect(queue.send(rows.get(id)!, owner, transport)).rejects.toMatchObject({
+        status: 422,
+        problem: { requiredAction },
+      });
+      expect(transport).toHaveBeenCalledTimes(1);
+      expect(remove).not.toHaveBeenCalled();
+    },
+  );
+  it('keeps a503 backoff as503 and never sends again during its cooldown', async () => {
+    const { queue, rows } = setup();
+    const transport = vi.fn().mockRejectedValue(
+      new ApiError(503, {
+        code: 'MESSAGE_SAFETY_UNAVAILABLE',
+        retryAfter: 30,
+      }),
+    );
+    await expect(queue.send(pending, owner, transport)).rejects.toMatchObject({ status: 503 });
+    await expect(queue.send(rows.get(id)!, owner, transport)).rejects.toMatchObject({
+      status: 503,
+      problem: { code: 'MESSAGE_SAFETY_UNAVAILABLE' },
+    });
+    expect(transport).toHaveBeenCalledTimes(1);
+  });
   it('preserves the actual safety review denial without success, replay or hiding the reason', async () => {
     const { queue, rows, remove } = setup();
     const transport = vi

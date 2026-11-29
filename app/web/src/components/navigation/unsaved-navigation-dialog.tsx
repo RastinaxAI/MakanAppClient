@@ -1,14 +1,21 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { unsavedNavigation as t } from '@/content/fa';
+
 import type { UnsavedNavigation } from '@/components/hooks/use-unsaved-changes';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForUnsavedNavigationDialog = {
+  unsavedNavigation: defaultInterfaceCopy.unsavedNavigation,
+};
 
 /** In-app navigation can be reviewed in the product; browser unload keeps its native guard. */
 export function UnsavedNavigationDialog() {
+  const { unsavedNavigation: t } = useInterfaceCopy(interfaceCopyForUnsavedNavigationDialog);
+
   const [pending, setPending] = useState<UnsavedNavigation | null>(null);
   const trigger = useRef<HTMLElement | null>(null);
   useEffect(() => {

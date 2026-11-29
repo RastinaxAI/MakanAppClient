@@ -14,7 +14,7 @@ import { useAccess } from '@/features/access-context/provider';
 import { useApi } from '@/lib/api/hooks';
 import { request } from '@/lib/api/client';
 import { validator } from '@/lib/api/contract';
-import { ApiError } from '@/lib/api/errors';
+import { ApiError, asApiError, hasHttpStatus, retryDelay } from '@/lib/api/errors';
 import { date, number } from '@/lib/formatting';
 import { provisioningStages } from './provisioning-state';
 
@@ -124,9 +124,10 @@ function ProvisionForm() {
       setStep(3);
       await cache.invalidateQueries();
     } catch (e) {
-      const err = e instanceof ApiError ? e : new ApiError(503);
+      const err = asApiError(e);
       setError(err);
-      if (err.status === 429) setWaitUntil(Date.now() + (err.problem.retryAfter ?? 60) * 1000);
+      const delay = retryDelay(err);
+      if (delay !== undefined) setWaitUntil(Date.now() + delay * 1000);
     } finally {
       setBusy(false);
       lock.current = false;
@@ -162,7 +163,7 @@ function ProvisionForm() {
         );
       }
     } catch (e) {
-      setError(e instanceof ApiError ? e : new ApiError(503));
+      setError(asApiError(e));
     } finally {
       setBusy(false);
       lock.current = false;
@@ -380,7 +381,7 @@ function ProvisionForm() {
         </p>
       )}
       {error && <ErrorState error={error} />}
-      {error && [400, 422].includes(error.status) && (
+      {error && hasHttpStatus(error, 400, 422) && (
         <Button
           variant="outline"
           disabled={busy}

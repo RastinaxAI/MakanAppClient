@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import {
   Select as NativeSelect,
   Input as NativeInput,
@@ -7,7 +8,6 @@ import {
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useAcademicScope } from './academic-scope';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -28,12 +28,79 @@ import { WorkflowPage, WorkflowDraftConflict, useWorkflowDraft } from './workflo
 import { evaluationLabel, validScore } from './evaluation-model';
 import s from './school.module.css';
 import e from './evaluation.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForAssignmentEvaluationQueue = {
+  text_b718bc161b9e: defaultInterfaceCopy.text_b718bc161b9e,
+};
+const interfaceCopyForQueue1 = {
+  text_0731f9491612: defaultInterfaceCopy.text_0731f9491612,
+  text_1447bc999cc2: defaultInterfaceCopy.text_1447bc999cc2,
+  text_78887da22764: defaultInterfaceCopy.text_78887da22764,
+  text_96408ba3e64d: defaultInterfaceCopy.text_96408ba3e64d,
+  text_d3da6e382b7b: defaultInterfaceCopy.text_d3da6e382b7b,
+  text_f125a09fb052: defaultInterfaceCopy.text_f125a09fb052,
+  text_fa55e47f28bc: defaultInterfaceCopy.text_fa55e47f28bc,
+};
+const interfaceCopyForAssignmentEvaluationPage2 = {
+  text_64ff9fb09fcd: defaultInterfaceCopy.text_64ff9fb09fcd,
+  text_c4becb06f465: defaultInterfaceCopy.text_c4becb06f465,
+};
+const interfaceCopyForSubmissionRead3 = {
+  text_1447bc999cc2: defaultInterfaceCopy.text_1447bc999cc2,
+  text_699df53d9134: defaultInterfaceCopy.text_699df53d9134,
+  text_b07222592c31: defaultInterfaceCopy.text_b07222592c31,
+  text_b7504f07794e: defaultInterfaceCopy.text_b7504f07794e,
+};
+const interfaceCopyForEvaluationFile4 = {
+  text_6373daa09bbc: defaultInterfaceCopy.text_6373daa09bbc,
+  text_685509581d12: defaultInterfaceCopy.text_685509581d12,
+  text_6a835b3d71f3: defaultInterfaceCopy.text_6a835b3d71f3,
+  text_6f83baa49c64: defaultInterfaceCopy.text_6f83baa49c64,
+  text_78887da22764: defaultInterfaceCopy.text_78887da22764,
+  text_80516c4adbbe: defaultInterfaceCopy.text_80516c4adbbe,
+  text_ab55214d3f76: defaultInterfaceCopy.text_ab55214d3f76,
+  text_fddd72f44b1a: defaultInterfaceCopy.text_fddd72f44b1a,
+};
+const interfaceCopyForEvaluationForm5 = {
+  format_afd74191ca72: defaultInterfaceCopy.format_afd74191ca72,
+  text_0a907e4db7e6: defaultInterfaceCopy.text_0a907e4db7e6,
+  text_29b4c343a306: defaultInterfaceCopy.text_29b4c343a306,
+  text_3adafc73e1d2: defaultInterfaceCopy.text_3adafc73e1d2,
+  text_443deeea74b8: defaultInterfaceCopy.text_443deeea74b8,
+  text_5a351482a930: defaultInterfaceCopy.text_5a351482a930,
+  text_65815ac74e0f: defaultInterfaceCopy.text_65815ac74e0f,
+  text_93d697d4f295: defaultInterfaceCopy.text_93d697d4f295,
+  text_941348bfcf12: defaultInterfaceCopy.text_941348bfcf12,
+  text_a143258455bb: defaultInterfaceCopy.text_a143258455bb,
+  text_b258bdb17ed3: defaultInterfaceCopy.text_b258bdb17ed3,
+  text_b6efac56c22b: defaultInterfaceCopy.text_b6efac56c22b,
+  text_bae472294345: defaultInterfaceCopy.text_bae472294345,
+  text_f74b92f4e375: defaultInterfaceCopy.text_f74b92f4e375,
+};
+const interfaceCopyForEvaluationReview6 = {
+  text_0a1a85c1271a: defaultInterfaceCopy.text_0a1a85c1271a,
+  text_0d12062fab6e: defaultInterfaceCopy.text_0d12062fab6e,
+  text_192eea1785f1: defaultInterfaceCopy.text_192eea1785f1,
+  text_250a7c7f7fe9: defaultInterfaceCopy.text_250a7c7f7fe9,
+  text_32a672994436: defaultInterfaceCopy.text_32a672994436,
+  text_5ea656f46842: defaultInterfaceCopy.text_5ea656f46842,
+  text_7b9c695e1e57: defaultInterfaceCopy.text_7b9c695e1e57,
+  text_928bdfd562d1: defaultInterfaceCopy.text_928bdfd562d1,
+  text_9bd14215e24e: defaultInterfaceCopy.text_9bd14215e24e,
+  text_9f5a7c3ec8cf: defaultInterfaceCopy.text_9f5a7c3ec8cf,
+  text_ae21f41e1594: defaultInterfaceCopy.text_ae21f41e1594,
+  text_b6efac56c22b: defaultInterfaceCopy.text_b6efac56c22b,
+  text_e66b52706c41: defaultInterfaceCopy.text_e66b52706c41,
+};
+
 type S = components['schemas'];
 const roles = ['Teacher', 'Manager'];
 const attemptBase = (id: string) => '/api/v1/academic/submission-attempts/' + id;
 const attemptRoute = (base: string, id: string) => base + '/submissions/' + id;
 
 export function AssignmentEvaluationQueue({ assignmentId }: { assignmentId?: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAssignmentEvaluationQueue);
+
   const { base } = useAcademicScope();
   return (
     <WorkflowPage
@@ -46,6 +113,8 @@ export function AssignmentEvaluationQueue({ assignmentId }: { assignmentId?: str
   );
 }
 function Queue({ assignmentId }: { assignmentId?: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForQueue1);
+
   const { base } = useAcademicScope();
   const [status, setStatus] = useState(''),
     [late, setLate] = useState(false);
@@ -117,6 +186,8 @@ function Queue({ assignmentId }: { assignmentId?: string }) {
   );
 }
 export function AssignmentEvaluationPage({ id, review = false }: { id: string; review?: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAssignmentEvaluationPage2);
+
   const { base } = useAcademicScope();
   return (
     <WorkflowPage
@@ -185,6 +256,8 @@ function EvaluationState({
   );
 }
 function SubmissionRead({ value }: { value: S['SubmissionForEvaluationResult'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSubmissionRead3);
+
   return (
     <section className={uiClass(e.panel)}>
       <h2>{value.assignmentTitle}</h2>
@@ -223,6 +296,8 @@ function EvaluationFile({
   attempt: string;
   file: S['SubmissionAttachmentResult'];
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForEvaluationFile4);
+
   const scope = useAcademicScope();
   const { transfer } = usePersonal();
   const [busy, setBusy] = useState(false),
@@ -310,6 +385,8 @@ function EvaluationForm({
   submission: S['SubmissionForEvaluationResult'];
   value?: S['EvaluatorEvaluationResult'];
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForEvaluationForm5);
+
   const { base } = useAcademicScope();
   const router = useRouter(),
     params = useSearchParams(),
@@ -446,6 +523,8 @@ function EvaluationReview({
   value?: S['EvaluatorEvaluationResult'];
   onRefresh: () => Promise<unknown>;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForEvaluationReview6);
+
   const { base } = useAcademicScope();
   const { call } = usePersonal();
   if (!value)

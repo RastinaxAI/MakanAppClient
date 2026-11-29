@@ -2937,6 +2937,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/files/{fileId}/messaging-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * وضعیت خصوصی بررسی رسانه برای مالک فایل
+         * @description NotRequested یعنی هنوز درخواست Send بررسی را آغاز نکرده است؛ PendingReview یعنی پرونده واقعی وجود دارد؛ Approved فقط تصمیم محتوای همان Hash است، نه مجوز منبع؛ Rejected مانع ارسال است. اولین Send مجاز با فایل Ready، Case یکتا می‌سازد. Approval خودکار پیام ارسال نمی‌کند. گیرنده و outsider از این مسیر، وضعیت خصوصی مالک را نمی‌خوانند. از فایل پیام، Source دانش ساخته نمی‌شود.
+         */
+        get: operations["get_api_v1_files_by_fileId_messaging_review"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files": {
         parameters: {
             query?: never;
@@ -5534,6 +5554,7 @@ export interface paths {
         /**
          * عملیات CreateOrResumeDraft در قرارداد آموزشی مشترک
          * @description منبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.
+         *     مهلت با زمان پذیرش UTC سرور بررسی می‌شود؛ برابری با مهلت مجاز است. بعد از مهلت، allowLateSubmission=true مانع زمانی را برمی‌دارد و سایر مجوزها برقرارند. SUBMISSION_DEADLINE_PASSED=409 یعنی همین تغییر اعمال نشده؛ موفقیت Upload قبلی را نقض نمی‌کند. متن «مهلت تحویل این تکلیف به پایان رسیده است.» نمایش داده شود، تکلیف و تلاش دوباره خوانده شوند و فایل معتبر حفظ شود. ارسال مجدد نهاییِ تلاش قبلاً Submitشده، رسید قبلی را بدون بازنویسی IsLate برمی‌گرداند.
          */
         post: operations["post_api_v1_academic_assignments_by_assignmentId_attempts"];
         delete?: never;
@@ -5598,6 +5619,7 @@ export interface paths {
         /**
          * عملیات SaveDraft در قرارداد آموزشی مشترک
          * @description منبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.
+         *     مهلت با زمان پذیرش UTC سرور بررسی می‌شود؛ برابری با مهلت مجاز است. بعد از مهلت، allowLateSubmission=true مانع زمانی را برمی‌دارد و سایر مجوزها برقرارند. SUBMISSION_DEADLINE_PASSED=409 یعنی همین تغییر اعمال نشده؛ موفقیت Upload قبلی را نقض نمی‌کند. متن «مهلت تحویل این تکلیف به پایان رسیده است.» نمایش داده شود، تکلیف و تلاش دوباره خوانده شوند و فایل معتبر حفظ شود. ارسال مجدد نهاییِ تلاش قبلاً Submitشده، رسید قبلی را بدون بازنویسی IsLate برمی‌گرداند.
          */
         patch: operations["patch_api_v1_academic_submission_attempts_by_attemptId_draft"];
         trace?: never;
@@ -5614,6 +5636,7 @@ export interface paths {
         /**
          * عملیات AttachFile در قرارداد آموزشی مشترک
          * @description منبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.
+         *     مهلت با زمان پذیرش UTC سرور بررسی می‌شود؛ برابری با مهلت مجاز است. بعد از مهلت، allowLateSubmission=true مانع زمانی را برمی‌دارد و سایر مجوزها برقرارند. SUBMISSION_DEADLINE_PASSED=409 یعنی همین تغییر اعمال نشده؛ موفقیت Upload قبلی را نقض نمی‌کند. متن «مهلت تحویل این تکلیف به پایان رسیده است.» نمایش داده شود، تکلیف و تلاش دوباره خوانده شوند و فایل معتبر حفظ شود. ارسال مجدد نهاییِ تلاش قبلاً Submitشده، رسید قبلی را بدون بازنویسی IsLate برمی‌گرداند.
          */
         post: operations["post_api_v1_academic_submission_attempts_by_attemptId_attachments"];
         delete?: never;
@@ -5635,6 +5658,7 @@ export interface paths {
         /**
          * عملیات RemoveFile در قرارداد آموزشی مشترک
          * @description منبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.
+         *     مهلت با زمان پذیرش UTC سرور بررسی می‌شود؛ برابری با مهلت مجاز است. بعد از مهلت، allowLateSubmission=true مانع زمانی را برمی‌دارد و سایر مجوزها برقرارند. SUBMISSION_DEADLINE_PASSED=409 یعنی همین تغییر اعمال نشده؛ موفقیت Upload قبلی را نقض نمی‌کند. متن «مهلت تحویل این تکلیف به پایان رسیده است.» نمایش داده شود، تکلیف و تلاش دوباره خوانده شوند و فایل معتبر حفظ شود. ارسال مجدد نهاییِ تلاش قبلاً Submitشده، رسید قبلی را بدون بازنویسی IsLate برمی‌گرداند.
          */
         delete: operations["delete_api_v1_academic_submission_attempts_by_attemptId_attachments_by_fileAssetId"];
         options?: never;
@@ -5654,6 +5678,7 @@ export interface paths {
         /**
          * عملیات FinalSubmit در قرارداد آموزشی مشترک
          * @description منبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.
+         *     مهلت با زمان پذیرش UTC سرور بررسی می‌شود؛ برابری با مهلت مجاز است. بعد از مهلت، allowLateSubmission=true مانع زمانی را برمی‌دارد و سایر مجوزها برقرارند. SUBMISSION_DEADLINE_PASSED=409 یعنی همین تغییر اعمال نشده؛ موفقیت Upload قبلی را نقض نمی‌کند. متن «مهلت تحویل این تکلیف به پایان رسیده است.» نمایش داده شود، تکلیف و تلاش دوباره خوانده شوند و فایل معتبر حفظ شود. ارسال مجدد نهاییِ تلاش قبلاً Submitشده، رسید قبلی را بدون بازنویسی IsLate برمی‌گرداند.
          */
         post: operations["post_api_v1_academic_submission_attempts_by_attemptId_submit"];
         delete?: never;
@@ -5786,26 +5811,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["get_api_v1_workspaces_snapshot"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/files/{fileId}/messaging-review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * وضعیت خصوصی بررسی رسانه برای مالک فایل
-         * @description NotRequested یعنی هنوز درخواست Send بررسی را آغاز نکرده است؛ PendingReview یعنی پرونده واقعی وجود دارد؛ Approved فقط تصمیم محتوای همان Hash است، نه مجوز منبع؛ Rejected مانع ارسال است. اولین Send مجاز با فایل Ready، Case یکتا می‌سازد. Approval خودکار پیام ارسال نمی‌کند. گیرنده و outsider از این مسیر، وضعیت خصوصی مالک را نمی‌خوانند. از فایل پیام، Source دانش ساخته نمی‌شود.
-         */
-        get: operations["get_api_v1_files_by_fileId_messaging_review"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6761,13 +6766,13 @@ export interface components {
             quotas: components["schemas"]["CommerceQuotaDto"][];
             /** Format: date-time */
             dataAsOfUtc: string;
+            /** @description false یعنی Subscription/Entitlement/Quota تجاری Gate قابلیت‌های عادی نیستند؛ State و سوابق مالی واقعی باقی‌اند. این مقدار مجوز منبع، عضویت، Privacy یا Safety ایجاد نمی‌کند. */
+            enforcementEnabled?: boolean;
             commercialControlEnabled?: boolean;
             hasVerifiedCommercialContract?: boolean;
             migrationStatus?: components["schemas"]["CommercialMigrationStatus"];
             /** Format: date-time */
             commercialEnforcementFromUtc?: string | null;
-            /** @description false یعنی Subscription/Entitlement/Quota تجاری Gate قابلیت‌های عادی نیستند؛ State و سوابق مالی واقعی باقی‌اند. این مقدار مجوز منبع، عضویت، Privacy یا Safety ایجاد نمی‌کند. */
-            enforcementEnabled?: boolean;
         };
         /** @enum {string} */
         CommerceSummaryState: "NoSubscription" | "Active" | "Inactive";
@@ -7026,6 +7031,8 @@ export interface components {
             quotas: components["schemas"]["CommercialQuotaDto"][];
             /** Format: date-time */
             observedAtUtc: string;
+            /** @description false یعنی Subscription/Entitlement/Quota تجاری Gate قابلیت‌های عادی نیستند؛ State و سوابق مالی واقعی باقی‌اند. این مقدار مجوز منبع، عضویت، Privacy یا Safety ایجاد نمی‌کند. */
+            enforcementEnabled?: boolean;
             version?: string | null;
             migrationStatus?: components["schemas"]["CommercialMigrationStatus"];
             /** Format: uuid */
@@ -7047,8 +7054,6 @@ export interface components {
             renewalPlanVersionId?: string | null;
             /** Format: double */
             renewalPriceToman?: number | null;
-            /** @description false یعنی Subscription/Entitlement/Quota تجاری Gate قابلیت‌های عادی نیستند؛ State و سوابق مالی واقعی باقی‌اند. این مقدار مجوز منبع، عضویت، Privacy یا Safety ایجاد نمی‌کند. */
-            enforcementEnabled?: boolean;
         };
         /** @enum {string} */
         SubscriptionDisplayState: "NoSubscription" | "PendingPayment" | "Active" | "QuotaWarning" | "QuotaExceeded" | "GracePeriod" | "Expired" | "ScheduledDowngrade" | "LegacyPendingContract";
@@ -7490,8 +7495,6 @@ export interface components {
             displayName: string;
             profilePhoto?: components["schemas"]["ProfilePhotoResult"];
         };
-        /** @enum {string} */
-        ConversationListFilter: "All" | "Direct" | "Group" | "Channel" | "Unread" | "Archived" | "Saved";
         AccountInboxPageResult: {
             items: components["schemas"]["ConversationSummaryResult"][];
             nextCursor: string | null;
@@ -7711,11 +7714,6 @@ export interface components {
             createdAtUtc: string;
             alreadyExisted: boolean;
         };
-        /**
-         * @default All
-         * @enum {string}
-         */
-        ConversationListFilter2: "All" | "Direct" | "Group" | "Channel" | "Unread" | "Archived" | "Saved";
         ConversationMessagePageResult: {
             messages: components["schemas"]["ConversationMessageResult"][];
             /** Format: int64 */
@@ -8438,11 +8436,6 @@ export interface components {
         };
         /** @enum {string} */
         EvaluationReviewStatus: "AwaitingEvaluation" | "Draft" | "Released" | "CorrectionDraft";
-        /**
-         * @default OrganizationClass
-         * @enum {string}
-         */
-        AcademicClassKind2: "OrganizationClass" | "PersonalClass";
         SubmissionForEvaluationResult: {
             /** Format: uuid */
             submissionAttemptId: string;
@@ -9320,6 +9313,18 @@ export interface components {
             status: components["schemas"]["ExamAttemptStatus"];
             finalizationMode?: string;
         };
+        MediaReviewStatusResult: {
+            /** Format: uuid */
+            fileAssetId: string;
+            state: components["schemas"]["MediaReviewState"];
+            attachmentAllowed: boolean;
+            /** Format: uuid */
+            reviewReference: string | null;
+            /** Format: date-time */
+            reviewedAtUtc: string | null;
+        };
+        /** @enum {string} */
+        MediaReviewState: "NotRequested" | "PendingReview" | "Approved" | "Rejected";
         FileAssetResult: {
             /** Format: uuid */
             id: string;
@@ -12004,18 +12009,6 @@ export interface components {
             personalVisibilityDecision: string;
             workspaces: components["schemas"]["WorkspaceResult"][];
         };
-        MediaReviewStatusResult: {
-            /** Format: uuid */
-            fileAssetId: string;
-            state: components["schemas"]["MediaReviewState"];
-            attachmentAllowed: boolean;
-            /** Format: uuid */
-            reviewReference: string | null;
-            /** Format: date-time */
-            reviewedAtUtc: string | null;
-        };
-        /** @enum {string} */
-        MediaReviewState: "NotRequested" | "PendingReview" | "Approved" | "Rejected";
     };
     responses: never;
     parameters: never;
@@ -20289,7 +20282,7 @@ export interface operations {
     get_api_v1_conversations_account: {
         parameters: {
             query?: {
-                Filter?: components["schemas"]["ConversationListFilter"];
+                Filter?: "All" | "Direct" | "Group" | "Channel" | "Unread" | "Archived" | "Saved";
                 Search?: string;
                 Limit?: number;
                 Cursor?: string;
@@ -20665,7 +20658,7 @@ export interface operations {
     get_api_v1_conversations: {
         parameters: {
             query?: {
-                filter?: components["schemas"]["ConversationListFilter2"];
+                filter?: "All" | "Direct" | "Group" | "Channel" | "Unread" | "Archived" | "Saved";
                 page?: number;
                 pageSize?: number;
                 q?: string;
@@ -20872,12 +20865,12 @@ export interface operations {
                         recipientDownloadGranted?: false;
                         /** @enum {boolean} */
                         retryable?: false;
+                        /** @description در پاسخ رسانه، بررسی دستی واقعی و قابل پیگیری وجود دارد؛ برای سایر رخدادها این فیلد ارسال نمی‌شود. */
+                        mediaReviewAvailable?: boolean;
                         /** @enum {string} */
                         requiredAction?: "KEEP_DRAFT_NO_AUTO_RETRY" | "WAIT_FOR_MEDIA_REVIEW" | "MEDIA_REJECTED_KEEP_DRAFT";
                         correlationId?: string;
                         traceId?: string;
-                        /** @description در پاسخ رسانه، بررسی دستی واقعی و قابل پیگیری وجود دارد؛ برای سایر رخدادها این فیلد ارسال نمی‌شود. */
-                        mediaReviewAvailable?: boolean;
                     } & components["schemas"]["MakanProblemDetails"];
                 };
             };
@@ -23103,7 +23096,7 @@ export interface operations {
                 classId?: string;
                 reviewStatus?: string;
                 isLate?: boolean;
-                classKind?: components["schemas"]["AcademicClassKind2"];
+                classKind?: "OrganizationClass" | "PersonalClass";
                 page?: number;
                 pageSize?: number;
             };
@@ -28763,6 +28756,48 @@ export interface operations {
             };
             /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_v1_files_by_fileId_messaging_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["MediaReviewStatusResult"];
+                    "application/json": components["schemas"]["MediaReviewStatusResult"];
+                    "text/json": components["schemas"]["MediaReviewStatusResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -41843,7 +41878,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                    "application/problem+json": {
+                        /** Format: uuid */
+                        assignmentId?: string;
+                        /** Format: uuid */
+                        assignmentVersionId?: string;
+                        /** Format: uuid */
+                        classId?: string;
+                        classKind?: string;
+                        /** Format: uuid */
+                        attemptId?: string | null;
+                        /**
+                         * Format: date-time
+                         * @description زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر.
+                         */
+                        requestTimeUtc?: string;
+                        /** Format: date-time */
+                        dueAtUtc?: string;
+                        allowLateSubmission?: boolean;
+                        attemptStatus?: string | null;
+                        assignmentStatus?: string;
+                        assignmentVersionIsPublished?: boolean;
+                        /** @example REFETCH_ASSIGNMENT_AND_ATTEMPT */
+                        requiredAction?: string;
+                        /** @example NotApplied */
+                        operationState?: string;
+                        /** @example false */
+                        retryable?: boolean;
+                    } & components["schemas"]["MakanProblemDetails"];
                 };
             };
             /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
@@ -42245,7 +42307,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                    "application/problem+json": {
+                        /** Format: uuid */
+                        assignmentId?: string;
+                        /** Format: uuid */
+                        assignmentVersionId?: string;
+                        /** Format: uuid */
+                        classId?: string;
+                        classKind?: string;
+                        /** Format: uuid */
+                        attemptId?: string | null;
+                        /**
+                         * Format: date-time
+                         * @description زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر.
+                         */
+                        requestTimeUtc?: string;
+                        /** Format: date-time */
+                        dueAtUtc?: string;
+                        allowLateSubmission?: boolean;
+                        attemptStatus?: string | null;
+                        assignmentStatus?: string;
+                        assignmentVersionIsPublished?: boolean;
+                        /** @example REFETCH_ASSIGNMENT_AND_ATTEMPT */
+                        requiredAction?: string;
+                        /** @example NotApplied */
+                        operationState?: string;
+                        /** @example false */
+                        retryable?: boolean;
+                    } & components["schemas"]["MakanProblemDetails"];
                 };
             };
             /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
@@ -42383,7 +42472,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                    "application/problem+json": {
+                        /** Format: uuid */
+                        assignmentId?: string;
+                        /** Format: uuid */
+                        assignmentVersionId?: string;
+                        /** Format: uuid */
+                        classId?: string;
+                        classKind?: string;
+                        /** Format: uuid */
+                        attemptId?: string | null;
+                        /**
+                         * Format: date-time
+                         * @description زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر.
+                         */
+                        requestTimeUtc?: string;
+                        /** Format: date-time */
+                        dueAtUtc?: string;
+                        allowLateSubmission?: boolean;
+                        attemptStatus?: string | null;
+                        assignmentStatus?: string;
+                        assignmentVersionIsPublished?: boolean;
+                        /** @example REFETCH_ASSIGNMENT_AND_ATTEMPT */
+                        requiredAction?: string;
+                        /** @example NotApplied */
+                        operationState?: string;
+                        /** @example false */
+                        retryable?: boolean;
+                    } & components["schemas"]["MakanProblemDetails"];
                 };
             };
             /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
@@ -42519,7 +42635,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                    "application/problem+json": {
+                        /** Format: uuid */
+                        assignmentId?: string;
+                        /** Format: uuid */
+                        assignmentVersionId?: string;
+                        /** Format: uuid */
+                        classId?: string;
+                        classKind?: string;
+                        /** Format: uuid */
+                        attemptId?: string | null;
+                        /**
+                         * Format: date-time
+                         * @description زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر.
+                         */
+                        requestTimeUtc?: string;
+                        /** Format: date-time */
+                        dueAtUtc?: string;
+                        allowLateSubmission?: boolean;
+                        attemptStatus?: string | null;
+                        assignmentStatus?: string;
+                        assignmentVersionIsPublished?: boolean;
+                        /** @example REFETCH_ASSIGNMENT_AND_ATTEMPT */
+                        requiredAction?: string;
+                        /** @example NotApplied */
+                        operationState?: string;
+                        /** @example false */
+                        retryable?: boolean;
+                    } & components["schemas"]["MakanProblemDetails"];
                 };
             };
             /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
@@ -42657,7 +42800,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                    "application/problem+json": {
+                        /** Format: uuid */
+                        assignmentId?: string;
+                        /** Format: uuid */
+                        assignmentVersionId?: string;
+                        /** Format: uuid */
+                        classId?: string;
+                        classKind?: string;
+                        /** Format: uuid */
+                        attemptId?: string | null;
+                        /**
+                         * Format: date-time
+                         * @description زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر.
+                         */
+                        requestTimeUtc?: string;
+                        /** Format: date-time */
+                        dueAtUtc?: string;
+                        allowLateSubmission?: boolean;
+                        attemptStatus?: string | null;
+                        assignmentStatus?: string;
+                        assignmentVersionIsPublished?: boolean;
+                        /** @example REFETCH_ASSIGNMENT_AND_ATTEMPT */
+                        requiredAction?: string;
+                        /** @example NotApplied */
+                        operationState?: string;
+                        /** @example false */
+                        retryable?: boolean;
+                    } & components["schemas"]["MakanProblemDetails"];
                 };
             };
             /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
@@ -43183,48 +43353,6 @@ export interface operations {
                     "text/plain": components["schemas"]["WorkspaceSnapshotResult"];
                     "application/json": components["schemas"]["WorkspaceSnapshotResult"];
                     "text/json": components["schemas"]["WorkspaceSnapshotResult"];
-                };
-            };
-            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
-                };
-            };
-            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
-                };
-            };
-        };
-    };
-    get_api_v1_files_by_fileId_messaging_review: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                fileId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/plain": components["schemas"]["MediaReviewStatusResult"];
-                    "application/json": components["schemas"]["MediaReviewStatusResult"];
-                    "text/json": components["schemas"]["MediaReviewStatusResult"];
                 };
             };
             /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */

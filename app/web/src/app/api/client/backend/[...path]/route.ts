@@ -154,7 +154,7 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
         : error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name)
           ? 504
           : 503,
-      error instanceof ApiError ? error.problem.code : 'UPSTREAM_UNAVAILABLE',
+      error instanceof ApiError ? error.problem : 'UPSTREAM_UNAVAILABLE',
     );
   }
 }

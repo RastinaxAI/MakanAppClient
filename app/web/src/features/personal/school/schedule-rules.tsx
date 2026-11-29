@@ -1,9 +1,9 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Select as NativeSelect } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import { v4Text as t, v5ScheduleRules as labels } from '@/content/fa';
 import { useEffect, useId, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -25,6 +25,12 @@ import {
   ruleDays,
   type RuleDraft,
 } from './schedule-rule-model';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForScheduleRules = {
+  v4Text: defaultInterfaceCopy.v4Text,
+  v5ScheduleRules: defaultInterfaceCopy.v5ScheduleRules,
+};
+
 type S = components['schemas'];
 type Change = {
   command: S['CreateScheduleRuleCommand'];
@@ -33,6 +39,8 @@ type Change = {
   previousTime: string;
 };
 export function ScheduleRules({ classId }: { classId: string }) {
+  const { v5ScheduleRules: labels, v4Text: t } = useInterfaceCopy(interfaceCopyForScheduleRules);
+
   const initial = {
     day: 'Saturday',
     time: '16:00',

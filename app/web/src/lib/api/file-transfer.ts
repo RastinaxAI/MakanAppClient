@@ -120,8 +120,9 @@ export function fileTransfer<T>(
         );
     };
     xhr.onerror = () =>
-      finish(stale() ? abortError() : new ApiError(503, { code: 'FILE_TRANSFER_UNAVAILABLE' }));
-    xhr.ontimeout = () => finish(stale() ? abortError() : new ApiError(504));
+      finish(stale() ? abortError() : new ApiError(0, { code: 'FILE_TRANSFER_UNAVAILABLE' }));
+    xhr.ontimeout = () =>
+      finish(stale() ? abortError() : new ApiError(0, { code: 'REQUEST_TIMEOUT' }));
     xhr.onabort = () => finish(abortError());
     xhr.onload = () => {
       void (async () => {
@@ -134,7 +135,9 @@ export function fileTransfer<T>(
             );
           } catch {}
           if (stale()) throw abortError();
-          const problem = parseProblem(body, xhr.status, xhr.getResponseHeader('Retry-After'));
+          const problem = parseProblem(body, xhr.status, xhr.getResponseHeader('Retry-After'), {
+            get: (name) => xhr.getResponseHeader(name),
+          });
           if (problem.code === 'CONTEXT_CHANGED') guard.onContextChanged?.();
           if (xhr.status === 401 && typeof window !== 'undefined')
             window.dispatchEvent(new Event('makan:expired'));

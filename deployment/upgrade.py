@@ -59,7 +59,10 @@ FILES = (
     for name in ("Dockerfile", ".dockerignore", "pyproject.toml", "uv.lock",
                  "install_locked.py", "configure_apt.sh", "alembic.ini")
 )
-OPTIONAL_FILES = tuple(folder + "/next-env.d.ts" for folder in CLIENTS + PANELS + ("landing/apps/web",))
+OPTIONAL_FILES = tuple(folder + "/next-env.d.ts" for folder in CLIENTS + PANELS + ("landing/apps/web",)) + tuple(
+    folder + "/" + name for folder in CLIENTS
+    for name in (".prettierrc.json", "scripts/generate-copy.mjs")
+)
 SKIP_NAMES = {"node_modules", "__pycache__", ".next", ".git", ".venv", ".makan-sessions"}
 PRIVATE_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".env", ".sqlite", ".sqlite3", ".db"}
 FONT_ORIGINALS = {"Vazirmatn.ttf", "Vazirmatn-Regular.ttf", "Vazirmatn-Bold.ttf"}
@@ -133,6 +136,16 @@ def validate_client_routing(files):
             raise ValueError(f"Panel routing mismatch in {name}; expected backend {expected_backend}.")
 
 
+def validate_client_build_inputs(files):
+    """Keep catalog compilation reproducible while accepting older client builds."""
+    for folder in CLIENTS:
+        entry = files.get(folder + "/scripts/build-public-brand.mjs", b"")
+        if b"./generate-copy.mjs" in entry:
+            for name in ("scripts/generate-copy.mjs", ".prettierrc.json"):
+                if folder + "/" + name not in files:
+                    raise ValueError("Missing client build input: " + folder + "/" + name)
+
+
 def make_package(root, output):
     records, contents = {}, {}
     for name, path in input_files(root):
@@ -141,6 +154,7 @@ def make_package(root, output):
                          "mode": 0o755 if path.stat().st_mode & 0o111 else 0o644}
         contents[name] = body
     validate_client_routing(contents)
+    validate_client_build_inputs(contents)
     try:
         commit = subprocess.check_output(["git", "-C", str(root), "rev-parse", "--short", "HEAD"], text=True, stderr=subprocess.DEVNULL).strip()
         dirty = bool(subprocess.check_output(["git", "-C", str(root), "status", "--porcelain"], text=True))
@@ -210,6 +224,7 @@ def read_bundle(bundle, checksum):
         if any(not any(name.startswith(tree + "/") for name in records) for tree in TREES):
             raise ValueError("Upgrade is missing a source or public directory.")
     validate_client_routing(files)
+    validate_client_build_inputs(files)
     return manifest, files
 
 

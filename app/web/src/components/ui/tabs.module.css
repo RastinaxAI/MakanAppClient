@@ -1,0 +1,49 @@
+.rail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: 0;
+  margin-block: -2px;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+.rail > :is(button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 88px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-button);
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: calc(24px * var(--text-scale, 1));
+  text-align: center;
+  text-decoration: none;
+}
+.rail > :is(button, a)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 2px 0;
+  border-radius: inherit;
+  background: var(--soft);
+}
+.rail > [aria-pressed='true'],
+.rail > [aria-current='page'] {
+  color: var(--on-primary);
+}
+.rail > [aria-pressed='true']::before,
+.rail > [aria-current='page']::before {
+  background: var(--primary-button);
+}

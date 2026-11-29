@@ -25,18 +25,19 @@ export const runtime = 'nodejs';
 export async function POST(request: Request, { params }: { params: Promise<{ action: string }> }) {
   if (!checkOrigin(request)) return problem(403, 'ORIGIN_REJECTED');
   const { action } = await params;
-  if (!['challenge', 'verify', 'logout'].includes(action)) return problem(404);
+  if (!['challenge', 'verify', 'logout', 'reset-local-session'].includes(action))
+    return problem(404);
   const signal = AbortSignal.any([
     request.signal,
     AbortSignal.timeout(network.timeouts.authentication),
   ]);
   try {
-    if (action === 'logout') {
+    if (action === 'logout' || action === 'reset-local-session') {
       const id = await clientSessionId();
       if (id)
         await withSessionLock(id, async () => {
-          const session = await readSession(id);
-          if (session)
+          const session = action === 'logout' ? await readSession(id) : null;
+          if (session && action === 'logout')
             await authenticatedFetch(id, session, '/api/v1/auth/logout', {
               method: 'POST',
               signal: AbortSignal.timeout(network.timeouts.cleanup),
@@ -132,7 +133,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
       }
     }
   } catch (error) {
-    if (error instanceof ApiError) return problem(error.status, error.problem.code);
+    if (error instanceof ApiError) return problem(error.status, error.problem);
     return problem(
       error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name) ? 504 : 503,
       'UPSTREAM_UNAVAILABLE',

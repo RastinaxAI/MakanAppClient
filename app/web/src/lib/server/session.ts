@@ -1,6 +1,6 @@
 import 'server-only';
 import { randomBytes, createCipheriv, createDecipheriv, randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile, rename, unlink } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, rename, unlink, link } from 'node:fs/promises';
 import path from 'node:path';
 import { serverConfig } from './config';
 
@@ -14,7 +14,29 @@ export type Session = {
   contextSignature?: string;
   messagingConnections?: { hash: string; revision: string; createdAt: number }[];
   lastActivityAtUtc?: string;
+  backendOrigin?: string;
 };
+/** One server-side marker binds pre-migration sessions without exposing credentials. */
+export async function sessionBackendBinding() {
+  const config = serverConfig();
+  await mkdir(config.sessionDirectory, { recursive: true, mode: 0o700 });
+  const target = path.join(config.sessionDirectory, '.backend-binding');
+  try {
+    return (await readFile(target, 'utf8')).trim();
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+  const temporary = target + '.' + randomUUID() + '.tmp';
+  await writeFile(temporary, config.backend, { flag: 'wx', mode: 0o600 });
+  try {
+    await link(temporary, target);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+  } finally {
+    await unlink(temporary).catch(() => {});
+  }
+  return (await readFile(target, 'utf8')).trim();
+}
 export const sessionIdleSeconds = 30 * 24 * 60 * 60;
 export function validSessionId(id: string | undefined): id is string {
   return !!id && /^[0-9a-f-]{36}$/.test(id);
@@ -36,6 +58,8 @@ export async function readSession(id: string | undefined): Promise<Session | nul
   if (!validSessionId(id)) return null;
   try {
     const value = unseal(await readFile(path.join(serverConfig().sessionDirectory, id)));
+    const binding = value.backendOrigin ?? (await sessionBackendBinding());
+    if (binding !== serverConfig().backend) return null;
     const refreshExpiry = Date.parse(value.refreshExpiresAtUtc);
     const activity =
       value.lastActivityAtUtc === undefined ? null : Date.parse(value.lastActivityAtUtc);
@@ -49,7 +73,7 @@ export async function readSession(id: string | undefined): Promise<Session | nul
       await removeSession(id);
       return null;
     }
-    return value;
+    return { ...value, backendOrigin: binding };
   } catch {
     return null;
   }
@@ -68,7 +92,11 @@ export async function writeSession(id: string, value: Session) {
   await mkdir(dir, { recursive: true, mode: 0o700 });
   const target = path.join(dir, id);
   const temp = target + '.' + randomUUID() + '.tmp';
-  await writeFile(temp, seal(value), { mode: 0o600 });
+  const backendOrigin = serverConfig().backend;
+  if (value.backendOrigin && value.backendOrigin !== backendOrigin)
+    throw new Error('Session target changed');
+  await sessionBackendBinding();
+  await writeFile(temp, seal({ ...value, backendOrigin }), { mode: 0o600 });
   await rename(temp, target);
 }
 export async function removeSession(id: string) {

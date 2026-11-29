@@ -142,20 +142,26 @@ test('one RTL rail is shared by list and room in both themes, without the old re
               width: r.width,
               height: r.height,
               weight: getComputedStyle(b).fontWeight,
+              paintedHeight:
+                r.height -
+                parseFloat(getComputedStyle(b, '::before').top) -
+                parseFloat(getComputedStyle(b, '::before').bottom),
             };
           }),
         }));
         expect(geometry.scrollbar).toBe('none');
         expect(geometry.overflow).toBe('auto');
         expect(geometry.gap).toBe('8px');
-        expect(geometry.top).toBeCloseTo(124, 0);
+        // Native frame: 56px search + 12px gap + 40px painted strip; its hit targets remain 44px.
+        expect(geometry.top).toBeCloseTo(108, 0);
         expect(new Set(geometry.buttons.map((b) => b.y)).size).toBe(1);
         expect(geometry.buttons[0].x).toBeGreaterThan(geometry.buttons[1].x);
         expect(geometry.buttons[0].weight).toBe('500');
         expect(geometry.buttons[1].weight).toBe('500');
         for (const b of geometry.buttons) {
           expect(b.height).toBeCloseTo(44, 0);
-          expect(b.width).toBeGreaterThanOrEqual(76);
+          expect(b.paintedHeight).toBeCloseTo(40, 0);
+          expect(b.width).toBeGreaterThanOrEqual(88);
           expect(b.width).toBeLessThan(132);
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

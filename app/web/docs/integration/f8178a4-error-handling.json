@@ -1,0 +1,421 @@
+{
+  "at": "2026-11-28T20:49:43.385579+00:00",
+  "kind": "REAL_BACKEND_UNAUTHENTICATED_GET_HEAD_ONLY",
+  "base": "http://94.184.32.84:8090",
+  "authorization": "Existing approved8090 test backend: login and information reads only; domain mutation/AI quota consumption excluded.",
+  "observations": [
+    {
+      "method": "GET",
+      "path": "/api/v1/me",
+      "status": 401,
+      "contentType": "application/problem+json; charset=utf-8",
+      "correlationHeader": "makan-frontend-contract-f8178a4",
+      "retryAfter": null,
+      "bodyBytes": 289,
+      "problem": {
+        "status": 401,
+        "code": "AUTH_REQUIRED",
+        "traceId": "00-c8ae6e43c3ba542d5e3244771ed63c69-90854d49ff1ceb0a-00",
+        "correlationId": "makan-frontend-contract-f8178a4"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/otp/challenges",
+      "status": 405,
+      "contentType": "application/problem+json",
+      "correlationHeader": "makan-frontend-contract-f8178a4",
+      "retryAfter": null,
+      "bodyBytes": 330,
+      "problem": {
+        "status": 405,
+        "code": "METHOD_NOT_ALLOWED",
+        "traceId": "00-fef251e10a250efed0de46069938d074-c516b61d744a69cf-00",
+        "correlationId": "makan-frontend-contract-f8178a4"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/frontend-contract-check-not-found",
+      "status": 404,
+      "contentType": "application/problem+json",
+      "correlationHeader": "makan-frontend-contract-f8178a4",
+      "retryAfter": null,
+      "bodyBytes": 294,
+      "problem": {
+        "status": 404,
+        "code": "RESOURCE_NOT_FOUND",
+        "traceId": "00-00da2bb30f6fcb416cfc3c16a4e1fd78-03f9851e3909a4b8-00",
+        "correlationId": "makan-frontend-contract-f8178a4"
+      }
+    },
+    {
+      "method": "HEAD",
+      "path": "/api/v1/frontend-contract-check-not-found",
+      "status": 404,
+      "contentType": null,
+      "correlationHeader": "makan-frontend-contract-f8178a4",
+      "retryAfter": null,
+      "bodyBytes": 0,
+      "problem": {}
+    }
+  ],
+  "methodHeaderRead": {
+    "at": "2026-11-28T21:22:18.724487+00:00",
+    "method": "GET",
+    "path": "/api/v1/auth/otp/challenges",
+    "status": 405,
+    "allow": "POST",
+    "contentType": "application/problem+json"
+  },
+  "reviewDateLocal": "2026-11-29",
+  "timezone": "Asia/Tehran",
+  "baselineCommit": "4a654bc",
+  "status": "IMPLEMENTED_AND_LOCALLY_VERIFIED_WITH_RECORDED_LIMITS",
+  "scope": "Existing client API/BFF error handling; no framework, endpoint, permission or UI redesign",
+  "sources": [
+    {
+      "path": "/home/omidreza-bagheriyan/Downloads/Telegram Desktop/MakanApp_Frontend_Backend_Complete_Contract_f8178a4_FA.pdf",
+      "sha256": "42f4c0b6a27639b2e211435103bfe096e009621289e1194149c577c2bf50b71b"
+    },
+    {
+      "path": "/home/omidreza-bagheriyan/Downloads/Telegram Desktop/MakanApp-Frontend-Backend-Contract.html",
+      "sha256": "96d156d5266187037c289528f68f51d8003ed31e60cb5216c4a47dbbc055ea2f"
+    }
+  ],
+  "openApi": {
+    "status": 200,
+    "url": "http://94.184.32.84:8090/openapi/v1.json",
+    "paths": 442,
+    "schemas": 796,
+    "semanticMatchIgnoringSnapshotMetadata": true,
+    "contractRegenerated": false,
+    "reason": "No path/schema changes; error workflow extensions are documented outside the base schema. Existing client-only allowlist is preserved."
+  },
+  "fixes": [
+    {
+      "id": "SAFE_PROBLEM_EXTENSIONS",
+      "before": "Only KEEP_DRAFT_NO_AUTO_RETRY survived; other requiredAction/operationState dropped.",
+      "after": "Bounded machine metadata and retryable retained; unknown actions never execute a request."
+    },
+    {
+      "id": "CORRELATION_CHAIN",
+      "before": "Header-only failures and several caught file/session failures lost correlation/trace; invalid success envelopes lost them too.",
+      "after": "Header fallback, complete safe Problem propagation and malformed-response diagnostics; private detail/title/stack/token not forwarded."
+    },
+    {
+      "id": "HTTP_RESPONSE_SHAPES",
+      "before": "Successful HEAD tried JSON; HTTP200 ProblemDetails could be accepted; browser network errors looked like HTTP503.",
+      "after": "HEAD bodyless, invalid success rejected, genuine no-response transport uses status0 with separate safe copy; Abort remains cancellation."
+    },
+    {
+      "id": "RETRY_HEADERS",
+      "before": "Fractional Retry-After not rounded; negative values normalized incorrectly;405Allow/416Content-Range dropped.",
+      "after": "Valid delays ceil to seconds, invalid values discarded, valid0 stays immediate;405Allow and416range forwarded; no mutation auto-retry added."
+    },
+    {
+      "id": "SSE_STATUS",
+      "before": "ApiError status and embedded Problem status could disagree.",
+      "after": "Both retain actual terminal error status/identity; EOF/partial response never becomes success."
+    },
+    {
+      "id": "LOCALIZED_FEEDBACK",
+      "before": "Most new domain failures were generic; parsed validation fields had no safe UI feedback.",
+      "after": "Canonical Persian copy for core deadline/version/workspace/OTP/provider/file cases; recognized field labels use local text, unknown fields use generic text, raw private validation strings are not rendered. Form400/422 feedback is distinct from media policy feedback; unknown/prototype-like field names resolve only to safe local strings."
+    },
+    {
+      "id": "RESOURCE_401_LOOP",
+      "before": "Resource401 synchronously triggered a foreground session check, canceled its own query and could repeat with a healthy session. Reproduced in two theme browser tests.",
+      "after": "Quiet bounded session verification keeps the caller error visible when session is unchanged; confirmed invalid sessions retain existing recheck/login/return flow."
+    },
+    {
+      "id": "DEADLINE_RECOVERY",
+      "before": "NotApplied deadline failures had no explicit assignment/attempt recovery control.",
+      "after": "Explicit GET refetch of the two current records, no auto-upload/submit; keep draft and pending ready asset in the mounted editor; transient read errors keep stale editor with mutations disabled."
+    },
+    {
+      "id": "PENDING_FILE_STATE",
+      "before": "Active file transfer and unbound prepared file both set parent busy, locking text editing indefinitely after an attachment rejection. Reproduced in both themes.",
+      "after": "Busy and pending have separate ownership; text editing/save works while a file waits, review/finalization remain blocked until file is attached/discarded; unsaved navigation protection remains."
+    },
+    {
+      "id": "MESSAGE_OUTCOME",
+      "before": "Some authoritative NotApplied decisions were classified uncertain and503cooldown could turn into a local429.",
+      "after": "Original status/action/outcome retained, no fake sent state, backoff respected and no extra send during cooldown; original clientMessageId stays intact."
+    }
+  ],
+  "reproduction": {
+    "beforeUnit": "8failed/39passed on47cases before first logic edit; log outside runtime",
+    "beforeMalformedDiagnostic": "2existing assertions failed when strengthened to require tracking for malformed success responses",
+    "beforeBrowser": "Partial implementation build4 had54passes/4failures on58cases; failures reproduced resource401 loading loop and pending-file text lock in both themes before their fixes.",
+    "archive": "reports/f8178a4-error-handling/before-browser-build4.json"
+  },
+  "notRun": [
+    "Real AI/quota-consuming generation",
+    "Real message/invitation/upload/payment or workspace mutation",
+    "Real deadline/media-moderation reproduction requiring writes or owner intervention",
+    "Physical phone keyboard and production deployment/security upgrade",
+    "Fresh live testing with all four roles in this task; only approved Student login/read audit performed.",
+    "Exhaustive live reproduction of every4xx/5xx or business code; no production fault injection."
+  ],
+  "separation": "Public real GET/HEAD observations above are separate from unit, isolated BFF fixtures and browser response injection. No mock success is reported as a real backend success.",
+  "realAuthenticatedRead": {
+    "at": "2026-11-28T21:45:04.148Z",
+    "build": "Lak1XfbtSYUFUlZXQoXqL",
+    "kind": "REAL_BFF_LOGIN_AND_INFORMATION_READS_ONLY",
+    "account": "Approved Student test identity; credential values not recorded",
+    "context": {
+      "workspaceType": "Personal",
+      "activeRole": null
+    },
+    "observations": [
+      {
+        "path": "/api/client/auth/challenge",
+        "status": 202,
+        "contentType": "application/json",
+        "correlationHeader": null
+      },
+      {
+        "path": "/api/client/auth/verify",
+        "status": 200,
+        "contentType": "application/json",
+        "correlationHeader": null
+      },
+      {
+        "path": "/api/client/session",
+        "status": 200,
+        "contentType": "application/json",
+        "correlationHeader": null
+      },
+      {
+        "path": "/api/client/backend/api/v1/me",
+        "status": 200,
+        "contentType": "application/json",
+        "correlationHeader": null
+      },
+      {
+        "path": "/api/client/backend/api/v1/reports/student/assignments",
+        "status": 403,
+        "contentType": "application/json",
+        "correlationHeader": null,
+        "problem": {
+          "status": 403,
+          "code": "ORGANIZATION_WORKSPACE_REQUIRED"
+        }
+      },
+      {
+        "path": "/api/client/profile-media/:own-photo/metadata",
+        "status": 200,
+        "contentType": "application/json",
+        "correlationHeader": null
+      },
+      {
+        "path": "/api/client/profile-media/:own-photo",
+        "status": 503,
+        "contentType": "application/json",
+        "correlationHeader": "f482539c5d06d929658e4dd8b1500995",
+        "problem": {
+          "status": 503,
+          "code": "FILE_STORAGE_FAILED",
+          "traceId": "00-f482539c5d06d929658e4dd8b1500995-f0def21da3a1df92-00",
+          "correlationId": "f482539c5d06d929658e4dd8b1500995"
+        }
+      }
+    ],
+    "limits": "No workspace change, preflight/generation, message, upload, invite, purchase or other domain mutation. Returned personal data/cookies/tokens are not persisted.",
+    "toolInputCorrection": "An earlier audit tool used backend E164 input at the national-format BFF boundary and was rejected. The tool was corrected to the supported national input; successful observations below are the corrected run. The first HTTP status was not persisted and is not claimed as a product defect. No product auth validation was changed."
+  },
+  "completedAt": "2026-11-28T22:05:29.180226+00:00",
+  "currentBuild": "_ARfu756y4L2_ORoa9u3P",
+  "preview": "http://127.0.0.1:3130/enter",
+  "checks": {
+    "build": {
+      "result": "PASS_WITH_EXISTING_SECURITY_ADVISORY",
+      "build": "_ARfu756y4L2_ORoa9u3P",
+      "receipt": {
+        "attempt": 10,
+        "exitCode": 0,
+        "build": "_ARfu756y4L2_ORoa9u3P",
+        "log": "/tmp/makan-f8178a4-build-10.log"
+      },
+      "priorAttempt": {
+        "attempt": 9,
+        "exitCode": 1,
+        "reason": "Installed Next CLI security advisory; unchanged command retry10 succeeded; no bypass flag or dependency upgrade"
+      },
+      "logs": [
+        "../../reports/f8178a4-error-handling/build-current.log",
+        "../../reports/f8178a4-error-handling/build-advisory-attempt9.log"
+      ]
+    },
+    "gates": {
+      "result": "PASS",
+      "names": [
+        "format",
+        "lint",
+        "typecheck",
+        "cypress-types",
+        "generated"
+      ],
+      "lintModules": 353,
+      "clientOperations": 365,
+      "clientSchemas": 630,
+      "evidence": "../../reports/f8178a4-error-handling/acceptance-gates.json"
+    },
+    "unit": {
+      "result": "FAIL_EXISTING_REFERENCE_CONTRAST",
+      "passed": 633,
+      "failed": 3,
+      "total": 636,
+      "filesPassed": 78,
+      "filesFailed": 1,
+      "failedFile": "tests/unit/theme-contrast.test.ts",
+      "unchangedTestAndTokensVerified": true,
+      "evidence": "../../reports/f8178a4-error-handling/unit-current.log"
+    },
+    "playwrightCurrent": {
+      "result": "PASS",
+      "build": "_ARfu756y4L2_ORoa9u3P",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Six read error statuses in both themes plus deadline/draft/file recovery in both themes; isolated backend fixtures and declared response injection",
+      "statuses": [
+        401,
+        403,
+        404,
+        422,
+        429,
+        503
+      ],
+      "viewports": [
+        {
+          "width": 320,
+          "height": 844,
+          "scope": "deadline"
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "scope": "errors and deadline"
+        },
+        {
+          "width": 834,
+          "height": 1000,
+          "scope": "errors and deadline"
+        },
+        {
+          "width": 1440,
+          "height": 1000,
+          "scope": "errors and deadline"
+        }
+      ],
+      "evidence": "../../reports/f8178a4-error-handling/playwright-summary.json"
+    },
+    "cypressCurrent": {
+      "result": "PASS",
+      "build": "_ARfu756y4L2_ORoa9u3P",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "spec": "cypress/e2e/mobile-core.cy.ts",
+      "scope": "Isolated mobile login, messaging and assistant; two themes,320/390/430, text200%,short viewport,resize and recovery; no live send or AI request",
+      "evidence": "../../reports/f8178a4-error-handling/cypress-summary.json"
+    },
+    "broaderWorkflowPreviousBuild": {
+      "build": "Lak1XfbtSYUFUlZXQoXqL",
+      "initialPassed": 56,
+      "initialFailed": 2,
+      "total": 58,
+      "targetedRerunPassed": 2,
+      "targetedRerunFailed": 0,
+      "scope": "Five complete browser files. Two initial failures were an incorrect exact-one startup GET assertion; visible stable401/absence of continued loop were verified in a separate2case rerun on the SAME build. This is not one58/58 run or a full58case rerun on the current build.",
+      "evidence": [
+        "../../reports/f8178a4-error-handling/playwright-full-build8-summary.json",
+        "../../reports/f8178a4-error-handling/playwright-401-build8-summary.json",
+        "../../reports/f8178a4-error-handling/startup-401-triage.json"
+      ]
+    },
+    "visual": {
+      "result": "SCOPED_REVIEW",
+      "build": "_ARfu756y4L2_ORoa9u3P",
+      "captures": 20,
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "manuallyViewed": [
+        "deadline-light-390.png",
+        "deadline-dark-390.png",
+        "error-422-dark-390.png",
+        "error-503-light-834.png",
+        "deadline-light-1440.png"
+      ],
+      "scope": "Current error/recovery areas in the real app using isolated data. Automated checks show no document horizontal overflow at the declared widths. No Figma/pixel-perfect/all-state acceptance claimed.",
+      "directory": "../../reports/f8178a4-error-handling/screenshots/"
+    },
+    "preview": {
+      "result": "PASS",
+      "build": "_ARfu756y4L2_ORoa9u3P",
+      "paths": [
+        "/enter",
+        "/app-config.json"
+      ],
+      "status": 200,
+      "cache": "no-store",
+      "evidence": "../../reports/f8178a4-error-handling/preview-check.json"
+    }
+  },
+  "backendDependencies": [
+    {
+      "id": "REAL_PROFILE_FILE_STORAGE",
+      "result": "DEPENDENCY",
+      "build": "Lak1XfbtSYUFUlZXQoXqL",
+      "method": "GET",
+      "path": "/api/client/profile-media/:own-photo",
+      "status": 503,
+      "businessCode": "FILE_STORAGE_FAILED",
+      "correlationId": "f482539c5d06d929658e4dd8b1500995",
+      "traceId": "00-f482539c5d06d929658e4dd8b1500995-f0def21da3a1df92-00",
+      "reproduction": "Approved Student login in Personal workspace; read own photo metadata200, then its content503.",
+      "expected": "Authorized own-file binary content or the documented server error",
+      "handoff": "Backend/storage team must trace the recorded request. Provider/disk/bucket/ACL root cause is unproven; no frontend re-upload or fake success.",
+      "frontendOutcome": "Original503/code/trace/body-and-header correlation now survive BFF and client parsing."
+    },
+    {
+      "id": "PERSONAL_ACADEMIC_GATE",
+      "result": "EXPECTED_CONTEXT_GATE",
+      "method": "GET",
+      "path": "/api/client/backend/api/v1/reports/student/assignments",
+      "status": 403,
+      "businessCode": "ORGANIZATION_WORKSPACE_REQUIRED",
+      "explanation": "LocalBFF correctly rejects an academic read in Personal context with no active educational role. No real workspace mutation was authorized or performed."
+    }
+  ],
+  "remainingLimits": [
+    "Three existing reference contrast failures remain; tests/thresholds/tokens unchanged.",
+    "Installed Next16.4.2 security advisory remains; no upgrade/deploy included.",
+    "The complete historical browser suite and all364business-code scenarios were not rerun on the final build.",
+    "Real deadline/media errors requiring domain writes are not reproduced on8090; local fixtures are labelled separately."
+  ],
+  "runtimeProvenance": {
+    "currentBuild": "_ARfu756y4L2_ORoa9u3P",
+    "deltaFromAuthenticatedAuditBuild": [
+      "src/lib/api/errors.ts",
+      "src/lib/api/binary-response.ts"
+    ],
+    "deltaScope": "Only400/422 fallback/own-field lookup and tracking on rejected binary success. API payload/auth/context/domain transitions unchanged since real audit.",
+    "evidence": "../../reports/f8178a4-error-handling/final-polish-delta.json"
+  },
+  "delivery": {
+    "frameworkAndDependenciesUnchanged": true,
+    "endpointsOrPermissionsInvented": false,
+    "contractSnapshotUnchanged": true,
+    "sourceFilesDeleted": [],
+    "commit": false,
+    "push": false,
+    "deployment": false,
+    "rawEvidenceOutsideRuntime": "../../reports/f8178a4-error-handling/",
+    "progress": "PROGRESS.md"
+  }
+}

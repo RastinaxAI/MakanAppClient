@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import { useAcademicScope } from './academic-scope';
@@ -11,6 +12,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { PageBack } from '@/components/navigation/page-back';
 import { PageHeading } from '@/components/navigation/page-heading';
+import { PageLead, SceneLead, type SceneCode } from '@/components/ui/page-lead';
 import type { components } from '@/generated/api/schema';
 import { PublicationReceipt } from './publication-receipt';
 import { ApiError } from '@/lib/api/errors';
@@ -26,28 +28,36 @@ import {
 } from 'react';
 import { usePersonal } from '../provider';
 import s from './school.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForPager = {
+  text_12ca1a58c6ca: defaultInterfaceCopy.text_12ca1a58c6ca,
+  text_2714496eef16: defaultInterfaceCopy.text_2714496eef16,
+  text_7506c95e2fd6: defaultInterfaceCopy.text_7506c95e2fd6,
+  text_78887da22764: defaultInterfaceCopy.text_78887da22764,
+  text_88e65319d694: defaultInterfaceCopy.text_88e65319d694,
+};
+
 export const base = routes.education;
 export function SchoolHeading({
   title,
   description,
   action,
   back,
+  scene,
 }: {
   title: string;
   description?: string;
   action?: ReactNode;
   back?: boolean;
+  scene?: SceneCode;
 }) {
   const scope = useAcademicScope();
   return (
-    <div className={uiClass(s.heading)} data-v4-heading data-page-heading>
-      <PageHeading title={title} action={action} />
+    <div className={uiClass(s.heading)} data-v4-heading>
+      <PageHeading title={title} />
       {back && <PageBack href={scope.personal ? scope.base : base + '/classes'} />}
       <div>
-        <div>
-          <h1>{title}</h1>
-          {description && <p>{description}</p>}
-        </div>
+        {scene ? <SceneLead scene={scene} /> : <PageLead title={title} description={description} />}
         {action}
       </div>
     </div>
@@ -109,7 +119,7 @@ export function FormDialog({
     </Dialog>
   );
 }
-export function useSchoolAction() {
+export function useSchoolAction(options: { onRefresh?: () => void; refreshing?: boolean } = {}) {
   const { call, session } = usePersonal(),
     cache = useQueryClient();
   const [busy, setBusy] = useState(false),
@@ -167,7 +177,13 @@ export function useSchoolAction() {
     feedback: (
       <>
         <PublicationReceipt value={receipt} />
-        {!!error && <ErrorState error={error} />}
+        {!!error && (
+          <ErrorState
+            error={error}
+            onRefresh={options.onRefresh}
+            busy={busy || options.refreshing}
+          />
+        )}
         {success && (
           <p className={uiClass(s.success)} role="status">
             <CheckCircle2 size={18} />
@@ -210,6 +226,8 @@ export function Pager({
   onChange: (p: number) => void;
   size?: number;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForPager);
+
   return (
     <div className={uiClass(s.pager)}>
       <Button

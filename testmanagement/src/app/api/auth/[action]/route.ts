@@ -21,6 +21,7 @@ import { validator } from '@/lib/api/contract';
 import { serverConfig } from '@/lib/server/config';
 import { ownerPolicyConfigured } from '@/lib/owner-policy';
 import { phoneInputSchema, otpInputSchema } from '@/lib/auth-input';
+import { isJsonContentType } from '@/lib/api/errors';
 
 export const runtime = 'nodejs';
 function challengeFailure(
@@ -32,10 +33,7 @@ function challengeFailure(
 ) {
   // Log only support metadata. Never log phone numbers, OTPs, tokens or upstream bodies.
   console.warn('[otp-challenge]', JSON.stringify({ status, code, traceId, upstreamStatus }));
-  return NextResponse.json(
-    { status, code, traceId },
-    { status, headers: headers ?? { 'Cache-Control': 'no-store' } },
-  );
+  return problem(status, code, { traceId }, headers);
 }
 export async function POST(request: Request, { params }: { params: Promise<{ action: string }> }) {
   if (!checkOrigin(request)) return problem(403, 'ORIGIN_REJECTED');
@@ -63,9 +61,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
       !serverConfig().allowUnconfiguredOwnerOtp
     )
       return problem(503, 'OWNER_ACCESS_NOT_CONFIGURED');
+    if (!isJsonContentType(request.headers.get('Content-Type'))) return problem(415);
+    let payload: unknown;
+    try {
+      payload = await request.json();
+    } catch {
+      return problem(400, 'INVALID_JSON');
+    }
     const parsed = validator({
       $ref: `#/components/schemas/${action === 'challenge' ? 'RequestOtpCommand' : 'VerifyOtpCommand'}`,
-    }).safeParse(await request.json());
+    }).safeParse(payload);
     if (!parsed.success) return problem(400, 'VALIDATION_ERROR');
     const input = parsed.data as Record<string, unknown>;
     const phone = phoneInputSchema.safeParse(input.phoneNumber);

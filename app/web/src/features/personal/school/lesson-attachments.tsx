@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -13,6 +14,25 @@ import type { TransferProgress } from '@/lib/api/file-transfer';
 import { formatFileSize } from '../messaging/media-model';
 import s from './lesson-attachments.module.css';
 import type { EditorAttachment, PendingLessonAttachment } from './lesson-draft';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForLessonAttachmentEditor = {
+  text_0cce97418be8: defaultInterfaceCopy.text_0cce97418be8,
+  text_1bf987f717ef: defaultInterfaceCopy.text_1bf987f717ef,
+  text_64197e65a1c9: defaultInterfaceCopy.text_64197e65a1c9,
+  text_968ea718e159: defaultInterfaceCopy.text_968ea718e159,
+  text_a489ae36a167: defaultInterfaceCopy.text_a489ae36a167,
+  text_ab2b2b678ccc: defaultInterfaceCopy.text_ab2b2b678ccc,
+  text_ab79179420ee: defaultInterfaceCopy.text_ab79179420ee,
+  text_b4ad4b31d4f7: defaultInterfaceCopy.text_b4ad4b31d4f7,
+  text_b5aeb593a9f9: defaultInterfaceCopy.text_b5aeb593a9f9,
+  text_c93466e60cc4: defaultInterfaceCopy.text_c93466e60cc4,
+  text_d3f1f47d3218: defaultInterfaceCopy.text_d3f1f47d3218,
+  text_e06356df9cbf: defaultInterfaceCopy.text_e06356df9cbf,
+  text_f5bcc4fdc106: defaultInterfaceCopy.text_f5bcc4fdc106,
+  text_fbfd46e53247: defaultInterfaceCopy.text_fbfd46e53247,
+  v5Lessons: defaultInterfaceCopy.v5Lessons,
+};
+
 export type { EditorAttachment } from './lesson-draft';
 export function LessonAttachmentEditor({
   assets,
@@ -53,6 +73,8 @@ export function LessonAttachmentEditor({
   fileInputLabel?: string;
   regionLabel?: string;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForLessonAttachmentEditor);
+
   const input = useRef<HTMLInputElement>(null),
     id = useId();
   const closeMenu = useContext(SceneMenuClose);

@@ -1,4 +1,5 @@
 import { test, expect, login, fixture, origin } from './test';
+import fa from '../../src/content/locales/fa.json';
 test('phone and code reject typed letters and normalize Persian and Arabic numerals', async ({
   page,
 }) => {
@@ -19,38 +20,39 @@ test('phone and code reject typed letters and normalize Persian and Arabic numer
   await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
   await expect(page.getByLabel('کد شش‌رقمی', { exact: true })).toBeVisible();
 });
-test('V6 keeps back navigation in both login steps and reserves a safe action footer', async ({
+test('V1 OTP editing returns to the entered phone and both actions remain reachable', async ({
   page,
 }) => {
   for (const width of [320, 390, 834, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 1000 });
+    await page.setViewportSize({ width, height: width < 600 ? 420 : 1000 });
     await page.goto('/enter');
-    const form = page.getByRole('region', { name: 'ورود به حساب ماکان' });
-    await expect(form.getByRole('button', { name: 'بازگشت', exact: true })).toBeVisible();
-    const field = (await page.getByLabel('شماره همراه', { exact: true }).boundingBox())!,
-      action = (await page
-        .getByRole('button', { name: 'دریافت کد تأیید', exact: true })
-        .boundingBox())!;
-    expect(action.y - field.y - field.height).toBeGreaterThan(20);
-    expect(action.y - field.y - field.height).toBeGreaterThan(20);
-    expect(action.y + action.height).toBeLessThanOrEqual(width < 768 ? 990 : 988);
+    const phone = page.getByLabel('شماره همراه', { exact: true });
+    const action = page.getByRole('button', { name: 'دریافت کد تأیید', exact: true });
+    await action.scrollIntoViewIfNeeded();
+    await expect(action).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
-    await page.getByLabel('شماره همراه', { exact: true }).fill('09120000199');
-    await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
+    await phone.fill('09120000199');
+    await action.click();
     await expect(page.getByLabel('کد شش‌رقمی', { exact: true })).toBeVisible();
-    await expect(form.getByRole('button', { name: 'بازگشت', exact: true })).toBeVisible();
+    const edit = page.getByRole('button', { name: 'ویرایش شماره', exact: true });
+    await edit.scrollIntoViewIfNeeded();
+    await expect(edit).toBeInViewport();
+    await edit.click();
+    await expect(phone).toHaveValue('9120000199');
+    await expect(phone).toBeFocused();
+    await expect(page.getByLabel('کد شش‌رقمی', { exact: true })).toHaveCount(0);
   }
 });
-test('retired assistant studio and class destinations redirect to their active Next routes', async ({
+test('the existing assistant studio remains usable and retired class aliases reach their active Next routes', async ({
   page,
   context,
 }) => {
   await login(context, 'Personal', false);
   await page.goto('/personal/assistant/studio');
-  await expect(page).toHaveURL(/\/personal\/assistant$/);
-  await expect(page.getByRole('button', { name: /^مرور درس/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/personal\/assistant\/studio$/);
+  await expect(page.getByRole('textbox', { name: 'سؤال شما', exact: true })).toBeEditable();
   for (const path of [
     '/personal/classes',
     '/personal/classes/00000000-0000-4000-8000-000000000002',
@@ -144,7 +146,7 @@ test('a failed explicit logout can recover the current session without automatic
   await page.getByRole('dialog').getByRole('button', { name: 'خروج از حساب', exact: true }).click();
   await expect(
     page.getByRole('alert').filter({
-      has: page.getByRole('heading', { name: 'اطلاعات دریافت نشد', exact: true }),
+      has: page.getByRole('heading', { name: fa.system.offlineTitle, exact: true }),
     }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'دریافت دوباره', exact: true }).click();

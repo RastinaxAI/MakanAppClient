@@ -22,6 +22,7 @@ import { validPersonalClassCommand } from '@/lib/personal-class-policy';
 import { libraryActionAllowed, type LibrarySource } from '@/lib/library-policy';
 import type { components } from '@/generated/api/schema';
 import { deferredOperation } from '@/lib/current-release';
+import { isJsonContentType } from '@/lib/api/errors';
 import {
   isMediaReviewAction,
   hasMediaReviewPermissions,
@@ -29,19 +30,25 @@ import {
 } from '@/lib/moderation-policy';
 export const runtime = 'nodejs';
 async function handler(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
-  if (request.method !== 'GET' && !checkOrigin(request)) return problem(403, 'ORIGIN_REJECTED');
+  if (!['GET', 'HEAD'].includes(request.method) && !checkOrigin(request))
+    return problem(403, 'ORIGIN_REJECTED');
   const segments = (await params).path;
   if (segments.some((s) => !s || s === '.' || s === '..' || /[\\/?#%]/.test(s)))
     return problem(404);
   const path = '/' + segments.join('/');
-  const op = operationFor(request.method, path);
   if (
-    !op ||
     path.startsWith('/api/v1/auth/otp') ||
     path === '/api/v1/auth/refresh' ||
     path === '/api/v1/auth/logout'
   )
     return problem(404);
+  const op = operationFor(request.method, path);
+  if (!op) {
+    const allowed = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].filter((method) =>
+      operationFor(method, path),
+    );
+    return allowed.length ? problem(405, undefined, { allow: allowed.join(', ') }) : problem(404);
+  }
   const id = await sessionId();
   if (!id) return problem(401);
   try {
@@ -161,6 +168,7 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
       }
       let body: string | undefined;
       if (op.body) {
+        if (!isJsonContentType(request.headers.get('Content-Type'))) return problem(415);
         let input: unknown;
         try {
           input = await request.json();
@@ -169,10 +177,7 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
         }
         const valid = validator(op.body).safeParse(input);
         if (!valid.success)
-          return NextResponse.json(
-            { status: 400, code: 'VALIDATION_ERROR', errors: valid.error.flatten().fieldErrors },
-            { status: 400 },
-          );
+          return problem(400, 'VALIDATION_ERROR', { errors: valid.error.flatten().fieldErrors });
         if (
           /^\/api\/admin\/v1\/moderation\/cases\/[^/]+\/actions$/.test(path) &&
           isMediaReviewAction((valid.data as Record<string, unknown>).action) &&
@@ -199,13 +204,22 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
       }
       const latest = await readSession(id);
       if (!latest) return problem(401);
+      const upstreamHeaders = new Headers(
+        body ? { 'Content-Type': 'application/json' } : undefined,
+      );
+      if (request.method === 'GET' && !op.response) {
+        for (const key of ['Range', 'If-Range']) {
+          const value = request.headers.get(key);
+          if (value !== null) upstreamHeaders.set(key, value);
+        }
+      }
       const { response } = await authenticatedFetch(
         id,
         latest,
         path + (query.size ? '?' + query : ''),
         {
           method: request.method,
-          headers: body ? { 'Content-Type': 'application/json' } : undefined,
+          headers: upstreamHeaders,
           body,
         },
       );
@@ -271,3 +285,7 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
   }
 }
 export { handler as GET, handler as POST, handler as PUT, handler as PATCH, handler as DELETE };
+export async function HEAD(request: Request, context: { params: Promise<{ path: string[] }> }) {
+  const result = await handler(request, context);
+  return new NextResponse(null, { status: result.status, headers: result.headers });
+}

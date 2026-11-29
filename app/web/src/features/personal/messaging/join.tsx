@@ -1,9 +1,9 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Link2 } from 'lucide-react';
@@ -16,7 +16,25 @@ import { usePersonal } from '../provider';
 import { MessagingSurface } from './messaging-surface';
 import c from './conversation-pages.module.css';
 import { redemptionState } from './invite-link-model';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForJoinConversation = {
+  text_0f4cdfe13480: defaultInterfaceCopy.text_0f4cdfe13480,
+  text_1be42c39e984: defaultInterfaceCopy.text_1be42c39e984,
+  text_25384e522776: defaultInterfaceCopy.text_25384e522776,
+  text_2f53ed20dec0: defaultInterfaceCopy.text_2f53ed20dec0,
+  text_359af05980d7: defaultInterfaceCopy.text_359af05980d7,
+  text_69e404d12a5d: defaultInterfaceCopy.text_69e404d12a5d,
+  text_769f4b226ba8: defaultInterfaceCopy.text_769f4b226ba8,
+  text_7eb3656e5a7f: defaultInterfaceCopy.text_7eb3656e5a7f,
+  text_ab3d1db5c4aa: defaultInterfaceCopy.text_ab3d1db5c4aa,
+  text_b1e513632610: defaultInterfaceCopy.text_b1e513632610,
+  text_e22edc26122a: defaultInterfaceCopy.text_e22edc26122a,
+  text_f0e20f906599: defaultInterfaceCopy.text_f0e20f906599,
+};
+
 export function JoinConversation() {
+  const uiText = useInterfaceCopy(interfaceCopyForJoinConversation);
+
   const { call, session } = usePersonal(),
     cache = useQueryClient();
   const [token, setToken] = useState(''),

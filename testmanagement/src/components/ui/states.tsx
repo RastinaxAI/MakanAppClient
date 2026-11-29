@@ -2,7 +2,8 @@
 import { useState, useEffect } from 'react';
 import { AlertCircle, Inbox, LockKeyhole, RefreshCw, WifiOff } from 'lucide-react';
 import Link from '@/components/ui/app-link';
-import { ApiError } from '@/lib/api/errors';
+import { asApiError } from '@/lib/api/errors';
+import { ErrorDetails } from './error-details';
 import { Button } from './button';
 import { date } from '@/lib/formatting';
 export function LoadingSkeleton() {
@@ -31,42 +32,47 @@ export function EmptyState({
   );
 }
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
-  const err = error instanceof ApiError ? error : new ApiError(503);
+  const err = asApiError(error);
   const [retryAt, setRetryAt] = useState(0),
     [now, setNow] = useState(Date.now());
   useEffect(() => {
-    const at = err.problem.retryAfter ? Date.now() + err.problem.retryAfter * 1000 : 0;
+    const at =
+      err.problem.retryAfter !== undefined ? Date.now() + err.problem.retryAfter * 1000 : 0;
+    setNow(Date.now());
     setRetryAt(at);
     if (at <= Date.now()) return;
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [error]);
-  const Icon =
-    err.status === 403 ? LockKeyhole : err.problem.code === 'NETWORK_ERROR' ? WifiOff : AlertCircle;
+  const Icon = err.status === 403 ? LockKeyhole : err.kind === 'network' ? WifiOff : AlertCircle;
   return (
     <div className="state error-state" role="alert">
       <Icon />
       <h3>
-        {err.status === 403
-          ? 'دسترسی محدود است'
-          : err.status === 401
-            ? 'ورود مجدد لازم است'
-            : 'اطلاعات دریافت نشد'}
+        {err.kind === 'cancelled'
+          ? 'درخواست لغو شد'
+          : err.kind === 'pending'
+            ? 'درخواست در حال پیگیری است'
+            : err.status === 403
+              ? 'دسترسی محدود است'
+              : err.status === 401
+                ? 'ورود مجدد لازم است'
+                : 'اطلاعات دریافت نشد'}
       </h3>
       <p>{err.message}</p>
-      {err.problem.code && <small dir="ltr">{err.problem.code}</small>}
+      <ErrorDetails error={err} />
       {err.problem.code === 'PERMISSION_MAPPING_UNVERIFIED' && (
         <p>نگاشت مجوز این عملیات هنوز توسط تیم Backend تأیید نشده است.</p>
       )}
-      {err.problem.retryAfter && <p>زمان انتظار: {err.problem.retryAfter} ثانیه</p>}
-      {err.problem.traceId && <small dir="ltr">شناسه پیگیری: {err.problem.traceId}</small>}
+      {err.problem.retryAfter !== undefined && <p>زمان انتظار: {err.problem.retryAfter} ثانیه</p>}
       {err.status === 401 ? (
         <Button asChild>
           <Link href="/login">ورود به حساب</Link>
         </Button>
       ) : (
         onRetry &&
-        err.status !== 403 && (
+        ![403, 404, 405, 413, 415, 422].some((status) => status === err.status) &&
+        err.kind !== 'cancelled' && (
           <Button variant="outline" disabled={now < retryAt} onClick={onRetry}>
             <RefreshCw size={16} />
             دریافت دوباره

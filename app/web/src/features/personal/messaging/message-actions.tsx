@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import {
   Input as NativeInput,
   Select as NativeSelect,
@@ -20,6 +21,33 @@ import { useAccountAction } from '../use-account-action';
 import { canWriteConversation, conversationTitle, mediaRestricted } from './model';
 import { flattenAccountInbox } from './inbox-model';
 import { validForwardReceipt, validReportReceipt } from './message-action-policy';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForMessageActions = {
+  text_12e9b2eceeab: defaultInterfaceCopy.text_12e9b2eceeab,
+  text_1c7ed14dc0af: defaultInterfaceCopy.text_1c7ed14dc0af,
+  text_2b243f115b4a: defaultInterfaceCopy.text_2b243f115b4a,
+  text_313cbecb4dd3: defaultInterfaceCopy.text_313cbecb4dd3,
+  text_479a5da6e735: defaultInterfaceCopy.text_479a5da6e735,
+  text_4976b074ef45: defaultInterfaceCopy.text_4976b074ef45,
+  text_4f7060b4db38: defaultInterfaceCopy.text_4f7060b4db38,
+  text_5ed5cb08fd4e: defaultInterfaceCopy.text_5ed5cb08fd4e,
+  text_6f96c570c24b: defaultInterfaceCopy.text_6f96c570c24b,
+  text_743f63e1ea92: defaultInterfaceCopy.text_743f63e1ea92,
+  text_82cc69363213: defaultInterfaceCopy.text_82cc69363213,
+  text_88d42df1139e: defaultInterfaceCopy.text_88d42df1139e,
+  text_8f3a096dfb87: defaultInterfaceCopy.text_8f3a096dfb87,
+  text_984f13cff775: defaultInterfaceCopy.text_984f13cff775,
+  text_b5ef00b1806f: defaultInterfaceCopy.text_b5ef00b1806f,
+  text_bfddea31e17d: defaultInterfaceCopy.text_bfddea31e17d,
+  text_c082b661ba2e: defaultInterfaceCopy.text_c082b661ba2e,
+  text_c0d8a570e7ce: defaultInterfaceCopy.text_c0d8a570e7ce,
+  text_c83a7d86b4fd: defaultInterfaceCopy.text_c83a7d86b4fd,
+  text_d73b0f4df8b9: defaultInterfaceCopy.text_d73b0f4df8b9,
+  text_e6db423fe932: defaultInterfaceCopy.text_e6db423fe932,
+  text_e96d22a3d2dc: defaultInterfaceCopy.text_e96d22a3d2dc,
+  text_f169ae784dd7: defaultInterfaceCopy.text_f169ae784dd7,
+};
+
 type S = components['schemas'];
 export type MessageActionMode = 'forward' | 'save' | 'report';
 export const reportReasons: Record<S['AbuseReportReason'], string> = {
@@ -44,6 +72,8 @@ export function MessageActions({
   onClose: () => void;
   onSuccess: (text: string) => void;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForMessageActions);
+
   const { session, call } = usePersonal(),
     action = useAccountAction();
   const [selected, setSelected] = useState(''),

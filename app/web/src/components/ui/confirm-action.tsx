@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
@@ -7,6 +8,12 @@ import { Button } from './button';
 import { Dialog, DialogContent, DialogTrigger } from './dialog';
 import { ErrorState } from './states';
 import type { ComponentProps, ReactNode, ReactElement } from 'react';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForConfirmAction = {
+  text_df535a7ee41d: defaultInterfaceCopy.text_df535a7ee41d,
+  text_fa7af603d430: defaultInterfaceCopy.text_fa7af603d430,
+  text_fc2867f048ea: defaultInterfaceCopy.text_fc2867f048ea,
+};
 
 /** Keep the dialog and its retry action open until the server confirms the mutation. */
 export function ConfirmAction({
@@ -19,7 +26,7 @@ export function ConfirmAction({
   onConfirm,
   disabled = false,
   destructive = false,
-  primaryFirst = false,
+  primaryFirst = true,
   scenario,
   feedback,
   onCloseAutoFocus,
@@ -44,6 +51,8 @@ export function ConfirmAction({
   open?: boolean;
   hideTrigger?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForConfirmAction);
+
   const [internalOpen, setOpenState] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>();
@@ -57,7 +66,7 @@ export function ConfirmAction({
     onOpenChange?.(value);
   };
   const cancel = (
-    <Button variant="outline" disabled={busy} onClick={() => setOpen(false)}>
+    <Button variant="ghost" disabled={busy} onClick={() => setOpen(false)}>
       {uiText.text_fa7af603d430}
     </Button>
   );

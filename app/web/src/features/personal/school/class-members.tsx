@@ -1,7 +1,7 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import Link from 'next/link';
 import { Button, buttonClass } from '@/components/ui/button';
 import { usePersonal } from '../provider';
@@ -12,6 +12,11 @@ import school from './school.module.css';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
 import { useSceneFormAction } from '@/components/v5/form-actions';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForClassMembersOverview = {
+  text_e82efffd7b2d: defaultInterfaceCopy.text_e82efffd7b2d,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
 
 export function ClassMembersOverview({
   classId,
@@ -20,6 +25,8 @@ export function ClassMembersOverview({
   classId: string;
   showSwitcher?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForClassMembersOverview);
+
   const { session } = usePersonal();
   const path = usePathname(),
     params = useSearchParams();

@@ -21,7 +21,7 @@ beforeEach(() => {
 });
 
 for (const theme of ['light', 'dark'] as Theme[]) {
-  it(`live AUT-02/03 actions, native fields, timer and return path at all three sizes (${theme})`, () => {
+  it(`V1 AUTH01/02 actions, native fields, timer and return path at all three sizes (${theme})`, () => {
     for (const [width, height] of [
       [390, 844],
       [834, 1112],
@@ -30,12 +30,10 @@ for (const theme of ['light', 'dark'] as Theme[]) {
       cy.viewport(width, height);
       visit('/enter?returnTo=%2Fpersonal%2Fmessages', theme);
       cy.document().then((doc) => doc.fonts.ready);
-      cy.get('footer button[type="submit"]').should(($button) => {
+      cy.get('[data-auth-step] button[type="submit"]').should(($button) => {
         const r = $button[0].getBoundingClientRect();
-        expect(
-          Math.abs(r.x + r.width / 2 - (width >= 1200 ? (width - 1120) / 2 + 200 : width / 2)),
-        ).to.be.lessThan(1);
-        expect(r.width).to.be.closeTo(width < 768 ? width - 32 : 180, 1);
+        expect(Math.abs(r.x + r.width / 2 - width / 2)).to.be.lessThan(1);
+        expect(r.width).to.be.closeTo(width < 600 ? width - 80 : 176, 1);
       });
       fixture('fault', {
         path: '/api/v1/auth/otp/challenges',
@@ -57,7 +55,7 @@ for (const theme of ['light', 'dark'] as Theme[]) {
       noOverflow();
     }
   });
-  it(`live MSG-06 is centered, selectable and keyboard dismissible (${theme})`, () => {
+  it(`Preserved block/report dialog is centered, selectable and keyboard dismissible (${theme})`, () => {
     login();
     for (const [width, height] of [
       [390, 844],
@@ -70,8 +68,17 @@ for (const theme of ['light', 'dark'] as Theme[]) {
         const r = $dialog[0].getBoundingClientRect();
         expect(Math.abs(r.x + r.width / 2 - width / 2)).to.be.lessThan(1);
         expect(Math.abs(r.y + r.height / 2 - height / 2)).to.be.lessThan(1);
-        expect(r.width).to.be.closeTo(width < 768 ? width - 32 : 520, 1);
+        expect(r.width).to.be.closeTo(width < 600 ? width - 32 : 480, 1);
+        expect(r.height).to.be.closeTo(width < 768 ? 539 : 477, 1);
         expect(r.height).to.be.at.most(height - 48);
+        const actions = [...$dialog[0].querySelectorAll('footer button')].map((node) =>
+          node.getBoundingClientRect(),
+        );
+        expect(actions).to.have.length(2);
+        if (width >= 768) {
+          expect(actions[0].width).to.be.closeTo(actions[1].width, 1);
+          expect(actions[0].right).to.be.at.most(actions[1].left);
+        }
       });
       cy.get('[role="dialog"] select').should('have.value', 'Spam');
       cy.get('[role="dialog"] input[type="checkbox"]').first().should('be.checked');
@@ -85,7 +92,7 @@ for (const theme of ['light', 'dark'] as Theme[]) {
   });
 }
 
-it('MSG-06 blocks only after an explicit decision and a validated server receipt', () => {
+it('Block/report blocks only after an explicit decision and a validated server receipt', () => {
   cy.viewport(390, 844);
   login();
   visit(`/personal/messages/${chatId}`);
@@ -100,7 +107,7 @@ it('MSG-06 blocks only after an explicit decision and a validated server receipt
   backendRequests(`/api/v1/messaging/blocks/${target}`).should('have.length', 2);
 });
 
-it('MSG-06 reports only selected incoming messages, retaining report IDs across an ambiguous retry', () => {
+it('Block/report reports only selected incoming messages, retaining report IDs across an ambiguous retry', () => {
   cy.viewport(390, 844);
   login();
   visit(`/personal/messages/${chatId}`);
@@ -131,8 +138,8 @@ it('mobile conversation owns the full width; the inbox uses its own tablet and d
   for (const [width, height, pane] of [
     [320, 568, 0],
     [390, 844, 0],
-    [834, 1112, 264],
-    [1440, 900, 320],
+    [834, 1112, 274],
+    [1440, 900, 340],
   ]) {
     cy.viewport(width, height);
     visit(`/personal/messages/${chatId}`);

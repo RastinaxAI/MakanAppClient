@@ -1,5 +1,9 @@
 'use client';
-import { Input as NativeInput } from '@/components/ui/input';
+import { useInterfaceCopy } from '@/content/i18n';
+import { Input as NativeInput, Select } from '@/components/ui/input';
+import { SceneLead } from '@/components/ui/page-lead';
+import { useI18n } from '@/content/i18n';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 
 import { uiClass } from '@/components/v5/classes';
 
@@ -14,12 +18,35 @@ import { useThemePreference } from './theme';
 import { applyReadingPreference } from '@/lib/reading-preference';
 import { NotificationLink } from '@/components/navigation/notification-link';
 import { useState, useEffect } from 'react';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForPersonalSettings = {
+  navigation_settings: defaultInterfaceCopy.navigation_settings,
+  text_9f2a436a61f3: defaultInterfaceCopy.text_9f2a436a61f3,
+  v4Text: defaultInterfaceCopy.v4Text,
+  v5Product: defaultInterfaceCopy.v5Product,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+const interfaceCopyForAppearanceSettings1 = {
+  text_09ac966bd1cb: defaultInterfaceCopy.text_09ac966bd1cb,
+  text_11a1d93d127f: defaultInterfaceCopy.text_11a1d93d127f,
+  text_88619bd1891f: defaultInterfaceCopy.text_88619bd1891f,
+  text_9a0be82749f7: defaultInterfaceCopy.text_9a0be82749f7,
+  text_be9fd3bd1ba1: defaultInterfaceCopy.text_be9fd3bd1ba1,
+  v10Ui: defaultInterfaceCopy.v10Ui,
+  v4Text: defaultInterfaceCopy.v4Text,
+  v5Product: defaultInterfaceCopy.v5Product,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+
 export function ProfilePreferences() {
   return <PersonalSettings />;
 }
 export function PersonalSettings() {
-  const t = uiText.v5Product;
+  const uiText = useInterfaceCopy(interfaceCopyForPersonalSettings);
 
+  const t = uiText.v5Product;
+  const { locale, changeLocale, t: copy } = useI18n();
+  const [languageOpen, setLanguageOpen] = useState(false);
   return (
     <V5Scene
       id="MK-338"
@@ -30,7 +57,14 @@ export function PersonalSettings() {
       subtitle={uiText.v6Ui.personalIdentity}
       deep={false}
     >
-      <V4List>
+      <SceneLead scene="PRO02" />
+      <V4List variant="separated">
+        <V4Row
+          title={copy('profile.language')}
+          description={copy(locale === 'fa' ? 'profile.persian' : 'profile.english')}
+          icon={<ContactRound />}
+          onClick={() => setLanguageOpen(true)}
+        />
         {[
           {
             href: '/personal/settings/appearance',
@@ -39,10 +73,10 @@ export function PersonalSettings() {
             Icon: Palette,
           },
           {
-            href: '/personal/settings/notifications',
-            title: uiText.text_9f2a436a61f3,
-            description: t.notificationsDescription,
-            Icon: Bell,
+            href: '/personal/settings/devices',
+            title: uiText.v6Ui.settingsDevices,
+            description: t.devicesDescription,
+            Icon: MonitorSmartphone,
           },
           {
             href: '/personal/settings/privacy',
@@ -51,22 +85,22 @@ export function PersonalSettings() {
             Icon: ShieldCheck,
           },
           {
-            href: '/personal/settings/devices',
-            title: uiText.v6Ui.settingsDevices,
-            description: t.devicesDescription,
-            Icon: MonitorSmartphone,
-          },
-          {
-            href: '/personal/contacts?view=sync',
-            title: uiText.v6Ui.syncContacts,
-            description: uiText.v6Ui.syncHint,
-            Icon: ContactRound,
+            href: '/personal/settings/notifications',
+            title: uiText.text_9f2a436a61f3,
+            description: t.notificationsDescription,
+            Icon: Bell,
           },
         ].map(({ Icon, ...item }) => (
           <V4Row key={item.href} {...item} icon={<Icon />} />
         ))}
       </V4List>
-      <V4List>
+      <V4List variant="separated">
+        <V4Row
+          href="/personal/contacts?view=sync"
+          title={uiText.v6Ui.syncContacts}
+          description={uiText.v6Ui.syncHint}
+          icon={<ContactRound />}
+        />
         <V4Row href="/personal/settings/phone" title={uiText.v4Text.phoneChange} icon={<Phone />} />
         <V4Row href="/personal/settings/help" title={uiText.v4Text.support} icon={<Headphones />} />
         <V4Row
@@ -80,10 +114,26 @@ export function PersonalSettings() {
           icon={<UserRoundX />}
         />
       </V4List>
+      <Dialog open={languageOpen} onOpenChange={setLanguageOpen}>
+        <DialogContent title={copy('profile.language')}>
+          <label htmlFor="interface-language">{copy('profile.language')}</label>
+          <Select
+            id="interface-language"
+            value={locale}
+            onChange={(event) => changeLocale(event.target.value === 'en' ? 'en' : 'fa')}
+          >
+            <option value="fa">{copy('profile.persian')}</option>
+            <option value="en">{copy('profile.english')}</option>
+          </Select>
+        </DialogContent>
+      </Dialog>
     </V5Scene>
   );
 }
 export function AppearanceSettings() {
+  const uiText = useInterfaceCopy(interfaceCopyForAppearanceSettings1);
+  const { t: copy } = useI18n();
+
   const { theme, changeTheme, error } = useThemePreference();
   const [draft, setDraft] = useState(theme);
   const [reduce, setReduce] = useState(false);
@@ -150,7 +200,11 @@ export function AppearanceSettings() {
               {uiText.v4Text.reading}
             </Link>
           </h3>
-          <V4Row title={uiText.v6Ui.textSize} description={uiText.v10Ui.fixedTextScale} />
+          <V4Row
+            title={uiText.v6Ui.textSize}
+            description={copy('profile.textSizeHint')}
+            href="/personal/settings/reading"
+          />
           <label className={appearance.motion}>
             <NativeInput
               type="checkbox"

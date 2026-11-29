@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/states';
 import { useAccess } from '@/features/access-context/provider';
 import { request } from '@/lib/api/client';
-import { ApiError } from '@/lib/api/errors';
+import { ApiError, hasHttpStatus } from '@/lib/api/errors';
 import { mediaPreviewKind } from '@/lib/moderation-policy';
 import { number } from '@/lib/formatting';
 
@@ -62,7 +62,7 @@ export function ModerationEvidence({
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
     } catch (e) {
-      if (e instanceof ApiError && [401, 403, 404].includes(e.status)) setPreview(null);
+      if (e instanceof ApiError && hasHttpStatus(e, 401, 403, 404)) setPreview(null);
       setError(e);
     } finally {
       inFlight.current = false;

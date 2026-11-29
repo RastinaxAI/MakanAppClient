@@ -18945,7 +18945,16 @@
             "name": "Filter",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/ConversationListFilter"
+              "enum": [
+                "All",
+                "Direct",
+                "Group",
+                "Channel",
+                "Unread",
+                "Archived",
+                "Saved"
+              ],
+              "type": "string"
             }
           },
           {
@@ -19635,7 +19644,17 @@
             "name": "filter",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/ConversationListFilter2"
+              "enum": [
+                "All",
+                "Direct",
+                "Group",
+                "Channel",
+                "Unread",
+                "Archived",
+                "Saved"
+              ],
+              "type": "string",
+              "default": "All"
             }
           },
           {
@@ -25888,7 +25907,12 @@
             "name": "classKind",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/AcademicClassKind2"
+              "enum": [
+                "OrganizationClass",
+                "PersonalClass"
+              ],
+              "type": "string",
+              "default": "OrganizationClass"
             }
           },
           {
@@ -80616,7 +80640,7 @@
           "Submissions"
         ],
         "summary": "عملیات CreateOrResumeDraft در قرارداد آموزشی مشترک",
-        "description": "\nمنبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.",
+        "description": "\nمنبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.\nمهلت با زمان پذیرش UTC سرور بررسی می‌شود؛ برابری با مهلت مجاز است. بعد از مهلت، allowLateSubmission=true مانع زمانی را برمی‌دارد و سایر مجوزها برقرارند. SUBMISSION_DEADLINE_PASSED=409 یعنی همین تغییر اعمال نشده؛ موفقیت Upload قبلی را نقض نمی‌کند. متن «مهلت تحویل این تکلیف به پایان رسیده است.» نمایش داده شود، تکلیف و تلاش دوباره خوانده شوند و فایل معتبر حفظ شود. ارسال مجدد نهاییِ تلاش قبلاً Submitشده، رسید قبلی را بدون بازنویسی IsLate برمی‌گرداند.",
         "operationId": "post_api_v1_academic_assignments_by_assignmentId_attempts",
         "parameters": [
           {
@@ -80785,7 +80809,68 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MakanProblemDetails"
+                    }
+                  ],
+                  "properties": {
+                    "assignmentId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "assignmentVersionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "classId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "classKind": {
+                      "type": "string"
+                    },
+                    "attemptId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "requestTimeUtc": {
+                      "type": "string",
+                      "description": "زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر.",
+                      "format": "date-time"
+                    },
+                    "dueAtUtc": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "allowLateSubmission": {
+                      "type": "boolean"
+                    },
+                    "attemptStatus": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "assignmentStatus": {
+                      "type": "string"
+                    },
+                    "assignmentVersionIsPublished": {
+                      "type": "boolean"
+                    },
+                    "requiredAction": {
+                      "type": "string",
+                      "example": "REFETCH_ASSIGNMENT_AND_ATTEMPT"
+                    },
+                    "operationState": {
+                      "type": "string",
+                      "example": "NotApplied"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    }
+                  },
+                  "description": "فیلدهای زیر فقط برای code=SUBMISSION_DEADLINE_PASSED و پس از احراز مجوز منبع برمی‌گردند؛ شامل متن پاسخ یا دادهٔ خصوصی دانش‌آموز نیستند."
                 }
               }
             },
@@ -80871,7 +80956,8 @@
               "TEACHER_ASSIGNMENT_ALREADY_ACTIVE",
               "TEACHER_ASSIGNMENT_NOT_ACTIVE",
               "TEACHER_SESSION_CONFLICT"
-            ]
+            ],
+            "x-deadline-error-code": "SUBMISSION_DEADLINE_PASSED"
           },
           "412": {
             "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
@@ -81723,7 +81809,7 @@
           "Submissions"
         ],
         "summary": "عملیات SaveDraft در قرارداد آموزشی مشترک",
-        "description": "\nمنبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.",
+        "description": "\nمنبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.\nمهلت با زمان پذیرش UTC سرور بررسی می‌شود؛ برابری با مهلت مجاز است. بعد از مهلت، allowLateSubmission=true مانع زمانی را برمی‌دارد و سایر مجوزها برقرارند. SUBMISSION_DEADLINE_PASSED=409 یعنی همین تغییر اعمال نشده؛ موفقیت Upload قبلی را نقض نمی‌کند. متن «مهلت تحویل این تکلیف به پایان رسیده است.» نمایش داده شود، تکلیف و تلاش دوباره خوانده شوند و فایل معتبر حفظ شود. ارسال مجدد نهاییِ تلاش قبلاً Submitشده، رسید قبلی را بدون بازنویسی IsLate برمی‌گرداند.",
         "operationId": "patch_api_v1_academic_submission_attempts_by_attemptId_draft",
         "parameters": [
           {
@@ -81912,7 +81998,68 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MakanProblemDetails"
+                    }
+                  ],
+                  "properties": {
+                    "assignmentId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "assignmentVersionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "classId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "classKind": {
+                      "type": "string"
+                    },
+                    "attemptId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "requestTimeUtc": {
+                      "type": "string",
+                      "description": "زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر.",
+                      "format": "date-time"
+                    },
+                    "dueAtUtc": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "allowLateSubmission": {
+                      "type": "boolean"
+                    },
+                    "attemptStatus": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "assignmentStatus": {
+                      "type": "string"
+                    },
+                    "assignmentVersionIsPublished": {
+                      "type": "boolean"
+                    },
+                    "requiredAction": {
+                      "type": "string",
+                      "example": "REFETCH_ASSIGNMENT_AND_ATTEMPT"
+                    },
+                    "operationState": {
+                      "type": "string",
+                      "example": "NotApplied"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    }
+                  },
+                  "description": "فیلدهای زیر فقط برای code=SUBMISSION_DEADLINE_PASSED و پس از احراز مجوز منبع برمی‌گردند؛ شامل متن پاسخ یا دادهٔ خصوصی دانش‌آموز نیستند."
                 }
               }
             },
@@ -81998,7 +82145,8 @@
               "TEACHER_ASSIGNMENT_ALREADY_ACTIVE",
               "TEACHER_ASSIGNMENT_NOT_ACTIVE",
               "TEACHER_SESSION_CONFLICT"
-            ]
+            ],
+            "x-deadline-error-code": "SUBMISSION_DEADLINE_PASSED"
           },
           "412": {
             "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
@@ -82109,7 +82257,7 @@
           "Submissions"
         ],
         "summary": "عملیات AttachFile در قرارداد آموزشی مشترک",
-        "description": "\nمنبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.",
+        "description": "\nمنبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.\nمهلت با زمان پذیرش UTC سرور بررسی می‌شود؛ برابری با مهلت مجاز است. بعد از مهلت، allowLateSubmission=true مانع زمانی را برمی‌دارد و سایر مجوزها برقرارند. SUBMISSION_DEADLINE_PASSED=409 یعنی همین تغییر اعمال نشده؛ موفقیت Upload قبلی را نقض نمی‌کند. متن «مهلت تحویل این تکلیف به پایان رسیده است.» نمایش داده شود، تکلیف و تلاش دوباره خوانده شوند و فایل معتبر حفظ شود. ارسال مجدد نهاییِ تلاش قبلاً Submitشده، رسید قبلی را بدون بازنویسی IsLate برمی‌گرداند.",
         "operationId": "post_api_v1_academic_submission_attempts_by_attemptId_attachments",
         "parameters": [
           {
@@ -82298,7 +82446,68 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MakanProblemDetails"
+                    }
+                  ],
+                  "properties": {
+                    "assignmentId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "assignmentVersionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "classId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "classKind": {
+                      "type": "string"
+                    },
+                    "attemptId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "requestTimeUtc": {
+                      "type": "string",
+                      "description": "زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر.",
+                      "format": "date-time"
+                    },
+                    "dueAtUtc": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "allowLateSubmission": {
+                      "type": "boolean"
+                    },
+                    "attemptStatus": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "assignmentStatus": {
+                      "type": "string"
+                    },
+                    "assignmentVersionIsPublished": {
+                      "type": "boolean"
+                    },
+                    "requiredAction": {
+                      "type": "string",
+                      "example": "REFETCH_ASSIGNMENT_AND_ATTEMPT"
+                    },
+                    "operationState": {
+                      "type": "string",
+                      "example": "NotApplied"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    }
+                  },
+                  "description": "فیلدهای زیر فقط برای code=SUBMISSION_DEADLINE_PASSED و پس از احراز مجوز منبع برمی‌گردند؛ شامل متن پاسخ یا دادهٔ خصوصی دانش‌آموز نیستند."
                 }
               }
             },
@@ -82384,7 +82593,8 @@
               "TEACHER_ASSIGNMENT_ALREADY_ACTIVE",
               "TEACHER_ASSIGNMENT_NOT_ACTIVE",
               "TEACHER_SESSION_CONFLICT"
-            ]
+            ],
+            "x-deadline-error-code": "SUBMISSION_DEADLINE_PASSED"
           },
           "412": {
             "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
@@ -82495,7 +82705,7 @@
           "Submissions"
         ],
         "summary": "عملیات RemoveFile در قرارداد آموزشی مشترک",
-        "description": "\nمنبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.",
+        "description": "\nمنبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.\nمهلت با زمان پذیرش UTC سرور بررسی می‌شود؛ برابری با مهلت مجاز است. بعد از مهلت، allowLateSubmission=true مانع زمانی را برمی‌دارد و سایر مجوزها برقرارند. SUBMISSION_DEADLINE_PASSED=409 یعنی همین تغییر اعمال نشده؛ موفقیت Upload قبلی را نقض نمی‌کند. متن «مهلت تحویل این تکلیف به پایان رسیده است.» نمایش داده شود، تکلیف و تلاش دوباره خوانده شوند و فایل معتبر حفظ شود. ارسال مجدد نهاییِ تلاش قبلاً Submitشده، رسید قبلی را بدون بازنویسی IsLate برمی‌گرداند.",
         "operationId": "delete_api_v1_academic_submission_attempts_by_attemptId_attachments_by_fileAssetId",
         "parameters": [
           {
@@ -82682,7 +82892,68 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MakanProblemDetails"
+                    }
+                  ],
+                  "properties": {
+                    "assignmentId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "assignmentVersionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "classId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "classKind": {
+                      "type": "string"
+                    },
+                    "attemptId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "requestTimeUtc": {
+                      "type": "string",
+                      "description": "زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر.",
+                      "format": "date-time"
+                    },
+                    "dueAtUtc": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "allowLateSubmission": {
+                      "type": "boolean"
+                    },
+                    "attemptStatus": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "assignmentStatus": {
+                      "type": "string"
+                    },
+                    "assignmentVersionIsPublished": {
+                      "type": "boolean"
+                    },
+                    "requiredAction": {
+                      "type": "string",
+                      "example": "REFETCH_ASSIGNMENT_AND_ATTEMPT"
+                    },
+                    "operationState": {
+                      "type": "string",
+                      "example": "NotApplied"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    }
+                  },
+                  "description": "فیلدهای زیر فقط برای code=SUBMISSION_DEADLINE_PASSED و پس از احراز مجوز منبع برمی‌گردند؛ شامل متن پاسخ یا دادهٔ خصوصی دانش‌آموز نیستند."
                 }
               }
             },
@@ -82768,7 +83039,8 @@
               "TEACHER_ASSIGNMENT_ALREADY_ACTIVE",
               "TEACHER_ASSIGNMENT_NOT_ACTIVE",
               "TEACHER_SESSION_CONFLICT"
-            ]
+            ],
+            "x-deadline-error-code": "SUBMISSION_DEADLINE_PASSED"
           },
           "412": {
             "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
@@ -82879,7 +83151,7 @@
           "Submissions"
         ],
         "summary": "عملیات FinalSubmit در قرارداد آموزشی مشترک",
-        "description": "\nمنبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.",
+        "description": "\nمنبع با شناسهٔ واقعی به OrganizationClass یا PersonalClass resolve می‌شود؛ شناسهٔ کلاینت مجوز نیست. در PersonalClass، عضویت جاری و اختیار آموزشی صریح لازم است؛ انتقال مدیریت یا عضویت دوباره، اختیار یا تلاشِ دورهٔ قبلی را زنده نمی‌کند. وضعیت Archived نوشتن جدید را می‌بندد. نمرهٔ Draft و یادداشت خصوصی در پاسخ هنرجو نمایش داده نمی‌شوند. رسید Finalize با FinalizationMode=Deadline نشان‌دهندهٔ تثبیت پاسخ‌های پذیرفته‌شده در سررسید سرور است.\nمهلت با زمان پذیرش UTC سرور بررسی می‌شود؛ برابری با مهلت مجاز است. بعد از مهلت، allowLateSubmission=true مانع زمانی را برمی‌دارد و سایر مجوزها برقرارند. SUBMISSION_DEADLINE_PASSED=409 یعنی همین تغییر اعمال نشده؛ موفقیت Upload قبلی را نقض نمی‌کند. متن «مهلت تحویل این تکلیف به پایان رسیده است.» نمایش داده شود، تکلیف و تلاش دوباره خوانده شوند و فایل معتبر حفظ شود. ارسال مجدد نهاییِ تلاش قبلاً Submitشده، رسید قبلی را بدون بازنویسی IsLate برمی‌گرداند.",
         "operationId": "post_api_v1_academic_submission_attempts_by_attemptId_submit",
         "parameters": [
           {
@@ -83068,7 +83340,68 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/MakanProblemDetails"
+                    }
+                  ],
+                  "properties": {
+                    "assignmentId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "assignmentVersionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "classId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "classKind": {
+                      "type": "string"
+                    },
+                    "attemptId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "requestTimeUtc": {
+                      "type": "string",
+                      "description": "زمان بررسی و پذیرش عملیات پس از قفل‌های لازم، نه ساعت مرورگر یا زمان تاریخی رخداد دیگر.",
+                      "format": "date-time"
+                    },
+                    "dueAtUtc": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "allowLateSubmission": {
+                      "type": "boolean"
+                    },
+                    "attemptStatus": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "assignmentStatus": {
+                      "type": "string"
+                    },
+                    "assignmentVersionIsPublished": {
+                      "type": "boolean"
+                    },
+                    "requiredAction": {
+                      "type": "string",
+                      "example": "REFETCH_ASSIGNMENT_AND_ATTEMPT"
+                    },
+                    "operationState": {
+                      "type": "string",
+                      "example": "NotApplied"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "example": false
+                    }
+                  },
+                  "description": "فیلدهای زیر فقط برای code=SUBMISSION_DEADLINE_PASSED و پس از احراز مجوز منبع برمی‌گردند؛ شامل متن پاسخ یا دادهٔ خصوصی دانش‌آموز نیستند."
                 }
               }
             },
@@ -83154,7 +83487,8 @@
               "TEACHER_ASSIGNMENT_ALREADY_ACTIVE",
               "TEACHER_ASSIGNMENT_NOT_ACTIVE",
               "TEACHER_SESSION_CONFLICT"
-            ]
+            ],
+            "x-deadline-error-code": "SUBMISSION_DEADLINE_PASSED"
           },
           "412": {
             "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
@@ -84959,6 +85293,408 @@
         ],
         "x-authentication": "bearer-session"
       }
+    },
+    "/api/v1/academic/assignments/{assignmentId}/submission-policy": {
+      "patch": {
+        "tags": [
+          "Assignments"
+        ],
+        "summary": "تمدید مهلت یا تغییر پذیرش پاسخ دیرهنگام تکلیف منتشرشده",
+        "description": "فقط dueAtUtc و allowLateSubmission تغییر می‌کنند. مهلت فقط به UTC آینده تمدید می‌شود؛ کوتاه‌کردن ممنوع است. برای تغییر Late به‌تنهایی همان مهلت قبلی، حتی گذشته، فرستاده می‌شود. عنوان، محتوا، MaxScore، تلاش‌های موجود و رسیدهای تاریخی ثابت می‌مانند. Manager سازمان یا Teacher دارای Assignment جاری همان کلاس مجاز است؛ در PersonalClass اختیار صریح و جاری AuthorAssignments لازم است. هر دو rowversion از GET تکلیف لازم‌اند. نسخهٔ stale، شامل Retry پس از تغییر موفق، مطابق قرارداد موجود 412 CONCURRENCY_CONFLICT است؛ ابتدا GET مجدد، سپس تصمیم آگاهانهٔ کاربر. درخواست یکسان با نسخه‌های جاری تغییر یا Audit اضافه نمی‌سازد. تغییر واقعی و Audit در یک تراکنش ثبت می‌شوند.",
+        "operationId": "patch_api_v1_academic_assignments_by_assignmentId_submission_policy",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "dueAtUtc",
+                  "allowLateSubmission",
+                  "expectedAssignmentRowVersion",
+                  "expectedVersionRowVersion"
+                ],
+                "type": "object",
+                "properties": {
+                  "dueAtUtc": {
+                    "type": "string",
+                    "description": "UTC صریح؛ زمان آینده برای تمدید، یا عین مهلت فعلی برای تغییر Late.",
+                    "format": "date-time"
+                  },
+                  "allowLateSubmission": {
+                    "type": "boolean",
+                    "description": "اجباری؛ حذف فیلد با false یکسان نیست."
+                  },
+                  "expectedAssignmentRowVersion": {
+                    "type": "string",
+                    "description": "نسخهٔ Base64 هشت‌بایتی aggregate از آخرین GET."
+                  },
+                  "expectedVersionRowVersion": {
+                    "type": "string",
+                    "description": "نسخهٔ Base64 هشت‌بایتی AssignmentVersion از همان GET."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "ACADEMIC_PERIOD_INVALID",
+              "ACADEMIC_QUERY_INVALID",
+              "ASSIGNMENT_ATTEMPTS_INVALID",
+              "ASSIGNMENT_DESCRIPTION_INVALID",
+              "ASSIGNMENT_DUE_DATE_INVALID",
+              "ASSIGNMENT_MAX_SCORE_INVALID",
+              "ASSIGNMENT_TITLE_REQUIRED",
+              "ATTENDANCE_CORRECTION_REASON_REQUIRED",
+              "ATTENDANCE_ENROLLMENT_INVALID",
+              "CLASS_INVALID",
+              "COMMERCE_USAGE_INVALID",
+              "COURSE_INVALID",
+              "EVALUATION_CORRECTION_REASON_REQUIRED",
+              "EVALUATION_SCORE_INVALID",
+              "EXAM_ANSWER_KEY_INVALID",
+              "EXAM_ANSWER_OPTION_INVALID",
+              "EXAM_ANSWER_TYPE_INVALID",
+              "EXAM_ATTACHMENT_LIMIT_EXCEEDED",
+              "EXAM_ATTACHMENT_NOT_ALLOWED",
+              "EXAM_ATTEMPTS_INVALID",
+              "EXAM_DURATION_INVALID",
+              "EXAM_GRADE_CORRECTION_REASON_REQUIRED",
+              "EXAM_GRADE_SCORE_INVALID",
+              "EXAM_MAX_SCORE_INVALID",
+              "EXAM_QUESTION_REQUIRED",
+              "EXAM_QUESTION_SCORE_INVALID",
+              "EXAM_RANDOMIZATION_INVALID",
+              "EXAM_SCORE_TOTAL_INVALID",
+              "EXAM_TITLE_REQUIRED",
+              "EXAM_WINDOW_INVALID",
+              "FILE_EMPTY",
+              "ORDER_INVALID",
+              "PAYMENT_INVALID",
+              "PAYMENT_REFERENCE_INVALID",
+              "PERSONAL_CLASS_REQUEST_INVALID",
+              "SESSION_TIME_INVALID",
+              "SUBMISSION_ANSWER_INVALID",
+              "SUBMISSION_EMPTY",
+              "REQUEST_INVALID"
+            ]
+          },
+          "401": {
+            "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN",
+              "ACADEMIC_READ_NOT_ALLOWED",
+              "ASSIGNMENT_NOT_ALLOWED",
+              "ATTENDANCE_NOT_ALLOWED",
+              "COMMERCE_CONTEXT_NOT_ALLOWED",
+              "COMMERCE_SUMMARY_NOT_ALLOWED",
+              "ENTITLEMENT_REQUIRED",
+              "EVALUATION_NOT_ALLOWED",
+              "EXAM_ANSWER_NOT_ALLOWED",
+              "EXAM_ATTEMPT_NOT_ALLOWED",
+              "EXAM_GRADE_NOT_ALLOWED",
+              "EXAM_GRADE_RELEASE_NOT_ALLOWED",
+              "EXAM_NOT_ALLOWED",
+              "EXAM_STUDENT_PREVIEW_NOT_ALLOWED",
+              "FEATURE_NOT_ENTITLED",
+              "FILE_NOT_ALLOWED",
+              "MANAGER_ROLE_REQUIRED",
+              "ORDER_MANAGEMENT_NOT_ALLOWED",
+              "ORGANIZATION_SCOPE_MISMATCH",
+              "SUBMISSION_FILE_NOT_ALLOWED",
+              "SUBMISSION_NOT_ALLOWED",
+              "TEACHER_NOT_ALLOWED",
+              "TEACHER_NOT_ASSIGNED"
+            ]
+          },
+          "404": {
+            "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "ACADEMIC_PERIOD_NOT_FOUND",
+              "ASSIGNMENT_NOT_FOUND",
+              "ASSIGNMENT_RECIPIENT_NOT_FOUND",
+              "CLASS_NOT_FOUND",
+              "COMMERCE_RESOURCE_NOT_FOUND",
+              "COURSE_NOT_FOUND",
+              "EVALUATION_NOT_FOUND",
+              "EXAM_ATTEMPT_NOT_FOUND",
+              "EXAM_GRADE_NOT_FOUND",
+              "EXAM_NOT_FOUND",
+              "FILE_NOT_FOUND",
+              "GRADE_NOT_RELEASED",
+              "LEARNER_NOT_FOUND",
+              "ORDER_NOT_FOUND",
+              "PAYMENT_ATTEMPT_NOT_FOUND",
+              "PERSONAL_CLASS_NOT_FOUND",
+              "SCHEDULE_RULE_NOT_FOUND",
+              "SESSION_NOT_FOUND",
+              "SUBMISSION_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "ASSIGNMENT_ALREADY_PUBLISHED",
+              "ASSIGNMENT_NOT_DRAFT",
+              "ASSIGNMENT_NOT_SUBMITTABLE",
+              "ATTENDANCE_ALREADY_CHANGED",
+              "ATTENDANCE_ALREADY_RECORDED",
+              "CLASS_CAPACITY_EXCEEDED",
+              "CLASS_CREATION_CONFLICT",
+              "CLASS_NOT_ACTIVE",
+              "CLASS_SESSION_CONFLICT",
+              "CLASS_SETTINGS_CONFLICT",
+              "COMMERCE_USAGE_CONFLICT",
+              "ENROLLMENT_ALREADY_ACTIVE",
+              "ENROLLMENT_NOT_ACTIVE",
+              "EVALUATION_ALREADY_RELEASED",
+              "EVALUATION_NOT_READY_FOR_RELEASE",
+              "EVALUATION_SUBMISSION_NOT_FINAL",
+              "EXAM_ALREADY_FINALIZED",
+              "EXAM_ALREADY_PUBLISHED",
+              "EXAM_ANSWER_IDEMPOTENCY_CONFLICT",
+              "EXAM_ANSWER_SET_VERSION_CONFLICT",
+              "EXAM_ANSWER_VERSION_CONFLICT",
+              "EXAM_ATTEMPT_NOT_FINALIZABLE",
+              "EXAM_ATTEMPT_NOT_WRITABLE",
+              "EXAM_ATTEMPTS_EXHAUSTED",
+              "EXAM_DEADLINE_PASSED",
+              "EXAM_FINALIZE_CONFLICT",
+              "EXAM_FINALIZE_IDEMPOTENCY_CONFLICT",
+              "EXAM_GRADE_ALREADY_RELEASED",
+              "EXAM_GRADE_ATTEMPT_NOT_FINALIZED",
+              "EXAM_GRADE_INCOMPLETE",
+              "EXAM_GRADE_NOT_RELEASED",
+              "EXAM_GRADE_QUESTION_NOT_REVIEWED",
+              "EXAM_GRADE_RELEASE_CONFLICT",
+              "EXAM_GRADE_RELEASE_IDEMPOTENCY_CONFLICT",
+              "EXAM_NOT_AVAILABLE_YET",
+              "EXAM_NOT_DRAFT",
+              "EXAM_NOT_PUBLISHED",
+              "EXAM_QUESTION_ORDER_INVALID",
+              "EXAM_QUESTION_SET_INVALID",
+              "EXAM_START_IDEMPOTENCY_CONFLICT",
+              "EXAM_VERSION_LOCKED",
+              "EXAM_WINDOW_CLOSED",
+              "EXAM_WRITE_LEASE_HELD_BY_OTHER_SESSION",
+              "EXAM_WRITE_LEASE_REQUIRED",
+              "EXAM_WRITE_LEASE_STALE",
+              "FILE_ALREADY_DELETED",
+              "FILE_IN_USE",
+              "FILE_NOT_READY",
+              "GRADE_RELEASE_CONFLICT",
+              "ORDER_IDEMPOTENCY_CONFLICT",
+              "ORDER_NOT_PAYABLE",
+              "ORGANIZATION_COMMERCIALLY_LOCKED",
+              "PAYMENT_AMOUNT_MISMATCH",
+              "PAYMENT_CURRENCY_MISMATCH",
+              "PAYMENT_IDEMPOTENCY_CONFLICT",
+              "PAYMENT_PENDING_VERIFICATION",
+              "PAYMENT_REFERENCE_CONFLICT",
+              "PERSONAL_CLASS_CAPACITY_REACHED",
+              "PERSONAL_CLASS_LAST_MANAGER_REQUIRED",
+              "PERSONAL_CLASS_MEMBERSHIP_INACTIVE",
+              "PERSONAL_CLASS_NOT_READY",
+              "PERSONAL_CLASS_PROVISIONING_FAILED",
+              "PERSONAL_CLASS_REQUEST_CONFLICT",
+              "PERSONAL_CLASS_REVIEW_REQUIRED",
+              "PERSONAL_CLASS_VERSION_CONFLICT",
+              "PLAN_NOT_PURCHASABLE",
+              "QUOTA_EXCEEDED",
+              "QUOTA_REQUIRED",
+              "SESSION_CANCELLED",
+              "SESSION_NOT_ACTIVE",
+              "SESSION_TIME_CONFLICT",
+              "SUBMISSION_ATTEMPTS_EXHAUSTED",
+              "SUBMISSION_DEADLINE_PASSED",
+              "SUBMISSION_FILE_NOT_READY",
+              "SUBMISSION_NOT_DRAFT",
+              "SUBMISSION_VERSION_MISMATCH",
+              "SUBSCRIPTION_INACTIVE",
+              "SUBSCRIPTION_REQUIRED",
+              "TEACHER_ASSIGNMENT_ALREADY_ACTIVE",
+              "TEACHER_ASSIGNMENT_NOT_ACTIVE",
+              "TEACHER_SESSION_CONFLICT"
+            ]
+          },
+          "412": {
+            "description": "CONCURRENCY_CONFLICT؛ حداقل یکی از دو rowversion معتبر و جاری نیست. وضعیت تازه را بخوانید؛ Retry کور انجام نشود.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "CONCURRENCY_CONFLICT"
+            ]
+          },
+          "413": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "FILE_TOO_LARGE"
+            ]
+          },
+          "415": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "FILE_CONTENT_INVALID",
+              "FILE_TYPE_NOT_ALLOWED"
+            ]
+          },
+          "500": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "FILE_UPLOAD_FAILED"
+            ]
+          },
+          "503": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "COMMERCE_METER_UNAVAILABLE",
+              "FILE_STORAGE_FAILED",
+              "PAYMENT_PROVIDER_UNAVAILABLE"
+            ]
+          },
+          "422": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "PLAN_TERMS_INCOMPLETE"
+            ]
+          },
+          "429": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "PAYMENT_RATE_LIMITED"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
     }
   },
   "components": {
@@ -85274,14 +86010,6 @@
           "PersonalClass"
         ],
         "type": "string"
-      },
-      "AcademicClassKind2": {
-        "enum": [
-          "OrganizationClass",
-          "PersonalClass"
-        ],
-        "type": "string",
-        "default": "OrganizationClass"
       },
       "AcademicClassRefDto": {
         "required": [
@@ -89688,31 +90416,6 @@
           "Expired"
         ],
         "type": "string"
-      },
-      "ConversationListFilter": {
-        "enum": [
-          "All",
-          "Direct",
-          "Group",
-          "Channel",
-          "Unread",
-          "Archived",
-          "Saved"
-        ],
-        "type": "string"
-      },
-      "ConversationListFilter2": {
-        "enum": [
-          "All",
-          "Direct",
-          "Group",
-          "Channel",
-          "Unread",
-          "Archived",
-          "Saved"
-        ],
-        "type": "string",
-        "default": "All"
       },
       "ConversationManagementPolicy": {
         "enum": [
@@ -109509,6 +110212,36 @@
           }
         },
         "nullable": true
+      },
+      "UpdateAssignmentSubmissionPolicyCommand": {
+        "required": [
+          "dueAtUtc",
+          "allowLateSubmission",
+          "expectedAssignmentRowVersion",
+          "expectedVersionRowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "dueAtUtc": {
+            "type": "string",
+            "description": "UTC با پسوند Z و پس از زمان جاری سرور؛ deadline هنگام ساخت/ویرایش دوباره بررسی می‌شود.",
+            "format": "date-time"
+          },
+          "allowLateSubmission": {
+            "type": "boolean"
+          },
+          "expectedAssignmentRowVersion": {
+            "type": "string",
+            "description": "Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.",
+            "format": "byte"
+          },
+          "expectedVersionRowVersion": {
+            "type": "string",
+            "description": "Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.",
+            "format": "byte"
+          }
+        },
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
@@ -109796,8 +110529,10 @@
     }
   ],
   "x-makan-snapshot": {
-    "date": "2026-11-22",
+    "date": "2026-11-29",
     "origin": "http://94.184.32.84:8090",
-    "reviewedAdminGuide": "ac9a239"
+    "reviewedAdminGuide": "f8178a4",
+    "referenceCommit": "f8178a47de94eae0ec2431adebcb9256a9789786",
+    "deployedCommitVerified": false
   }
 }

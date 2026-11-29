@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { SearchField } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -15,15 +16,7 @@ import { ApiError } from '@/lib/api/errors';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { V4List, V4Row } from '@/components/v4/page';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Building2,
-  Settings,
-  Archive,
-  Bookmark,
-  FolderOpen,
-  ChevronRight,
-  Pencil,
-} from 'lucide-react';
+import { Building2, Settings, Archive, Bookmark, FolderOpen, ChevronRight } from 'lucide-react';
 import { MoreHorizontal, BellOff, Pin, Search } from './messenger-icons';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -55,6 +48,39 @@ import { MessagingInvitationsLink } from './received-invitations';
 import { useScrollMemory } from '@/components/navigation/scroll-memory';
 import { V5Scene } from '@/components/v5/scene';
 import inboxStyle from './inbox.module.css';
+import { useI18n } from '@/content/i18n';
+import { FigmaIcon } from '@/components/ui/figma-icon';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForContextMessenger = {
+  common_back: defaultInterfaceCopy.common_back,
+  liveFigmaMessaging: defaultInterfaceCopy.liveFigmaMessaging,
+  messengerPdf: defaultInterfaceCopy.messengerPdf,
+  navigation_messages: defaultInterfaceCopy.navigation_messages,
+  text_16be3d3db4fc: defaultInterfaceCopy.text_16be3d3db4fc,
+  text_1e8ff49623b1: defaultInterfaceCopy.text_1e8ff49623b1,
+  text_3b6b5e0a1c78: defaultInterfaceCopy.text_3b6b5e0a1c78,
+  text_3fb47eb71ac7: defaultInterfaceCopy.text_3fb47eb71ac7,
+  text_41f38689a3ef: defaultInterfaceCopy.text_41f38689a3ef,
+  text_6f9bc91900c3: defaultInterfaceCopy.text_6f9bc91900c3,
+  text_7298890ac877: defaultInterfaceCopy.text_7298890ac877,
+  text_7d870c3eb207: defaultInterfaceCopy.text_7d870c3eb207,
+  text_80516c4adbbe: defaultInterfaceCopy.text_80516c4adbbe,
+  text_8253c0eeba70: defaultInterfaceCopy.text_8253c0eeba70,
+  text_9f3597ff2f66: defaultInterfaceCopy.text_9f3597ff2f66,
+  text_a300d2d3e7cd: defaultInterfaceCopy.text_a300d2d3e7cd,
+  text_a4770d022c38: defaultInterfaceCopy.text_a4770d022c38,
+  text_b5159abdeeb1: defaultInterfaceCopy.text_b5159abdeeb1,
+  text_bf3af9311de4: defaultInterfaceCopy.text_bf3af9311de4,
+  text_c52d80c47859: defaultInterfaceCopy.text_c52d80c47859,
+  text_c8acf4fa9c84: defaultInterfaceCopy.text_c8acf4fa9c84,
+  text_ce167312e237: defaultInterfaceCopy.text_ce167312e237,
+  text_eb844d50a629: defaultInterfaceCopy.text_eb844d50a629,
+  text_f6aa82db3906: defaultInterfaceCopy.text_f6aa82db3906,
+  text_feab3764e510: defaultInterfaceCopy.text_feab3764e510,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+  v71Ui: defaultInterfaceCopy.v71Ui,
+};
+
 const ConversationRoom = dynamic(
   () => import('./conversation-room').then((module) => module.ConversationRoom),
   { loading: () => <LoadingSkeleton /> },
@@ -98,8 +124,11 @@ function ContextMessenger({
   conversationId?: string;
   sidebarOnly: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForContextMessenger);
+
+  const { t: copy } = useI18n();
   const { last, remember } = useConversationSelection();
-  const wide = useMediaQuery('(min-width:768px)');
+  const wide = useMediaQuery('(min-width:820px)');
   const live = useMessagingLive();
   const { session, call } = usePersonal(),
     router = useRouter(),
@@ -294,14 +323,6 @@ function ContextMessenger({
   const newMessageHref = '/personal/messages/new?kind=direct&' + from;
   const listTools = (
     <div className={inboxStyle.tools} data-inbox-tools>
-      <Link
-        className={inboxStyle.tool}
-        href={'/personal/messages?' + new URLSearchParams({ search: '1', from: returnPath })}
-        aria-label={uiText.text_3fb47eb71ac7}
-        title={uiText.text_3fb47eb71ac7}
-      >
-        <Search size={22} aria-hidden="true" />
-      </Link>
       <Dialog open={optionsOpen} onOpenChange={setOptionsOpen}>
         <DialogTrigger asChild>
           <button
@@ -318,6 +339,11 @@ function ContextMessenger({
           scenario="UPD71-MSG-INBOX-MORE"
         >
           <V4List>
+            <V4Row
+              title={copy('common.search')}
+              icon={<Search size={22} />}
+              href={'/personal/messages?' + new URLSearchParams({ search: '1', from: returnPath })}
+            />
             <V4Row
               title={uiText.text_9f3597ff2f66}
               ariaLabel={uiText.text_9f3597ff2f66}
@@ -365,7 +391,10 @@ function ContextMessenger({
       title={uiText.v71Ui.newMessage}
       data-composer-trigger
     >
-      <Pencil size={24} strokeWidth={1.7} aria-hidden="true" />
+      <span className={inboxStyle.composeIcon}>
+        <FigmaIcon name="compose-action" size={22} />
+      </span>
+      <span>{copy('messages.compose')}</span>
     </Link>
   );
   const presets: { key: InboxPreset; label: string }[] = [
@@ -385,65 +414,62 @@ function ContextMessenger({
   const inboxControls = (
     <>
       <div className={inboxStyle.scroll} ref={listScroll} data-inbox-scroll>
-        {(searchMode || displayId || sidebarOnly) && (
-          <header className={inboxStyle.header} role="banner" data-inbox-header>
-            {searchMode ? (
-              <>
-                <ContextBackLink
-                  href={messagingReturnPath(search.get('from'))}
-                  className={inboxStyle.tool}
-                  aria-label={uiText.common_back}
-                >
-                  <ChevronRight size={22} aria-hidden="true" />
-                </ContextBackLink>
-                <h1 className={uiClass('sr-only')}>{uiText.v6Ui.publicSearch}</h1>
-                <form
-                  className={uiClass(listStyle.search + ' ' + inboxStyle.headerSearch)}
-                  role="search"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    update(filter, draft.trim());
+        <header className={inboxStyle.header} role="banner" data-inbox-header>
+          {searchMode ? (
+            <>
+              <ContextBackLink
+                href={messagingReturnPath(search.get('from'))}
+                className={inboxStyle.tool}
+                aria-label={uiText.common_back}
+              >
+                <ChevronRight size={22} aria-hidden="true" />
+              </ContextBackLink>
+              <h1 className={uiClass('sr-only')}>{uiText.v6Ui.publicSearch}</h1>
+              <form
+                className={uiClass(listStyle.search + ' ' + inboxStyle.headerSearch)}
+                role="search"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  update(filter, draft.trim());
+                }}
+              >
+                <SearchField
+                  showEmptyClear
+                  aria-label={uiText.text_b5159abdeeb1}
+                  placeholder={uiText.v6Ui.mainSearch}
+                  maxLength={100}
+                  value={draft}
+                  autoFocus={searchMode && !q}
+                  onChange={(event) => setDraft(event.target.value)}
+                  onClear={() => {
+                    setDraft('');
+                    update(filter, '');
                   }}
-                >
-                  <SearchField
-                    showEmptyClear
-                    aria-label={uiText.text_b5159abdeeb1}
-                    placeholder={uiText.v6Ui.mainSearch}
-                    maxLength={100}
-                    value={draft}
-                    autoFocus={searchMode && !q}
-                    onChange={(event) => setDraft(event.target.value)}
-                    onClear={() => {
-                      setDraft('');
-                      update(filter, '');
-                    }}
-                    action={
-                      <button
-                        type="submit"
-                        aria-label={uiText.text_3fb47eb71ac7}
-                        className={uiClass(listStyle.searchSubmit)}
-                      >
-                        <Search size={displayId ? 20 : 19} />
-                      </button>
-                    }
-                  />
-                </form>
-              </>
-            ) : (
-              <>
-                <div className={inboxStyle.heading}>
-                  {compactSidebar ? (
-                    <h2>{uiText.text_f6aa82db3906}</h2>
-                  ) : (
-                    <h1>{uiText.text_f6aa82db3906}</h1>
-                  )}
-                  <p>{uiText.liveFigmaMessaging.accountConversations}</p>
-                </div>
-                {listTools}
-              </>
-            )}
-          </header>
-        )}
+                  action={
+                    <button
+                      type="submit"
+                      aria-label={uiText.text_3fb47eb71ac7}
+                      className={uiClass(listStyle.searchSubmit)}
+                    >
+                      <Search size={displayId ? 20 : 19} />
+                    </button>
+                  }
+                />
+              </form>
+            </>
+          ) : (
+            <>
+              <div className={inboxStyle.heading}>
+                {compactSidebar ? (
+                  <h2>{copy('messages.title')}</h2>
+                ) : (
+                  <h1>{copy('messages.title')}</h1>
+                )}
+              </div>
+              {listTools}
+            </>
+          )}
+        </header>
         <div
           className={`${inboxStyle.top} ${searchMode ? inboxStyle.searchTop : inboxStyle.folderTop}`}
           data-inbox-controls
@@ -459,11 +485,7 @@ function ContextMessenger({
             >
               <SearchField
                 aria-label={uiText.liveFigmaMessaging.conversationSearch}
-                placeholder={
-                  compactSidebar
-                    ? uiText.liveFigmaMessaging.conversationSearch
-                    : uiText.v6Ui.mainSearch
-                }
+                placeholder={copy('messages.search')}
                 value={draft}
                 maxLength={100}
                 showEmptyClear={false}
@@ -472,15 +494,7 @@ function ContextMessenger({
                   setDraft('');
                   update(filter, '');
                 }}
-                action={
-                  <button
-                    type="submit"
-                    className={listStyle.searchSubmit}
-                    aria-label={uiText.liveFigmaMessaging.conversationSearch}
-                  >
-                    <Search size={19} />
-                  </button>
-                }
+                action={null}
               />
             </form>
           )}
@@ -562,7 +576,7 @@ function ContextMessenger({
           <MessagingInvitationsLink
             returnPath={returnPath}
             className={inboxStyle.invitationRow}
-            label={uiText.v71Ui.invitations}
+            label={copy('messages.invites')}
           />
         )}
         <div className={uiClass(listStyle.list)}>
@@ -726,19 +740,7 @@ function ContextMessenger({
         layout="messenger"
         deep={searchMode}
         headerTools={searchMode ? <></> : listTools}
-        header={
-          searchMode ? (
-            <></>
-          ) : (
-            <header className={inboxStyle.header} role="banner" data-inbox-header>
-              <div className={inboxStyle.heading}>
-                <h1>{uiText.text_f6aa82db3906}</h1>
-                <p>{uiText.liveFigmaMessaging.accountConversations}</p>
-              </div>
-              {listTools}
-            </header>
-          )
-        }
+        header={<></>}
         summary={(inbox.isSuccess || keepCachedInbox ? rows : []).slice(0, 4).map((row) => ({
           label: conversationTitle(row),
           value: row.lastMessagePreview ?? uiText.text_8253c0eeba70,
@@ -760,7 +762,7 @@ function ContextMessenger({
           </section>
           {!searchMode && (
             <section className={inboxStyle.noSelection} data-no-conversation-selected>
-              <p>{uiText.v102Ui.chooseConversation}</p>
+              <p>{copy('messages.selectChat')}</p>
             </section>
           )}
         </div>

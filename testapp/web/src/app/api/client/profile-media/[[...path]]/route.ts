@@ -21,10 +21,14 @@ async function asset(response: Response) {
   if (!response.ok)
     throw new ApiError(
       response.status,
-      parseProblem(data, response.status, response.headers.get('Retry-After')),
+      parseProblem(data, response.status, response.headers.get('Retry-After'), response.headers),
     );
   const parsed = clientValidator({ $ref: '#/components/schemas/FileAssetResult' }).safeParse(data);
-  if (!parsed.success) throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+  if (!parsed.success)
+    throw new ApiError(
+      502,
+      parseProblem({ code: 'CONTRACT_MISMATCH' }, 502, null, response.headers),
+    );
   return parsed.data as components['schemas']['FileAssetResult'];
 }
 async function handler(request: Request, { params }: { params: Promise<{ path?: string[] }> }) {
@@ -149,7 +153,7 @@ async function handler(request: Request, { params }: { params: Promise<{ path?: 
         : error instanceof Error && error.name === 'TimeoutError'
           ? 504
           : 503,
-      error instanceof ApiError ? error.problem.code : 'FILE_TRANSFER_UNAVAILABLE',
+      error instanceof ApiError ? error.problem : 'FILE_TRANSFER_UNAVAILABLE',
     );
   }
 }

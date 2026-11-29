@@ -130,6 +130,7 @@ describe('messaging return destinations', () => {
   it('retains the inbox filter, room and folder while rejecting unrelated or external paths', () => {
     for (const path of [
       '/personal/messages?filter=Direct&list=1',
+      '/personal/contacts?q=teacher',
       '/personal/messages/folders?folder=one&page=3',
       '/personal/messages/00000000-0000-4000-8000-000000000009?filter=Group',
     ])

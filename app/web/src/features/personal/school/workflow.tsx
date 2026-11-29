@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import { useAcademicScope } from './academic-scope';
@@ -17,6 +18,34 @@ import type { components } from '@/generated/api/schema';
 import { usePersonal, usePersonalApi } from '../provider';
 import r from './assessment.module.css';
 import s from './school.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForWorkflowPage = {
+  text_589d5004f227: defaultInterfaceCopy.text_589d5004f227,
+  text_c4e5cf604afe: defaultInterfaceCopy.text_c4e5cf604afe,
+  v4_more: defaultInterfaceCopy.v4_more,
+};
+const interfaceCopyForClassWorkflowGate1 = {
+  text_aee307f783b6: defaultInterfaceCopy.text_aee307f783b6,
+};
+const interfaceCopyForWorkflowDraftConflict2 = {
+  text_35a1c9b683d8: defaultInterfaceCopy.text_35a1c9b683d8,
+  text_363bc802fb51: defaultInterfaceCopy.text_363bc802fb51,
+  text_78d0088bdedd: defaultInterfaceCopy.text_78d0088bdedd,
+  text_883fc794a5da: defaultInterfaceCopy.text_883fc794a5da,
+  text_c36e75eccc66: defaultInterfaceCopy.text_c36e75eccc66,
+};
+const interfaceCopyForWorkflowForm3 = {
+  text_250a7c7f7fe9: defaultInterfaceCopy.text_250a7c7f7fe9,
+  text_4a9a328e6b5b: defaultInterfaceCopy.text_4a9a328e6b5b,
+  text_5749a86140fa: defaultInterfaceCopy.text_5749a86140fa,
+  text_589d5004f227: defaultInterfaceCopy.text_589d5004f227,
+  text_796a59104e57: defaultInterfaceCopy.text_796a59104e57,
+  text_adc12f54cff9: defaultInterfaceCopy.text_adc12f54cff9,
+  text_b5ef00b1806f: defaultInterfaceCopy.text_b5ef00b1806f,
+  v4_more: defaultInterfaceCopy.v4_more,
+  v5Product: defaultInterfaceCopy.v5Product,
+  v5SchoolForms: defaultInterfaceCopy.v5SchoolForms,
+};
 
 const WorkflowContext = createContext({ title: '', back: '', id: 'MK-92', subtitle: '' });
 function workflowScene(path: string, personal: boolean) {
@@ -75,6 +104,8 @@ export function WorkflowPage({
   onBack?: () => void;
   overlayActive?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForWorkflowPage);
+
   const { session } = usePersonal();
   const scope = useAcademicScope();
   const path = usePathname();
@@ -146,6 +177,8 @@ function ClassWorkflowGate({
   embedded?: boolean;
   notice?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForClassWorkflowGate1);
+
   const { session } = usePersonal();
   const metadata = useContext(WorkflowContext);
   const scope = useAcademicScope();
@@ -229,6 +262,8 @@ export function WorkflowDraftConflict({
   onDiscard: () => void;
   focusAfterReset?: () => void;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForWorkflowDraftConflict2);
+
   const replaced = useRef(false);
   if (!stale) return null;
   return (
@@ -283,6 +318,8 @@ export function WorkflowForm({
   overlayActive?: boolean;
   fieldsClassName?: string;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForWorkflowForm3);
+
   const router = useRouter(),
     path = usePathname(),
     params = useSearchParams(),

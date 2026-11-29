@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -27,6 +28,53 @@ import { usePersonal, usePersonalApi } from '../provider';
 import { conversationCapability } from './management-policy';
 import { inviteLinkState } from './invite-link-model';
 import c from './conversation-pages.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForConversationInviteLinks = {
+  text_003b1c0a04e4: defaultInterfaceCopy.text_003b1c0a04e4,
+  text_01ecef85ebd9: defaultInterfaceCopy.text_01ecef85ebd9,
+  text_069812fe4aca: defaultInterfaceCopy.text_069812fe4aca,
+  text_075b83ebe614: defaultInterfaceCopy.text_075b83ebe614,
+  text_2714496eef16: defaultInterfaceCopy.text_2714496eef16,
+  text_28d94a2716a9: defaultInterfaceCopy.text_28d94a2716a9,
+  text_3b907474a390: defaultInterfaceCopy.text_3b907474a390,
+  text_3f33c72118c4: defaultInterfaceCopy.text_3f33c72118c4,
+  text_52fb3fc1116c: defaultInterfaceCopy.text_52fb3fc1116c,
+  text_5317ef2d15be: defaultInterfaceCopy.text_5317ef2d15be,
+  text_5db8879fe0d3: defaultInterfaceCopy.text_5db8879fe0d3,
+  text_664cd187c8b4: defaultInterfaceCopy.text_664cd187c8b4,
+  text_6b7a414cc01b: defaultInterfaceCopy.text_6b7a414cc01b,
+  text_8009dd2a1225: defaultInterfaceCopy.text_8009dd2a1225,
+  text_83a9db1ceb63: defaultInterfaceCopy.text_83a9db1ceb63,
+  text_8828599b0d27: defaultInterfaceCopy.text_8828599b0d27,
+  text_8ea79cd585d1: defaultInterfaceCopy.text_8ea79cd585d1,
+  text_a0cb26a781b7: defaultInterfaceCopy.text_a0cb26a781b7,
+  text_a381bb5c90e2: defaultInterfaceCopy.text_a381bb5c90e2,
+  text_c82f98b3969b: defaultInterfaceCopy.text_c82f98b3969b,
+  text_d5019c056b53: defaultInterfaceCopy.text_d5019c056b53,
+  text_db1beec49bc6: defaultInterfaceCopy.text_db1beec49bc6,
+  text_db54be8c6231: defaultInterfaceCopy.text_db54be8c6231,
+  text_e1fd59fc4069: defaultInterfaceCopy.text_e1fd59fc4069,
+  text_fbb4e2588109: defaultInterfaceCopy.text_fbb4e2588109,
+  v4Text: defaultInterfaceCopy.v4Text,
+};
+const interfaceCopyForJoinRequests1 = {
+  text_0d27a1d50d56: defaultInterfaceCopy.text_0d27a1d50d56,
+  text_2abca77097a6: defaultInterfaceCopy.text_2abca77097a6,
+  text_320b8978731f: defaultInterfaceCopy.text_320b8978731f,
+  text_4172b29c8925: defaultInterfaceCopy.text_4172b29c8925,
+  text_5e52f10bb784: defaultInterfaceCopy.text_5e52f10bb784,
+  text_c356dfccba3c: defaultInterfaceCopy.text_c356dfccba3c,
+  text_cc522e594117: defaultInterfaceCopy.text_cc522e594117,
+  text_df535a7ee41d: defaultInterfaceCopy.text_df535a7ee41d,
+  text_fa7af603d430: defaultInterfaceCopy.text_fa7af603d430,
+};
+const interfaceCopyForJoinRequestRow2 = {
+  text_2abca77097a6: defaultInterfaceCopy.text_2abca77097a6,
+};
+const interfaceCopyForJoinRequestIdentity3 = {
+  text_2abca77097a6: defaultInterfaceCopy.text_2abca77097a6,
+};
+
 type S = components['schemas'];
 const t = uiText.v5Product;
 const linkLabels = {
@@ -46,6 +94,8 @@ function linkDescription(link: S['InviteLinkResult']) {
 }
 /** Tokens are creation-only. Existing link ids never become public slugs. */
 export function ConversationInviteLinks({ value }: { value: S['ManagedConversationResult'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForConversationInviteLinks);
+
   const { session, call } = usePersonal(),
     cache = useQueryClient();
   const router = useRouter(),
@@ -381,6 +431,8 @@ function requestLabel(item: S['ConversationJoinRequestResult2']) {
           : uiText.text_7a56ac65be94;
 }
 function JoinRequests({ value }: { value: S['ManagedConversationResult'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForJoinRequests1);
+
   const { call, session } = usePersonal(),
     cache = useQueryClient();
   const [page, setPage] = useState(1),
@@ -540,6 +592,8 @@ function JoinRequestRow({
   item: S['ConversationJoinRequestResult2'];
   onOpen: () => void;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForJoinRequestRow2);
+
   const name = useJoinRequestName(item);
   return (
     <V4Row
@@ -553,6 +607,8 @@ function JoinRequestRow({
   );
 }
 function JoinRequestIdentity({ item }: { item: S['ConversationJoinRequestResult2'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForJoinRequestIdentity3);
+
   const name = useJoinRequestName(item);
   return <h3>{name || uiText.text_2abca77097a6}</h3>;
 }

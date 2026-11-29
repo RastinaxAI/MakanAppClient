@@ -1,7 +1,127 @@
 import { describe, it, expect } from 'vitest';
-import { parseProblem, retryAfter, ApiError } from '@/lib/api/errors';
+import { parseProblem, retryAfter, ApiError, validationMessages } from '@/lib/api/errors';
 import { latinDigits, date, money } from '@/lib/formatting';
+import { safeResponse } from '@/lib/server/backend';
 describe('Errors and Persian boundaries', () => {
+  it('distinguishes form validation from a media policy denial at the same422status', () => {
+    const validation = new ApiError(422, {
+      code: 'REQUEST_INVALID',
+      errors: { phoneNumber: ['private'] },
+    });
+    expect(validation.message).toContain('اطلاعات فرم');
+    const policy = new ApiError(422, {
+      code: 'MESSAGE_SAFETY_BLOCKED',
+      errors: { text: ['private'] },
+    });
+    expect(policy.message).not.toBe(validation.message);
+    expect(policy.message).not.toContain('private');
+  });
+  it('projects safe validation feedback without rendering private field values or prototype keys', () => {
+    const problem = parseProblem(
+      JSON.parse(
+        '{"errors":{"__proto__":["PRIVATE"],"phoneNumber":["PRIVATE_PHONE"],"$.answerText":["PRIVATE_ANSWER"]},"traceId":"<script>"}',
+      ),
+      422,
+    );
+    const labels = validationMessages(problem);
+    expect(labels.every((value) => typeof value === 'string')).toBe(true);
+    const messages = labels.join(' ');
+    expect(messages).toContain('شمارهٔ همراه');
+    expect(messages).toContain('متن پاسخ');
+    expect(messages).not.toContain('PRIVATE');
+    expect(problem.traceId).toBeUndefined();
+    expect(Object.hasOwn(problem.errors!, '__proto__')).toBe(true);
+    expect(Object.prototype).not.toHaveProperty('PRIVATE');
+  });
+  it('preserves the deadline recovery contract through both BFF and browser projection', async () => {
+    const response = await safeResponse(
+      Response.json(
+        {
+          code: 'SUBMISSION_DEADLINE_PASSED',
+          operationState: 'NotApplied',
+          requiredAction: 'REFETCH_ASSIGNMENT_AND_ATTEMPT',
+          retryable: false,
+          detail: 'private backend details',
+        },
+        { status: 409, headers: { 'X-Correlation-ID': 'deadline-trace' } },
+      ),
+    );
+    const problem = parseProblem(await response.json(), response.status);
+    expect(problem).toMatchObject({
+      status: 409,
+      code: 'SUBMISSION_DEADLINE_PASSED',
+      requiredAction: 'REFETCH_ASSIGNMENT_AND_ATTEMPT',
+      operationState: 'NotApplied',
+      retryable: false,
+      correlationId: 'deadline-trace',
+    });
+    expect(response.headers.get('X-Correlation-ID')).toBe('deadline-trace');
+    expect(new ApiError(409, problem).message).toContain('مهلت');
+    expect(JSON.stringify(problem)).not.toContain('private');
+  });
+  it('retains media review instructions without promoting them into success or retry permission', () => {
+    for (const requiredAction of ['WAIT_FOR_MEDIA_REVIEW', 'MEDIA_REJECTED_KEEP_DRAFT'])
+      expect(
+        parseProblem(
+          { code: 'MESSAGE_SAFETY_REVIEW_REQUIRED', requiredAction, retryable: false },
+          422,
+        ),
+      ).toMatchObject({ requiredAction, retryable: false, status: 422 });
+  });
+  it('keeps the HTTP status and header correlation for an empty or non-JSON failure', () => {
+    expect(
+      parseProblem(null, 401, null, new Headers({ 'X-Correlation-ID': 'header-only' })),
+    ).toMatchObject({ status: 401, correlationId: 'header-only', traceId: 'header-only' });
+    expect(parseProblem({ status: 200, detail: 'HTML stack' }, 503).status).toBe(503);
+  });
+  it('rounds valid retry delays upwards and never creates a NaN/negative wait', () => {
+    expect(retryAfter('1.2')).toBe(2);
+    expect(retryAfter('0')).toBe(0);
+    for (const value of ['bad-date', '-4', 'Infinity', '1e309'])
+      expect(retryAfter(value)).toBeUndefined();
+  });
+  it('keeps file range errors and rounded backoff without treating a200problem as success', async () => {
+    const method = await safeResponse(
+      Response.json(
+        { code: 'METHOD_NOT_ALLOWED' },
+        {
+          status: 405,
+          headers: { Allow: 'GET, HEAD' },
+        },
+      ),
+    );
+    expect(method.status).toBe(405);
+    expect(method.headers.get('Allow')).toBe('GET, HEAD');
+    const range = await safeResponse(
+      Response.json(
+        { code: 'REQUEST_INVALID' },
+        {
+          status: 416,
+          headers: { 'Content-Range': 'bytes */100' },
+        },
+      ),
+    );
+    expect(range.status).toBe(416);
+    expect(range.headers.get('Content-Range')).toBe('bytes */100');
+    const waiting = await safeResponse(
+      Response.json(
+        { code: 'AI_RATE_LIMITED' },
+        {
+          status: 429,
+          headers: { 'Retry-After': '1.2' },
+        },
+      ),
+    );
+    expect(waiting.headers.get('Retry-After')).toBe('2');
+    expect((await waiting.json()).retryAfter).toBe(2);
+    const invalid = await safeResponse(
+      new Response('{"status":503}', {
+        headers: { 'Content-Type': 'application/problem+json', 'X-Correlation-ID': 'bad-envelope' },
+      }),
+    );
+    expect(invalid.status).toBe(502);
+    expect(invalid.headers.get('X-Correlation-ID')).toBe('bad-envelope');
+  });
   it('distinguishes an unavailable recipient from a missing conversation without guessing the privacy or age cause', () => {
     const problem = parseProblem(
       { code: 'DIRECT_RECIPIENT_NOT_AVAILABLE', traceId: 'trace-qa' },

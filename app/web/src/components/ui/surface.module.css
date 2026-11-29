@@ -1,0 +1,114 @@
+/* Shared surfaces and rows. Feature modules own composition, never these base rules. */
+.card {
+  min-width: 0;
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text);
+}
+.card h3 {
+  margin: 0 0 12px;
+  font-size: calc(18px * var(--text-scale, 1));
+  font-weight: 700;
+  line-height: calc(30px * var(--text-scale, 1));
+}
+.card p {
+  color: var(--muted);
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: calc(28px * var(--text-scale, 1));
+}
+.card-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.card-section > h2 {
+  font-size: calc(18px * var(--text-scale, 1));
+  line-height: calc(30px * var(--text-scale, 1));
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 88px;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+.row + .row {
+  border-block-start: 1px solid var(--line);
+}
+.row :global(.v5-row-copy) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.row strong {
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 600;
+  line-height: calc(28px * var(--text-scale, 1));
+}
+.row small {
+  display: block;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: calc(24px * var(--text-scale, 1));
+}
+.row:is(a, button):hover {
+  background: var(--soft);
+}
+.row:is(a, button):focus-visible {
+  outline-offset: -4px;
+}
+.tile-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 0;
+  color: var(--primary);
+  background: transparent;
+}
+.tile-icon > svg {
+  width: 24px;
+  height: 24px;
+}
+.chev {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--muted);
+}
+.list-separated {
+  gap: 16px;
+  border: 0;
+  background: transparent;
+}
+.list-separated > .row,
+.list-separated > article {
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}

@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -22,6 +23,42 @@ import { date } from '@/lib/formatting';
 import { usePersonal, usePersonalApi } from '../provider';
 import { useSchoolAction } from './shared';
 import s from './invitations.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForInvitationsPage = {
+  text_21c00a2ccfa2: defaultInterfaceCopy.text_21c00a2ccfa2,
+  text_59825af86252: defaultInterfaceCopy.text_59825af86252,
+  text_95cc4b7c9c91: defaultInterfaceCopy.text_95cc4b7c9c91,
+  text_9b8c54ad174a: defaultInterfaceCopy.text_9b8c54ad174a,
+  text_ae57af37bd8e: defaultInterfaceCopy.text_ae57af37bd8e,
+  text_b3edaffbfcc7: defaultInterfaceCopy.text_b3edaffbfcc7,
+  text_d153e2c3035c: defaultInterfaceCopy.text_d153e2c3035c,
+  text_d4b0fea5ef5e: defaultInterfaceCopy.text_d4b0fea5ef5e,
+  text_d8500c556282: defaultInterfaceCopy.text_d8500c556282,
+  text_e3198594c669: defaultInterfaceCopy.text_e3198594c669,
+};
+const interfaceCopyForInvitationCard1 = {
+  navigation_education: defaultInterfaceCopy.navigation_education,
+  text_0cd10f957b27: defaultInterfaceCopy.text_0cd10f957b27,
+  text_36a9f930995b: defaultInterfaceCopy.text_36a9f930995b,
+  text_52b5719c93bf: defaultInterfaceCopy.text_52b5719c93bf,
+  text_55e6bc158c7d: defaultInterfaceCopy.text_55e6bc158c7d,
+  text_60b03c070e6f: defaultInterfaceCopy.text_60b03c070e6f,
+  text_628d512903fe: defaultInterfaceCopy.text_628d512903fe,
+  text_68d7eb08efbc: defaultInterfaceCopy.text_68d7eb08efbc,
+  text_7749ac890d07: defaultInterfaceCopy.text_7749ac890d07,
+  text_7c074caf8735: defaultInterfaceCopy.text_7c074caf8735,
+  text_89c9d5704210: defaultInterfaceCopy.text_89c9d5704210,
+  text_9a8ff9e33a79: defaultInterfaceCopy.text_9a8ff9e33a79,
+  text_a403d91d1d93: defaultInterfaceCopy.text_a403d91d1d93,
+  text_b4f08dbb3ac5: defaultInterfaceCopy.text_b4f08dbb3ac5,
+  text_d4add45dd348: defaultInterfaceCopy.text_d4add45dd348,
+  text_e287db188fec: defaultInterfaceCopy.text_e287db188fec,
+  text_f187d8d6bfc6: defaultInterfaceCopy.text_f187d8d6bfc6,
+  text_fbf138fe1b5a: defaultInterfaceCopy.text_fbf138fe1b5a,
+  text_fc6edfd5cebe: defaultInterfaceCopy.text_fc6edfd5cebe,
+  text_fe34977f1c1d: defaultInterfaceCopy.text_fe34977f1c1d,
+};
+
 type S = components['schemas'];
 const filters = [
   ['all', uiText.text_15270886eadd],
@@ -40,6 +77,8 @@ function invitationStatus(i: S['InvitationResult']) {
   return i.status === 'Pending' && Date.parse(i.expiresAtUtc) <= Date.now() ? 'Expired' : i.status;
 }
 export function InvitationsPage() {
+  const uiText = useInterfaceCopy(interfaceCopyForInvitationsPage);
+
   const q = usePersonalApi<S['InvitationResult'][]>('/api/v1/invitations', { poll: 10000 }),
     [filter, setFilter] = useState('all');
   const rows = q.data?.filter((i) => filter === 'all' || invitationStatus(i) === filter);
@@ -126,6 +165,8 @@ export function InvitationsPage() {
   );
 }
 function InvitationCard({ invitation: i }: { invitation: S['InvitationResult'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForInvitationCard1);
+
   const { reload } = usePersonal(),
     a = useSchoolAction();
   const [personConsent, setPersonConsent] = useState(false),

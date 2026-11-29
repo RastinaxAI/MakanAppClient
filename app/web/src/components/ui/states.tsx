@@ -1,17 +1,42 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
 import Link from '@/components/ui/app-link';
 import { roleLabels } from '@/config/navigation';
-import { ApiError } from '@/lib/api/errors';
+import { ApiError, validationMessages } from '@/lib/api/errors';
 import { date } from '@/lib/formatting';
-import { AlertCircle, Inbox, LockKeyhole, RefreshCw, WifiOff } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { useEffect, useState, type ReactNode, type ComponentProps } from 'react';
 import { Button } from './button';
 import { FigmaIcon } from './figma-icon';
+import { useI18n } from '@/content/i18n';
 import s from './states.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForLoadingSkeleton = {
+  text_d16616ab5bf1: defaultInterfaceCopy.text_d16616ab5bf1,
+};
+const interfaceCopyForEmptyFolderState1 = { v102Ui: defaultInterfaceCopy.v102Ui };
+const interfaceCopyForErrorState2 = {
+  apiErrorCopy: defaultInterfaceCopy.apiErrorCopy,
+  text_47eab78b8d28: defaultInterfaceCopy.text_47eab78b8d28,
+  text_6d2ae6f38c3f: defaultInterfaceCopy.text_6d2ae6f38c3f,
+  text_825e019cb09c: defaultInterfaceCopy.text_825e019cb09c,
+  text_8c44f9f4897d: defaultInterfaceCopy.text_8c44f9f4897d,
+  text_90bcbe61d1bd: defaultInterfaceCopy.text_90bcbe61d1bd,
+  text_b4d89ec3251c: defaultInterfaceCopy.text_b4d89ec3251c,
+  text_dc60f0f99394: defaultInterfaceCopy.text_dc60f0f99394,
+  text_ee748e945c4c: defaultInterfaceCopy.text_ee748e945c4c,
+  text_fa629a79068a: defaultInterfaceCopy.text_fa629a79068a,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForStatusBadge3 = { text_f07a81a06253: defaultInterfaceCopy.text_f07a81a06253 };
+const interfaceCopyForUpdatedAt4 = { text_97c4b62c6c33: defaultInterfaceCopy.text_97c4b62c6c33 };
+
 export function LoadingSkeleton({ variant }: { variant?: 'cards' } = {}) {
+  const uiText = useInterfaceCopy(interfaceCopyForLoadingSkeleton);
+
   if (variant === 'cards')
     return (
       <div
@@ -37,8 +62,8 @@ export function LoadingSkeleton({ variant }: { variant?: 'cards' } = {}) {
   );
 }
 export function EmptyState({
-  title = uiText.text_757df1f837e6,
-  description = uiText.text_1ca6ac3cbcd2,
+  title,
+  description,
   variant,
   icon,
   action,
@@ -49,6 +74,7 @@ export function EmptyState({
   icon?: ReactNode;
   action?: ReactNode;
 }) {
+  const { t: copy } = useI18n();
   return (
     <div
       className={uiClass(
@@ -56,18 +82,30 @@ export function EmptyState({
       )}
     >
       {variant ? (
-        <div className={uiClass('empty-mark')}>{icon || <Inbox />}</div>
+        <div className={uiClass('empty-mark')}>
+          {icon || (
+            <span className={s.statusIcon}>
+              <FigmaIcon name="system-folder" size={56} monochrome />
+            </span>
+          )}
+        </div>
       ) : (
-        icon || <Inbox />
+        icon || (
+          <span className={s.statusIcon}>
+            <FigmaIcon name="system-folder" size={56} monochrome />
+          </span>
+        )
       )}
-      <h3>{title}</h3>
-      <p>{description}</p>
+      <h3>{title ?? copy('system.emptyTitle')}</h3>
+      <p>{description ?? copy('system.emptyHint')}</p>
       {action}
     </div>
   );
 }
 /** A successfully loaded empty conversation folder; never used for errors or loading. */
 export function EmptyFolderState({ className, ...props }: ComponentProps<'section'>) {
+  const uiText = useInterfaceCopy(interfaceCopyForEmptyFolderState1);
+
   return (
     <section
       role="status"
@@ -76,7 +114,7 @@ export function EmptyFolderState({ className, ...props }: ComponentProps<'sectio
       className={uiClass(s.emptyFolder, className)}
       data-empty-folder
     >
-      <FigmaIcon name="empty-folder" size={56} />
+      <FigmaIcon name="empty-folder" size={52} monochrome />
       <span className={uiClass('sr-only')}>{uiText.v102Ui.emptyFolder}</span>
     </section>
   );
@@ -84,15 +122,27 @@ export function EmptyFolderState({ className, ...props }: ComponentProps<'sectio
 export function ErrorState({
   error,
   onRetry,
+  onRefresh,
   staleDataAt,
   busy = false,
 }: {
   error: unknown;
   onRetry?: () => void;
+  onRefresh?: () => void;
   staleDataAt?: string;
   busy?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForErrorState2);
+  const { t: copy } = useI18n();
+
   const err = error instanceof ApiError ? error : new ApiError(503);
+  const fields = validationMessages(err.problem);
+  const recoveryHints: Record<string, string> = {
+    REFETCH_ASSIGNMENT_AND_ATTEMPT: uiText.apiErrorCopy.refreshAssignmentHint,
+    WAIT_FOR_MEDIA_REVIEW: uiText.apiErrorCopy.waitForMedia,
+    MEDIA_REJECTED_KEEP_DRAFT: uiText.apiErrorCopy.mediaRejected,
+    KEEP_DRAFT_NO_AUTO_RETRY: uiText.apiErrorCopy.keepDraft,
+  };
   const [retryAt, setRetryAt] = useState(0),
     [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -102,9 +152,13 @@ export function ErrorState({
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [error]);
-  const Icon =
-    err.status === 403 ? LockKeyhole : err.problem.code === 'NETWORK_ERROR' ? WifiOff : AlertCircle;
-  if (staleDataAt && err.status >= 500)
+  const iconName =
+    err.status === 403
+      ? 'system-shield'
+      : err.problem.code === 'NETWORK_ERROR'
+        ? 'system-upload'
+        : 'system-folder';
+  if (staleDataAt && (err.status === 0 || err.status >= 500))
     return (
       <div className={uiClass('v5-stale-notice')} role="alert">
         <RefreshCw size={20} />
@@ -130,17 +184,38 @@ export function ErrorState({
     );
   return (
     <div className={uiClass('state error-state')} role="alert">
-      <Icon />
+      <span className={s.statusIcon}>
+        <FigmaIcon name={iconName} size={56} monochrome />
+      </span>
       <h3>
         {err.status === 403
-          ? uiText.text_8c44f9f4897d
+          ? copy('system.forbiddenTitle')
           : err.status === 401
             ? uiText.text_90bcbe61d1bd
-            : uiText.text_b4d89ec3251c}
+            : copy(
+                err.problem.code === 'NETWORK_ERROR' ? 'system.offlineTitle' : 'system.errorTitle',
+              )}
       </h3>
       <p>{err.message}</p>
+      {!!fields.length && (
+        <ul>
+          {fields.map((message) => (
+            <li key={message}>{message}</li>
+          ))}
+        </ul>
+      )}
+      {recoveryHints[err.problem.requiredAction ?? ''] &&
+        recoveryHints[err.problem.requiredAction ?? ''] !== err.message && (
+          <p>{recoveryHints[err.problem.requiredAction ?? '']}</p>
+        )}
+      {onRefresh && err.problem.requiredAction === 'REFETCH_ASSIGNMENT_AND_ATTEMPT' && (
+        <Button variant="outline" disabled={busy} onClick={onRefresh}>
+          <RefreshCw size={16} />
+          {uiText.apiErrorCopy.refreshStatus}
+        </Button>
+      )}
       {err.problem.code === 'PERMISSION_MAPPING_UNVERIFIED' && <p>{uiText.text_dc60f0f99394}</p>}
-      {err.problem.retryAfter && (
+      {(err.problem.retryAfter ?? 0) > 0 && (
         <p>
           {uiText.text_825e019cb09c}
           {err.problem.retryAfter}
@@ -160,7 +235,7 @@ export function ErrorState({
       ) : (
         onRetry &&
         err.status !== 403 && (
-          <Button variant="outline" disabled={now < retryAt} onClick={onRetry}>
+          <Button variant="outline" disabled={busy || now < retryAt} onClick={onRetry}>
             <RefreshCw size={16} />
             {uiText.text_47eab78b8d28}
           </Button>
@@ -224,6 +299,8 @@ export function label(value: string) {
   return statuses[value] ?? value;
 }
 export function StatusBadge({ value }: { value: unknown }) {
+  const uiText = useInterfaceCopy(interfaceCopyForStatusBadge3);
+
   const text = String(value ?? uiText.text_f07a81a06253);
   const tone = ['Active', 'Completed', 'Published', 'Paid', 'Resolved', 'Present'].includes(text)
     ? 'success'
@@ -240,6 +317,8 @@ export function StatusBadge({ value }: { value: unknown }) {
   );
 }
 export function UpdatedAt({ at }: { at: number }) {
+  const uiText = useInterfaceCopy(interfaceCopyForUpdatedAt4);
+
   return at > 0 ? (
     <span className={uiClass('updated')}>
       {uiText.text_97c4b62c6c33}

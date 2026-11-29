@@ -29,6 +29,7 @@ import {
   type SubmissionStage,
 } from './submission-model';
 import * as defaultInterfaceCopy from '@/content/fa';
+import { useQueryClient } from '@tanstack/react-query';
 const interfaceCopyForSubmissionFlow = {
   text_9b6a410d2fd4: defaultInterfaceCopy.text_9b6a410d2fd4,
   text_9e0ab9989a34: defaultInterfaceCopy.text_9e0ab9989a34,
@@ -40,6 +41,7 @@ const interfaceCopyForOwnSubmission1 = {
   text_42c85a968ff2: defaultInterfaceCopy.text_42c85a968ff2,
 };
 const interfaceCopyForSubmissionEditor2 = {
+  apiErrorCopy: defaultInterfaceCopy.apiErrorCopy,
   assignmentUi: defaultInterfaceCopy.assignmentUi,
   text_06746a73b060: defaultInterfaceCopy.text_06746a73b060,
   text_08ca6c6d28a0: defaultInterfaceCopy.text_08ca6c6d28a0,
@@ -178,13 +180,19 @@ function LoadedSubmission({
     `/api/v1/academic/submission-attempts/${attemptId}`,
   );
   if (q.isPending) return <LoadingSkeleton />;
-  if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
-  if (q.data.assignmentId !== id || !scope.matches(q.data) || !q.data.contentVisible)
+  const transientReadError =
+    q.isError && q.error instanceof ApiError && (q.error.status === 0 || q.error.status >= 500);
+  if (q.isError && (!q.data || !transientReadError))
+    return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
+  if (!q.data || q.data.assignmentId !== id || !scope.matches(q.data) || !q.data.contentVisible)
     return <ErrorState error={new ApiError(403)} />;
   return (
     <SubmissionEditor
       value={q.data}
       stage={stage}
+      readError={q.isError ? q.error : undefined}
+      readDataAt={q.dataUpdatedAt ? new Date(q.dataUpdatedAt).toISOString() : undefined}
+      reading={q.isFetching}
       reload={() => q.refetch().then((result) => result.data)}
     />
   );
@@ -193,17 +201,23 @@ function SubmissionEditor({
   value,
   stage,
   reload,
+  readError,
+  reading,
+  readDataAt,
 }: {
   value: S['SubmissionAttemptResult'];
   stage: SubmissionStage;
   reload: () => Promise<S['SubmissionAttemptResult'] | undefined>;
+  readError?: unknown;
+  reading?: boolean;
+  readDataAt?: string;
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForSubmissionEditor2);
 
   const { routes: schoolRoutes } = useAcademicScope();
   const { session } = usePersonal(),
     router = useRouter(),
-    a = useSchoolAction();
+    cache = useQueryClient();
   const draft = useTextDraft(
     `${session.user.id}:${contextSignature(session.context)}:submission:${value.id}`,
     value.answerText ?? '',
@@ -211,13 +225,45 @@ function SubmissionEditor({
   );
   const [error, setError] = useState<unknown>(),
     [fileBusy, setFileBusy] = useState(false),
+    [filePending, setFilePending] = useState(false),
     [submitting, setSubmitting] = useState(false),
-    lock = useRef(false);
+    [refreshing, setRefreshing] = useState(false),
+    lock = useRef(false),
+    refreshLock = useRef(false);
+  const a = useSchoolAction({
+    onRefresh: () => void refreshContext(),
+    refreshing: refreshing || reading,
+  });
+  const blocked = !!readError || reading || refreshing;
+  async function refreshContext() {
+    if (refreshLock.current) return;
+    refreshLock.current = true;
+    setRefreshing(true);
+    setError(undefined);
+    try {
+      const paths = [
+        `/api/v1/academic/assignments/${value.assignmentId}`,
+        `/api/v1/academic/submission-attempts/${value.id}`,
+      ];
+      await cache.refetchQueries(
+        {
+          queryKey: ['personal', session.user.id, session.revision],
+          predicate: (query) => paths.includes(String(query.queryKey[3])),
+        },
+        { throwOnError: true },
+      );
+    } catch (e) {
+      if (!(e instanceof Error && e.name === 'AbortError')) setError(e);
+    } finally {
+      refreshLock.current = false;
+      setRefreshing(false);
+    }
+  }
   const query = '?attempt=' + value.id;
   const confirmed = receiptFromAttempt(value);
   const headingId = useId();
   async function submit() {
-    if (lock.current) return;
+    if (lock.current || blocked || filePending) return;
     lock.current = true;
     setSubmitting(true);
     setError(undefined);
@@ -352,7 +398,7 @@ function SubmissionEditor({
                 <div className={uiClass(r.actions)} data-submission-actions>
                   <Button
                     variant="outline"
-                    disabled={a.busy || fileBusy || !draft.ready || !draft.dirty}
+                    disabled={blocked || a.busy || fileBusy || !draft.ready || !draft.dirty}
                     onClick={async () => {
                       const result = await a.run<S['SubmissionAttemptResult']>(
                         `/api/v1/academic/submission-attempts/${value.id}/draft`,
@@ -370,7 +416,9 @@ function SubmissionEditor({
                   <Button
                     disabled={
                       a.busy ||
+                      blocked ||
                       fileBusy ||
+                      filePending ||
                       !draft.ready ||
                       !canReviewSubmission(value, draft.text, draft.dirty)
                     }
@@ -382,9 +430,11 @@ function SubmissionEditor({
                 <p className={r.muted}>
                   {draft.dirty
                     ? uiText.text_9d50c961e634
-                    : canReviewSubmission(value, draft.text, false)
-                      ? uiText.text_c40f664ec596
-                      : uiText.text_eb751dedb61d}
+                    : filePending
+                      ? uiText.apiErrorCopy.pendingAttachment
+                      : canReviewSubmission(value, draft.text, false)
+                        ? uiText.text_c40f664ec596
+                        : uiText.text_eb751dedb61d}
                 </p>
               </>
             ) : (
@@ -402,6 +452,8 @@ function SubmissionEditor({
                   <Button
                     disabled={
                       submitting ||
+                      filePending ||
+                      blocked ||
                       fileBusy ||
                       a.busy ||
                       !canReviewSubmission(value, value.answerText ?? '', false)
@@ -414,12 +466,25 @@ function SubmissionEditor({
               </>
             )}
             {a.feedback}
-            {!!error && <ErrorState error={error} />}
+            {!!error && (
+              <ErrorState error={error} onRefresh={() => void refreshContext()} busy={refreshing} />
+            )}
+            {!!readError && (
+              <ErrorState
+                error={readError}
+                onRetry={() => void refreshContext()}
+                busy={refreshing || reading}
+                staleDataAt={readDataAt}
+              />
+            )}
           </section>
           <SubmissionFiles
             value={value}
             editable={stage === 'answer'}
-            disabled={a.busy || !draft.ready || draft.dirty}
+            disabled={blocked || a.busy || !draft.ready || draft.dirty}
+            onRefresh={() => void refreshContext()}
+            refreshing={refreshing || reading}
+            onPendingChange={setFilePending}
             onBusy={setFileBusy}
             onSaved={async (updated) => {
               draft.reset(updated.answerText ?? '', updated.rowVersion);

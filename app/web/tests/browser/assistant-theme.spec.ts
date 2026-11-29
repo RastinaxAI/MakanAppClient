@@ -67,7 +67,7 @@ test('dark theme persists across panels and real assistant request and result st
             }
             return 'transparent';
           }),
-        ).toBe('rgb(14, 22, 33)');
+        ).toBe('rgb(14, 23, 34)');
       }
       if (name === 'profile')
         await expect(page.getByRole('heading', { name: 'سارا احمدی', exact: true })).toBeVisible();

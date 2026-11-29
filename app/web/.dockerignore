@@ -5,6 +5,7 @@
 !next.config.ts
 !next-env.d.ts
 !tsconfig.json
+!.prettierrc.json
 !src/
 !src/**
 src/**/*.cy.ts
@@ -24,6 +25,7 @@ config/**
 scripts/**
 !scripts/docker-start.mjs
 !scripts/build-public-brand.mjs
+!scripts/generate-copy.mjs
 
 # TTF originals serve local authoring tools; the product loads the WOFF2 variable face.
 public/fonts/makan-reference/Vazirmatn.ttf

@@ -84,6 +84,17 @@ test('independent member search preserves context and page, displays only matchi
     .getByRole('button', { name: 'پاک‌کردن جستجو', exact: true })
     .click();
   await expect(rows).toHaveCount(3);
+  const transfer = page
+    .locator('[data-page-actions]')
+    .getByRole('button', { name: 'انتقال مدیریت', exact: true });
+  for (const width of [320, 390, 834, 1440]) {
+    await page.setViewportSize({ width, height: 700 });
+    await transfer.focus();
+    await expect(transfer).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
   let calls = (await (await request.get(fixture + '/__test__/state')).json()).requests;
   expect(calls.filter((r: { path: string }) => r.path.endsWith('/manager-transfers'))).toHaveLength(
     0,
@@ -97,11 +108,10 @@ test('independent member search preserves context and page, displays only matchi
         Object.keys(r.query).every((key) => ['page', 'pageSize'].includes(key)),
       ),
   ).toBe(true);
-  await page.getByRole('banner').getByRole('button', { name: v4_more, exact: true }).click();
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'انتقال مدیریت', exact: true })
-    .click();
+  await expect(
+    page.getByRole('banner').getByRole('button', { name: v4_more, exact: true }),
+  ).toHaveCount(0);
+  await transfer.click();
   await expect(
     page.getByRole('dialog').getByRole('heading', { name: 'انتقال مدیریت', exact: true }).first(),
   ).toBeVisible();
@@ -113,6 +123,8 @@ test('independent member search preserves context and page, displays only matchi
         r.method !== 'GET' && r.path.startsWith('/api/v1/personal-classes/'),
     ),
   ).toHaveLength(0);
+  await page.keyboard.press('Escape');
+  await expect(transfer).toBeFocused();
 });
 
 test('a profile belonging to another identity never labels a class member or appears in search or context', async ({

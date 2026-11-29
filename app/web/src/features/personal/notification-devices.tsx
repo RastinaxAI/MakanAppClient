@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import { useEffect, useRef, useState } from 'react';
@@ -11,14 +12,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { useViewState } from '@/components/hooks/use-view-state';
 import { ApiError } from '@/lib/api/errors';
-import {
-  v5NotificationDevices as t,
-  text_313cbecb4dd3 as close,
-  text_fa7af603d430 as cancel,
-  text_28d94a2716a9 as previous,
-  text_a381bb5c90e2 as next,
-  text_ab3c684df5df as personalWorkspace,
-} from '@/content/fa';
+import { v5NotificationDevices as t } from '@/content/fa';
 import { usePersonal, usePersonalApi } from './provider';
 import { useNotificationDevice } from './use-notification-device';
 import {
@@ -33,6 +27,25 @@ import {
   type PushPage,
 } from './notification-device-model';
 import { NotificationPermissionPreferences } from './notification-settings';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForDeviceMenu = {
+  v5NotificationDevices: defaultInterfaceCopy.v5NotificationDevices,
+};
+const interfaceCopyForNotificationDevice1 = {
+  text_313cbecb4dd3: defaultInterfaceCopy.text_313cbecb4dd3,
+  text_ab3c684df5df: defaultInterfaceCopy.text_ab3c684df5df,
+  v5NotificationDevices: defaultInterfaceCopy.v5NotificationDevices,
+};
+const interfaceCopyForNotificationDevices2 = {
+  text_28d94a2716a9: defaultInterfaceCopy.text_28d94a2716a9,
+  text_a381bb5c90e2: defaultInterfaceCopy.text_a381bb5c90e2,
+  text_ab3c684df5df: defaultInterfaceCopy.text_ab3c684df5df,
+  v5NotificationDevices: defaultInterfaceCopy.v5NotificationDevices,
+};
+const interfaceCopyForDeletePushDevice3 = {
+  text_fa7af603d430: defaultInterfaceCopy.text_fa7af603d430,
+  v5NotificationDevices: defaultInterfaceCopy.v5NotificationDevices,
+};
 
 const root = '/personal/settings/notifications';
 const platformTitle = (row: PushDevice, current: boolean) =>
@@ -44,6 +57,8 @@ const platformTitle = (row: PushDevice, current: boolean) =>
         ? t.ios
         : t.browser;
 function DeviceMenu() {
+  const { v5NotificationDevices: t } = useInterfaceCopy(interfaceCopyForDeviceMenu);
+
   return (
     <V4List>
       <V4Row title={t.title} href={root + '/device'} />
@@ -53,6 +68,12 @@ function DeviceMenu() {
   );
 }
 export function NotificationDevice({ preferences = false }: { preferences?: boolean }) {
+  const {
+    v5NotificationDevices: t,
+    text_ab3c684df5df: personalWorkspace,
+    text_313cbecb4dd3: close,
+  } = useInterfaceCopy(interfaceCopyForNotificationDevice1);
+
   const { session } = usePersonal();
   const device = useNotificationDevice();
   const [guide, setGuide] = useState(false);
@@ -198,6 +219,13 @@ export function NotificationDevice({ preferences = false }: { preferences?: bool
 }
 
 export function NotificationDevices() {
+  const {
+    v5NotificationDevices: t,
+    text_ab3c684df5df: personalWorkspace,
+    text_28d94a2716a9: previous,
+    text_a381bb5c90e2: next,
+  } = useInterfaceCopy(interfaceCopyForNotificationDevices2);
+
   const { session, call } = usePersonal();
   const device = useNotificationDevice();
   const [page, setPage] = useViewState(
@@ -363,6 +391,10 @@ function DeletePushDevice({
   onCancel: () => void;
   onRemoved: () => void;
 }) {
+  const { v5NotificationDevices: t, text_fa7af603d430: cancel } = useInterfaceCopy(
+    interfaceCopyForDeletePushDevice3,
+  );
+
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
   const [changed, setChanged] = useState(false);

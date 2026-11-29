@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   } catch (error) {
     return problem(
       error instanceof ApiError ? error.status : 503,
-      error instanceof ApiError ? error.problem.code : 'UPSTREAM_UNAVAILABLE',
+      error instanceof ApiError ? error.problem : 'UPSTREAM_UNAVAILABLE',
     );
   }
 }
@@ -48,7 +48,7 @@ export async function GET() {
   } catch (error) {
     return problem(
       error instanceof ApiError ? error.status : 503,
-      error instanceof ApiError ? error.problem.code : 'UPSTREAM_UNAVAILABLE',
+      error instanceof ApiError ? error.problem : 'UPSTREAM_UNAVAILABLE',
     );
   }
 }

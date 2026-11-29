@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -11,10 +12,14 @@ import { ErrorState } from '@/components/ui/states';
 import { ApiError } from '@/lib/api/errors';
 import { latinDigits, number } from '@/lib/formatting';
 import type { components } from '@/generated/api/schema';
-import * as fa from '@/content/fa';
+
 import { usePersonal } from '../provider';
 import { ProfileAvatar } from '../profile-photo';
 import d from './directory.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForDeviceContactsDialog = {
+  deviceContacts: defaultInterfaceCopy.deviceContacts,
+};
 
 type Profile = components['schemas']['MessagingPublicProfileResult'];
 type SelectedPhone = { phone: string; name: string };
@@ -58,6 +63,8 @@ export default function DeviceContactsDialog({
   onClose: () => void;
   onAddManually: () => void;
 }) {
+  const fa = useInterfaceCopy(interfaceCopyForDeviceContactsDialog);
+
   const t = fa.deviceContacts;
   const { session, call } = usePersonal();
   const cache = useQueryClient();

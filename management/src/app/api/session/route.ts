@@ -15,8 +15,9 @@ export async function GET() {
     });
   } catch (error) {
     return problem(
-      error instanceof ApiError ? error.status : 503,
+      error instanceof ApiError ? (error.status ?? 503) : 503,
       error instanceof ApiError ? error.problem.code : undefined,
+      error instanceof ApiError ? error.problem : {},
     );
   }
 }

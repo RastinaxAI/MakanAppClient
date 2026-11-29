@@ -42,7 +42,7 @@ async function handler(request: Request, { params }: { params: Promise<{ action?
   } catch (error) {
     return problem(
       error instanceof ApiError ? error.status : 503,
-      error instanceof ApiError ? error.problem.code : 'UPSTREAM_UNAVAILABLE',
+      error instanceof ApiError ? error.problem : 'UPSTREAM_UNAVAILABLE',
     );
   }
 }

@@ -1,8 +1,14 @@
 'use client';
-import * as uiText from '@/content/fa';
+import { useInterfaceCopy } from '@/content/i18n';
+
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import tokens from '../../../design/tokens.json';
 import { applyReadingPreference } from '@/lib/reading-preference';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForThemePreferenceProvider = {
+  text_d1a91d934e1c: defaultInterfaceCopy.text_d1a91d934e1c,
+};
+
 export type PersonalTheme = 'light' | 'dark' | 'system';
 export function readThemePreference(raw: string | null): PersonalTheme {
   return raw === 'light' || raw === 'dark' ? raw : 'system';
@@ -25,6 +31,8 @@ type ThemeValue = {
 };
 const ThemeContext = createContext<ThemeValue | null>(null);
 export function ThemePreferenceProvider({ children }: { children: ReactNode }) {
+  const uiText = useInterfaceCopy(interfaceCopyForThemePreferenceProvider);
+
   const [theme, setTheme] = useState<PersonalTheme>('system'),
     [error, setError] = useState('');
   useEffect(() => {

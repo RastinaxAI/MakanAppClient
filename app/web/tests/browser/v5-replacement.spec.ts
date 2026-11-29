@@ -9,7 +9,7 @@ test('V5 profile uses the compact account list and real workspace chooser', asyn
   await page.goto('/personal/profile');
   await expect(page.locator('[data-v5-scene="MK-47"]')).toBeVisible();
   await expect(page.locator('.mk-ui')).toHaveCount(0);
-  await expect(page.locator('.v5-list .v5-row')).toHaveCount(4);
+  await expect(page.locator('.v5-list .v5-row')).toHaveCount(7);
   await page.getByRole('button', { name: v6.chooseSchool }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -23,7 +23,7 @@ test('V5 settings fills its reading area and preserves appearance navigation', a
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/personal/settings');
   await expect(page.locator('[data-v5-scene="MK-338"]')).toBeVisible();
-  await expect(page.locator('.v5-list .v5-row')).toHaveCount(9);
+  await expect(page.locator('.v5-list .v5-row')).toHaveCount(10);
   await expect(page.locator('.rx-context-panel')).toBeHidden();
   await page.getByRole('link', { name: /ظاهر برنامه/ }).click();
   await expect(page.getByRole('radio', { name: /تاریک/ })).toBeVisible();

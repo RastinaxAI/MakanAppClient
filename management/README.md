@@ -1,6 +1,6 @@
 # پنل مدیریت ماکان
 
-اتصال جاری با راهنمای پنل مدیریت `ac9a239` و Swagger زنده در ۲۲ نوامبر ۲۰۲۶ تطبیق یافته است. صف و تصمیم بررسی دستی رسانه، پیش‌نمایش شواهد مجاز و شرط مجوز ترکیبی تصمیم رسانه اضافه شده‌اند. سن، اشتراک و سهمیه در این انتشار فقط داده مدیریتی‌اند و قابلیت‌های عادی را قفل نمی‌کنند. محدودیت‌های ایمنی، حریم خصوصی، نقش و قابلیت‌های معوق حفظ شده‌اند؛ MFA منتشرنشده باز نشده است. [گزارش تطبیق جاری](docs/INTEGRATION-ac9a239.md) و [گزارش قبلی](docs/INTEGRATION-6741767.md) را ببینید.
+اتصال جاری با راهنمای `f8178a4`، قرارداد HTML بک‌اند و Swagger زنده در ۲۹ نوامبر ۲۰۲۶ تطبیق یافته است. خواندن پاسخ، مدیریت کدهای خطا، شناسه‌های پیگیری مستقل، رعایت Retry-After و حفظ فرم در نتیجه نامشخص یکپارچه شده‌اند. بررسی دستی رسانه و سیاست‌های انتشار قبلی حفظ شده‌اند. [گزارش تطبیق جاری](docs/INTEGRATION-f8178a4.md) و [گزارش قبلی](docs/INTEGRATION-ac9a239.md) را ببینید.
 
 پنل فارسی مالک پلتفرم، با همان طراحی سرمه‌ای و روشن. ورود فقط برای `PlatformOwner` همراه با `platform.access` است و مجوز هر عملیات جدا بررسی می‌شود. شماره همراه 11 رقمی با شروع 09 و کد ورود دقیقاً 6 رقمی است.
 
@@ -20,14 +20,14 @@
 برای ساخت مجدد بسته از نسخه کامل توسعه، پیش از ارسال به سرور:
 
 ```powershell
-npm run release:package -- --label=ac9a239
+npm run release:package -- --label=f8178a4
 ```
 
-بسته آمادهٔ این تحویل `MakanManagement-server-20261122-ac9a239.tar.gz` است؛ `setup.sh` و راهنماها داخل آن هستند. فایل فشرده و فایل `.sha256` کنارش را از ویندوز به سرور بفرستید:
+بسته آمادهٔ این تحویل `MakanManagement-server-20261129-f8178a4.tar.gz` است؛ `setup.sh` و راهنماها داخل آن هستند. فایل فشرده و فایل `.sha256` کنارش را از ویندوز به سرور بفرستید:
 
 ```powershell
 cd C:\Users\OmidrezaBagheriyan\Desktop\MakanManagement
-scp .\release\MakanManagement-server-20261122-ac9a239.tar.gz .\release\MakanManagement-server-20261122-ac9a239.tar.gz.sha256 omid@89.46.217.168:/tmp/
+scp .\release\MakanManagement-server-20261129-f8178a4.tar.gz .\release\MakanManagement-server-20261129-f8178a4.tar.gz.sha256 omid@89.46.217.168:/tmp/
 ssh omid@89.46.217.168
 ```
 
@@ -36,9 +36,9 @@ ssh omid@89.46.217.168
 ```bash
 sudo bash -e <<'DEPLOY'
 cd /tmp
-sha256sum -c MakanManagement-server-20261122-ac9a239.tar.gz.sha256
+sha256sum -c MakanManagement-server-20261129-f8178a4.tar.gz.sha256
 install -d -m 755 /var/www/makanapp/management
-tar --no-same-owner --no-same-permissions -xzf MakanManagement-server-20261122-ac9a239.tar.gz -C /var/www/makanapp/management
+tar --no-same-owner --no-same-permissions -xzf MakanManagement-server-20261129-f8178a4.tar.gz -C /var/www/makanapp/management
 cd /var/www/makanapp/management
 bash ./setup.sh --update
 DEPLOY

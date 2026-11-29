@@ -9,7 +9,7 @@ import { EntityPicker } from '@/components/ui/entity-picker';
 import { ErrorState, label } from '@/components/ui/states';
 import { useAccess } from '@/features/access-context/provider';
 import { request as send } from '@/lib/api/client';
-import { ApiError } from '@/lib/api/errors';
+import { ApiError, hasHttpStatus, retryDelay } from '@/lib/api/errors';
 import { operationFor, validator } from '@/lib/api/contract';
 import {
   academicFlags,
@@ -187,16 +187,23 @@ function ActionForm({
       close();
     } catch (e) {
       setError(e);
-      if (e instanceof ApiError && [409, 412].includes(e.status)) {
+      if (e instanceof ApiError && hasHttpStatus(e, 409, 412)) {
         setStale(true);
         void cache.invalidateQueries({
           predicate: (q) =>
             q.queryKey.some((k) => typeof k === 'string' && k.includes('/memberships')),
         });
       }
-      if (e instanceof ApiError && [503, 504].includes(e.status)) setSnapshot(body);
-      if (e instanceof ApiError && e.status === 429)
-        setWaitUntil(Date.now() + (e.problem.retryAfter ?? 60) * 1000);
+      if (e instanceof ApiError && (hasHttpStatus(e, 503, 504) || e.outcomeUnknown))
+        setSnapshot(body);
+      if (e instanceof ApiError) {
+        const delay = retryDelay(e);
+        if (delay !== undefined) {
+          const at = Date.now();
+          setNow(at);
+          setWaitUntil(at + delay * 1000);
+        }
+      }
     } finally {
       inFlight.current = false;
       setPending(false);

@@ -88,6 +88,9 @@ function reset() {
     failMethod: null,
     status: 0,
     code: null,
+    errorBody: null,
+    errorHeaders: null,
+    errorText: null,
     errorOnce: false,
     shortTokens: false,
     delay: 0,
@@ -265,10 +268,21 @@ export function createMockBackend() {
       const status = state.status,
         code = state.code;
       if (state.errorOnce) state.failPath = null;
+      const headers = state.errorHeaders ?? { 'Retry-After': '2' };
+      if (state.errorText !== null) {
+        res.writeHead(status, { 'Content-Type': 'text/html', ...headers });
+        return res.end(state.errorText);
+      }
       return send(
         status,
-        { status, code, traceId: 'fixture-trace', detail: 'DO_NOT_EXPOSE_PROVIDER_SECRET' },
-        { 'Retry-After': '2' },
+        state.errorBody ?? {
+          status,
+          code,
+          traceId: 'fixture-trace',
+          correlationId: 'fixture-correlation',
+          detail: 'DO_NOT_EXPOSE_PROVIDER_SECRET',
+        },
+        headers,
       );
     }
     if (url.pathname === '/api/v1/auth/otp/challenges')

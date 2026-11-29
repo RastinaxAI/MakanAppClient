@@ -100,7 +100,7 @@ test('a failed class refresh keeps the dated cache and explicit retry restores t
   await expect(page.locator('[data-class-summary]')).toContainText('۲۴');
 });
 
-test('text size stays fixed while reduced motion persists after an explicit local save', async ({
+test('V1 large text and reduced motion persist after an explicit local save', async ({
   page,
   context,
 }) => {
@@ -108,8 +108,9 @@ test('text size stays fixed while reduced motion persists after an explicit loca
   await page.goto('/personal/settings/reading');
   await expect(page.getByRole('heading', { name: t.readingPreview, exact: true })).toBeVisible();
   await captureExactState(page, ['MK-340']);
-  await expect(page.getByRole('switch', { name: new RegExp(v4Text.largerText) })).toHaveCount(0);
-  await expect(page.getByText('ثابت، ۱۰۰٪', { exact: true }).first()).toBeVisible();
+  const large = page.getByRole('switch', { name: /متن بزرگ · ۲۰۰٪/ });
+  await expect(large).not.toBeChecked();
+  await large.check();
   await page.getByRole('switch', { name: new RegExp(v4Text.reduceMotion) }).check();
   for (const width of [320, 390, 430, 834, 1440]) {
     await page.setViewportSize({ width, height: 844 });
@@ -120,17 +121,20 @@ test('text size stays fixed while reduced motion persists after an explicit loca
   await page.getByRole('button', { name: t.saveReading, exact: true }).click();
   await expect(page.getByRole('status')).toContainText(t.readingSaved);
   await page.reload();
-  await expect(page.getByRole('switch', { name: new RegExp(v4Text.largerText) })).toHaveCount(0);
+  await expect(large).toBeChecked();
   await expect(page.getByRole('switch', { name: new RegExp(v4Text.reduceMotion) })).toBeChecked();
-  await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
+  await expect(page.locator('html')).toHaveAttribute('data-reading', 'large');
   expect(
     await page
       .locator('html')
       .evaluate((el) => getComputedStyle(el).getPropertyValue('--text-scale').trim()),
-  ).toBe('1');
+  ).toBe('2');
   await page.goto('/personal/settings/appearance');
   await expect(page.getByRole('combobox', { name: 'اندازه متن', exact: true })).toHaveCount(0);
-  await expect(page.getByText('ثابت، ۱۰۰٪', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: /اندازه متن/ })).toHaveAttribute(
+    'href',
+    '/personal/settings/reading',
+  );
 });
 
 test('a denied local preference write keeps the prior setting and exposes the storage failure', async ({

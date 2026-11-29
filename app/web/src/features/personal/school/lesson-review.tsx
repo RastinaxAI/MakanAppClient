@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import { useRef, useState } from 'react';
@@ -19,6 +20,12 @@ import { base, useSchoolAction } from './shared';
 import { useClassLearnerCount } from './manager-class-summary';
 import { LessonFields } from './lesson-fields';
 import { LessonDownload } from './lesson-download';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForLessonDraftReview = {
+  text_fc2867f048ea: defaultInterfaceCopy.text_fc2867f048ea,
+  v4Text: defaultInterfaceCopy.v4Text,
+};
+
 type S = components['schemas'];
 const t = copy.v5Lessons;
 
@@ -29,6 +36,8 @@ export function LessonDraftReview({
   lesson: S['ClassLessonResult'];
   onPublished: (value: S['ClassLessonResult']) => void;
 }) {
+  const copy = useInterfaceCopy(interfaceCopyForLessonDraftReview);
+
   const { session } = usePersonal();
   const action = useSchoolAction();
   const [snapshot, setSnapshot] = useState<S['ClassLessonResult']>();

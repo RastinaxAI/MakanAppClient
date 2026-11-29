@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy, useI18n } from '@/content/i18n';
 import {
   Input as NativeInput,
   Select as NativeSelect,
@@ -7,8 +8,6 @@ import {
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
-import { v4Text as t } from '@/content/fa';
 import { useContext, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { BarChart3, ListChecks, Clock, Plus, X } from 'lucide-react';
@@ -38,6 +37,33 @@ import {
 import { canWriteConversation, conversationTitle } from './model';
 import { isManagedConversation } from './summary';
 import s from './rich-messages.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForPollForm = { v5Product: defaultInterfaceCopy.v5Product };
+const interfaceCopyForPollForm1 = { v4Text: defaultInterfaceCopy.v4Text };
+const interfaceCopyForChecklistForm2 = { v5Product: defaultInterfaceCopy.v5Product };
+const interfaceCopyForChecklistForm3 = { v4Text: defaultInterfaceCopy.v4Text };
+const interfaceCopyForScheduledMessages4 = {
+  text_1ebfb10a5f69: defaultInterfaceCopy.text_1ebfb10a5f69,
+  text_2637675e9b26: defaultInterfaceCopy.text_2637675e9b26,
+  text_4172b29c8925: defaultInterfaceCopy.text_4172b29c8925,
+  text_a4cef48f2df3: defaultInterfaceCopy.text_a4cef48f2df3,
+  text_cdb566689830: defaultInterfaceCopy.text_cdb566689830,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForScheduledMessages5 = { v4Text: defaultInterfaceCopy.v4Text };
+const interfaceCopyForPollCard6 = { text_588da4105320: defaultInterfaceCopy.text_588da4105320 };
+const interfaceCopyForPollCard7 = { v4Text: defaultInterfaceCopy.v4Text };
+const interfaceCopyForPollVoters8 = {
+  text_11735aabd336: defaultInterfaceCopy.text_11735aabd336,
+  text_588da4105320: defaultInterfaceCopy.text_588da4105320,
+};
+const interfaceCopyForPollVoters9 = { v4Text: defaultInterfaceCopy.v4Text };
+const interfaceCopyForChecklistCard10 = {
+  text_3ee0bcbbe619: defaultInterfaceCopy.text_3ee0bcbbe619,
+};
+const interfaceCopyForChecklistCard11 = { v4Text: defaultInterfaceCopy.v4Text };
+const interfaceCopyForRichToolLinks12 = { v4Text: defaultInterfaceCopy.v4Text };
+
 type S = components['schemas'];
 type RichPageContext = {
   id: string;
@@ -220,6 +246,9 @@ function RichMenuAction({ title, onSelect }: { title: string; onSelect: () => vo
 }
 
 function PollForm({ id, title, participantRole, quiz }: RichPageContext & { quiz: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForPollForm);
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForPollForm1);
+
   const router = useRouter(),
     command = useRichCommand();
   const draft = useCreationDraft(`poll:${id}:${quiz}`, {
@@ -438,6 +467,9 @@ function PollForm({ id, title, participantRole, quiz }: RichPageContext & { quiz
   );
 }
 function ChecklistForm({ id, title, participantRole }: RichPageContext) {
+  const uiText = useInterfaceCopy(interfaceCopyForChecklistForm2);
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForChecklistForm3);
+
   const router = useRouter(),
     command = useRichCommand();
   const draft = useCreationDraft(`checklist:${id}`, {
@@ -552,6 +584,10 @@ function ChecklistForm({ id, title, participantRole }: RichPageContext) {
 }
 
 function ScheduledMessages({ id, title, participantRole }: RichPageContext) {
+  const uiText = useInterfaceCopy(interfaceCopyForScheduledMessages4);
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForScheduledMessages5);
+  const { t: copy } = useI18n();
+
   const params = useSearchParams(),
     { session } = usePersonal();
   const [page, setPage] = useState(1),
@@ -676,7 +712,7 @@ function ScheduledMessages({ id, title, participantRole }: RichPageContext) {
                           <span className={uiClass('badge warn')}>{uiText.text_1ebfb10a5f69}</span>
                         </Button>
                       }
-                      confirm={t.cancel}
+                      confirm={copy('messages.cancelScheduledSend')}
                       onConfirm={async () =>
                         !!(await command.run(
                           root(id) + `/scheduled-messages/${item.id}/cancel`,
@@ -745,6 +781,9 @@ function PollCard({
   message: S['ConversationMessageResult'];
   canManage: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForPollCard6);
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForPollCard7);
+
   const path = root(message.conversationId) + `/messages/${message.messageId}/poll`;
   const data = usePersonalApi<S['ConversationPollResult']>(path, { poll: 15000 }),
     command = useRichCommand();
@@ -839,6 +878,9 @@ function PollCard({
   );
 }
 function PollVoters({ path }: { path: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForPollVoters8);
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForPollVoters9);
+
   const [page, setPage] = useState(1);
   const data = usePersonalApi<S['ConversationPollVoterPageResult']>(
     path + `/voters?page=${page}&pageSize=30`,
@@ -886,6 +928,9 @@ function ChecklistCard({
   message: S['ConversationMessageResult'];
   canManage: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForChecklistCard10);
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForChecklistCard11);
+
   const path = root(message.conversationId) + `/messages/${message.messageId}/checklist`;
   const data = usePersonalApi<S['ConversationChecklistResult']>(path, { poll: 15000 }),
     command = useRichCommand();
@@ -1004,6 +1049,8 @@ function ChecklistCard({
 }
 
 export function RichToolLinks({ id }: { id: string }) {
+  const { v4Text: t } = useInterfaceCopy(interfaceCopyForRichToolLinks12);
+
   return (
     <div className={uiClass(s.toolLinks)} aria-label={t.conversationTools}>
       <Link href={route(id) + '/poll-new'}>

@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import {
   Select as NativeSelect,
   Input as NativeInput,
@@ -7,7 +8,6 @@ import {
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useAcademicScope } from './academic-scope';
 import { ActivityDeliveryStatus } from './activity-delivery';
 import { Button } from '@/components/ui/button';
@@ -32,13 +32,77 @@ import { usePersonal, usePersonalApi } from '../provider';
 import { AssignmentForm } from './assignment-form';
 import { AssignmentFiles } from './assignment-files';
 import { V5Scene } from '@/components/v5/scene';
+import { StudentActivities } from './student-activities';
 import { ApiError } from '@/lib/api/errors';
 import f from './reference-form.module.css';
 import s from './school.module.css';
 import r from './assessment.module.css';
 import { Card, Field, Pager, SchoolHeading, Status, toUtc, useSchoolAction } from './shared';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForAssignments = {
+  assignmentUi: defaultInterfaceCopy.assignmentUi,
+  text_12930efb22f3: defaultInterfaceCopy.text_12930efb22f3,
+  text_1e4beb165475: defaultInterfaceCopy.text_1e4beb165475,
+  text_25823dfdfd3f: defaultInterfaceCopy.text_25823dfdfd3f,
+  text_3a93670cd3c7: defaultInterfaceCopy.text_3a93670cd3c7,
+  text_5cb8d6841586: defaultInterfaceCopy.text_5cb8d6841586,
+  text_64a80eb6ce5b: defaultInterfaceCopy.text_64a80eb6ce5b,
+  text_66eea532efc0: defaultInterfaceCopy.text_66eea532efc0,
+  text_c476f4996767: defaultInterfaceCopy.text_c476f4996767,
+  text_e8fed4d47d62: defaultInterfaceCopy.text_e8fed4d47d62,
+};
+const interfaceCopyForCreateAssignment1 = {
+  text_0e469bc1ffab: defaultInterfaceCopy.text_0e469bc1ffab,
+  text_1d3c268468ff: defaultInterfaceCopy.text_1d3c268468ff,
+  text_25823dfdfd3f: defaultInterfaceCopy.text_25823dfdfd3f,
+  text_2b26e703adf2: defaultInterfaceCopy.text_2b26e703adf2,
+  text_6cac361a9d88: defaultInterfaceCopy.text_6cac361a9d88,
+  text_6ddab36198ac: defaultInterfaceCopy.text_6ddab36198ac,
+  text_8dd151936022: defaultInterfaceCopy.text_8dd151936022,
+  text_8dfc669046e4: defaultInterfaceCopy.text_8dfc669046e4,
+  text_c864088e1061: defaultInterfaceCopy.text_c864088e1061,
+  text_f71501099cc4: defaultInterfaceCopy.text_f71501099cc4,
+};
+const interfaceCopyForAssignmentDetail2 = {
+  assignmentUi: defaultInterfaceCopy.assignmentUi,
+  text_0e469bc1ffab: defaultInterfaceCopy.text_0e469bc1ffab,
+  text_185168f80806: defaultInterfaceCopy.text_185168f80806,
+  text_1d3577cf9675: defaultInterfaceCopy.text_1d3577cf9675,
+  text_25823dfdfd3f: defaultInterfaceCopy.text_25823dfdfd3f,
+  text_2ea16ced02c4: defaultInterfaceCopy.text_2ea16ced02c4,
+  text_3b74a41eb771: defaultInterfaceCopy.text_3b74a41eb771,
+  text_4d420238b323: defaultInterfaceCopy.text_4d420238b323,
+  text_6475ed5d6ade: defaultInterfaceCopy.text_6475ed5d6ade,
+  text_73b4dad6356e: defaultInterfaceCopy.text_73b4dad6356e,
+  text_7647e0a413cb: defaultInterfaceCopy.text_7647e0a413cb,
+};
+const interfaceCopyForTeacherLearners3 = {
+  text_0f71dc23b496: defaultInterfaceCopy.text_0f71dc23b496,
+  text_1cab39a10925: defaultInterfaceCopy.text_1cab39a10925,
+  text_2675dd46965d: defaultInterfaceCopy.text_2675dd46965d,
+  text_2b9d6b6b7916: defaultInterfaceCopy.text_2b9d6b6b7916,
+  text_56bfaedd15bf: defaultInterfaceCopy.text_56bfaedd15bf,
+  text_5e21cda4898b: defaultInterfaceCopy.text_5e21cda4898b,
+  text_87479d632cb0: defaultInterfaceCopy.text_87479d632cb0,
+  text_ad09745dadec: defaultInterfaceCopy.text_ad09745dadec,
+  text_b9bdf50e5da3: defaultInterfaceCopy.text_b9bdf50e5da3,
+  text_e443a9f2c748: defaultInterfaceCopy.text_e443a9f2c748,
+  text_fbd179d162db: defaultInterfaceCopy.text_fbd179d162db,
+};
+
 type S = components['schemas'];
-export function Assignments({ classId, teach }: { classId?: string; teach: boolean }) {
+export function Assignments(props: { classId?: string; teach: boolean }) {
+  const { session } = usePersonal();
+  const { personal } = useAcademicScope();
+  return !personal && session.context.activeRole === 'Student' && !props.teach ? (
+    <StudentActivities kind="assignments" classId={props.classId} />
+  ) : (
+    <AssignmentCatalog {...props} />
+  );
+}
+function AssignmentCatalog({ classId, teach }: { classId?: string; teach: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAssignments);
+
   const { base } = useAcademicScope();
   const [chosen, setChosen] = useState(classId ?? '');
   const classes = usePersonalApi<S['ClassResult'][]>('/api/v1/academic/classes', {
@@ -51,6 +115,7 @@ export function Assignments({ classId, teach }: { classId?: string; teach: boole
   return (
     <div className={r.catalog} data-assignment-catalog>
       <SchoolHeading
+        scene={!classId ? 'SCH03' : undefined}
         title={uiText.text_e8fed4d47d62}
         description={teach ? uiText.text_1e4beb165475 : uiText.text_12930efb22f3}
         action={
@@ -164,6 +229,8 @@ export function AssignmentFormPage({ classId }: { classId: string }) {
   );
 }
 function CreateAssignment({ classId }: { classId: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForCreateAssignment1);
+
   const { base, classApi, classPath, personal } = useAcademicScope();
   const a = useSchoolAction(),
     router = useRouter();
@@ -223,6 +290,8 @@ function CreateAssignment({ classId }: { classId: string }) {
   );
 }
 export function AssignmentDetail({ id, teach }: { id: string; teach: boolean }) {
+  const uiText = useInterfaceCopy(interfaceCopyForAssignmentDetail2);
+
   const scope = useAcademicScope();
   const { base, routes: schoolRoutes } = useAcademicScope();
   const q = usePersonalApi<S['AssignmentResult']>('/api/v1/academic/assignments/' + id);
@@ -339,6 +408,8 @@ export function AssignmentDetail({ id, teach }: { id: string; teach: boolean }) 
 }
 export { Schedule } from './schedule';
 export function TeacherLearners({ classId }: { classId: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForTeacherLearners3);
+
   const { base } = useAcademicScope();
   const dashboard = usePersonalApi<S['TeacherDashboardDto']>('/api/v1/dashboards/teacher');
   const assigned = dashboard.data?.assignedClasses.find((item) => item.classId === classId);

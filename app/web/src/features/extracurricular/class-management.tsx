@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy, useI18n } from '@/content/i18n';
 import {
   Textarea as NativeTextarea,
   Input as NativeInput,
@@ -22,7 +23,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useQueries } from '@tanstack/react-query';
 import { integration80c as t } from '@/content/fa';
-import { vnext } from '@/content/fa';
+
 import { Button, buttonClass } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { Dialog, DialogContent, useDialogFormAction } from '@/components/ui/dialog';
@@ -45,7 +46,10 @@ import { ClassMemberWorkspace } from './class-member';
 import { useClassCommand } from './use-class-command';
 import { useClassViewState } from './frame';
 import { contextSignature } from '@/lib/client-surface';
-import { V4List, V4Row } from '@/components/v4/page';
+import { V4List, V4Row, V4Note, V4Field } from '@/components/v4/page';
+import { SceneLead, PageLead } from '@/components/ui/page-lead';
+import { RailNavigation, ChoiceRail } from '@/components/ui/tabs';
+import { NotificationLink } from '@/components/navigation/notification-link';
 import {
   useSceneFormAction,
   useSceneContextSummary,
@@ -68,6 +72,53 @@ import {
 } from 'lucide-react';
 import { readableOfficialEndpoint } from '@/features/personal/messaging/official-model';
 import appearance from './connected.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForClassOverview = {
+  text_9f2a436a61f3: defaultInterfaceCopy.text_9f2a436a61f3,
+  v6Ui: defaultInterfaceCopy.v6Ui,
+};
+const interfaceCopyForClassOverview1 = { integration80c: defaultInterfaceCopy.integration80c };
+const interfaceCopyForVersionForm2 = { text_fa7af603d430: defaultInterfaceCopy.text_fa7af603d430 };
+const interfaceCopyForVersionForm3 = { integration80c: defaultInterfaceCopy.integration80c };
+const interfaceCopyForClassManagement4 = {
+  v5ClassMembers: defaultInterfaceCopy.v5ClassMembers,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForClassManagement5 = { integration80c: defaultInterfaceCopy.integration80c };
+const interfaceCopyForClassSpaces6 = { v6Ui: defaultInterfaceCopy.v6Ui };
+const interfaceCopyForClassSpaces7 = { integration80c: defaultInterfaceCopy.integration80c };
+const interfaceCopyForClassInvitationList8 = {
+  integration80c: defaultInterfaceCopy.integration80c,
+};
+const interfaceCopyForInvitation9 = {
+  text_25c0dfd543f5: defaultInterfaceCopy.text_25c0dfd543f5,
+  text_45822f54a0d0: defaultInterfaceCopy.text_45822f54a0d0,
+  text_ba5ec51d07a4: defaultInterfaceCopy.text_ba5ec51d07a4,
+};
+const interfaceCopyForInvitation10 = {
+  integration80c: defaultInterfaceCopy.integration80c,
+  vnext: defaultInterfaceCopy.vnext,
+};
+const interfaceCopyForInviteMember11 = {
+  text_588da4105320: defaultInterfaceCopy.text_588da4105320,
+};
+const interfaceCopyForInviteMember12 = { integration80c: defaultInterfaceCopy.integration80c };
+const interfaceCopyForJoinClass13 = { integration80c: defaultInterfaceCopy.integration80c };
+const interfaceCopyForJoinRequests14 = { integration80c: defaultInterfaceCopy.integration80c };
+const interfaceCopyForJoinDecision15 = { v5Product: defaultInterfaceCopy.v5Product };
+const interfaceCopyForJoinDecision16 = { integration80c: defaultInterfaceCopy.integration80c };
+const interfaceCopyForMembers17 = {
+  v5ClassMembers: defaultInterfaceCopy.v5ClassMembers,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForMembers18 = {
+  integration80c: defaultInterfaceCopy.integration80c,
+  vnext: defaultInterfaceCopy.vnext,
+};
+const interfaceCopyForMemberListRow19 = { integration80c: defaultInterfaceCopy.integration80c };
+const interfaceCopyForClassSettings20 = { v5Product: defaultInterfaceCopy.v5Product };
+const interfaceCopyForClassSettings21 = { integration80c: defaultInterfaceCopy.integration80c };
+const interfaceCopyForTransfers22 = { integration80c: defaultInterfaceCopy.integration80c };
 
 function QueryResult({
   q,
@@ -85,6 +136,10 @@ function QueryResult({
   );
 }
 export function ClassOverview({ id }: { id: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForClassOverview);
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForClassOverview1);
+  const { t: copy } = useI18n();
+
   const { session } = usePersonal();
   const params = useSearchParams();
   const router = useRouter();
@@ -126,8 +181,44 @@ export function ClassOverview({ id }: { id: string }) {
       <QueryResult q={q}>
         {q.data && (
           <>
-            <section className={appearance.classSummary}>
-              <h3>{q.data.title}</h3>
+            <PageLead
+              title={q.data.title}
+              description={
+                <>
+                  {uiText.v6Ui.independentClass} · {t.manager}:{' '}
+                  {q.data.managerUserId ? (
+                    <MemberName userId={q.data.managerUserId} />
+                  ) : (
+                    copy('common.unknown')
+                  )}
+                </>
+              }
+            />
+            <RailNavigation aria-label={copy('school.classOverview')}>
+              <Link href={`${base}/classes/${id}`} aria-current="page">
+                {copy('school.classOverview')}
+              </Link>
+              <button type="button" disabled title={copy('common.unavailable')}>
+                {copy('school.classSessions')}
+              </button>
+              <button type="button" disabled title={copy('common.unavailable')}>
+                {copy('school.classResources')}
+              </button>
+              <Link href={`${base}/classes/${id}/members`}>{copy('school.classMembers')}</Link>
+            </RailNavigation>
+            <V4List variant="separated">
+              <V4Row
+                title={copy('school.classMembers')}
+                description={copy('school.classMembersHint')}
+                icon={<Users size={24} />}
+                href={`${base}/classes/${id}/members`}
+              />
+            </V4List>
+            <ClassSpaces value={q.data} compact />
+            <details className={appearance.classSummary}>
+              <summary>
+                {q.data.title} · {uiText.v6Ui.independentTag}
+              </summary>
               <span className={uiClass('badge')}>{uiText.v6Ui.independentTag}</span>
               <div>
                 <span>{uiText.v6Ui.localRole}</span>
@@ -148,7 +239,7 @@ export function ClassOverview({ id }: { id: string }) {
                 </strong>
               </div>
               {q.data.archived && <p>{stateLabel(q.data.state ?? 'Unknown')}</p>}
-            </section>
+            </details>
             {manager && (
               <Button
                 variant="outline"
@@ -161,8 +252,7 @@ export function ClassOverview({ id }: { id: string }) {
                 {memberView ? uiText.v6Ui.manageClassView : uiText.v6Ui.myClassView}
               </Button>
             )}
-            <ClassSpaces value={q.data} compact />
-            <V4List>
+            <V4List variant="separated">
               {[
                 {
                   path: 'learning',
@@ -279,6 +369,9 @@ function VersionForm({
   onReasonChange?: (value: string) => void;
   reasonLabel?: string;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForVersionForm2);
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForVersionForm3);
+
   const formId = useId();
   const [committed, setCommitted] = useState(false);
   const [expected, setExpected] = useState(version),
@@ -358,6 +451,10 @@ export function ClassManagement({
   section: string;
   memberId?: string;
 }) {
+  const { t: copy } = useI18n();
+  const uiText = useInterfaceCopy(interfaceCopyForClassManagement4);
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForClassManagement5);
+
   const params = useSearchParams();
   const { session } = usePersonal();
   const [emptyMemberSearch, setEmptyMemberSearch] = useState(false);
@@ -388,38 +485,42 @@ export function ClassManagement({
           : `${base}/classes/${id}`
       }
       id={
-        section === 'members'
-          ? memberId
-            ? 'MK-306'
-            : emptyMemberSearch
-              ? 'MK-54'
-              : 'MK-305'
-          : section === 'requests'
-            ? 'MK-303'
-            : section === 'invite'
-              ? 'MK-296'
-              : section === 'edit'
-                ? 'MK-293'
-                : section === 'info'
-                  ? 'MK-318'
-                  : 'MK-292'
+        section === 'archive'
+          ? 'EXT06'
+          : section === 'members'
+            ? memberId
+              ? 'MK-306'
+              : emptyMemberSearch
+                ? 'MK-54'
+                : 'MK-305'
+            : section === 'requests'
+              ? 'MK-303'
+              : section === 'invite'
+                ? 'MK-296'
+                : section === 'edit'
+                  ? 'MK-293'
+                  : section === 'info'
+                    ? 'MK-318'
+                    : 'MK-292'
       }
       title={
-        section === 'members'
-          ? memberId
-            ? uiText.v5Product.memberDetails
-            : emptyMemberSearch
-              ? uiText.v5ClassMembers.membersTitle
-              : uiText.v5Product.classMembersAndRoles
-          : section === 'requests'
-            ? t.joins
-            : section === 'invite'
-              ? uiText.v5Product.inviteToClass
-              : section === 'edit'
-                ? t.settings
-                : section === 'info'
-                  ? uiText.v5Product.classHistory
-                  : uiText.v5Product.classSpaces
+        section === 'archive'
+          ? copy('school.archiveClass')
+          : section === 'members'
+            ? memberId
+              ? uiText.v5Product.memberDetails
+              : emptyMemberSearch
+                ? uiText.v5ClassMembers.membersTitle
+                : uiText.v5Product.classMembersAndRoles
+            : section === 'requests'
+              ? t.joins
+              : section === 'invite'
+                ? uiText.v5Product.inviteToClass
+                : section === 'edit'
+                  ? t.settings
+                  : section === 'info'
+                    ? uiText.v5Product.classHistory
+                    : uiText.v5Product.classSpaces
       }
       subtitle={
         section === 'members' && emptyMemberSearch
@@ -429,16 +530,22 @@ export function ClassManagement({
             : undefined
       }
       contextTitle={q.data?.title}
+      headerTools={['members', 'archive'].includes(section) ? <NotificationLink /> : undefined}
     >
       <QueryResult q={q}>
         {q.data &&
           (section === 'members' ? (
-            <Members value={q.data} onEmptySearchChange={setEmptyMemberSearch} />
+            <>
+              <SceneLead scene="EXT05" />
+              <Members value={q.data} onEmptySearchChange={setEmptyMemberSearch} />
+            </>
           ) : section === 'requests' ? (
             <JoinRequests value={q.data} />
           ) : section === 'invite' ? (
             <InviteMember value={q.data} />
-          ) : ['edit', 'archive'].includes(section) ? (
+          ) : section === 'archive' ? (
+            <ArchiveClass value={q.data} />
+          ) : section === 'edit' ? (
             <ClassSettings value={q.data} />
           ) : section === 'info' ? (
             <ClassHistory id={id} />
@@ -456,13 +563,16 @@ function ClassSpaces({
   value: S['PersonalClassDto'];
   compact?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForClassSpaces6);
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForClassSpaces7);
+
   const q = usePersonalApi<S['OfficialSpacesPairResult']>(`${api}/${value.id}/spaces`, {
     poll: 5000,
   });
   const command = useClassCommand('repair:' + value.id),
     [pending, setPending] = useState(false);
   return (
-    <section className={compact ? appearance.classSpaces : uiClass('card stack')}>
+    <section className={compact ? appearance.classSpaces : uiClass('card stack')} data-class-spaces>
       {!compact && <h3>{t.spaces}</h3>}
       <QueryResult q={q}>
         {q.data &&
@@ -470,6 +580,34 @@ function ClassSpaces({
           q.data.sourceId !== value.id ||
           q.data.organizationId !== null ? (
             <ErrorState error={new ApiError(502, { code: 'CONTRACT_MISMATCH' })} />
+          ) : compact ? (
+            <V4List variant="separated">
+              {(['group', 'channel'] as const).map((kind) => {
+                const space = q.data![kind];
+                const readable = readableOfficialEndpoint(
+                  q.data!,
+                  kind === 'group' ? 'Group' : 'Channel',
+                );
+                return (
+                  <V4Row
+                    key={kind}
+                    title={
+                      kind === 'group' ? uiText.v6Ui.officialGroup : uiText.v6Ui.officialChannel
+                    }
+                    description={
+                      space.state === 'Ready'
+                        ? kind === 'group'
+                          ? uiText.v6Ui.officialGroupHint
+                          : uiText.v6Ui.officialChannelHint
+                        : stateLabel(space.state)
+                    }
+                    icon={kind === 'group' ? <MessagesSquare size={24} /> : <Megaphone size={24} />}
+                    href={readable ? `/personal/messages/${space.conversationId}` : undefined}
+                    disabled={!readable}
+                  />
+                );
+              })}
+            </V4List>
           ) : (
             <div className={appearance.spacesGrid}>
               {(['group', 'channel'] as const).map((kind) => {
@@ -531,6 +669,8 @@ function ClassSpaces({
   );
 }
 export function ClassInvitationList({ id, embedded = false }: { id?: string; embedded?: boolean }) {
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForClassInvitationList8);
+
   const { session } = usePersonal();
   const [page, setPage] = useClassViewState(
     'makan:draft:view:' + session.user.id + ':account:extra-invitations:' + (id ?? 'all'),
@@ -568,6 +708,9 @@ export function ClassInvitationList({ id, embedded = false }: { id?: string; emb
   );
 }
 function Invitation({ value }: { value: S['PersonalClassInvitationDto'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForInvitation9);
+  const { integration80c: t, vnext } = useInterfaceCopy(interfaceCopyForInvitation10);
+
   const command = useClassCommand('invitation:' + value.id),
     router = useRouter(),
     { session } = usePersonal();
@@ -626,6 +769,9 @@ function Invitation({ value }: { value: S['PersonalClassInvitationDto'] }) {
   );
 }
 function InviteMember({ value }: { value: S['PersonalClassDto'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForInviteMember11);
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForInviteMember12);
+
   const formId = useId();
   const { call } = usePersonal(),
     [target, setTarget] = useState(''),
@@ -725,6 +871,8 @@ function InviteMember({ value }: { value: S['PersonalClassDto'] }) {
   );
 }
 function JoinClass({ id }: { id: string }) {
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForJoinClass13);
+
   const command = useClassCommand('join:' + id),
     [result, setResult] = useState<S['PersonalClassJoinDto']>();
   return (
@@ -749,6 +897,8 @@ function JoinClass({ id }: { id: string }) {
   );
 }
 function JoinRequests({ value }: { value: S['PersonalClassDto'] }) {
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForJoinRequests14);
+
   const [page, setPage] = useState(1);
   const q = usePersonalApi<S['PersonalClassPageOfPersonalClassJoinDto']>(
     `${api}/join-requests?classId=${value.id}&page=${page}&pageSize=30`,
@@ -779,6 +929,9 @@ function JoinDecision({
   value: S['PersonalClassJoinDto'];
   canManage: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForJoinDecision15);
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForJoinDecision16);
+
   const command = useClassCommand('join-decision:' + value.id);
   const { session } = usePersonal();
   const [open, setOpen] = useState(false);
@@ -864,6 +1017,10 @@ function Members({
   value: S['PersonalClassDto'];
   onEmptySearchChange: (empty: boolean) => void;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForMembers17);
+  const { integration80c: t, vnext } = useInterfaceCopy(interfaceCopyForMembers18);
+  const { t: copy } = useI18n();
+
   const { session, call } = usePersonal();
   const params = useSearchParams(),
     router = useRouter(),
@@ -909,9 +1066,17 @@ function Members({
     (s): s is string => typeof s === 'string' && s.length <= 200,
   );
   const query = searchReady ? search : '';
-  const visible = named.filter(({ name }) =>
-    name.toLocaleLowerCase('fa').includes(query.trim().toLocaleLowerCase('fa')),
+  const [roleFilter, setRoleFilter] = useClassViewState<'all' | 'Manager' | 'Teacher' | 'Learner'>(
+    `${session.user.id}:account:class-members-role:${value.id}`,
+    'all',
+    (value): value is 'all' | 'Manager' | 'Teacher' | 'Learner' =>
+      ['all', 'Manager', 'Teacher', 'Learner'].includes(String(value)),
   );
+  const visible = named
+    .filter(({ name }) =>
+      name.toLocaleLowerCase('fa').includes(query.trim().toLocaleLowerCase('fa')),
+    )
+    .filter(({ member }) => roleFilter === 'all' || hasFlag(member.localRoles, roleFilter));
   const identitiesPending = identities.some(
     (identity) => identity.isPending && identity.fetchStatus !== 'idle',
   );
@@ -961,11 +1126,22 @@ function Members({
               onChange={(event) => setSearch(event.target.value)}
               onClear={() => setSearch('')}
             />
+            <ChoiceRail
+              label={copy('school.roleFilter')}
+              value={roleFilter}
+              onChange={setRoleFilter}
+              items={[
+                { value: 'all', label: copy('school.activityAll') },
+                { value: 'Manager', label: copy('school.roleManager') },
+                { value: 'Teacher', label: copy('school.roleTeacher') },
+                { value: 'Learner', label: copy('school.roleMember') },
+              ]}
+            />
             {(page > 1 || q.data.totalCount > q.data.pageSize) && (
               <p className={uiClass('policy')}>{uiText.v5Product.memberPageSearchPolicy}</p>
             )}
             {visible.length > 0 && (
-              <V4List>
+              <V4List variant="separated">
                 {visible.map(({ member, name }) => (
                   <MemberListRow
                     key={member.id}
@@ -1004,6 +1180,9 @@ function Members({
                 }
               />
             )}
+            {!!q.data.items.length && !visible.length && !query.trim() && !identitiesPending && (
+              <EmptyState />
+            )}
             {(page > 1 || q.data.totalCount > q.data.pageSize) && (
               <Pager page={page} total={q.data.totalCount} onChange={setPage} />
             )}
@@ -1033,6 +1212,8 @@ function MemberListRow({
   page: number;
   name: string;
 }) {
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForMemberListRow19);
+
   return (
     <V4Row
       testId={'membership-' + value.id}
@@ -1060,7 +1241,87 @@ function memberDescription(value: S['PersonalClassMembershipDto']) {
     .join(' / ');
   return roles + ' · ' + stateLabel(value.status);
 }
+function ArchiveClass({ value }: { value: S['PersonalClassDto'] }) {
+  const { t: copy } = useI18n();
+  const { session } = usePersonal();
+  const router = useRouter();
+  const command = useClassCommand('archive:' + value.id);
+  const [reason, setReason] = useClassViewState(
+    `${session.user.id}:account:${value.id}:archive-reason`,
+    '',
+    (value): value is string => typeof value === 'string' && value.length <= 500,
+  );
+  const [expected, setExpected] = useState(value.version);
+  const stale = expected !== value.version;
+  if (!value.capabilities?.canArchive || !value.version)
+    return <ErrorState error={new ApiError(403)} />;
+  return (
+    <>
+      <SceneLead scene="EXT06" />
+      <V4Note tone="warning">
+        <strong>{copy('school.archiveWarningTitle')}</strong>
+        <p>{copy('school.archiveWarningHint')}</p>
+      </V4Note>
+      <V4List variant="separated">
+        <V4Row
+          title={value.title}
+          description={stateLabel(value.state ?? 'Unknown')}
+          icon={<BookOpen size={24} />}
+          showChevron={false}
+        />
+      </V4List>
+      <V4Field label={copy('school.archiveReason')}>
+        <NativeTextarea
+          value={reason}
+          required
+          maxLength={500}
+          disabled={command.busy}
+          onChange={(event) => setReason(event.target.value)}
+        />
+      </V4Field>
+      {stale && (
+        <V4Note>
+          <p>{t.versionConflict}</p>
+          <Button variant="outline" onClick={() => setExpected(value.version)}>
+            {t.refresh}
+          </Button>
+        </V4Note>
+      )}
+      <Button asChild variant="outline">
+        <Link href={`${base}/classes/${value.id}`}>{copy('common.back')}</Link>
+      </Button>
+      <ConfirmAction
+        title={copy('school.archiveConfirmTitle')}
+        description={copy('school.archiveConfirmDescription')}
+        trigger={copy('school.archiveClass')}
+        triggerControl={<Button variant="destructive-soft">{copy('school.archiveClass')}</Button>}
+        confirm={copy('common.confirm')}
+        disabled={command.busy || stale || !reason.trim()}
+        feedback={command.feedback}
+        onConfirm={async () => {
+          const result = await command.run<S['PersonalClassDto']>(
+            `${api}/${value.id}/archive`,
+            { expectedVersion: expected, reason: reason.trim() },
+            {
+              acceptResult: (row) =>
+                row.id === value.id && (row.archived || row.state === 'Archived'),
+              reconcileOnError: true,
+            },
+          );
+          if (!result) return false;
+          setReason('');
+          router.replace(`${base}/classes/${value.id}`);
+          return true;
+        }}
+      />
+      {command.feedback}
+    </>
+  );
+}
 function ClassSettings({ value }: { value: S['PersonalClassDto'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForClassSettings20);
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForClassSettings21);
+
   const command = useClassCommand('settings:' + value.id),
     { session } = usePersonal();
   const manager = value.managerUserId === session.user.id;
@@ -1210,6 +1471,8 @@ function ClassSettings({ value }: { value: S['PersonalClassDto'] }) {
   );
 }
 function Transfers({ classValue }: { classValue?: S['PersonalClassDto'] }) {
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForTransfers22);
+
   const [page, setPage] = useState(1),
     { session } = usePersonal(),
     command = useClassCommand('manager-transfer:' + (classValue?.id ?? 'incoming'));

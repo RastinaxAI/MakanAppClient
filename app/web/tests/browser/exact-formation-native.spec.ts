@@ -70,10 +70,12 @@ test('V5.1 three-step request validates the registered fields, preserves its dra
     'تمرین نوشتن داستان کوتاه با خواندن و بازخورد گروهی.',
   );
   await page.getByRole('button', { name: t.requestNext, exact: true }).click();
+  await expect(page).toHaveURL(/step=management$/);
   await page.getByRole('button', { name: t.requestNext, exact: true }).click();
+  await expect(page).toHaveURL(/step=review$/);
   await page.evaluate(() => localStorage.setItem('makan-reading', 'large'));
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
+  await expect(page.locator('html')).toHaveAttribute('data-reading', 'large');
   for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 500 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

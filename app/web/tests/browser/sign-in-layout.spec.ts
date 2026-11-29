@@ -3,7 +3,7 @@ import { captureExactState } from './exact-state-capture';
 
 test('entry help opens on demand and returns focus when closed with Escape', async ({ page }) => {
   await page.goto('/enter');
-  const policy = page.getByRole('button', { name: /شرایط استفاده/ });
+  const policy = page.getByRole('button', { name: 'شرایط استفاده و حریم خصوصی', exact: true });
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await policy.click();
   await expect(page.getByRole('dialog', { name: 'ورود به ماکان', exact: true })).toBeVisible();
@@ -44,7 +44,7 @@ test('phone and OTP enforce exact lengths, normalize Persian digits and reject o
   await expect(otp).toBeVisible();
   await expect(otp).toHaveAttribute('maxlength', '6');
   await otp.fill('12345');
-  await expect(page.getByRole('button', { name: 'تأیید و ادامه', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'تأیید و ورود', exact: true })).toBeDisabled();
   await expect(otp).toHaveAttribute('aria-invalid', 'false');
   await otp.fill('');
   await otp.evaluate((node) => {
@@ -74,13 +74,13 @@ test('an invalid server OTP preserves the challenge and input until a valid expl
   await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
   const otp = page.getByRole('textbox', { name: 'کد شش‌رقمی', exact: true });
   await otp.fill('000000');
-  await page.getByRole('button', { name: 'تأیید و ادامه', exact: true }).click();
+  await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
   await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
   await expect(otp).toHaveValue('000000');
   await expect(page).toHaveURL(/\/enter$/);
   await captureExactState(page, ['MK-333']);
   await otp.fill('123456');
-  await page.getByRole('button', { name: 'تأیید و ادامه', exact: true }).click();
+  await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
   await expect(page).toHaveURL(/\/personal\/workspaces/);
 });
 
@@ -134,14 +134,12 @@ test('live Figma entry action fills mobile and stays compact and centered on lar
     const box = (await action.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(width < 768 ? 890 : 888);
     if (width < 768) {
-      const inset = 16;
+      const inset = width < 600 ? 40 : (width - 352) / 2;
       expect(box.x).toBe(inset);
       expect(box.width).toBe(width - inset * 2);
     } else {
-      expect(box.width).toBe(180);
-      expect(
-        Math.abs(box.x + box.width / 2 - (width >= 1200 ? (width - 1120) / 2 + 200 : width / 2)),
-      ).toBeLessThan(1);
+      expect(box.width).toBe(176);
+      expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
@@ -154,7 +152,7 @@ test('mobile phone and OTP reading columns cannot collapse through percentage si
 }) => {
   await page.goto('/enter');
   const assertColumn = async (otp = false) => {
-    const column = page.locator('[data-auth-layout] .rx-workspace');
+    const column = page.locator('[data-auth-step] > div');
     for (const width of [320, 360, 390, 430, 600, 718, 767, 834, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const box = (await column.boundingBox())!;

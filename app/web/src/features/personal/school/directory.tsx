@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Select as NativeSelect, SearchField } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
@@ -22,6 +23,44 @@ import { usePersonal } from '../provider';
 import { useViewState } from '@/components/hooks/use-view-state';
 import { contextSignature } from '@/lib/client-surface';
 import { useSceneContextSummary, useSceneMenuTools } from '@/components/v5/form-actions';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForSchoolSearch = { text_2a93eb7f06ce: defaultInterfaceCopy.text_2a93eb7f06ce };
+const interfaceCopyForMemberPicker1 = {
+  text_1145531ebd7a: defaultInterfaceCopy.text_1145531ebd7a,
+  text_21bd12880c60: defaultInterfaceCopy.text_21bd12880c60,
+  text_3419a22ae8f0: defaultInterfaceCopy.text_3419a22ae8f0,
+  text_b1f76db217bd: defaultInterfaceCopy.text_b1f76db217bd,
+  text_e6598afab142: defaultInterfaceCopy.text_e6598afab142,
+};
+const interfaceCopyForClassRoster2 = {
+  text_173fec6019a6: defaultInterfaceCopy.text_173fec6019a6,
+  text_276cb596ac92: defaultInterfaceCopy.text_276cb596ac92,
+  text_329f02ad417c: defaultInterfaceCopy.text_329f02ad417c,
+  text_454d4aebcf48: defaultInterfaceCopy.text_454d4aebcf48,
+  text_4cdeeb638917: defaultInterfaceCopy.text_4cdeeb638917,
+  text_57400196e6de: defaultInterfaceCopy.text_57400196e6de,
+  text_68d7eb08efbc: defaultInterfaceCopy.text_68d7eb08efbc,
+  text_69c1e5b1fe20: defaultInterfaceCopy.text_69c1e5b1fe20,
+  text_7e52cd6c1407: defaultInterfaceCopy.text_7e52cd6c1407,
+  text_88ee345f182d: defaultInterfaceCopy.text_88ee345f182d,
+  text_9d08b60ae631: defaultInterfaceCopy.text_9d08b60ae631,
+  text_a803103e88cf: defaultInterfaceCopy.text_a803103e88cf,
+  text_bd48b6b60f08: defaultInterfaceCopy.text_bd48b6b60f08,
+  text_c1259e061304: defaultInterfaceCopy.text_c1259e061304,
+  text_e09a66220579: defaultInterfaceCopy.text_e09a66220579,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForCatalogPicker3 = {
+  text_5f681ac52334: defaultInterfaceCopy.text_5f681ac52334,
+  text_65d3d3894fde: defaultInterfaceCopy.text_65d3d3894fde,
+  text_7469916c83c5: defaultInterfaceCopy.text_7469916c83c5,
+  text_a517344f3199: defaultInterfaceCopy.text_a517344f3199,
+  text_b1f76db217bd: defaultInterfaceCopy.text_b1f76db217bd,
+  text_f240dea8c236: defaultInterfaceCopy.text_f240dea8c236,
+  v5Product: defaultInterfaceCopy.v5Product,
+  vnext: defaultInterfaceCopy.vnext,
+};
+
 type S = components['schemas'];
 
 export function schoolQuery(page: number, search = '', extra: Record<string, string> = {}) {
@@ -47,6 +86,8 @@ export function SchoolSearch({
   initialValue?: string;
   variant?: 'default' | 'bar';
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForSchoolSearch);
+
   const [draft, setDraft] = useState(initialValue);
   useEffect(() => setDraft(initialValue), [initialValue]);
   const search = () => {
@@ -134,6 +175,8 @@ export function MemberPicker({
   value: string;
   onChange: (member: S['SchoolMemberResult'] | null) => void;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForMemberPicker1);
+
   const [page, setPage] = useState(1),
     [search, setSearch] = useState('');
   const q = usePersonalApi<S['SchoolPageOfSchoolMemberResult']>(
@@ -198,6 +241,8 @@ export function ClassRoster({
   variant?: 'list' | 'table';
   searchPlacement?: 'body' | 'menu';
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForClassRoster2);
+
   const { session } = usePersonal();
   const memory = `${session.user.id}:${contextSignature(session.context)}:class-roster:${classId}:${kind}:`;
   const [page, setPage] = useViewState(
@@ -416,6 +461,8 @@ export function CatalogPicker({
   createHref?: string;
   createLabel?: string;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForCatalogPicker3);
+
   const controlId = useId();
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(1),

@@ -60,10 +60,10 @@ npm test
 
 نگاشت مجوزها از `contracts/platform-permissions.json` می‌آید. نقش مالک مجوز اضافی عملیات یا دسترسی به محتوای خصوصی ایجاد نمی‌کند.
 
-گزارش جاری تطبیق با راهنمای پنل `ac9a239` و Swagger زنده در [INTEGRATION-ac9a239.md](INTEGRATION-ac9a239.md) است. سیاست انتشار در `src/lib/current-release.ts` بررسی دستی رسانه، metadata بودن سن و غیرفعال‌بودن subscription/quota enforcement را مشخص می‌کند. MediaApproved/MediaRejected روی actions به هر دو permission رسیدگی و enforce نیاز دارند؛ نگاشت پایه اقدام عادی تغییر نکرده است. قابلیت‌های Deferred و MFA منتشرنشده با permission یا وجود مدل باز نمی‌شوند.
+گزارش جاری تطبیق با راهنمای پنل `f8178a4` و قرارداد خطا در [INTEGRATION-f8178a4.md](INTEGRATION-f8178a4.md) است. خطای بدون پاسخ HTTP در ApiError.status مقدار null دارد؛ Retry-After صفر معتبر است. allowEmpty برای بدنه خالی فقط با قرارداد عملیات و allowAccepted فقط برای مرحله OTP انتخاب می‌شوند. سیاست انتشار در `src/lib/current-release.ts` بررسی دستی رسانه، metadata بودن سن و غیرفعال‌بودن subscription/quota enforcement را مشخص می‌کند. MediaApproved/MediaRejected روی actions به هر دو permission رسیدگی و enforce نیاز دارند؛ نگاشت پایه اقدام عادی تغییر نکرده است. قابلیت‌های Deferred و MFA منتشرنشده با permission یا وجود مدل باز نمی‌شوند.
 
 ```powershell
-npx playwright test tests/e2e/release-ac9a239.spec.ts tests/e2e/release-6741767.spec.ts tests/e2e/release-484e448.spec.ts tests/e2e/release-e5bd3ea.spec.ts tests/e2e/release-6f8edf8.spec.ts tests/e2e/official-spaces-boundary.spec.ts
+npx playwright test tests/e2e/release-f8178a4.spec.ts tests/e2e/release-ac9a239.spec.ts tests/e2e/release-6741767.spec.ts tests/e2e/release-484e448.spec.ts tests/e2e/release-e5bd3ea.spec.ts tests/e2e/release-6f8edf8.spec.ts tests/e2e/official-spaces-boundary.spec.ts
 ```
 
 این آزمون‌ها از مجوزهای واقعی و مستقل IAM، کاربران/نشست، سازمان، آموزش، audit، رسیدگی، مالی، عملیات و اعلان‌ها در fixture استفاده می‌کنند؛ نگاشت عمومی `fixture.manage` جای آن‌ها را نمی‌گیرد. آزمون واحد `documented-permissions.test.ts` نیز نگاشت‌های صریح `x-platform-permissions` در snapshot جاری را با نگاشت پنل مقایسه می‌کند. [گزارش قبلی 6f8edf8](INTEGRATION-6f8edf8.md) برای پیگیری تاریخی نگه داشته شده است.
@@ -96,7 +96,7 @@ node scripts/verify-docker-integration.mjs
 ساخت بسته قابل ارسال از ریشه پروژه:
 
 ```powershell
-npm run release:package -- --label=ac9a239
+npm run release:package -- --label=f8178a4
 ```
 
 فقط فایل‌های مجاز اجرا بسته‌بندی می‌شوند و SHA256 و فهرست فایل‌ها کنار بسته قرار می‌گیرند. `node_modules`، `.next`، تاریخچه، گزارش‌ها، تست‌ها و env خصوصی وارد بسته نمی‌شوند.

@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 
 import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
@@ -15,6 +16,10 @@ import { usePersonal } from '../provider';
 import { validReportReceipt } from './message-action-policy';
 import { reportReasons } from './message-actions';
 import s from './block-report.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForBlockReportDialog = {
+  text_fa7af603d430: defaultInterfaceCopy.text_fa7af603d430,
+};
 
 type S = components['schemas'];
 type Decision = {
@@ -37,6 +42,8 @@ export function BlockReportDialog({
   onClose: () => void;
   onCloseAutoFocus?: ComponentProps<typeof DialogContent>['onCloseAutoFocus'];
 }) {
+  const copy = useInterfaceCopy(interfaceCopyForBlockReportDialog);
+
   const { session, call } = usePersonal();
   const cache = useQueryClient();
   const router = useRouter();
@@ -182,6 +189,36 @@ export function BlockReportDialog({
         className={s.dialog}
         scenario="MSG-06"
         onCloseAutoFocus={onCloseAutoFocus}
+        footer={
+          <>
+            <div className={s.submitFrame}>
+              <Button
+                type="button"
+                className={s.submit}
+                disabled={
+                  busy ||
+                  !ready ||
+                  !target ||
+                  (!frozen && ((!block && !report) || (report && !selected.length)))
+                }
+                aria-busy={busy}
+                onClick={() => void submit()}
+              >
+                <FigmaIcon name="shield-check" />
+                {text.submit}
+              </Button>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              className={s.cancel}
+              disabled={busy}
+              onClick={onClose}
+            >
+              {copy.text_fa7af603d430}
+            </Button>
+          </>
+        }
       >
         <label className={s.option}>
           <Input
@@ -273,23 +310,6 @@ export function BlockReportDialog({
         {decision && decision.acknowledged.length > 0 && error !== undefined && (
           <p role="status">{text.partial}</p>
         )}
-        <Button
-          type="button"
-          disabled={
-            busy ||
-            !ready ||
-            !target ||
-            (!frozen && ((!block && !report) || (report && !selected.length)))
-          }
-          aria-busy={busy}
-          onClick={() => void submit()}
-        >
-          <FigmaIcon name="shield-check" />
-          {text.submit}
-        </Button>
-        <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-          {copy.text_fa7af603d430}
-        </Button>
       </DialogContent>
     </Dialog>
   );

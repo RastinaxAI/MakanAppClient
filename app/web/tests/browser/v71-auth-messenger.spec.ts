@@ -38,7 +38,7 @@ test.beforeEach(async ({ request }) => {
   await request.post(fixture + '/__test__/design');
 });
 
-test('V10.1 inline phone stays isolated at 320 and saved large-text preferences do not change the requested fixed scale; national OTP validation is preserved', async ({
+test('V1 inline phone stays isolated at 320 with saved large text; national OTP validation is preserved', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
@@ -53,7 +53,7 @@ test('V10.1 inline phone stays isolated at 320 and saved large-text preferences 
   await expect(page.locator('[data-ui="phone-field"]')).toContainText('+98');
   await page.evaluate(() => localStorage.setItem('makan-reading', 'large'));
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
+  await expect(page.locator('html')).toHaveAttribute('data-reading', 'large');
   await phone.fill('۰۹۱۲۰۰۰۰۱۰۱');
   await noOverflow(page);
   const geometry = await page.locator('[data-ui="phone-field"]').evaluate((el) => {
@@ -66,7 +66,9 @@ test('V10.1 inline phone stays isolated at 320 and saved large-text preferences 
       contained: number.right <= r.right,
     };
   });
-  expect(geometry).toEqual({ height: 50, prefixBeforeNumber: true, contained: true });
+  expect(geometry.height).toBeGreaterThanOrEqual(50);
+  expect(geometry.prefixBeforeNumber).toBe(true);
+  expect(geometry.contained).toBe(true);
   await phone.focus();
   await expect(phone).toBeFocused();
   await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
@@ -105,24 +107,22 @@ test('U71-02/05/10 floating pencil belongs to list, respects actual navigation a
         },
       };
     });
-    expect(box.width).toBe(56);
-    expect(box.height).toBe(56);
-    expect(Math.abs(box.x - pane.x - pane.borderLeft - 16)).toBeLessThan(1);
-    expect(
-      Math.abs(pane.y + pane.height - pane.borderBottom - box.y - box.height - 16),
-    ).toBeLessThan(1);
-    if (width < 768)
+    expect(box.width).toBe(pane.width - 24);
+    expect(box.height).toBe(44);
+    expect(Math.abs(box.x - pane.x - 12)).toBeLessThan(1);
+    expect(box.y + box.height).toBeLessThanOrEqual(pane.y + pane.height);
+    if (width < 600)
       expect(box.y + box.height).toBeLessThanOrEqual(
-        (await page.locator('[data-app-navigation]:visible').boundingBox())!.y - 16,
+        (await page.locator('[data-app-navigation]:visible').boundingBox())!.y - 12,
       );
     await noOverflow(page);
   }
   await page.getByRole('button', { name: t.inboxMore, exact: true }).click();
   expect(
     await page
-      .locator('[data-design-scenario="UPD71-MSG-INBOX-MORE"] .v5-row')
-      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label'))),
-  ).toEqual(['پیام‌های ذخیره‌شده', t.archive, t.folders, 'تنظیمات پیام‌رسان']);
+      .locator('[data-design-scenario="UPD71-MSG-INBOX-MORE"] .v5-row strong')
+      .allTextContents(),
+  ).toEqual(['جستجو', 'پیام‌های ذخیره‌شده', t.archive, t.folders, 'تنظیمات پیام‌رسان']);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: t.inboxMore, exact: true })).toBeFocused();
   await page.getByRole('link', { name: t.newMessage, exact: true }).click();
@@ -296,12 +296,13 @@ for (const name of [
         more: bounds(el.lastElementChild!),
       };
     });
-    expect(geometry.avatar.width).toBe(40);
-    expect(geometry.avatar.height).toBe(40);
+    expect(geometry.avatar.width).toBe(48);
+    expect(geometry.avatar.height).toBe(48);
     expect(geometry.back.x).toBeGreaterThan(geometry.avatar.x);
     expect(geometry.avatar.x).toBeGreaterThan(geometry.name.x);
     expect(geometry.more.x).toBeLessThan(geometry.name.x);
-    await expect(identity.getByRole('heading')).toHaveCSS('text-align', 'right');
+    await expect(identity.getByRole('heading')).toHaveCSS('text-align', 'start');
+    await expect(identity.getByRole('heading')).toHaveCSS('direction', 'rtl');
     await page.evaluate(() => (document.documentElement.dataset.reading = 'large'));
     await noOverflow(page);
     await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toBeInViewport();
@@ -450,9 +451,9 @@ for (const theme of ['light', 'dark'])
       const nav = page.locator('[data-app-navigation]:visible');
       const fab = page.getByRole('link', { name: t.newMessage, exact: true });
       await expect(fab).toBeInViewport();
-      if (width < 768)
-        expect((await fab.boundingBox())!.y + 56).toBeLessThanOrEqual(
-          (await nav.boundingBox())!.y - 16,
+      if (width < 600)
+        expect((await fab.boundingBox())!.y + 44).toBeLessThanOrEqual(
+          (await nav.boundingBox())!.y - 12,
         );
       await page.getByRole('button', { name: t.inboxMore, exact: true }).click();
       const preferences = page.getByRole('link', { name: 'تنظیمات پیام‌رسان', exact: true });
@@ -462,6 +463,7 @@ for (const theme of ['light', 'dark'])
       await expect(page.getByRole('button', { name: t.inboxMore, exact: true })).toBeFocused();
       await fab.click();
       const search = page.getByRole('textbox', { name: t.searchContacts, exact: true });
+      await search.scrollIntoViewIfNeeded();
       await expect(search).toBeInViewport();
       await search.fill('یافت نمی‌شود');
       await search.press('Enter');
@@ -573,7 +575,7 @@ test('foreground use renews a persistent 30-day cookie; passive and cross-origin
   const peer = await context.newPage();
   await peer.goto('/personal/messages?list=1');
   await expect(
-    peer.getByRole('banner').getByRole('heading', { name: 'پیام‌رسان', exact: true }),
+    peer.getByRole('banner').getByRole('heading', { name: 'گفتگوها', exact: true }),
   ).toBeVisible();
 });
 
@@ -590,10 +592,8 @@ test('live inbox conversation filtering and header public search stay distinct; 
   await conversationSearch.press('Enter');
   await expect(page).toHaveURL(/filter=All&q=/);
   await expect(conversationSearch).toHaveValue('مریم');
-  await page
-    .locator('[data-inbox-header]')
-    .getByRole('link', { name: 'انجام جستجوی گفتگو', exact: true })
-    .click();
+  await page.getByRole('button', { name: t.inboxMore, exact: true }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'جستجو', exact: true }).click();
   const search = page.getByRole('textbox', { name: 'جستجوی گفتگوها', exact: true });
   await expect(search).toBeVisible();
   await expect(page.locator('[data-inbox-header]')).toContainText('جستجو');

@@ -40,7 +40,7 @@ for (const theme of ['light', 'dark']) {
       })),
     ).toEqual({
       width: '3px',
-      color: theme === 'dark' ? 'rgb(155, 207, 247)' : 'rgb(24, 110, 175)',
+      color: theme === 'dark' ? 'rgb(135, 190, 255)' : 'rgb(0, 108, 224)',
     });
     await nav.getByRole('link', { name: 'پیام‌ها', exact: true }).click();
     await page.getByRole('link', { name: 'پیام جدید', exact: true }).click();

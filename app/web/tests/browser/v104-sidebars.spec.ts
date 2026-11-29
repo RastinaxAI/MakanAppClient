@@ -36,12 +36,12 @@ for (const theme of ['light', 'dark']) {
     await page.addInitScript((value) => localStorage.setItem('makan-theme', value), theme);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/personal/education');
-    await width(page, '#personal-main-navigation', 224);
+    await width(page, '#personal-main-navigation', 232);
     await nav(page).evaluate((node) => node.setAttribute('data-preserved-nav', 'true'));
     await expect(main(page)).toHaveAttribute('aria-controls', 'personal-main-navigation');
     expect((await main(page).boundingBox())!.height).toBe(44);
     await main(page).click();
-    await width(page, '#personal-main-navigation', 72);
+    await width(page, '#personal-main-navigation', 76);
     await expect(main(page)).toHaveAccessibleName(v104Ui.expandMain);
     await expect(nav(page).getByRole('link')).toHaveCount(5);
     const messageLink = nav(page).getByRole('link', { name: navigation_messages, exact: true });
@@ -59,15 +59,15 @@ for (const theme of ['light', 'dark']) {
       await nav(page).locator(`a[href="${path}"]`).click();
       await expect(page).toHaveURL(new RegExp(path));
       await expect(nav(page)).toHaveAttribute('data-preserved-nav', 'true');
-      await width(page, '#personal-main-navigation', 72);
+      await width(page, '#personal-main-navigation', 76);
       await expect(main(page)).toHaveAttribute('aria-expanded', 'false');
       await noOverflow(page);
     }
     await page.reload();
-    await width(page, '#personal-main-navigation', 72);
+    await width(page, '#personal-main-navigation', 76);
     await main(page).focus();
     await page.keyboard.press('Enter');
-    await width(page, '#personal-main-navigation', 224);
+    await width(page, '#personal-main-navigation', 232);
   });
 
   test(`assistant toggles preserve the same response, source DOM, draft and reading position: ${theme}`, async ({
@@ -127,11 +127,11 @@ for (const theme of ['light', 'dark']) {
     await assistant(page).evaluate((node) => (node as HTMLButtonElement).click());
     await expect(assistant(page)).toBeFocused();
     await expect(panel(page)).toBeHidden();
-    await width(page, '[data-assistant-workspace]', 1154);
+    await width(page, '[data-assistant-workspace]', 1148);
     for (const [control, expectedWidth] of [
-      [main(page), 1306],
-      [assistant(page), 974],
-      [main(page), 822],
+      [main(page), 1304],
+      [assistant(page), 992],
+      [main(page), 836],
     ] as const) {
       await control.click();
       await width(page, '[data-assistant-workspace]', expectedWidth);
@@ -147,8 +147,9 @@ for (const theme of ['light', 'dark']) {
         .poll(async () => Math.abs((await body.evaluate((node) => node.scrollTop)) - 150))
         .toBeLessThan(2);
       await expect(page).toHaveURL(route);
-      expect((await page.locator('[data-ui="composer"]').boundingBox())!.width).toBeLessThanOrEqual(
-        780,
+      expect((await page.locator('[data-ui="composer"]').boundingBox())!.width).toBeCloseTo(
+        (await body.boundingBox())!.width,
+        0,
       );
       await noOverflow(page);
     }
@@ -204,12 +205,12 @@ for (const theme of ['light', 'dark']) {
     const path = page.url();
     await expect(messages(page)).toHaveCount(0);
     await expect(list).toBeVisible();
-    await width(page, '[data-message-room]', 846);
+    await width(page, '[data-message-room]', 792);
     await main(page).click();
-    await width(page, '[data-message-room]', 998);
+    await width(page, '[data-message-room]', 948);
     await expect(list).toBeVisible();
     await main(page).click();
-    await width(page, '[data-message-room]', 846);
+    await width(page, '[data-message-room]', 792);
     await expect(list).toHaveAttribute('data-preserved-list', 'true');
     await expect(room).toHaveAttribute('data-preserved-room', 'true');
     await expect(composer).toHaveValue('پیش‌نویس ثابت پیام');
@@ -256,16 +257,16 @@ test('all desktop preferences stay independent of tablet/mobile layout and prese
   ]) {
     await page.setViewportSize({ width: w, height: h });
     await expect(question(page)).toHaveValue('پیش‌نویس بدون تغییر در همهٔ عرض‌ها');
-    await width(page, '[data-assistant-workspace-root]', w - (w >= 1200 ? 110 : w >= 768 ? 98 : 0));
-    if (w >= 1200) {
+    await width(page, '[data-assistant-workspace-root]', w - (w >= 600 ? 136 : 24));
+    if (w >= 1100) {
       await expect(assistant(page)).toHaveAttribute('aria-expanded', 'false');
       await expect(panel(page)).toBeHidden();
       await expect(main(page)).toBeVisible();
     } else {
       await expect(main(page)).toBeHidden();
       await expect(assistant(page)).toBeHidden();
-      if (w >= 826) {
-        await width(page, '[data-assistant-context-pane]', 264);
+      if (w >= 820) {
+        await width(page, '[data-assistant-context-pane]', 252);
         await expect(source(page)).toBeChecked();
       } else {
         await page.getByRole('button', { name: v103Ui.openContext, exact: true }).click();
@@ -283,7 +284,7 @@ test('all desktop preferences stay independent of tablet/mobile layout and prese
   for (const w of [834, 390, 1024, 1440]) {
     await page.setViewportSize({ width: w, height: 900 });
     await expect(composer).toHaveValue('پیش‌نویس پیام در تغییر اندازه');
-    if (w < 768) await expect(page.locator('[data-chat-list]')).toBeHidden();
+    if (w < 820) await expect(page.locator('[data-chat-list]')).toBeHidden();
     else await expect(page.locator('[data-chat-list]')).toBeVisible();
     await noOverflow(page);
   }
@@ -309,21 +310,21 @@ test('account preferences are isolated and corrupt or unavailable local storage 
   await page.goto('/personal/assistant');
   await main(page).click();
   await assistant(page).click();
-  await width(page, '#personal-main-navigation', 72);
+  await width(page, '#personal-main-navigation', 76);
   await login(context, 'Teacher', false);
   await page.reload();
-  await width(page, '#personal-main-navigation', 224);
+  await width(page, '#personal-main-navigation', 232);
   await expect(assistant(page)).toHaveAttribute('aria-expanded', 'true');
   await login(context, 'Student', false);
   await page.reload();
-  await width(page, '#personal-main-navigation', 72);
+  await width(page, '#personal-main-navigation', 76);
   await expect(assistant(page)).toHaveAttribute('aria-expanded', 'false');
   await page.evaluate(
     (id) => localStorage.setItem('makan:layout:sidebars:' + id, '{invalid'),
     student.user.id,
   );
   await page.reload();
-  await width(page, '#personal-main-navigation', 224);
+  await width(page, '#personal-main-navigation', 232);
   await page.addInitScript(() => {
     const read = Storage.prototype.getItem,
       write = Storage.prototype.setItem;
@@ -340,7 +341,7 @@ test('account preferences are isolated and corrupt or unavailable local storage 
   });
   await page.reload();
   await main(page).click();
-  await width(page, '#personal-main-navigation', 72);
+  await width(page, '#personal-main-navigation', 76);
   await assistant(page).click();
   await expect(panel(page)).toBeHidden();
 });
@@ -359,7 +360,7 @@ test('desktop width transitions honor reduced motion and the room consumes relea
     ).toBe('0s');
   await expect(messages(page)).toHaveCount(0);
   await main(page).click();
-  await width(page, '[data-message-room]', 1478);
+  await width(page, '[data-message-room]', 1428);
   await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toBeInViewport();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   expect(
@@ -368,7 +369,7 @@ test('desktop width transitions honor reduced motion and the room consumes relea
       .evaluate((el) => getComputedStyle(el).transitionDuration),
   ).toBe('0.18s');
   await main(page).click();
-  await width(page, '[data-message-room]', 1326);
+  await width(page, '[data-message-room]', 1272);
   await noOverflow(page);
   await page.setViewportSize({ width: 1440, height: 320 });
   await page
@@ -379,5 +380,5 @@ test('desktop width transitions honor reduced motion and the room consumes relea
   expect(toggle.y).toBeGreaterThanOrEqual(0);
   expect(toggle.y + toggle.height).toBeLessThanOrEqual(320);
   await main(page).click();
-  await width(page, '#personal-main-navigation', 72);
+  await width(page, '#personal-main-navigation', 76);
 });

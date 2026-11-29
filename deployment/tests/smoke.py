@@ -144,6 +144,8 @@ def main():
                 host = service + ".makanapp.org"
                 source = ROOT / (service + "/web" if service in ("app", "testapp") else service)
                 assets = ["/fonts/makan-reference/Vazirmatn.woff2", "/brand/makan-logo-v2.webp"] if service in ("app", "testapp") else ["/guides/makan-owner-guide.pdf"]
+                if service in ("app", "testapp") and (source / "public/fonts/estedad/Estedad.woff2").is_file():
+                    assets.append("/fonts/estedad/Estedad.woff2")
                 for asset in assets:
                     body = directory / "asset"
                     code = run(curl + ["--resolve", f"{host}:{https_port}:127.0.0.1", "--cacert", str(certificate), "-o", str(body), "-w", "%{http_code}", f"https://{host}:{https_port}{asset}"], capture_output=True, text=True).stdout

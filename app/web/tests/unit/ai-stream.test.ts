@@ -25,6 +25,26 @@ function response(text: string, step = 1, close = true, cancelled?: () => void) 
   );
 }
 describe('adaptive POST event stream', () => {
+  it('retains the actual SSE error status, request identity and non-retryable decision', async () => {
+    await expect(
+      readAiStream(
+        response(
+          start +
+            event('error', {
+              status: 503,
+              code: 'AI_SERVICE_UNAVAILABLE',
+              retryable: false,
+              requestId: identity.requestId,
+              correlationId: identity.correlationId,
+            }),
+        ),
+        () => {},
+      ),
+    ).rejects.toMatchObject({
+      status: 503,
+      problem: { status: 503, retryable: false, requestId: identity.requestId },
+    });
+  });
   it('accepts deployed Guid N identities and start provenance without relaxing request UUID validation', async () => {
     const wireIdentity = {
       ...identity,

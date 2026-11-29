@@ -17,6 +17,21 @@ function loopbackOrigin(value: string) {
 }
 export const origin = loopbackOrigin(process.env.MAKAN_BROWSER_ORIGIN ?? 'http://127.0.0.1:3132');
 export const fixture = loopbackOrigin(process.env.MAKAN_FIXTURE_ORIGIN ?? 'http://127.0.0.1:3457');
+/** Wait for fonts, responsive effects and finite ancestor motion before measuring layout. */
+export async function settleLayout(target: import('@playwright/test').Locator) {
+  await target.evaluate(async (element) => {
+    await document.fonts.ready;
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+    const animations = new Set<Animation>();
+    for (let node: Element | null = element; node; node = node.parentElement)
+      for (const animation of node.getAnimations())
+        if (animation.effect?.getComputedTiming().iterations !== Infinity)
+          animations.add(animation);
+    await Promise.all([...animations].map((animation) => animation.finished.catch(() => {})));
+  });
+}
 /** Main school destinations live in quick access; deep editors retain their section sheet. */
 export async function schoolSections(page: import('@playwright/test').Page) {
   await page
@@ -24,14 +39,38 @@ export async function schoolSections(page: import('@playwright/test').Page) {
     .first()
     .waitFor({ state: 'hidden' });
   const quick = page.getByRole('navigation', { name: 'دسترسی سریع', exact: true });
-  if (await quick.isVisible()) return quick;
   const nav = page.getByRole('navigation', { name: 'بخش‌های آموزشگاه', exact: true });
+  const sections = page.locator('button[aria-label="بخش‌های آموزشگاه"]:visible');
+  const more = page.getByRole('banner').getByRole('button', { name: v4_more, exact: true });
+  const back = page.getByRole('banner').getByRole('link', { name: 'بازگشت', exact: true });
+  await expect
+    .poll(
+      async () =>
+        (await quick.isVisible()) ||
+        (await nav.isVisible()) ||
+        (await sections.isVisible()) ||
+        (await more.isVisible()) ||
+        (await back.isVisible()),
+    )
+    .toBe(true);
+  if (await quick.isVisible()) {
+    await settleLayout(quick);
+    return quick;
+  }
+  if (!(await nav.isVisible()) && !(await sections.isVisible()) && !(await more.isVisible())) {
+    // Deep V1 pages return to the real dashboard quick access. Do not recreate
+    // the retired parallel section menu or bypass an unfinished-form guard.
+    await back.click();
+    await expect(quick).toBeVisible();
+    await settleLayout(quick);
+    return quick;
+  }
   if (!(await nav.isVisible())) {
-    const sections = page.locator('button[aria-label="بخش‌های آموزشگاه"]:visible');
     if (await sections.isVisible()) await sections.click();
-    else await page.getByRole('banner').getByRole('button', { name: v4_more, exact: true }).click();
+    else await more.click();
   }
   await expect(nav).toBeVisible();
+  await settleLayout(nav);
   return nav;
 }
 export const ids = {

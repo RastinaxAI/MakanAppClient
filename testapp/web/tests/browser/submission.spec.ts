@@ -1,5 +1,102 @@
 import { captureExactState } from './exact-state-capture';
 import { test, expect, login, ids, fixture } from './test';
+import { apiErrorCopy, text_35cb5e51737d, text_6bbd07a24946 } from '../../src/content/fa';
+
+for (const theme of ['light', 'dark'])
+  test(`f8178a4 deadline recovery ${theme} preserves the uploaded file and draft through failed reads without resending`, async ({
+    page,
+    context,
+    request,
+  }, info) => {
+    await context.addInitScript((value) => localStorage.setItem('makan-theme', value), theme);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await login(context);
+    await page.goto(`/personal/education/assignments/${ids.assignment}/answer`);
+    await page.getByRole('button', { name: 'شروع پاسخ جدید', exact: true }).click();
+    const answer = page.getByLabel('پاسخ تکلیف', { exact: true });
+    await answer.fill('پاسخ محفوظ برای بررسی مهلت');
+    await page.getByRole('button', { name: 'ذخیرهٔ پاسخ', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'بازبینی پاسخ', exact: true })).toBeEnabled();
+    await request.post(fixture + '/__test__/fault', {
+      data: {
+        path: '/attachments',
+        method: 'POST',
+        status: 409,
+        testResponseBody: {
+          status: 409,
+          code: 'SUBMISSION_DEADLINE_PASSED',
+          traceId: 'deadline-fixture',
+          correlationId: 'deadline-fixture',
+          retryable: false,
+          requiredAction: 'REFETCH_ASSIGNMENT_AND_ATTEMPT',
+          operationState: 'NotApplied',
+        },
+      },
+    });
+    await page.getByLabel(text_35cb5e51737d, { exact: true }).setInputFiles({
+      name: 'retained-deadline.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.7\nfixture'),
+    });
+    const error = page.getByRole('alert').filter({ hasText: 'deadline-fixture' });
+    await expect(error).toContainText(apiErrorCopy.submissionDeadline);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const pending = page.getByText('retained-deadline.pdf', { exact: true });
+    await expect(pending).toBeVisible();
+    for (const width of [320, 390, 834, 1440]) {
+      await page.setViewportSize({ width, height: width < 600 ? 844 : 1000 });
+      await expect(error).toBeVisible();
+      await expect(answer).toHaveValue('پاسخ محفوظ برای بررسی مهلت');
+      await expect(
+        page.getByRole('button', { name: apiErrorCopy.refreshStatus, exact: true }),
+      ).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)).toBe(
+        false,
+      );
+      await error.scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: info.outputPath(`deadline-${theme}-${width}.png`),
+        fullPage: true,
+      });
+    }
+    await expect(answer).toBeEditable();
+    await expect(page.getByRole('button', { name: 'بازبینی پاسخ', exact: true })).toBeDisabled();
+    await answer.fill('پیش‌نویس ویرایش‌شده هنگام بررسی مهلت');
+    await request.post(fixture + '/__test__/fault', {
+      data: {
+        path: '/submission-attempts/' + ids.attempt,
+        method: 'GET',
+        status: 503,
+      },
+    });
+    await page.getByRole('button', { name: apiErrorCopy.refreshStatus, exact: true }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'fixture-error' })).toBeVisible();
+    await expect(answer).toHaveValue('پیش‌نویس ویرایش‌شده هنگام بررسی مهلت');
+    await expect(pending).toBeVisible();
+    await page.getByRole('button', { name: apiErrorCopy.refreshStatus, exact: true }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'fixture-error' })).toHaveCount(0);
+    await expect(answer).toHaveValue('پیش‌نویس ویرایش‌شده هنگام بررسی مهلت');
+    await page.getByRole('button', { name: 'ذخیرهٔ پاسخ', exact: true }).click();
+    await expect(page.getByRole('button', { name: text_6bbd07a24946, exact: true })).toBeEnabled();
+    const stateBefore = await (await request.get(fixture + '/__test__/state')).json();
+    const attachments = (state: typeof stateBefore) =>
+      state.requests.filter(
+        (r: { path: string; method: string }) =>
+          r.path.endsWith('/attachments') && r.method === 'POST',
+      );
+    expect(attachments(stateBefore)).toHaveLength(1);
+    await page.getByRole('button', { name: text_6bbd07a24946, exact: true }).click();
+    await expect(page.getByRole('button', { name: text_6bbd07a24946, exact: true })).toHaveCount(0);
+    const stateAfter = await (await request.get(fixture + '/__test__/state')).json();
+    const writes = attachments(stateAfter);
+    expect(writes).toHaveLength(2);
+    expect(writes[1].body.fileAssetId).toBe(writes[0].body.fileAssetId);
+    expect(
+      stateAfter.requests.filter(
+        (r: { path: string; method: string }) => r.path === '/api/v1/files' && r.method === 'POST',
+      ),
+    ).toHaveLength(1);
+  });
 test('S09 → S17 → S10 persists drafts, retains text on save failure and submits once', async ({
   page,
   context,

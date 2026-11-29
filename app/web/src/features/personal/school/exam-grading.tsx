@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import {
   Select as NativeSelect,
   Input as NativeInput,
@@ -7,7 +8,6 @@ import {
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useAcademicScope } from './academic-scope';
 import { PageBack } from '@/components/navigation/page-back';
 import { useRef, useState } from 'react';
@@ -27,12 +27,93 @@ import { useAssessmentAction } from './use-assessment-action';
 import e from './evaluation.module.css';
 import s from './school.module.css';
 import { ExamFileDownload } from './exam-files';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForExamGradingQueue = {
+  text_46ca07730cdf: defaultInterfaceCopy.text_46ca07730cdf,
+};
+const interfaceCopyForExamQueue1 = {
+  text_1447bc999cc2: defaultInterfaceCopy.text_1447bc999cc2,
+  text_78887da22764: defaultInterfaceCopy.text_78887da22764,
+  text_a6312a1b83ba: defaultInterfaceCopy.text_a6312a1b83ba,
+  text_d3da6e382b7b: defaultInterfaceCopy.text_d3da6e382b7b,
+  text_fa55e47f28bc: defaultInterfaceCopy.text_fa55e47f28bc,
+};
+const interfaceCopyForExamGradingPage2 = {
+  text_61f6dd684692: defaultInterfaceCopy.text_61f6dd684692,
+  text_97ab3fa3cf71: defaultInterfaceCopy.text_97ab3fa3cf71,
+  text_9fec0601e196: defaultInterfaceCopy.text_9fec0601e196,
+};
+const interfaceCopyForGradingLoader3 = {
+  text_2f8cf11752bd: defaultInterfaceCopy.text_2f8cf11752bd,
+  text_588da4105320: defaultInterfaceCopy.text_588da4105320,
+  text_67bfb548ca56: defaultInterfaceCopy.text_67bfb548ca56,
+  text_9a3574899319: defaultInterfaceCopy.text_9a3574899319,
+};
+const interfaceCopyForGradeOverview4 = {
+  text_1447bc999cc2: defaultInterfaceCopy.text_1447bc999cc2,
+  text_54753d4394ba: defaultInterfaceCopy.text_54753d4394ba,
+  text_69f2db252882: defaultInterfaceCopy.text_69f2db252882,
+  text_78887da22764: defaultInterfaceCopy.text_78887da22764,
+  text_86657c1093a3: defaultInterfaceCopy.text_86657c1093a3,
+  text_8d6ea6982b74: defaultInterfaceCopy.text_8d6ea6982b74,
+  text_928bdfd562d1: defaultInterfaceCopy.text_928bdfd562d1,
+  text_95612a20d459: defaultInterfaceCopy.text_95612a20d459,
+  text_967b4e9dca84: defaultInterfaceCopy.text_967b4e9dca84,
+  text_9c641f40e0f6: defaultInterfaceCopy.text_9c641f40e0f6,
+  text_a2c10c627424: defaultInterfaceCopy.text_a2c10c627424,
+  text_a375a0ddd14d: defaultInterfaceCopy.text_a375a0ddd14d,
+  text_e82ba27cb37f: defaultInterfaceCopy.text_e82ba27cb37f,
+};
+const interfaceCopyForGradeQuestion5 = {
+  format_afd74191ca72: defaultInterfaceCopy.format_afd74191ca72,
+  text_3adafc73e1d2: defaultInterfaceCopy.text_3adafc73e1d2,
+  text_75712d983c36: defaultInterfaceCopy.text_75712d983c36,
+  text_7ceceddd5eb1: defaultInterfaceCopy.text_7ceceddd5eb1,
+  text_7e1d8f3f9e76: defaultInterfaceCopy.text_7e1d8f3f9e76,
+  text_9dbf97d6d529: defaultInterfaceCopy.text_9dbf97d6d529,
+  text_f4ebeba6baa8: defaultInterfaceCopy.text_f4ebeba6baa8,
+  text_f5603f353dad: defaultInterfaceCopy.text_f5603f353dad,
+  text_f587875aa61f: defaultInterfaceCopy.text_f587875aa61f,
+};
+const interfaceCopyForCompleteGrade6 = {
+  text_29b4c343a306: defaultInterfaceCopy.text_29b4c343a306,
+  text_3adafc73e1d2: defaultInterfaceCopy.text_3adafc73e1d2,
+  text_8e1f490a8728: defaultInterfaceCopy.text_8e1f490a8728,
+  text_928bdfd562d1: defaultInterfaceCopy.text_928bdfd562d1,
+  text_c5b6e5e70c54: defaultInterfaceCopy.text_c5b6e5e70c54,
+  text_d0da8aff4010: defaultInterfaceCopy.text_d0da8aff4010,
+  text_f5603f353dad: defaultInterfaceCopy.text_f5603f353dad,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForGradeReview7 = {
+  text_03b0d57113ee: defaultInterfaceCopy.text_03b0d57113ee,
+  text_12b87e3b4db2: defaultInterfaceCopy.text_12b87e3b4db2,
+  text_192eea1785f1: defaultInterfaceCopy.text_192eea1785f1,
+  text_1ea90ff0689b: defaultInterfaceCopy.text_1ea90ff0689b,
+  text_3adafc73e1d2: defaultInterfaceCopy.text_3adafc73e1d2,
+  text_588da4105320: defaultInterfaceCopy.text_588da4105320,
+  text_7ab236ef6063: defaultInterfaceCopy.text_7ab236ef6063,
+  text_878e832f0570: defaultInterfaceCopy.text_878e832f0570,
+  text_928bdfd562d1: defaultInterfaceCopy.text_928bdfd562d1,
+  text_9bd14215e24e: defaultInterfaceCopy.text_9bd14215e24e,
+  text_b6efac56c22b: defaultInterfaceCopy.text_b6efac56c22b,
+  text_daaf8ba1096e: defaultInterfaceCopy.text_daaf8ba1096e,
+};
+const interfaceCopyForGradeCorrection8 = {
+  text_17ae215bc380: defaultInterfaceCopy.text_17ae215bc380,
+  text_47fc73d1bf35: defaultInterfaceCopy.text_47fc73d1bf35,
+  text_5a351482a930: defaultInterfaceCopy.text_5a351482a930,
+  text_ea8277d04c34: defaultInterfaceCopy.text_ea8277d04c34,
+};
+
 type S = components['schemas'];
 const roles = ['Teacher', 'Manager'];
 const endpoint = (id: string) => '/api/v1/academic/exam-attempts/' + id;
 const route = (base: string, id: string) => base + '/exam-submissions/' + id;
 
 export function ExamGradingQueue({ examId }: { examId: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForExamGradingQueue);
+
   const { base } = useAcademicScope();
   return (
     <WorkflowPage
@@ -45,6 +126,8 @@ export function ExamGradingQueue({ examId }: { examId: string }) {
   );
 }
 function ExamQueue({ examId }: { examId: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForExamQueue1);
+
   const { base } = useAcademicScope();
   const [status, setStatus] = useState('');
   const q = usePersonalApi<S['ExamGradingQueueItemDto'][]>(
@@ -113,6 +196,8 @@ export function ExamGradingPage({
   questionId?: string;
   review?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForExamGradingPage2);
+
   const { base } = useAcademicScope();
   return (
     <WorkflowPage
@@ -139,6 +224,8 @@ function GradingLoader({
   questionId?: string;
   review: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForGradingLoader3);
+
   const scope = useAcademicScope();
   const params = useSearchParams(),
     exam = params.get('examId');
@@ -205,6 +292,8 @@ function GradingLoader({
   );
 }
 function GradeOverview({ value }: { value: S['ExamGradeDto'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForGradeOverview4);
+
   const { base } = useAcademicScope();
   const correction = useSearchParams().get('correction') === '1';
   if (correction && value.status === 'Released') return <GradeCorrection value={value} />;
@@ -305,6 +394,8 @@ function GradeQuestion({
   value: S['ExamGradeDto'];
   question: S['ExamQuestionGradeDto'];
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForGradeQuestion5);
+
   const { base } = useAcademicScope();
   const a = useAssessmentAction(endpoint(value.examAttemptId) + '/grading'),
     router = useRouter();
@@ -407,6 +498,8 @@ function GradeQuestion({
   );
 }
 function CompleteGrade({ value }: { value: S['ExamGradeDto'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForCompleteGrade6);
+
   const { base } = useAcademicScope();
   const router = useRouter(),
     a = useAssessmentAction(endpoint(value.examAttemptId) + '/grading');
@@ -504,6 +597,8 @@ function GradeReview({
   value: S['ExamGradeDto'];
   refresh: () => Promise<unknown>;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForGradeReview7);
+
   const { base } = useAcademicScope();
   const { call } = usePersonal();
   const operation = useRef(crypto.randomUUID());
@@ -570,6 +665,8 @@ function GradeReview({
   );
 }
 function GradeCorrection({ value }: { value: S['ExamGradeDto'] }) {
+  const uiText = useInterfaceCopy(interfaceCopyForGradeCorrection8);
+
   const { base } = useAcademicScope();
   const d = useWorkflowDraft(
       'grade-correction:' + value.examAttemptId,

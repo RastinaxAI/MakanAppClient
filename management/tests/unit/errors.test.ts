@@ -70,6 +70,7 @@ it('maps a safe correlation id without exposing internal error details', () => {
     { correlationId: 'support-123', detail: 'private backend detail' },
     500,
   );
-  expect(problem.traceId).toBe('support-123');
+  expect(problem.correlationId).toBe('support-123');
+  expect(problem.traceId).toBeUndefined();
   expect(problem).not.toHaveProperty('detail');
 });

@@ -1,15 +1,31 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useId } from 'react';
 import { UsersRound, LoaderCircle, Check } from 'lucide-react';
 import type { components } from '@/generated/api/schema';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import s from './child-selector.module.css';
 import { V4List, V4Note, V4Row } from '@/components/v4/page';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForChildSelector = {
+  text_14130edb2ced: defaultInterfaceCopy.text_14130edb2ced,
+  text_3958c9bcedb4: defaultInterfaceCopy.text_3958c9bcedb4,
+  text_503b02cb8da5: defaultInterfaceCopy.text_503b02cb8da5,
+  text_665daedc1ba7: defaultInterfaceCopy.text_665daedc1ba7,
+  text_7c4ad9f5aae7: defaultInterfaceCopy.text_7c4ad9f5aae7,
+  text_7d06b69aad65: defaultInterfaceCopy.text_7d06b69aad65,
+  text_86937d1bb9f1: defaultInterfaceCopy.text_86937d1bb9f1,
+  text_91082bc0cbdc: defaultInterfaceCopy.text_91082bc0cbdc,
+  text_a27cb9baf762: defaultInterfaceCopy.text_a27cb9baf762,
+  text_c02cc9f23833: defaultInterfaceCopy.text_c02cc9f23833,
+  text_c5dc986b8129: defaultInterfaceCopy.text_c5dc986b8129,
+  v5Parent: defaultInterfaceCopy.v5Parent,
+};
+
 type Child = components['schemas']['AuthorizedChildResult'];
 export function ChildSelector({
   children,
@@ -34,6 +50,8 @@ export function ChildSelector({
   variant?: 'list';
   disabled?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForChildSelector);
+
   const id = useId(),
     description = useId();
   if (variant === 'list')

@@ -4,7 +4,7 @@ import { selectParentChild } from './parent-controls';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { test, expect, login, schoolSections, ids, fixture } from './test';
 
-test('current Next product geometry and authoring flows at the three V5 viewport sizes', async ({
+test('current V1 Next product geometry preserves authoring flows at all three viewport sizes', async ({
   page,
   context,
   request,
@@ -36,7 +36,7 @@ test('current Next product geometry and authoring flows at the three V5 viewport
       await expect(destinations.nth(index)).toHaveAccessibleName(name);
     }
     const header = await page.getByRole('banner').boundingBox();
-    expect(header!.height).toBeGreaterThanOrEqual(width < 768 ? 72 : 76);
+    expect(header!.height).toBeCloseTo(64, 1);
     expect(header!.height).toBeLessThan(180);
     await page.screenshot({ path: `test-results/reference-match/S01-actual-${width}.png` });
     metrics.push({
@@ -139,12 +139,11 @@ test('workspace selection is explicit and a Student cannot author a class assign
     await page.setViewportSize({ width, height });
     await page.screenshot({ path: `test-results/reference-match/A04-actual-${width}.png` });
   }
-  await page.getByRole('radio', { name: /دانش‌آموز/ }).check();
-  await page.getByRole('button', { name: v6.enterRole, exact: true }).click();
+  await page.getByRole('button', { name: /آموزشگاه آفتاب.*دانش‌آموز/ }).click();
   await expect(page).toHaveURL(/\/personal\/education$/);
   await expect(page.getByRole('heading', { name: 'آموزشگاه', exact: true })).toBeVisible();
   await page.goto(`/personal/education/classes/${ids.class}/assignments/new`);
-  await expect(page.getByRole('main').getByRole('alert')).toContainText('دسترسی محدود است');
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('این بخش برای تو باز نیست');
   await expect(page.getByRole('button', { name: 'ذخیرهٔ پیش‌نویس تکلیف' })).toHaveCount(0);
 });
 
@@ -234,7 +233,7 @@ test('public introduction and phone sign-in follow the PDF without owner navigat
     await page.screenshot({ path: `test-results/reference-match/W01-actual-${width}.png` });
     await page.goto('/enter');
     await expect(page.getByLabel('شماره همراه', { exact: true })).toBeVisible();
-    await page.getByRole('heading', { name: 'شماره همراه شما', exact: true }).click();
+    await page.getByRole('heading', { name: 'سلام، خوش آمدی', exact: true }).click();
     await page.screenshot({ path: `test-results/reference-match/A01-actual-${width}.png` });
   }
 });

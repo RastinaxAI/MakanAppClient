@@ -43,11 +43,15 @@ for (const theme of ['light', 'dark']) {
         ).toBe(true);
         const workspace = await box(page, '[data-reference-shell] > div:last-child');
         const headerBox = (await header.boundingBox())!;
-        near(headerBox.height, 64);
-        if (width >= 768) {
-          const gutter = width >= 1200 ? 12 : 8;
+        // The MSG-01 list owns a native44px toolbar inside its padded card.
+        near(
+          headerBox.height,
+          destination === 'messages' ? 44 : destination === 'assistant' ? 60 : 64,
+        );
+        if (width >= 600) {
+          const gutter = 20;
           const navigation = await box(page, '#personal-main-navigation');
-          near(navigation.width, width >= 1200 ? 224 : 72);
+          near(navigation.width, width >= 1100 ? 232 : 76);
           near(navigation.y, gutter);
           near(width - navigation.x - navigation.width, gutter);
           near(workspace.x, gutter);
@@ -55,11 +59,11 @@ for (const theme of ['light', 'dark']) {
           near(navigation.x - workspace.x - workspace.width, gutter);
           near(workspace.height, page.viewportSize()!.height - 2 * gutter);
         } else {
-          near(workspace.x, 0);
-          near(workspace.width, width);
+          near(workspace.x, 12);
+          near(workspace.width, width - 24);
           await expect(page.locator('[data-navigation-presentation="dock"]')).toBeVisible();
         }
-        expect(await page.evaluate(() => document.fonts.check('16px Vazirmatn'))).toBe(true);
+        expect(await page.evaluate(() => document.fonts.check('16px Estedad'))).toBe(true);
         const image = `${evidence}/${destination}-${width}-${theme}.png`;
         await mkdir(evidence, { recursive: true });
         await page.screenshot({ path: image, animations: 'disabled' });
@@ -90,6 +94,9 @@ for (const theme of ['light', 'dark']) {
     await page.goto('/personal/assistant');
     for (const width of [320, 768, 834, 1440]) {
       await page.setViewportSize({ width, height: 620 });
+      const root = page.locator('[data-assistant-workspace-root]');
+      if (width >= 820) await expect(root).toHaveAttribute('data-inline-context', 'true');
+      else await expect(root).not.toHaveAttribute('data-inline-context');
       const pane = page.locator('[data-assistant-context-pane]');
       const inline = await pane.isVisible();
       if (!inline)
@@ -100,6 +107,13 @@ for (const theme of ['light', 'dark']) {
       await add.click();
       const dialog = page.getByRole('dialog', { name: v103Ui.addSource, exact: true });
       await expect(dialog).toBeVisible();
+      // Compare the settled geometry; the real entrance animation starts 8px away.
+      await expect
+        .poll(async () => {
+          const r = (await dialog.boundingBox())!;
+          return Math.abs(r.y + r.height / 2 - 310);
+        })
+        .toBeLessThan(1);
       const rect = (await dialog.boundingBox())!;
       near(rect.x + rect.width / 2, width / 2);
       near(rect.y + rect.height / 2, 310);

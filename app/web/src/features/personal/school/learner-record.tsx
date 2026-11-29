@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { FileUser, ShieldCheck } from 'lucide-react';
 import { V5Scene } from '@/components/v5/scene';
 import { uiClass } from '@/components/v5/classes';
@@ -6,12 +7,16 @@ import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { ApiError } from '@/lib/api/errors';
 import { number, date } from '@/lib/formatting';
 import type { components } from '@/generated/api/schema';
-import { v7Ui as t } from '@/content/fa';
+
 import { usePersonal, usePersonalApi } from '../provider';
 import { base } from './shared';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForLearnerRecord = { v7Ui: defaultInterfaceCopy.v7Ui };
 
 /** Educational data is read from the class report ACL, never from the public people profile. */
 export function LearnerRecord({ classId, learnerId }: { classId: string; learnerId: string }) {
+  const { v7Ui: t } = useInterfaceCopy(interfaceCopyForLearnerRecord);
+
   const { session } = usePersonal();
   const allowed =
     session.context.workspaceType === 'Organization' && session.context.activeRole === 'Teacher';

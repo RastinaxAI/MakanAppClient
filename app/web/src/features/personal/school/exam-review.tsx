@@ -1,7 +1,7 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import * as uiText from '@/content/fa';
 import { useAcademicScope } from './academic-scope';
 import { useState } from 'react';
 import { PublicationReceipt } from './publication-receipt';
@@ -14,7 +14,33 @@ import { usePersonal, usePersonalApi } from '../provider';
 import { WorkflowPage } from './workflow';
 import { ActivityDeliveryStatus } from './activity-delivery';
 import s from './school.module.css';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForExamReviewPage = {
+  text_eddf3e7e605e: defaultInterfaceCopy.text_eddf3e7e605e,
+};
+const interfaceCopyForExamReview1 = {
+  text_08aa67bbee2a: defaultInterfaceCopy.text_08aa67bbee2a,
+  text_0fe100cdea24: defaultInterfaceCopy.text_0fe100cdea24,
+  text_12dfa243b33e: defaultInterfaceCopy.text_12dfa243b33e,
+  text_149568c03aa5: defaultInterfaceCopy.text_149568c03aa5,
+  text_25823dfdfd3f: defaultInterfaceCopy.text_25823dfdfd3f,
+  text_588da4105320: defaultInterfaceCopy.text_588da4105320,
+  text_5cff509ed1c9: defaultInterfaceCopy.text_5cff509ed1c9,
+  text_5e2c83ade19c: defaultInterfaceCopy.text_5e2c83ade19c,
+  text_611e211b9254: defaultInterfaceCopy.text_611e211b9254,
+  text_649c0357f354: defaultInterfaceCopy.text_649c0357f354,
+  text_8ea5a5c720cd: defaultInterfaceCopy.text_8ea5a5c720cd,
+  text_931d9d5a6b04: defaultInterfaceCopy.text_931d9d5a6b04,
+  text_94f6599576df: defaultInterfaceCopy.text_94f6599576df,
+  text_abefd1a02a01: defaultInterfaceCopy.text_abefd1a02a01,
+  text_d5b25400556e: defaultInterfaceCopy.text_d5b25400556e,
+  text_db44a1fe2fd1: defaultInterfaceCopy.text_db44a1fe2fd1,
+  text_e689b082a308: defaultInterfaceCopy.text_e689b082a308,
+};
+
 export function ExamReviewPage({ id }: { id: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForExamReviewPage);
+
   const { base } = useAcademicScope();
   return (
     <WorkflowPage
@@ -27,6 +53,8 @@ export function ExamReviewPage({ id }: { id: string }) {
   );
 }
 function ExamReview({ id }: { id: string }) {
+  const uiText = useInterfaceCopy(interfaceCopyForExamReview1);
+
   const [receipt, setReceipt] = useState<components['schemas']['AcademicPublicationReceipt']>();
   const q = usePersonalApi<components['schemas']['ExamEditorDto']>(
       `/api/v1/academic/exams/${id}/editor`,

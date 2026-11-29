@@ -1,4 +1,5 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
@@ -13,6 +14,17 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { SceneFooterPortal } from '@/components/v5/form-actions';
 import { useViewState } from '@/components/hooks/use-view-state';
 import { contextSignature } from '@/lib/client-surface';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForFrameNotice = {
+  text_2224cd680a48: defaultInterfaceCopy.text_2224cd680a48,
+  text_b90ffe172b6d: defaultInterfaceCopy.text_b90ffe172b6d,
+};
+const interfaceCopyForStaticConnectedFrame1 = {
+  integration80c: defaultInterfaceCopy.integration80c,
+  navigation_extracurricular: defaultInterfaceCopy.navigation_extracurricular,
+  text_22e1884c93fc: defaultInterfaceCopy.text_22e1884c93fc,
+};
+
 const base = '/personal/extracurricular';
 /** Preserve valid older drafts while moving independent views off school context keys. */
 export function useClassViewState<T>(
@@ -42,6 +54,8 @@ export function useFrameActions() {
   };
 }
 export function FrameNotice({ message, close }: { message: string; close: () => void }) {
+  const uiText = useInterfaceCopy(interfaceCopyForFrameNotice);
+
   return (
     <Dialog
       open={!!message}
@@ -85,6 +99,8 @@ export function StaticConnectedFrame({
   headerTools?: ReactNode;
   primary?: boolean;
 }) {
+  const uiText = useInterfaceCopy(interfaceCopyForStaticConnectedFrame1);
+
   return (
     <V5Scene
       id={id}

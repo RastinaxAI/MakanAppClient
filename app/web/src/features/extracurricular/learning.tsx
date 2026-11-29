@@ -1,11 +1,12 @@
 'use client';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import { buttonClass } from '@/components/ui/button';
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { integration80c as t } from '@/content/fa';
+
 import { usePersonalApi } from '@/features/personal/provider';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { ApiError } from '@/lib/api/errors';
@@ -31,10 +32,21 @@ import {
   independentLearningReleased,
   type S,
 } from './api-model';
-import { v5Product } from '@/content/fa';
+
 import { V4Note } from '@/components/v4/page';
+import * as defaultInterfaceCopy from '@/content/fa';
+const interfaceCopyForIndependentLearning = {
+  integration80c: defaultInterfaceCopy.integration80c,
+  v5Product: defaultInterfaceCopy.v5Product,
+};
+const interfaceCopyForReleasedIndependentLearning1 = {
+  integration80c: defaultInterfaceCopy.integration80c,
+};
+const interfaceCopyForAcademicList2 = { integration80c: defaultInterfaceCopy.integration80c };
 
 export function IndependentLearning({ classId, section }: { classId: string; section: string[] }) {
+  const { integration80c: t, v5Product } = useInterfaceCopy(interfaceCopyForIndependentLearning);
+
   if (!independentLearningReleased)
     return (
       <StaticConnectedFrame
@@ -56,6 +68,8 @@ export function IndependentLearning({ classId, section }: { classId: string; sec
 }
 
 function ReleasedIndependentLearning({ classId, section }: { classId: string; section: string[] }) {
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForReleasedIndependentLearning1);
+
   const q = usePersonalApi<S['PersonalClassDto']>(`${classApi}/${classId}`, { poll: 10000 });
   const [area, id, stage, detail] = section;
   const capabilities = q.data ? academicCapabilities(q.data) : null;
@@ -164,6 +178,8 @@ function AcademicList({
   exam: boolean;
   canAuthor: boolean;
 }) {
+  const { integration80c: t } = useInterfaceCopy(interfaceCopyForAcademicList2);
+
   const [page, setPage] = useState(1),
     area = exam ? 'exams' : 'assignments',
     base = `${classBase}/classes/${classId}/${area}`;

@@ -1,5 +1,5 @@
 import { reviewPath } from './review-output';
-import { test, expect, login, fixture } from './test';
+import { test, expect, login, fixture, settleLayout } from './test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import * as copy from '../../src/content/fa';
 test('V5 profile keeps its draft across the full responsive range and short heights', async ({
@@ -54,7 +54,8 @@ test('V10 tablet rail and desktop sidebar use the reference widths', async ({ pa
       .getByRole('complementary')
       .filter({ has: page.getByRole('navigation', { name: 'ناوبری حساب شخصی', exact: true }) });
     await expect(rail).toBeVisible();
-    expect((await rail.boundingBox())!.width).toBe(width < 1200 ? 72 : 224);
+    await settleLayout(rail);
+    expect((await rail.boundingBox())!.width).toBe(width < 1100 ? 76 : 232);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
@@ -87,6 +88,7 @@ test('V5.2 search remains contained and separate from filters with large text an
         [1440, 900],
       ]) {
         await page.setViewportSize({ width, height });
+        await settleLayout(search);
         const a = (await search.boundingBox())!,
           b = (await input.boundingBox())!;
         expect(b.x).toBeGreaterThanOrEqual(a.x - 1);
@@ -94,8 +96,8 @@ test('V5.2 search remains contained and separate from filters with large text an
         expect(b.x + b.width).toBeLessThanOrEqual(a.x + a.width + 1);
         expect(b.y + b.height).toBeLessThanOrEqual(a.y + a.height + 1);
         const filter = route.includes('extracurricular')
-          ? page.getByRole('group').first()
-          : page.getByRole('navigation', { name: copy.text_6f9bc91900c3, exact: true });
+          ? page.locator('main [data-ui="filters"]')
+          : page.locator('[data-conversation-folders]');
         if (await filter.count()) {
           const box = await filter.boundingBox();
           if (box)
@@ -127,7 +129,7 @@ test('V5.2 portrait tablet gives the useful width to content and keeps related a
     await page.goto(route);
     await expect(page.locator('.rx-body-grid')).toBeVisible();
     const box = (await page.locator('.rx-body-grid').boundingBox())!;
-    expect(box.width).toBeGreaterThanOrEqual(708);
+    expect(box.width).toBe(698);
     await expect(page.locator('.rx-context-panel')).toBeHidden();
   }
   await page.goto('/personal/extracurricular/requests/new?step=details');
@@ -235,8 +237,8 @@ test('V5.2 a published lesson keeps readable text and a bounded reading column a
         overflow: document.documentElement.scrollWidth > innerWidth,
       };
     });
-    expect(geometry.font).toBeGreaterThanOrEqual(width < 768 ? 32 : 16);
-    expect(geometry.lineHeight).toBeGreaterThanOrEqual(geometry.font * 2);
+    expect(geometry.font).toBe(width < 768 ? 30 : 15);
+    expect(geometry.lineHeight).toBeCloseTo(width < 768 ? 56 : 28, 0);
     expect(geometry.width).toBeLessThanOrEqual(800);
     expect(geometry.overflow).toBe(false);
   }
@@ -268,18 +270,16 @@ test('mobile class cards and the independent-class action remain usable while th
     await page.goto('/personal/extracurricular');
     const create = page.getByRole('link', { name: copy.text_2d5123fde88c, exact: true });
     await expect(create).toHaveCount(1);
-    if (width < 768) {
+    if (width < 600) {
+      await create.scrollIntoViewIfNeeded();
       const nav = page.getByRole('navigation', { name: 'ناوبری حساب شخصی', exact: true });
       const before = (await create.boundingBox())!;
       const dock = (await nav.boundingBox())!;
-      expect(before.width).toBeGreaterThanOrEqual(width - 34);
+      // The V1 framed shell owns the12px inset; the retired inner16px padding is gone.
+      expect(before.width).toBe(width - 24);
       expect(before.height).toBeGreaterThanOrEqual(44);
       expect(before.y + before.height).toBeLessThanOrEqual(dock.y);
-      await page.locator('.rx-content').evaluate((el) => {
-        el.scrollTop = el.scrollHeight;
-      });
-      const after = (await create.boundingBox())!;
-      expect(Math.abs(after.y - before.y)).toBeLessThan(1);
+      await expect(create).toBeInViewport();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,

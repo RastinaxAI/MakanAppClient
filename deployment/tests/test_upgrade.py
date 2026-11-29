@@ -237,6 +237,39 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
                 with self.assertRaises(ValueError):
                     upgrade.read_bundle(bundle, checksum)
 
+    def test_catalog_compiler_and_format_settings_enter_the_upgrade_together(self):
+        for folder in upgrade.CLIENTS:
+            (self.source / folder / "scripts/build-public-brand.mjs").write_text("import './generate-copy.mjs';\n")
+            (self.source / folder / "scripts/generate-copy.mjs").write_text("// Catalog compiler fixture\n")
+            (self.source / folder / ".prettierrc.json").write_text('{"singleQuote":true}\n')
+        with redirect_stdout(io.StringIO()):
+            upgrade.make_package(self.source, self.bundle)
+        checksum = hashlib.sha256(self.bundle.read_bytes().partition(upgrade.MARKER)[2]).hexdigest()
+        _, files = upgrade.read_bundle(self.bundle, checksum)
+        for folder in upgrade.CLIENTS:
+            for name in ("scripts/generate-copy.mjs", ".prettierrc.json"):
+                self.assertEqual((self.source / folder / name).read_bytes(), files[folder + "/" + name])
+
+    def test_missing_catalog_build_input_retains_the_previous_valid_bundle(self):
+        original_bundle = self.bundle.read_bytes()
+        for folder in upgrade.CLIENTS:
+            entry = self.source / folder / "scripts/build-public-brand.mjs"
+            original_entry = entry.read_bytes()
+            for missing in ("scripts/generate-copy.mjs", ".prettierrc.json"):
+                with self.subTest(folder=folder, missing=missing):
+                    entry.write_text("import './generate-copy.mjs';\n")
+                    for name in ("scripts/generate-copy.mjs", ".prettierrc.json"):
+                        (self.source / folder / name).write_text("{}\n")
+                    (self.source / folder / missing).unlink()
+                    try:
+                        with self.assertRaisesRegex(ValueError, "Missing client build input"):
+                            upgrade.make_package(self.source, self.bundle)
+                        self.assertEqual(original_bundle, self.bundle.read_bytes())
+                    finally:
+                        entry.write_bytes(original_entry)
+                        for name in ("scripts/generate-copy.mjs", ".prettierrc.json"):
+                            (self.source / folder / name).unlink(missing_ok=True)
+
     def test_archive_links_are_rejected(self):
         bundle, checksum = self.mutated_archive(symlink=True)
         with self.assertRaisesRegex(ValueError, "regular files"):

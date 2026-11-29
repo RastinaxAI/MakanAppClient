@@ -119,7 +119,7 @@ export function FormDialog({
     </Dialog>
   );
 }
-export function useSchoolAction() {
+export function useSchoolAction(options: { onRefresh?: () => void; refreshing?: boolean } = {}) {
   const { call, session } = usePersonal(),
     cache = useQueryClient();
   const [busy, setBusy] = useState(false),
@@ -177,7 +177,13 @@ export function useSchoolAction() {
     feedback: (
       <>
         <PublicationReceipt value={receipt} />
-        {!!error && <ErrorState error={error} />}
+        {!!error && (
+          <ErrorState
+            error={error}
+            onRefresh={options.onRefresh}
+            busy={busy || options.refreshing}
+          />
+        )}
         {success && (
           <p className={uiClass(s.success)} role="status">
             <CheckCircle2 size={18} />

@@ -36,12 +36,16 @@ async function decode<T>(
   if (!response.ok)
     throw new ApiError(
       response.status,
-      parseProblem(body, response.status, response.headers.get('Retry-After')),
+      parseProblem(body, response.status, response.headers.get('Retry-After'), response.headers),
     );
   const parsed = clientValidator(
     typeof schema === 'string' ? { $ref: '#/components/schemas/' + schema } : schema,
   ).safeParse(body);
-  if (!parsed.success) throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+  if (!parsed.success)
+    throw new ApiError(
+      502,
+      parseProblem({ code: 'CONTRACT_MISMATCH' }, 502, null, response.headers),
+    );
   return parsed.data as T;
 }
 async function handler(request: Request, { params }: { params: Promise<{ path?: string[] }> }) {
@@ -267,7 +271,7 @@ async function handler(request: Request, { params }: { params: Promise<{ path?: 
         : error instanceof Error && error.name === 'TimeoutError'
           ? 504
           : 503,
-      error instanceof ApiError ? error.problem.code : 'FILE_TRANSFER_UNAVAILABLE',
+      error instanceof ApiError ? error.problem : 'FILE_TRANSFER_UNAVAILABLE',
     );
   }
 }

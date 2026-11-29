@@ -151,16 +151,6 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
   gap: 18px;
 }
-.planLead h2 {
-  font-size: calc(22px * var(--text-scale, 1));
-  line-height: 1.7;
-  font-weight: 800;
-}
-.planLead p {
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: calc(14px * var(--text-scale, 1));
-}
 .planCatalog > section > button {
   margin-top: 12px;
 }

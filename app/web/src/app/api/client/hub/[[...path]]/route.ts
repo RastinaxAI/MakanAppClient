@@ -156,7 +156,7 @@ async function handler(request: Request, { params }: { params: Promise<{ path?: 
   } catch (error) {
     return problem(
       error instanceof ApiError ? error.status : 503,
-      error instanceof ApiError ? error.problem.code : 'MESSAGING_CONNECTION_UNAVAILABLE',
+      error instanceof ApiError ? error.problem : 'MESSAGING_CONNECTION_UNAVAILABLE',
     );
   }
 }
