@@ -13,7 +13,7 @@ import { useViewState } from '@/components/hooks/use-view-state';
 import { ApiError } from '@/lib/api/errors';
 import { contextSignature } from '@/lib/client-surface';
 import type { components } from '@/generated/api/schema';
-import { BookOpen, ClipboardList, FileQuestion } from 'lucide-react';
+import { BookOpen, ClipboardList, FileQuestion } from '@/components/ui/icons';
 import { usePersonal, usePersonalApi } from '../provider';
 import { Field, Pager, base } from './shared';
 import { SchoolSearch, schoolQuery } from './directory';

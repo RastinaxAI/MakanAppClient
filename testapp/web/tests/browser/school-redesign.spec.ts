@@ -82,8 +82,16 @@ test('school has the authorized education destinations, three nearest items and 
   await expect(page.getByRole('navigation', { name: 'بخش‌های آموزشگاه', exact: true })).toHaveCount(
     0,
   );
-  for (const href of ['', '/classes', '/schedule', '/invitations', '/notices', '/reports'])
-    await expect(nav.locator(`a[href="/personal/education${href}"]`)).toBeVisible();
+  await expect(nav.locator(':scope > a')).toHaveCount(4);
+  const primaryDestinations = await nav
+    .locator('a')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')));
+  const remaining = await schoolSections(page, '/personal/education/classes');
+  for (const href of ['', '/classes', '/schedule', '/invitations', '/notices', '/reports']) {
+    const destination = '/personal/education' + href;
+    if (!primaryDestinations.includes(destination))
+      await expect(remaining.locator(`a[href="${destination}"]`)).toBeVisible();
+  }
   await page.keyboard.press('Escape');
   for (const [name, title] of [
     ['نزدیک‌ترین جلسه', 'جلسهٔ نزدیک'],
@@ -111,8 +119,8 @@ test('school has the authorized education destinations, three nearest items and 
     );
     await page.screenshot({ path: `test-results/school-redesign/overview-${width}.png` });
   }
-  await schoolSections(page);
-  await nav.getByRole('link', { name: 'کلاس‌ها', exact: true }).click();
+  const classSections = await schoolSections(page, '/personal/education/classes');
+  await classSections.locator('a[href="/personal/education/classes"]').click();
   await page.getByRole('link', { name: /کلاس آزمایشی ریاضی/ }).click();
   await expect(page).toHaveURL(new RegExp('/classes/' + ids.class));
   await expect(page.getByRole('navigation', { name: 'بخش‌های آموزشگاه', exact: true })).toHaveCount(

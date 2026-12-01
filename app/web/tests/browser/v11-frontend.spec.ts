@@ -41,9 +41,10 @@ test('V11 source selection and draft survive opening a real source route and bro
 
 for (const theme of ['light', 'dark'])
   for (const [width, height, inputY, actionY] of [
-    [390, 844, 378, 606],
-    [834, 1112, 529, 733],
-    [1440, 1000, 473, 677],
+    // Native AUTH01 screenshots refreshed from the same node IDs on2026-11-29.
+    [390, 844, 376, 610],
+    [834, 1112, 528, 736],
+    [1440, 1000, 472, 680],
   ])
     test(`V1 AUTH01/02 live-frame geometry, native six-digit OTP and return: ${width} ${theme}`, async ({
       page,
@@ -55,6 +56,12 @@ for (const theme of ['light', 'dark'])
       await page.evaluate(() => document.fonts.ready);
       const phone = page.getByRole('textbox', { name: 'شماره همراه', exact: true });
       await expect(phone).toBeVisible();
+      // AUTH01: no phone stroke;+98 is16/30/600 (533:1007 on mobile).
+      await expect(page.locator('[data-ui="phone-field"]')).toHaveCSS('border-top-width', '0px');
+      await expect(page.locator('[data-ui="phone-field"] > span').first()).toHaveCSS(
+        'font-weight',
+        '600',
+      );
       await page.evaluate(() => document.fonts.ready);
       const mark = (await page.locator('[data-auth-mark]').boundingBox())!;
       nearReference(mark.width, 72);
@@ -65,7 +72,7 @@ for (const theme of ['light', 'dark'])
       nearReference(field.y, inputY, 'AUTH01 phone y');
       const action = page.getByRole('button', { name: 'دریافت کد تأیید', exact: true });
       const button = (await action.boundingBox())!;
-      nearReference(button.width, width < 600 ? width - 80 : 176);
+      nearReference(button.width, width < 600 ? width - 80 : 220);
       nearReference(button.y, actionY);
       nearReference(button.x + button.width / 2, field.x + field.width / 2);
       await phone.fill('۰۹۱۲۰۰۰۰۱۰۱');
@@ -79,6 +86,7 @@ for (const theme of ['light', 'dark'])
         .getByRole('button', { name: 'تأیید و ورود', exact: true })
         .boundingBox())!;
       nearReference(codeButton.x + codeButton.width / 2, width / 2);
+      await page.getByRole('button', { name: /^کد نرسیده؟/ }).click();
       await page.getByRole('button', { name: 'ویرایش شماره', exact: true }).click();
       await expect(phone).toHaveValue('9120000101');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

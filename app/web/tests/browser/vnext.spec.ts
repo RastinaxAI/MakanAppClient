@@ -1,6 +1,6 @@
 import { reviewPath } from './review-output';
 import { captureExactState } from './exact-state-capture';
-import { test, expect, login, fixture, ids, chooseSchoolCatalog } from './test';
+import { test, expect, login, fixture, ids, chooseSchoolCatalog, origin } from './test';
 import { vnext as t, v5ClassMembers as members } from '../../src/content/fa';
 const base = '/personal/education';
 test.beforeEach(async ({ context, request }) => {
@@ -194,7 +194,7 @@ test('academic delegation exposes only the managers effective subset to a teache
   const session = await (await context.request.get('/api/client/session')).json();
   const permissionPath =
     '/api/client/backend/api/v1/personal-classes/00000000-0000-4000-8000-000000001800/academic-permissions/00000000-0000-4000-8000-000000001802';
-  const headers = { Origin: 'http://127.0.0.1:3132', 'X-Makan-Context': session.revision };
+  const headers = { Origin: origin, 'X-Makan-Context': session.revision };
   const command = {
     capabilities: 'Grade',
     expectedMembershipVersion: 'MDAwMDAwMDE=',
@@ -298,14 +298,13 @@ test('a recipient sees the safe invitation identity before accepting without glo
     0,
   );
 });
-test('new management forms remain usable in both themes and four viewport widths', async ({
-  page,
-}) => {
-  const { mkdir } = await import('node:fs/promises');
-  await mkdir(reviewPath('output/review/vnext-20261105/forms'), { recursive: true });
-  await page.goto(base + '/members');
-  for (const theme of ['light', 'dark'])
-    for (const width of [320, 390, 834, 1440]) {
+// Each viewport retains both themes and the complete member/class/report flow.
+for (const width of [320, 390, 834, 1440])
+  test(`new management forms remain usable in both themes ${width}`, async ({ page }) => {
+    const { mkdir } = await import('node:fs/promises');
+    await mkdir(reviewPath('output/review/vnext-20261105/forms'), { recursive: true });
+    await page.goto(base + '/members');
+    for (const theme of ['light', 'dark']) {
       await page.evaluate((value) => localStorage.setItem('makan-theme', value), theme);
       await page.setViewportSize({ width, height: 1000 });
       await page.goto(base + '/members');
@@ -350,4 +349,4 @@ test('new management forms remain usable in both themes and four viewport widths
         path: reviewPath(`output/review/vnext-20261105/forms/content-${width}-${theme}.png`),
       });
     }
-});
+  });

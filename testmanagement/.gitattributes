@@ -1,2 +1,5 @@
 # Keep the Linux deployment entry point executable after a Windows checkout.
 /setup.sh text eol=lf
+
+# Keep the upstream font license byte for byte.
+/public/fonts/vazirmatn/OFL.txt -whitespace

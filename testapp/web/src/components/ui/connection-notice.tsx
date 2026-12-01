@@ -4,7 +4,7 @@ import { uiClass } from '@/components/v5/classes';
 
 import appearance from './connection-notice.module.css';
 import { useEffect, useState } from 'react';
-import { WifiOff, RefreshCw } from 'lucide-react';
+import { WifiOff, RefreshCw } from '@/components/ui/icons';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForConnectionNotice = {
   text_3e76fdc3cf0b: defaultInterfaceCopy.text_3e76fdc3cf0b,

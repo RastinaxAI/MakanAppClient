@@ -27,40 +27,56 @@ export function SidebarLayoutProvider({
   accountId: string;
   children: ReactNode;
 }) {
-  const key = 'makan:layout:sidebars:' + accountId;
-  const [preferences, setPreferences] = useState(defaults);
-  const [restored, setRestored] = useState(false);
+  const legacyKey = 'makan:layout:sidebars:' + accountId;
+  // The tablet rail is a layout policy, never a saved desktop preference.
+  const key = legacyKey + ':desktop';
+  const [state, setState] = useState({ key, preferences: defaults, restored: false });
+  const preferences = state.key === key ? state.preferences : defaults;
   const isDesktop = useMediaQuery('(min-width: 1100px)');
   useEffect(() => {
+    let restored = defaults;
     try {
-      const saved: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
+      const saved: unknown = JSON.parse(
+        localStorage.getItem(key) ?? localStorage.getItem(legacyKey) ?? 'null',
+      );
       if (saved && typeof saved === 'object') {
         const candidate = saved as Record<string, unknown>;
-        setPreferences({
+        restored = {
           mainExpanded: typeof candidate.mainExpanded === 'boolean' ? candidate.mainExpanded : true,
           assistantContextExpanded:
             typeof candidate.assistantContextExpanded === 'boolean'
               ? candidate.assistantContextExpanded
               : true,
-        });
+        };
       }
     } catch {
       // Unavailable/corrupt storage must not prevent using any pane.
     }
-    setRestored(true);
-  }, [key]);
+    setState({ key, preferences: restored, restored: true });
+  }, [key, legacyKey]);
   useEffect(() => {
-    if (!restored) return;
+    // A changed account must not receive the previous account's state before restore.
+    if (!state.restored || state.key !== key) return;
     try {
-      localStorage.setItem(key, JSON.stringify(preferences));
+      localStorage.setItem(key, JSON.stringify(state.preferences));
     } catch {}
-  }, [key, preferences, restored]);
+  }, [key, state]);
   return (
     <LayoutContext.Provider
       value={{
         preferences,
         isDesktop,
-        toggle: (pane) => setPreferences((previous) => ({ ...previous, [pane]: !previous[pane] })),
+        toggle: (pane) => {
+          if (!isDesktop) return;
+          setState((previous) => {
+            const current = previous.key === key ? previous.preferences : defaults;
+            return {
+              key,
+              restored: true,
+              preferences: { ...current, [pane]: !current[pane] },
+            };
+          });
+        },
       }}
     >
       {children}

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Bell, BellOff, RefreshCw } from 'lucide-react';
+import { Bell, BellOff, RefreshCw } from '@/components/ui/icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from '@/components/ui/app-link';
 import { Button } from '@/components/ui/button';

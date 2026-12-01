@@ -3,7 +3,7 @@ import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import Link from 'next/link';
-import { ArrowLeft, FolderSync, UserRoundPlus, UsersRound } from 'lucide-react';
+import { ArrowLeft, FolderSync, UserRoundPlus, UsersRound } from '@/components/ui/icons';
 import { base } from './shared';
 import { V5Scene } from '@/components/v5/scene';
 import { InvitationsPage } from './invitations';

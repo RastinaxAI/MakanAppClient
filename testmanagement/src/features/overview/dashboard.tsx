@@ -12,7 +12,7 @@ import {
   Layers3,
   RefreshCw,
   Users,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import type { components } from '@/generated/api/schema';
 import { useAccess } from '@/features/access-context/provider';
 import { useApi } from '@/lib/api/hooks';

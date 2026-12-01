@@ -2,7 +2,13 @@
 import { useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from '@/components/ui/app-link';
-import { Search, ChevronLeft, ChevronRight, SlidersHorizontal, RefreshCw } from 'lucide-react';
+import {
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  SlidersHorizontal,
+  RefreshCw,
+} from '@/components/ui/icons';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useApi } from '@/lib/api/hooks';
 import { useAccess } from '@/features/access-context/provider';

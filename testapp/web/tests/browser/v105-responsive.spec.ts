@@ -11,20 +11,21 @@ const near = (actual: number, expected: number) =>
   expect(Math.abs(actual - expected)).toBeLessThan(1);
 
 for (const theme of ['light', 'dark']) {
-  test(`V10.5 five destinations retain one framed shell at ten widths: ${theme}`, async ({
-    page,
-    context,
-    request,
-  }) => {
-    test.setTimeout(180000);
-    await login(context, 'Student');
-    await request.post(fixture + '/__test__/ai-integration', { data: { usageMode: 'Unmetered' } });
-    await page.addInitScript((value) => localStorage.setItem('makan-theme', value), theme);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    const rows = [];
-    for (const width of widths) {
+  for (const width of widths)
+    test(`V10.5 five destinations retain one framed shell: ${width} ${theme}`, async ({
+      page,
+      context,
+      request,
+    }) => {
+      await login(context, 'Student');
+      await request.post(fixture + '/__test__/ai-integration', {
+        data: { usageMode: 'Unmetered' },
+      });
+      await page.addInitScript((value) => localStorage.setItem('makan-theme', value), theme);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      const rows = [];
       await page.setViewportSize({ width, height: width === 834 ? 1112 : 844 });
       for (const destination of destinations) {
         await page.goto('/personal/' + destination);
@@ -63,7 +64,16 @@ for (const theme of ['light', 'dark']) {
           near(workspace.width, width - 24);
           await expect(page.locator('[data-navigation-presentation="dock"]')).toBeVisible();
         }
-        expect(await page.evaluate(() => document.fonts.check('16px Estedad'))).toBe(true);
+        expect(
+          await page.evaluate(() =>
+            [...document.fonts].some(
+              (face) =>
+                /vazirmatn/i.test(face.family) &&
+                !/fallback/i.test(face.family) &&
+                face.status === 'loaded',
+            ),
+          ),
+        ).toBe(true);
         const image = `${evidence}/${destination}-${width}-${theme}.png`;
         await mkdir(evidence, { recursive: true });
         await page.screenshot({ path: image, animations: 'disabled' });
@@ -77,13 +87,12 @@ for (const theme of ['light', 'dark']) {
           build: (await readFile('.next/BUILD_ID', 'utf8')).trim(),
         });
       }
-    }
-    await writeFile(
-      `${evidence}/${theme}.json`,
-      JSON.stringify({ fixtureOnly: true, errors, rows }, null, 2),
-    );
-    expect(errors).toEqual([]);
-  });
+      await writeFile(
+        `${evidence}/${width}-${theme}.json`,
+        JSON.stringify({ fixtureOnly: true, errors, rows }, null, 2),
+      );
+      expect(errors).toEqual([]);
+    });
 
   test(`V10.5 source dialog centers on the viewport and restores focus in narrow and framed layouts: ${theme}`, async ({
     page,

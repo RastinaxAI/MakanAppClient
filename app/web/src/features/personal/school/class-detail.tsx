@@ -13,7 +13,7 @@ import {
   FileQuestion,
   Users,
   ChevronRight,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { ApiError } from '@/lib/api/errors';
 import type { components } from '@/generated/api/schema';

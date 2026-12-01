@@ -9,7 +9,7 @@ import * as uiText from '@/content/fa';
 import { MemberRoleEditor } from './member-role-editor';
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, FolderOpen } from 'lucide-react';
+import { ArrowLeft, FolderOpen } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import {
   EmptyState,

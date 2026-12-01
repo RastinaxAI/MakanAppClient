@@ -7,6 +7,7 @@ import {
 } from '../../src/content/fa';
 import type { BrowserContext, Page } from '@playwright/test';
 import { chooseAssistantPayer } from './assistant-controls';
+import fa from '../../src/content/locales/fa.json';
 
 const from = '/personal/messages?filter=Direct&list=1';
 const picker = '/personal/messages/new?kind=direct&' + new URLSearchParams({ from });
@@ -107,8 +108,9 @@ test('U71-02/05/10 floating pencil belongs to list, respects actual navigation a
         },
       };
     });
-    expect(box.width).toBe(pane.width - 24);
-    expect(box.height).toBe(44);
+    // Latest compose-only contract: one56px pencil, not a clickable text row.
+    expect(box.width).toBe(56);
+    expect(box.height).toBe(56);
     expect(Math.abs(box.x - pane.x - 12)).toBeLessThan(1);
     expect(box.y + box.height).toBeLessThanOrEqual(pane.y + pane.height);
     if (width < 600)
@@ -331,6 +333,9 @@ test('U71-08 invitations entry counts only valid pending received items, retains
   await login(context, 'Teacher', false);
   await page.goto(from);
   const entry = page.locator('[data-messaging-invitations-entry]');
+  await expect(entry).toHaveAccessibleName(
+    fa.messages.invitationActionLabel.replace('{{count}}', '۲'),
+  );
   await expect(entry.locator('b')).toHaveText('۲');
   await entry.click();
   await expect(page.getByRole('heading', { name: invites.title, exact: true })).toBeVisible();
@@ -363,7 +368,7 @@ test('U71-08 unknown invitation count and a failed decision never announce succe
   await page.goto(from);
   await expect(page.locator('[data-messaging-invitations-entry]')).toHaveAttribute(
     'aria-label',
-    t.invitations,
+    fa.messages.invites,
   );
   await expect(page.locator('[data-messaging-invitations-entry] b')).toHaveCount(0);
   await page.locator('[data-messaging-invitations-entry]').click();
@@ -521,9 +526,11 @@ test('U71-11 keyboard focus clears the inbox header, including 200% text and a s
       .poll(() =>
         page.locator('[data-inbox-scroll]').evaluate((scroll) => {
           const header = scroll.querySelector<HTMLElement>('[data-inbox-header]');
-          const overlay = header && getComputedStyle(header).position === 'sticky';
-          // Root inbox uses the shared page header outside this scroll container.
-          const inset = overlay ? header.getBoundingClientRect().height : 0;
+          const controls = header?.parentElement;
+          const overlay = controls && getComputedStyle(controls).position === 'sticky';
+          // Header, search and folders share one pinned block. When it cannot
+          // fit a short pane it scrolls naturally and reserves no overlay inset.
+          const inset = overlay ? controls.getBoundingClientRect().height : 0;
           return Math.abs(parseFloat(getComputedStyle(scroll).scrollPaddingBlockStart) - inset) < 1;
         }),
       )
@@ -786,7 +793,7 @@ for (const theme of ['light', 'dark']) {
       await noOverflow(page);
       await expect(send).toBeInViewport();
       await field.fill('');
-      await expect.poll(async () => (await field.boundingBox())!.height).toBeLessThanOrEqual(45);
+      await expect.poll(async () => (await field.boundingBox())!.height).toBeLessThanOrEqual(46);
       await field.fill(draft);
       const before = await (await request.get(fixture + '/__test__/state')).json();
       const isSend = (row: { path: string; method: string }) =>

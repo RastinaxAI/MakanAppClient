@@ -16,7 +16,14 @@ import { ApiError } from '@/lib/api/errors';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { V4List, V4Row } from '@/components/v4/page';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, Settings, Archive, Bookmark, FolderOpen, ChevronRight } from 'lucide-react';
+import {
+  Building2,
+  Settings,
+  Archive,
+  Bookmark,
+  FolderOpen,
+  ChevronRight,
+} from '@/components/ui/icons';
 import { MoreHorizontal, BellOff, Pin, Search } from './messenger-icons';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -44,7 +51,7 @@ import t from './messaging-theme.module.css';
 import { conversationTitle } from './model';
 import { OfficialBadge } from './official';
 import { PresenceIndicator } from './conversation-controls';
-import { MessagingInvitationsLink } from './received-invitations';
+import { MessagingInvitationsAction } from './received-invitations';
 import { useScrollMemory } from '@/components/navigation/scroll-memory';
 import { V5Scene } from '@/components/v5/scene';
 import inboxStyle from './inbox.module.css';
@@ -288,22 +295,27 @@ function ContextMessenger({
   }, [conversationId, allRows, remember]);
   const listStyle = inboxStyle;
   const listScroll = useRef<HTMLDivElement>(null);
+  const fixedControls = useRef<HTMLDivElement>(null);
   useScrollMemory(listScroll, `inbox:${filter}:${view}:${q}:${searchMode}:${compactSidebar}`);
   useEffect(() => {
-    const scroll = listScroll.current;
-    const header = scroll?.querySelector<HTMLElement>('[data-inbox-header]');
-    if (!scroll || !header) return;
-    const measure = () =>
-      scroll.style.setProperty(
-        '--inbox-header-height',
-        header.getBoundingClientRect().height + 'px',
-      );
+    const scroll = listScroll.current,
+      controls = fixedControls.current;
+    if (!scroll || !controls) return;
+    const measure = () => {
+      const height = controls.getBoundingClientRect().height;
+      // Large text and short panes must be able to scroll the whole header.
+      const pinned = height + 44 <= scroll.clientHeight;
+      scroll.toggleAttribute('data-inbox-controls-static', !pinned);
+      scroll.style.setProperty('--inbox-controls-height', (pinned ? height : 0) + 'px');
+    };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(header);
+    observer.observe(controls);
+    observer.observe(scroll);
     return () => {
       observer.disconnect();
-      scroll.style.removeProperty('--inbox-header-height');
+      scroll.style.removeProperty('--inbox-controls-height');
+      scroll.removeAttribute('data-inbox-controls-static');
     };
   }, [compactSidebar, searchMode]);
   const filterRow = useRef<HTMLElement>(null);
@@ -331,7 +343,7 @@ function ContextMessenger({
             aria-label={uiText.v71Ui.inboxMore}
             title={uiText.v71Ui.inboxMore}
           >
-            <MoreHorizontal size={21} aria-hidden="true" />
+            <MoreHorizontal className={inboxStyle.toolIcon} aria-hidden="true" />
           </button>
         </DialogTrigger>
         <DialogContent
@@ -384,18 +396,16 @@ function ContextMessenger({
     </div>
   );
   const compose = !searchMode && (
-    <Link
-      className={inboxStyle.compose}
-      href={newMessageHref}
-      aria-label={uiText.v71Ui.newMessage}
-      title={uiText.v71Ui.newMessage}
-      data-composer-trigger
-    >
-      <span className={inboxStyle.composeIcon}>
-        <FigmaIcon name="compose-action" size={22} />
-      </span>
-      <span>{copy('messages.compose')}</span>
-    </Link>
+    <Button asChild size="icon" className={inboxStyle.compose}>
+      <Link
+        href={newMessageHref}
+        aria-label={uiText.v71Ui.newMessage}
+        title={uiText.v71Ui.newMessage}
+        data-composer-trigger
+      >
+        <FigmaIcon name="compose-action" size={24} />
+      </Link>
+    </Button>
   );
   const presets: { key: InboxPreset; label: string }[] = [
     { key: 'All', label: filterLabels.All },
@@ -414,19 +424,75 @@ function ContextMessenger({
   const inboxControls = (
     <>
       <div className={inboxStyle.scroll} ref={listScroll} data-inbox-scroll>
-        <header className={inboxStyle.header} role="banner" data-inbox-header>
-          {searchMode ? (
-            <>
-              <ContextBackLink
-                href={messagingReturnPath(search.get('from'))}
-                className={inboxStyle.tool}
-                aria-label={uiText.common_back}
-              >
-                <ChevronRight size={22} aria-hidden="true" />
-              </ContextBackLink>
-              <h1 className={uiClass('sr-only')}>{uiText.v6Ui.publicSearch}</h1>
+        <div className={inboxStyle.fixedControls} ref={fixedControls}>
+          <header
+            className={`${inboxStyle.header} ${!searchMode ? inboxStyle.headerWithInvitations : ''}`}
+            role="banner"
+            data-inbox-header
+          >
+            {searchMode ? (
+              <>
+                <ContextBackLink
+                  href={messagingReturnPath(search.get('from'))}
+                  className={inboxStyle.tool}
+                  aria-label={uiText.common_back}
+                >
+                  <ChevronRight size={22} aria-hidden="true" />
+                </ContextBackLink>
+                <h1 className={uiClass('sr-only')}>{uiText.v6Ui.publicSearch}</h1>
+                <form
+                  className={uiClass(listStyle.search + ' ' + inboxStyle.headerSearch)}
+                  role="search"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    update(filter, draft.trim());
+                  }}
+                >
+                  <SearchField
+                    showEmptyClear
+                    aria-label={uiText.text_b5159abdeeb1}
+                    placeholder={uiText.v6Ui.mainSearch}
+                    maxLength={100}
+                    value={draft}
+                    autoFocus={searchMode && !q}
+                    onChange={(event) => setDraft(event.target.value)}
+                    onClear={() => {
+                      setDraft('');
+                      update(filter, '');
+                    }}
+                    action={
+                      <button
+                        type="submit"
+                        aria-label={uiText.text_3fb47eb71ac7}
+                        className={uiClass(listStyle.searchSubmit)}
+                      >
+                        <Search size={displayId ? 20 : 19} />
+                      </button>
+                    }
+                  />
+                </form>
+              </>
+            ) : (
+              <>
+                <div className={inboxStyle.heading}>
+                  {compactSidebar ? (
+                    <h2>{copy('messages.title')}</h2>
+                  ) : (
+                    <h1>{copy('messages.title')}</h1>
+                  )}
+                </div>
+                <MessagingInvitationsAction returnPath={returnPath} className={inboxStyle.tool} />
+                {listTools}
+              </>
+            )}
+          </header>
+          <div
+            className={`${inboxStyle.top} ${searchMode ? inboxStyle.searchTop : inboxStyle.folderTop}`}
+            data-inbox-controls
+          >
+            {!searchMode && (
               <form
-                className={uiClass(listStyle.search + ' ' + inboxStyle.headerSearch)}
+                className={listStyle.search}
                 role="search"
                 onSubmit={(event) => {
                   event.preventDefault();
@@ -434,151 +500,95 @@ function ContextMessenger({
                 }}
               >
                 <SearchField
-                  showEmptyClear
-                  aria-label={uiText.text_b5159abdeeb1}
-                  placeholder={uiText.v6Ui.mainSearch}
-                  maxLength={100}
+                  aria-label={uiText.liveFigmaMessaging.conversationSearch}
+                  placeholder={copy('messages.search')}
                   value={draft}
-                  autoFocus={searchMode && !q}
+                  maxLength={100}
+                  showEmptyClear={false}
                   onChange={(event) => setDraft(event.target.value)}
                   onClear={() => {
                     setDraft('');
                     update(filter, '');
                   }}
-                  action={
-                    <button
-                      type="submit"
-                      aria-label={uiText.text_3fb47eb71ac7}
-                      className={uiClass(listStyle.searchSubmit)}
-                    >
-                      <Search size={displayId ? 20 : 19} />
-                    </button>
-                  }
+                  action={null}
                 />
               </form>
-            </>
-          ) : (
-            <>
-              <div className={inboxStyle.heading}>
-                {compactSidebar ? (
-                  <h2>{copy('messages.title')}</h2>
+            )}
+            {
+              <nav
+                ref={filterRow}
+                className={uiClass(searchMode ? listStyle.filter : listStyle.folders)}
+                aria-label={uiText.text_6f9bc91900c3}
+                data-conversation-folders={!searchMode || undefined}
+                {...(!searchMode ? folderRail : {})}
+              >
+                {searchMode ? (
+                  <>
+                    {(
+                      [
+                        'people',
+                        'groups',
+                        'pins',
+                        'media',
+                        'links',
+                        ...(q ? ['messages'] : []),
+                      ] as MessageSearchTab[]
+                    ).map((value) => (
+                      <button
+                        key={value}
+                        onClick={() => updateSearchTarget(value)}
+                        aria-pressed={searchTarget === value}
+                      >
+                        {value === 'people'
+                          ? uiText.messengerPdf.people
+                          : value === 'groups'
+                            ? uiText.messengerPdf.group
+                            : value === 'pins'
+                              ? uiText.messengerPdf.pins
+                              : value === 'media'
+                                ? uiText.messengerPdf.media
+                                : value === 'links'
+                                  ? uiText.messengerPdf.links
+                                  : uiText.v6Ui.searchMessages}
+                      </button>
+                    ))}
+                  </>
                 ) : (
-                  <h1>{copy('messages.title')}</h1>
-                )}
-              </div>
-              {listTools}
-            </>
-          )}
-        </header>
-        <div
-          className={`${inboxStyle.top} ${searchMode ? inboxStyle.searchTop : inboxStyle.folderTop}`}
-          data-inbox-controls
-        >
-          {!searchMode && (
-            <form
-              className={listStyle.search}
-              role="search"
-              onSubmit={(event) => {
-                event.preventDefault();
-                update(filter, draft.trim());
-              }}
-            >
-              <SearchField
-                aria-label={uiText.liveFigmaMessaging.conversationSearch}
-                placeholder={copy('messages.search')}
-                value={draft}
-                maxLength={100}
-                showEmptyClear={false}
-                onChange={(event) => setDraft(event.target.value)}
-                onClear={() => {
-                  setDraft('');
-                  update(filter, '');
-                }}
-                action={null}
-              />
-            </form>
-          )}
-          {
-            <nav
-              ref={filterRow}
-              className={uiClass(searchMode ? listStyle.filter : listStyle.folders)}
-              aria-label={uiText.text_6f9bc91900c3}
-              data-conversation-folders={!searchMode || undefined}
-              {...(!searchMode ? folderRail : {})}
-            >
-              {searchMode ? (
-                <>
-                  {(
-                    [
-                      'people',
-                      'groups',
-                      'pins',
-                      'media',
-                      'links',
-                      ...(q ? ['messages'] : []),
-                    ] as MessageSearchTab[]
-                  ).map((value) => (
+                  presets.map((preset) => (
                     <button
-                      key={value}
-                      onClick={() => updateSearchTarget(value)}
-                      aria-pressed={searchTarget === value}
+                      key={preset.key}
+                      type="button"
+                      data-filter-key={preset.key}
+                      onClick={() => {
+                        const next = selectInboxPreset(preset.key, { filter, view });
+                        lastPreset.current = preset.key;
+                        update(next.filter, q, next.view);
+                      }}
+                      aria-pressed={inboxPresetActive(preset.key, { filter, view })}
                     >
-                      {value === 'people'
-                        ? uiText.messengerPdf.people
-                        : value === 'groups'
-                          ? uiText.messengerPdf.group
-                          : value === 'pins'
-                            ? uiText.messengerPdf.pins
-                            : value === 'media'
-                              ? uiText.messengerPdf.media
-                              : value === 'links'
-                                ? uiText.messengerPdf.links
-                                : uiText.v6Ui.searchMessages}
+                      {preset.label}
                     </button>
-                  ))}
-                </>
-              ) : (
-                presets.map((preset) => (
-                  <button
-                    key={preset.key}
-                    type="button"
-                    data-filter-key={preset.key}
-                    onClick={() => {
-                      const next = selectInboxPreset(preset.key, { filter, view });
-                      lastPreset.current = preset.key;
-                      update(next.filter, q, next.view);
-                    }}
-                    aria-pressed={inboxPresetActive(preset.key, { filter, view })}
-                  >
-                    {preset.label}
-                  </button>
-                ))
-              )}
-              {!searchMode &&
-                [...(folders.data ?? [])]
-                  .sort((a, b) => a.sortOrder - b.sortOrder)
-                  .map((folder) => (
-                    <Link
-                      key={folder.id}
-                      href={
-                        '/personal/messages/folders?' +
-                        new URLSearchParams({ folder: folder.id, from: returnPath })
-                      }
-                      data-folder-id={folder.id}
-                    >
-                      {folder.name}
-                    </Link>
-                  ))}
-            </nav>
-          }
+                  ))
+                )}
+                {!searchMode &&
+                  [...(folders.data ?? [])]
+                    .sort((a, b) => a.sortOrder - b.sortOrder)
+                    .map((folder) => (
+                      <Link
+                        key={folder.id}
+                        href={
+                          '/personal/messages/folders?' +
+                          new URLSearchParams({ folder: folder.id, from: returnPath })
+                        }
+                        data-folder-id={folder.id}
+                      >
+                        {folder.name}
+                      </Link>
+                    ))}
+              </nav>
+            }
+          </div>
         </div>
-        {!searchMode && (
-          <MessagingInvitationsLink
-            returnPath={returnPath}
-            className={inboxStyle.invitationRow}
-            label={copy('messages.invites')}
-          />
-        )}
         <div className={uiClass(listStyle.list)}>
           {showConversations && folders.isError && (
             <ErrorState error={folders.error} onRetry={() => void folders.refetch()} />
@@ -787,7 +797,11 @@ function ContextMessenger({
         data-messenger
         data-messenger-workspace
       >
-        <section className={s.sidebar} data-chat-list aria-label={uiText.text_bf3af9311de4}>
+        <section
+          className={`${s.sidebar} ${inboxStyle.panePadding}`}
+          data-chat-list
+          aria-label={uiText.text_bf3af9311de4}
+        >
           {inboxControls}
         </section>
         <ConversationRoom

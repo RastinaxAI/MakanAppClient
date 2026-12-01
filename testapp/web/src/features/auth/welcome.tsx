@@ -5,7 +5,7 @@ import * as uiText from '@/content/fa';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from '@/components/ui/icons';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import { BrandMark } from '@/components/ui/brand';
 import { Button } from '@/components/ui/button';
@@ -79,7 +79,9 @@ export function WelcomePage() {
           </div>
         </section>
       </AuthLayout>
-      {help && <LoginHelp onClose={() => setHelp(false)} returnFocus={trigger} />}
+      {help && (
+        <LoginHelp onClose={() => setHelp(false)} returnFocus={() => trigger.current?.focus()} />
+      )}
     </>
   );
 }

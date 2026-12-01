@@ -1,4 +1,4 @@
-import { test, expect, fixture, login } from './test';
+import { test, expect, fixture, login, origin } from './test';
 import type { Page, APIRequestContext } from '@playwright/test';
 import { mockPushBrowser } from '../fixtures/push-browser.mjs';
 import { captureExactState } from './exact-state-capture';
@@ -552,6 +552,8 @@ for (const mode of ['identity-changed', 'last-seen-only', 'accepted202'] as cons
         await expect(dialog.getByRole('button', { name: t.delete, exact: true })).toHaveCount(0);
         expect(await writes(request, 'DELETE')).toHaveLength(1);
       }
+      // Drain the deliberate response rewrite before context teardown aborts its route.fetch.
+      await page.unrouteAll({ behavior: 'wait' });
     },
   );
 
@@ -614,7 +616,7 @@ test('a push-only account change preserves the returned inactive quiet-hour valu
   const initialized = await context.request.put(
     '/api/client/backend/api/v1/notification-preferences/Messages',
     {
-      headers: { Origin: 'http://127.0.0.1:3132', 'X-Makan-Context': session.revision },
+      headers: { Origin: origin, 'X-Makan-Context': session.revision },
       data: {
         pushEnabled: true,
         smsEnabled: false,

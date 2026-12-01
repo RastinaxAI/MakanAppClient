@@ -1,5 +1,6 @@
 /* V7 MSG-04: bubbles and in-flow composer, shared by confirmed and pending messages. */
 .messenger {
+  --body-font-size: var(--comfortable-font-size);
   display: flex;
   width: 100%;
   height: 100%;
@@ -36,6 +37,7 @@
   min-width: 0;
   min-height: 0;
   background: var(--surface);
+  border: 0;
   border-radius: var(--radius-card);
   overflow: clip;
 }
@@ -105,23 +107,23 @@
   text-align: start;
 }
 .identity h1 {
-  min-height: calc(26px * var(--text-scale, 1));
+  min-height: calc(var(--comfortable-line-height) * var(--text-scale, 1));
   margin: 0;
   text-align: start;
   unicode-bidi: isolate;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: calc(15px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   font-weight: 600;
-  line-height: calc(28px * var(--text-scale, 1));
+  line-height: calc(var(--comfortable-line-height) * var(--text-scale, 1));
 }
 .identitySubtitle {
   display: block;
-  font-size: calc(11px * var(--text-scale, 1));
-  line-height: calc(20px * var(--text-scale, 1));
+  font-size: calc(var(--caption-font-size) * var(--text-scale, 1));
+  line-height: calc(var(--caption-line-height) * var(--text-scale, 1));
   color: var(--muted);
-  min-height: calc(20px * var(--text-scale, 1));
+  min-height: calc(var(--caption-line-height) * var(--text-scale, 1));
   overflow-wrap: anywhere;
 }
 .roomCrumb {
@@ -152,7 +154,22 @@
   overscroll-behavior: contain;
   scroll-padding-block: 16px;
   gap: 16px;
-  padding: 16px;
+  padding-inline: 16px;
+  /* A zero-height history must not reserve 32px of padding ahead of the
+     composer. Keep the native inset while there is room for it. */
+  padding-block: min(
+    16px,
+    max(
+      0px,
+      calc(
+        (
+            var(--chat-workspace-height, var(--app-viewport-height, 100dvh)) -
+              var(--chat-header-height, 68px) - var(--chat-composer-height, 136px)
+          ) /
+          2
+      )
+    )
+  );
 }
 .history > * {
   flex: none;
@@ -183,7 +200,7 @@
 }
 .startConversation p {
   color: var(--msg-body);
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   line-height: 1.6;
 }
 .dayDivider,
@@ -241,8 +258,8 @@
   color: var(--msg-body);
   overflow-wrap: anywhere;
   box-shadow: none;
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: 1.866667;
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
+  line-height: var(--body-line-height);
 }
 .own {
   align-self: flex-start;
@@ -259,6 +276,19 @@
 .own .messageContent {
   background: var(--chat-outgoing);
   border-radius: var(--radius-bubble);
+}
+.room[data-conversation-type='Direct'] .messageContent {
+  max-width: 330px;
+  padding: 12px 16px;
+}
+.room[data-conversation-type='Direct'] .own .messageContent {
+  max-width: 360px;
+}
+@media (max-width: 599px) {
+  .room[data-conversation-type='Direct'] .messageContent,
+  .room[data-conversation-type='Direct'] .own .messageContent {
+    max-width: 270px;
+  }
 }
 .own .senderAvatar,
 .own .authorLine {
@@ -291,7 +321,7 @@
   margin: 0;
   white-space: pre-wrap;
   text-align: start;
-  line-height: 1.866667;
+  line-height: var(--body-line-height);
 }
 .bubble blockquote {
   margin: 0 0 8px;
@@ -313,6 +343,11 @@
   font-size: calc(11px * var(--text-scale, 1));
   line-height: 1.6364;
   color: var(--muted);
+}
+.room[data-conversation-type='Direct'] .messageMeta {
+  margin-top: 12px;
+  font-size: calc(var(--type-caption-size) * var(--text-scale, 1));
+  line-height: calc(var(--type-caption-line-height) * var(--text-scale, 1));
 }
 .readTick {
   color: var(--primary);
@@ -398,6 +433,17 @@
   background: var(--surface);
   padding: 0 16px 16px;
   min-height: 0;
+}
+.composer {
+  /* The real header and reply/error/actions consume room before draft growth.
+     A viewport percentage alone clips the send row at 200% text/short heights. */
+  --composer-field-max-height: max(
+    0px,
+    calc(
+      var(--chat-workspace-height, var(--app-viewport-height, 100dvh)) -
+        var(--chat-header-height, 68px) - var(--chat-composer-chrome, 90px)
+    )
+  );
 }
 .composer > :global(.button) {
   border-radius: 12px;
@@ -530,7 +576,7 @@
 .deletePreview {
   padding: 8px 0;
   color: var(--msg-body);
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   overflow-wrap: anywhere;
 }
 

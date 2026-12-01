@@ -3,7 +3,7 @@ import { uiClass } from '@/components/v5/classes';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { Clock, Files, Info, Settings, Trash2, Eraser, ShieldCheck } from 'lucide-react';
+import { Clock, Files, Info, Settings, Trash2, Eraser, ShieldCheck } from '@/components/ui/icons';
 import { MoreHorizontal } from './messenger-icons';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -51,7 +51,12 @@ export function ConversationActions({
     <>
       <Menu.Root dir="rtl">
         <Menu.Trigger asChild>
-          <Button ref={trigger} size="icon" variant="ghost" aria-label={uiText.text_1e0263ee04dd}>
+          <Button
+            ref={trigger}
+            size="icon"
+            variant="secondary"
+            aria-label={uiText.text_1e0263ee04dd}
+          >
             <MoreHorizontal size={22} />
           </Button>
         </Menu.Trigger>

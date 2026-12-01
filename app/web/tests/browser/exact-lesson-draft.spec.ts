@@ -1,4 +1,4 @@
-import { test, expect, fixture, login, ids } from './test';
+import { test, expect, fixture, login, ids, origin } from './test';
 import type { Page } from '@playwright/test';
 import { captureExactState } from './exact-state-capture';
 import * as copy from '../../src/content/fa';
@@ -146,7 +146,7 @@ test('an edit cannot accept another lesson acknowledgment or silently adopt a ne
     })
   ).json();
   const changed = await context.request.patch('/api/client/backend' + path, {
-    headers: { Origin: 'http://127.0.0.1:3132', 'X-Makan-Context': session.revision },
+    headers: { Origin: origin, 'X-Makan-Context': session.revision },
     data: {
       title: 'عنوان تازه سرور',
       body: 'نسخه تازه بیرونی',

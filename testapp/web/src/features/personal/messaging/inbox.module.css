@@ -34,7 +34,10 @@
   border: 0;
   border-radius: var(--radius-card);
   overflow: clip;
-  padding: 16px 12px;
+}
+.sidebar,
+.panePadding {
+  padding: var(--space-16) var(--space-12);
 }
 .top {
   flex: none;
@@ -55,9 +58,6 @@
 .folderTop .search {
   margin: 0;
 }
-.folderTop ~ .list {
-  padding-top: 0;
-}
 .search {
   margin: 0 16px;
   min-width: 0;
@@ -68,16 +68,16 @@
   height: auto;
   gap: 0;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--control-border);
   box-shadow: none;
   border-radius: var(--radius-input);
   background: var(--soft);
 }
 .search [data-ui='search'] input {
-  min-height: 56px;
+  min-height: 54px;
   padding: 8px 16px;
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: 1.7143;
+  font-size: calc(var(--comfortable-font-size) * var(--text-scale, 1));
+  line-height: 1.875;
 }
 .search [data-ui='search'] > button {
   width: 44px;
@@ -161,20 +161,20 @@
   position: relative;
   isolation: isolate;
   flex: 0 0 auto;
-  min-inline-size: 88px;
+  min-inline-size: 44px;
   min-height: 44px;
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  padding: 8px 12px;
+  padding: 8px 16px;
   border: 0;
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--folder-muted);
   font: inherit;
-  font-size: calc(13px * var(--text-scale, 1));
+  font-size: calc(var(--label-font-size) * var(--text-scale, 1));
   font-weight: 500;
-  line-height: calc(24px * var(--text-scale, 1));
+  line-height: calc(var(--label-line-height) * var(--text-scale, 1));
   text-align: center;
   text-decoration: none;
   white-space: nowrap;
@@ -209,7 +209,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 88px;
+  min-height: 92px;
   padding: 16px 12px;
   min-width: 0;
   flex: 1;
@@ -260,9 +260,9 @@
   flex-wrap: wrap;
   min-width: 0;
   gap: 4px;
-  font-size: calc(15px * var(--text-scale, 1));
+  font-size: calc(var(--comfortable-font-size) * var(--text-scale, 1));
   font-weight: 600;
-  line-height: 28px;
+  line-height: var(--comfortable-line-height);
   overflow-wrap: anywhere;
 }
 .tail {
@@ -282,8 +282,8 @@
 .orgLabel {
   min-width: 0;
   color: var(--muted);
-  font-size: calc(13px * var(--text-scale, 1));
-  line-height: 24px;
+  font-size: calc(var(--label-font-size) * var(--text-scale, 1));
+  line-height: var(--label-line-height);
   overflow-wrap: anywhere;
 }
 .preview {
@@ -301,14 +301,14 @@
 .unread {
   display: grid;
   place-items: center;
-  min-width: 20px;
-  min-height: 20px;
-  padding: 1px 4px;
-  border-radius: 50%;
-  background: var(--primary-button);
-  color: var(--on-primary);
-  font-size: calc(10px * var(--text-scale, 1));
-  line-height: 1.5;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 3px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  color: var(--primary);
+  font-size: calc(var(--type-caption-size) * var(--text-scale, 1));
+  line-height: calc(var(--type-caption-line-height) * var(--text-scale, 1));
   font-weight: 500;
 }
 .paging {
@@ -316,37 +316,17 @@
   justify-content: center;
   padding: 16px;
 }
-.compose {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 16px;
-  min-height: 44px;
-  width: 100%;
-  color: var(--primary);
-  font-size: calc(13px * var(--text-scale, 1));
-  font-weight: 500;
-  line-height: 24px;
-}
-.compose > :last-child {
-  flex: 1;
-  text-align: end;
-}
-.composeIcon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-button);
-  background: var(--primary-button);
-  color: var(--on-primary);
-}
-.compose:hover .composeIcon {
-  opacity: 0.9;
-}
-.compose:active .composeIcon {
-  opacity: 0.85;
+.compose:global(.button) {
+  --inbox-compose-size: 56px;
+  align-self: flex-end;
+  flex: 0 0 var(--inbox-compose-size);
+  width: var(--inbox-compose-size);
+  height: var(--inbox-compose-size);
+  min-width: var(--inbox-compose-size);
+  min-height: var(--inbox-compose-size);
+  padding: 0;
+  gap: 0;
+  border-radius: var(--radius-pill);
 }
 .scroll {
   flex: 1;
@@ -355,7 +335,18 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-bottom: 12px;
-  scroll-padding-block-start: var(--inbox-header-height, 0px);
+  scroll-padding-block-start: var(--inbox-controls-height, 0px);
+}
+.fixedControls {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  flex: none;
+  display: flow-root;
+  background: var(--surface);
+}
+.scroll[data-inbox-controls-static] .fixedControls {
+  position: static;
 }
 .tools {
   display: flex;
@@ -379,10 +370,11 @@
 .tool:hover {
   background: var(--surface2);
 }
+.toolIcon {
+  width: 22px;
+  height: 22px;
+}
 .header {
-  position: sticky;
-  top: 0;
-  z-index: 3;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -392,6 +384,13 @@
   margin-bottom: 12px;
   border-bottom: 0;
   background: var(--surface);
+}
+.headerWithInvitations {
+  gap: var(--space-16);
+}
+/* Row scrolling clears the sticky header; its own controls already occupy that inset. */
+.headerWithInvitations button {
+  scroll-margin-block-start: calc(-1 * var(--inbox-controls-height, 0px));
 }
 .header .headerSearch {
   flex: 1;
@@ -403,8 +402,8 @@
   flex: 1;
   min-width: 0;
   font-size: calc(18px * var(--text-scale, 1));
-  font-weight: 700;
-  line-height: 30px;
+  font-weight: 600;
+  line-height: calc(30px * var(--text-scale, 1));
   margin: 0;
   overflow-wrap: anywhere;
   min-height: calc(26px * var(--text-scale, 1));
@@ -421,14 +420,6 @@
   line-height: 1.6364;
   min-height: calc(18px * var(--text-scale, 1));
   color: var(--muted);
-}
-@media (max-height: 600px) {
-  :global(:root[data-reading='large']) .header {
-    position: static;
-  }
-  :global(:root[data-reading='large']) .scroll {
-    scroll-padding-block-start: 0;
-  }
 }
 .peopleSearch {
   padding: 0 16px 16px;
@@ -454,6 +445,7 @@
 .scroll:has(.empty) {
   display: flex;
   flex-direction: column;
+  padding-bottom: 0;
 }
 .noSelection {
   display: none;
@@ -464,7 +456,7 @@
 }
 .noSelection p {
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--muted);
   font-size: 13px;
@@ -537,7 +529,7 @@
   border-radius: var(--radius-input);
   /* Keep every paginated row addressable; defer layout/paint outside the scrollport. */
   content-visibility: auto;
-  contain-intrinsic-block-size: auto 88px;
+  contain-intrinsic-block-size: auto 92px;
 }
 .itemContainer:hover {
   background: var(--primary-soft);
@@ -559,8 +551,8 @@
 .itemTime time {
   white-space: nowrap;
   color: var(--muted);
-  font-size: calc(10px * var(--text-scale, 1));
-  line-height: 1.5;
+  font-size: calc(var(--caption-font-size) * var(--text-scale, 1));
+  line-height: var(--caption-line-height);
 }
 .itemStatus {
   display: flex;
@@ -648,15 +640,4 @@
   flex: none;
   width: 44px;
   height: 44px;
-}
-
-.invitationRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  min-height: 56px;
-  font-size: calc(16px * var(--text-scale, 1));
-  line-height: 1.625;
-  color: var(--text);
 }

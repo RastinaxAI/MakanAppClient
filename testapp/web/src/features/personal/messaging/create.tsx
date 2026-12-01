@@ -8,7 +8,7 @@ import {
 
 import { uiClass } from '@/components/v5/classes';
 
-import { ContactRound, Users, Megaphone, ArrowLeft, UserPlus, Search } from 'lucide-react';
+import { ContactRound, Users, Megaphone, ArrowLeft, UserPlus, Search } from '@/components/ui/icons';
 import { readCreationDraft, creationWasRejected } from './creation-draft';
 import { startPersonalConversation, groupContactsByInitial } from './directory';
 import { ProfileAvatar } from '../profile-photo';
@@ -767,6 +767,7 @@ function NewMessage() {
                           key={row.profile.userId}
                           title={row.name}
                           description={<bdi dir="ltr">@{row.profile.username}</bdi>}
+                          copyAlignment="identity"
                           iconClassName={d.recipientAvatar}
                           icon={
                             <ProfileAvatar

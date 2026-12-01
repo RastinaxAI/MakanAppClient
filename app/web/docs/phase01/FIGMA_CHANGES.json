@@ -1,0 +1,138 @@
+{
+  "fileKey": "02q4lJNVyHOCJGSjjT8rJI",
+  "date": "2026-11-29",
+  "changes": {
+    "phase01newTokens": [
+      {
+        "createdPrimitiveIds": {
+          "blueInk500": "VariableID:564:771",
+          "controlLight": "VariableID:564:772",
+          "controlDark": "VariableID:564:773",
+          "hoverLight": "VariableID:564:774",
+          "hoverDark": "VariableID:564:775"
+        },
+        "controlBorderId": "VariableID:564:776",
+        "brandHoverId": "VariableID:564:777",
+        "motionCollectionId": "VariableCollectionId:564:778",
+        "motionVariables": {
+          "fast": "VariableID:564:779",
+          "normal": "VariableID:564:780",
+          "slow": "VariableID:564:781"
+        },
+        "easeId": "VariableID:564:782",
+        "updatedVariableIds": [
+          "VariableID:527:1001",
+          "VariableID:527:1027"
+        ]
+      }
+    ],
+    "phase01controlFixes": [
+      {
+        "updatedIds": [
+          "528:573",
+          "528:575",
+          "528:583",
+          "528:585",
+          "528:593",
+          "528:595",
+          "528:605",
+          "528:703",
+          "528:727",
+          "528:725",
+          "528:636",
+          "528:642"
+        ],
+        "focusRingIds": [
+          "565:771",
+          "565:772",
+          "565:773",
+          "565:774"
+        ]
+      }
+    ],
+    "phase01prototypeFix": [
+      {
+        "updatedReactionNodeIds": [
+          "528:571",
+          "528:581",
+          "528:591",
+          "528:601",
+          "530:929",
+          "530:983",
+          "530:1037",
+          "530:1091",
+          "530:1145",
+          "530:1204",
+          "530:1258",
+          "530:1312",
+          "530:1366",
+          "530:1420",
+          "534:591",
+          "534:629",
+          "534:667",
+          "534:710",
+          "534:748",
+          "534:786"
+        ],
+        "hoverSeconds": 0.14,
+        "navigationSeconds": 0.24
+      }
+    ],
+    "phase01otpFix": [
+      {
+        "updatedRowIds": [
+          "533:1040",
+          "533:1071",
+          "533:1102"
+        ],
+        "createdCellIds": [
+          "572:5644",
+          "572:5646",
+          "572:5648"
+        ],
+        "cellCounts": [
+          {
+            "id": "533:1040",
+            "count": 6
+          },
+          {
+            "id": "533:1071",
+            "count": 6
+          },
+          {
+            "id": "533:1102",
+            "count": 6
+          }
+        ]
+      }
+    ],
+    "phase01caretFix": [
+      {
+        "updatedIds": [
+          "528:711"
+        ],
+        "caretId": "572:6175"
+      }
+    ],
+    "phase01gallery": [
+      {
+        "galleryIds": [
+          "567:771",
+          "567:860"
+        ],
+        "pageId": "527:1065"
+      }
+    ],
+    "phase01galleryPolish": [
+      {
+        "updatedIds": [
+          "567:776",
+          "567:787",
+          "567:865",
+          "567:871"
+        ]
+      }
+    ]
+  },
+  "scope": "Direct native Figma foundation edits. Product layouts largely preserved. Not full code parity."
+}

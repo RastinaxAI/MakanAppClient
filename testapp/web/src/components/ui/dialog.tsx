@@ -63,10 +63,12 @@ export function DialogContent({
   children,
   side = false,
   onCloseAutoFocus,
+  onOpenAutoFocus,
   className = '',
   scenario,
   footer,
   closeIcon,
+  variant = 'default',
 }: {
   title: string;
   description?: string;
@@ -74,10 +76,12 @@ export function DialogContent({
   children: React.ReactNode;
   side?: boolean;
   onCloseAutoFocus?: React.ComponentProps<typeof DialogPrimitive.Content>['onCloseAutoFocus'];
+  onOpenAutoFocus?: React.ComponentProps<typeof DialogPrimitive.Content>['onOpenAutoFocus'];
   className?: string;
   scenario?: string;
   footer?: ReactNode;
   closeIcon?: ReactNode;
+  variant?: 'default' | 'search';
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForDialogContent);
 
@@ -141,12 +145,14 @@ export function DialogContent({
         data-design-scenario={scenario}
         className={uiClass(
           dialogClass(`dialog-content ${side ? 'sheet-content' : ''} ${className}`),
+          variant === 'search' && s['search-content'],
           featureStyle.content,
         )}
-        onOpenAutoFocus={() => {
+        onOpenAutoFocus={(event) => {
           openedAt.current = window.location.pathname + window.location.search;
           returnFocus.current =
             document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          onOpenAutoFocus?.(event);
         }}
         onCloseAutoFocus={(event) => {
           onCloseAutoFocus?.(event);
@@ -185,7 +191,12 @@ export function DialogContent({
             <DialogPrimitive.Title>{title}</DialogPrimitive.Title>
           </div>
           <DialogPrimitive.Close asChild>
-            <Button aria-label={copy('common.close')} size="icon" variant="secondary">
+            <Button
+              className={s.close}
+              aria-label={copy('common.close')}
+              size="icon"
+              variant="secondary"
+            >
               {closeIcon ?? <FigmaIcon name="close" />}
             </Button>
           </DialogPrimitive.Close>

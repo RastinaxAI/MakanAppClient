@@ -4,7 +4,7 @@ import { FieldGroup, Input as NativeInput, Textarea } from '@/components/ui/inpu
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check } from 'lucide-react';
+import { Check } from '@/components/ui/icons';
 import { NotificationLink } from '@/components/navigation/notification-link';
 import { Button } from '@/components/ui/button';
 import { JalaliDateInput } from '@/components/ui/jalali-date-input';
@@ -59,9 +59,9 @@ export function PersonalProfileEdit() {
       contentWidth={780}
       back="/personal/profile"
       actions={
-        <Button form="profile-edit" type="submit" disabled={busy || photoBusy}>
+        <Button form="profile-edit" type="submit" disabled={busy || photoBusy} loading={busy}>
           {!busy && <Check size={18} />}
-          {busy ? uiText.text_b5ef00b1806f : uiText.text_a2af9c4ab7db}
+          {uiText.text_a2af9c4ab7db}
         </Button>
       }
     >

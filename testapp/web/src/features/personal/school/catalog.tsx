@@ -3,7 +3,7 @@ import { useInterfaceCopy } from '@/content/i18n';
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { BookOpen, CalendarRange, Plus } from 'lucide-react';
+import { BookOpen, CalendarRange, Plus } from '@/components/ui/icons';
 import { V4List, V4Row } from '@/components/v4/page';
 import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/states';

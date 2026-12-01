@@ -89,7 +89,7 @@
 :where(.scope) .v5-summary dd {
   margin: 0;
   font-weight: 500;
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   min-width: 0;
   overflow-wrap: anywhere;
   text-align: end;
@@ -330,7 +330,7 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
 }
 :where(.scope) .mk-target-choice input[type='radio'] {
   width: 20px;
@@ -524,7 +524,7 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   gap: 8px;
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   line-height: 1.7143;
   font-weight: 500;
   white-space: nowrap;
@@ -1305,7 +1305,7 @@
   min-width: 0;
 }
 .scope .alert {
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   line-height: 1.9;
   padding: 13px 15px;
   border-radius: 12px;
@@ -1329,7 +1329,7 @@
   background: var(--surface);
 }
 .scope .file h4 {
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   line-height: 1.7;
   overflow-wrap: anywhere;
   direction: auto;
@@ -1355,15 +1355,15 @@
   min-height: 44px;
   display: grid;
   place-items: center;
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
 }
 .scope .search {
   height: 48px;
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   background: var(--surface2);
 }
 .scope .checkline {
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   line-height: 1.9;
   min-height: 44px;
   cursor: pointer;
@@ -1398,7 +1398,7 @@
   font-size: calc(22px * var(--text-scale, 1));
 }
 .scope .empty p {
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   line-height: 2;
 }
 .scope .bubble {
@@ -1557,7 +1557,7 @@
   border-radius: 9px;
   padding: 7px 10px;
   font: inherit;
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   line-height: 1.65;
   text-align: center;
   color: var(--muted);
@@ -1584,46 +1584,12 @@
   background: var(--surface);
   box-shadow: 0 1px 5px #00000009;
 }
-:where(.scope) .v5-row {
-  width: 100%;
-  background: var(--surface);
-  text-align: start;
-  font: inherit;
-  color: var(--text);
-  border: 0;
-  display: flex;
-}
-:where(.scope) .v5-row + .v5-row {
-  border-top: 1px solid var(--line);
-}
-:where(.scope) .v5-row-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
 .scope .v5-row-icon-bare {
   flex: none;
   display: grid;
   place-items: center;
   width: 24px;
   height: 24px;
-}
-:where(.scope) .v5-row-copy strong {
-  display: block;
-  overflow-wrap: anywhere;
-  min-height: calc(26px * var(--text-scale, 1));
-  font-size: calc(16px * var(--text-scale, 1));
-  font-weight: 500;
-  line-height: 1.625;
-}
-:where(.scope) .v5-row-copy small {
-  display: block;
-  overflow-wrap: anywhere;
-  min-height: calc(22px * var(--text-scale, 1));
-  font-size: calc(13px * var(--text-scale, 1));
-  line-height: 1.6923;
-  color: var(--muted);
-  margin-top: 0;
 }
 
 :where(.scope) .v5-row-main {
@@ -1640,34 +1606,6 @@
   text-align: start;
   padding: 0;
 }
-:where(.scope) .v5-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--muted);
-}
-:where(.scope) .v5-note p {
-  margin: 0;
-}
-.scope .v5-note[data-tone='warning'] {
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 11px;
-  font-size: 16px;
-  line-height: 1.625;
-  background: var(--warnbg);
-  color: var(--text);
-}
-.scope .v5-note [data-note-icon] {
-  flex: none;
-  margin-top: 3px;
-}
-:where(.scope) .v5-note svg {
-  flex: none;
-  color: var(--primary);
-}
 :where(.scope) .v5-hero h2 {
   font-size: calc(21px * var(--text-scale, 1));
   margin: 0;
@@ -1676,7 +1614,7 @@
 :where(.scope) .v5-hero p {
   margin: 0;
   color: var(--muted);
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   line-height: 1.9;
 }
 .scope :is(.app-body, .mk-source-surface) {
@@ -1694,7 +1632,7 @@
 }
 .scope .section-title {
   margin: 1px 0 -3px;
-  font-size: calc(15px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   line-height: 1.9;
   display: flex;
   align-items: center;
@@ -1736,7 +1674,7 @@
   gap: 12px;
   min-height: 68px;
   padding: 14px;
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
 }
 :where(.scope) .v4-check + .v4-check {
   border-top: 1px solid var(--line);
@@ -2107,7 +2045,7 @@
   padding: 10px 16px;
   border-radius: 10px;
   color: var(--muted);
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   line-height: 1.7143;
   font-weight: 500;
   text-align: center;
@@ -2139,7 +2077,7 @@
   padding: 12px 16px;
   color: var(--accent-text);
   cursor: pointer;
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
 }
 :where(.scope) .v5-secondary-command > .card {
   border: 0;

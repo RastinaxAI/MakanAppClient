@@ -19,7 +19,7 @@ import { ApiError } from '@/lib/api/errors';
 import { date } from '@/lib/formatting';
 import { contextSignature } from '@/lib/client-surface';
 import { V4List, V4Row, V4Note } from '@/components/v4/page';
-import { Sparkles, Receipt, RotateCcw, ChevronLeft } from 'lucide-react';
+import { Sparkles, Receipt, RotateCcw, ChevronLeft } from '@/components/ui/icons';
 import { usePersonal, usePersonalApi } from './provider';
 import { useAccountAction } from './use-account-action';
 import { OrderPayment } from './order-payment';
@@ -329,6 +329,7 @@ function Commerce({
       <V5Scene
         id="MK-380"
         title={uiText.v6Ui.plansTitle}
+        contentGap={16}
         back="/personal/subscription"
         kind="list"
         deep
@@ -346,7 +347,9 @@ function Commerce({
               .filter((plan) => plan.audience === owner)
               .map((plan) => (
                 <section className={uiClass('card')} key={plan.planVersionId}>
-                  <h3 dir="auto">{plan.displayName}</h3>
+                  <h3>
+                    <bdi dir="auto">{plan.displayName}</bdi>
+                  </h3>
                   <div className={uiClass('kv')}>
                     <span className={uiClass('key')}>{uiText.v6Ui.planPrice}</span>
                     <b className={uiClass('val')}>
@@ -354,7 +357,7 @@ function Commerce({
                     </b>
                   </div>
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     aria-label={uiText.v6Ui.reviewPlan + ' ' + plan.displayName}
                     onClick={() => {
                       setSelected(plan.planVersionId);

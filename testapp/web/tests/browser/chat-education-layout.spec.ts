@@ -238,7 +238,7 @@ for (const role of ['Student', 'Teacher']) {
       page.getByRole('heading', { name: 'جلسهٔ حل تمرین و پاسخ به پرسش‌های دانش‌آموزان' }),
     ).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });
-    const nav = await schoolSections(page);
+    const nav = await schoolSections(page, '/personal/education/classes');
     await nav.getByRole('link', { name: 'کلاس‌ها', exact: true }).click();
     await expect(page.getByRole('link', { name: /کلاس آزمایشی ریاضی/ })).toBeVisible();
     const classNav = await schoolSections(page);

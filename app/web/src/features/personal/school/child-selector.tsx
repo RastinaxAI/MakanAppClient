@@ -5,7 +5,7 @@ import { Select as NativeSelect } from '@/components/ui/input';
 import { uiClass } from '@/components/v5/classes';
 
 import { useId } from 'react';
-import { UsersRound, LoaderCircle, Check } from 'lucide-react';
+import { UsersRound, LoaderCircle, Check } from '@/components/ui/icons';
 import type { components } from '@/generated/api/schema';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import s from './child-selector.module.css';

@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { messagingReturnPath } from './inbox-model';
 import { useQueryClient } from '@tanstack/react-query';
-import { FolderOpen, MessageCircle, Plus, Pencil } from 'lucide-react';
+import { FolderOpen, MessageCircle, Plus, Pencil } from '@/components/ui/icons';
 import { V4Page, V4List, V4Row, V4Field, V4Note } from '@/components/v4/page';
 import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';

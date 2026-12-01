@@ -2,6 +2,7 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Select } from '@/components/ui/input';
 import { SceneLead } from '@/components/ui/page-lead';
+import { FigmaIcon } from '@/components/ui/figma-icon';
 import { useI18n } from '@/content/i18n';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 
@@ -9,8 +10,8 @@ import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
 import appearance from './appearance.module.css';
-import { Bell, MonitorSmartphone, ContactRound, Phone, Download, UserRoundX } from 'lucide-react';
-import { Palette, ShieldCheck, Headphones } from 'lucide-react';
+import { ContactRound, Phone, Download, UserRoundX } from '@/components/ui/icons';
+import { Headphones } from '@/components/ui/icons';
 import Link from 'next/link';
 import { V5Scene } from '@/components/v5/scene';
 import { V4List, V4Note, V4Row } from '@/components/v4/page';
@@ -62,7 +63,7 @@ export function PersonalSettings() {
         <V4Row
           title={copy('profile.language')}
           description={copy(locale === 'fa' ? 'profile.persian' : 'profile.english')}
-          icon={<ContactRound />}
+          icon={<FigmaIcon name="profile-circle-user-round" size={24} />}
           onClick={() => setLanguageOpen(true)}
         />
         {[
@@ -70,28 +71,28 @@ export function PersonalSettings() {
             href: '/personal/settings/appearance',
             title: uiText.v6Ui.settingsAppearance,
             description: uiText.v6Ui.settingsAppearanceHint,
-            Icon: Palette,
+            icon: <FigmaIcon name="profile-settings" size={24} />,
           },
           {
             href: '/personal/settings/devices',
             title: uiText.v6Ui.settingsDevices,
             description: t.devicesDescription,
-            Icon: MonitorSmartphone,
+            icon: <FigmaIcon name="profile-shield" size={24} />,
           },
           {
             href: '/personal/settings/privacy',
             title: uiText.v6Ui.settingsPrivacy,
             description: uiText.v6Ui.settingsPrivacyHint,
-            Icon: ShieldCheck,
+            icon: <FigmaIcon name="profile-shield" size={24} />,
           },
           {
             href: '/personal/settings/notifications',
             title: uiText.text_9f2a436a61f3,
             description: t.notificationsDescription,
-            Icon: Bell,
+            icon: <FigmaIcon name="bell" size={22} monochrome tone="brand" />,
           },
-        ].map(({ Icon, ...item }) => (
-          <V4Row key={item.href} {...item} icon={<Icon />} />
+        ].map((item) => (
+          <V4Row key={item.href} {...item} />
         ))}
       </V4List>
       <V4List variant="separated">

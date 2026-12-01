@@ -1,27 +1,53 @@
 .icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
+  position: relative;
+  place-items: center;
   flex: none;
+  vertical-align: middle;
   pointer-events: none;
+  color: inherit;
+  isolation: isolate;
+  transition: transform var(--motion-normal) var(--motion-ease);
 }
-.icon img {
-  display: block;
-  width: 100%;
-  height: 100%;
+.icon::before,
+.icon::after {
+  content: '';
+  position: absolute;
+  width: var(--icon-size);
+  height: var(--icon-height);
+  mask: var(--icon-mask) center / contain no-repeat;
 }
-.monochrome {
-  background-color: currentColor;
-  mask-size: 100% 100%;
-  mask-position: center;
-  mask-repeat: no-repeat;
-}
-.icon .dark {
+.depth::before {
   display: none;
 }
-:global(:root[data-theme='dark']) .light {
+.depth::after {
+  background: currentColor;
+}
+.flat::before {
   display: none;
 }
-:global(:root[data-theme='dark']) .dark {
+.flat::after {
+  background: currentColor;
+}
+.asset img {
   display: block;
+  max-width: none;
+}
+.asset .dark {
+  display: none;
+}
+:global(:root[data-theme='dark']) .asset .light {
+  display: none;
+}
+:global(:root[data-theme='dark']) .asset .dark {
+  display: block;
+}
+.inherit {
+  color: inherit;
+}
+.tile {
+  color: var(--primary);
+  border-radius: var(--radius-input);
+  background: var(--primary-soft);
+  border: 1px solid var(--line);
 }

@@ -91,14 +91,11 @@ test('focused chat and independent form reserve their own footer without the tab
   await expect(textbox).toBeVisible();
   await expect(
     page.getByRole('navigation', { name: 'ناوبری حساب شخصی' }).filter({ visible: true }),
-  ).toHaveCount(1);
-  const rail = await page
-    .getByRole('navigation', { name: 'ناوبری حساب شخصی' })
-    .filter({ visible: true })
-    .boundingBox();
-  expect(rail!.x).toBeGreaterThanOrEqual(750);
+  ).toHaveCount(0);
+  // Explicit product override: open chat hides main navigation below 1100.
   const r = await textbox.boundingBox();
-  expect(r!.x + r!.width).toBeLessThanOrEqual(rail!.x);
+  expect(r!.x).toBeGreaterThanOrEqual(0);
+  expect(r!.x + r!.width).toBeLessThanOrEqual(834);
   expect(r!.y + r!.height).toBeLessThanOrEqual(1194);
 });
 test('workspace dialog restores focus and an external context change clears prior role data', async ({

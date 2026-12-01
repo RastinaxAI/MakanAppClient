@@ -42,9 +42,9 @@ sudo chmod 600 /var/www/makanapp/app/web/.env.docker
 | `BACKEND_BASE_URL` | برای اجرای V1 باید صریح باشد؛ Compose در نبود مقدار، بک‌اند پیش‌فرض همین محیط را تعیین می‌کند. |
 | `MAKAN_PORT` | برای Nginx همین نصب `8080`؛ تغییر آن مستلزم هماهنگ‌کردن پورت proxy است. |
 
-پیش‌فرض `config/network.json` برای این پوشه، بک‌اند اصلی `http://94.184.32.84` است. اگر فایل محیطی قدیمی آدرس پورت `8090` دارد، مقدار `BACKEND_BASE_URL` را خالی یا برابر `http://94.184.32.84` بگذارید. پورت `8090` مخصوص پوشه‌های `testapp` و `testmanagement` است. آدرس باید فقط مبدأ سرور باشد؛ `/swagger/index.html` و `/api/v1` را به آن اضافه نکنید.
+پیش‌فرض `config/network.json` برای این پوشه، بک‌اند اصلی `http://94.184.32.84` است. اگر فایل محیطی قدیمی آدرس پورت `8090` دارد، مقدار `BACKEND_BASE_URL` را خالی یا برابر `http://94.184.32.84` بگذارید. پورت `8090` مخصوص پوشه‌های `testapp` و `testmanagement` است. آدرس باید فقط مبدأ سرور باشد و مسیر `/swagger/index.html` یا `/api/v1` به آن اضافه نشود.
 
-`APP_ORIGIN=https://app.makanapp.org` و `COOKIE_SECURE=true` در Compose اصلی تعیین می‌شوند. `APP_ORIGIN` نشانی خود فرانت‌اند است، نه بک‌اند. پس از استقرار از دامنهٔ HTTPS وارد شوید؛ IP، HTTP و آدرس پیش‌نمایش محلی با این تنظیم مبدأ یکسان نیستند. برای این انتشار `compose.local.yaml` استفاده نمی‌شود.
+`APP_ORIGIN=https://app.makanapp.org` و `COOKIE_SECURE=true` در Compose اصلی تعیین می‌شوند. پس از استقرار با همان دامنهٔ HTTPS وارد شوید.
 
 ## رفتار اسکریپت
 

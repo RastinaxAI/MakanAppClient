@@ -26,7 +26,7 @@ import {
   FileCheck2,
   LifeBuoy,
   UserRoundX,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import Link from '@/components/ui/app-link';
 import { BrandMark } from '@/components/ui/brand';
 import { Button } from '@/components/ui/button';
@@ -35,7 +35,7 @@ import { useAccess } from '@/features/access-context/provider';
 import { NotificationBell } from '@/features/pwa/notifications';
 import { canOpenSection } from '@/lib/permissions';
 import { GlobalSearch } from './global-search';
-import type { LucideIcon } from 'lucide-react';
+import type { LucideIcon } from '@/components/ui/icons';
 
 const groups: { label: string; items: [string, string, LucideIcon, string][] }[] = [
   { label: 'میز کار', items: [['', 'نمای کلی', LayoutDashboard, '']] },

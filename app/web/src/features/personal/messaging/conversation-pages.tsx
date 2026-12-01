@@ -33,7 +33,7 @@ import {
   BellOff,
   UserPlus,
   ChevronRight,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { NotificationLink } from '@/components/navigation/notification-link';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import { Button } from '@/components/ui/button';

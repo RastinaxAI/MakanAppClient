@@ -156,42 +156,66 @@ for (const [scene, role] of [
         await expect(quick).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
         const card = (await quick.locator(':scope > a').first().boundingBox())!;
-        // Native V1 frames 531:648, 531:350 and 531:2 use 128px cards.
-        expect(card.height).toBeCloseTo(128, 0);
-        if (width < 1100) {
-          expect(card.width).toBeCloseTo(width < 600 ? 140 : 180, 0);
-          expect(await quick.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
+        // Live Figma2026-12-01 QuickAccessItem803:984: four64px role-aware items;
+        // mobile/tablet instances156px, desktop four equal columns. Remaining routes live in More.
+        expect(card.height).toBeCloseTo(64, 0);
+        const shortcutCount = await quick.locator(':scope > a').count();
+        expect(shortcutCount).toBe(4);
+        if (width < 1200) {
+          expect(card.width).toBeCloseTo(156, 0);
+          // Four156px items with12px gaps fit an834px tablet. Overflow is
+          // necessary only when the reference content exceeds the actual rail.
+          const available = await quick.evaluate((node) => node.clientWidth);
+          expect(await quick.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(
+            shortcutCount * 156 + (shortcutCount - 1) * 12 > available,
+          );
         } else {
           const total = (await quick.boundingBox())!.width;
           expect(card.width).toBeCloseTo((total - 36) / 4, 0);
-          // Additional working shortcuts remain available in the same horizontal rail.
+          // Non-primary routes remain reachable through the existing More section dialog.
           expect(await quick.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(
             (await quick.locator(':scope > a').count()) > 4,
           );
         }
-        const icon = quick.locator(':scope > a').first().locator('img:visible');
-        await expect(icon).toHaveAttribute('src', /\/icons\/figma-live\//);
+        const icon = quick.locator(':scope > a').first().locator('[data-icon-name]');
+        expect(
+          await icon.evaluate((node) => getComputedStyle(node).getPropertyValue('--icon-mask')),
+        ).toContain('/icons/figma-live/');
         const iconBox = (await icon.boundingBox())!;
         expect(iconBox.width).toBeCloseTo(24, 0);
         expect(iconBox.height).toBeCloseTo(24, 0);
         const railBox = (await quick.boundingBox())!;
-        expect(railBox.height).toBeCloseTo(128, 0);
+        expect(railBox.height).toBeCloseTo(64, 0);
         const timelineBox = (await page.locator('[data-school-timeline]').boundingBox())!;
         expect(timelineBox.y - railBox.y - railBox.height).toBeCloseTo(24, 0);
         if (role === 'Student') {
-          await expect(page.locator('[data-school-welcome] h2')).toHaveCSS('font-size', '32px');
+          // Current welcome nodes531:662/364 use24px; desktop531:18 uses32px.
+          await expect(page.locator('[data-school-welcome] h2')).toHaveCSS(
+            'font-size',
+            width < 1100 ? '24px' : '32px',
+          );
         }
         const geometry = await quick.evaluate((rail) => ({
           overflowX: getComputedStyle(rail).overflowX,
           scrollbar: getComputedStyle(rail).scrollbarWidth,
+          columnGap: getComputedStyle(rail).columnGap,
           top: [...rail.children].map((child) => child.getBoundingClientRect().y),
         }));
         expect(geometry.overflowX).toBe('auto');
         expect(geometry.scrollbar).toBe('none');
+        expect(geometry.columnGap).toBe('12px');
         expect(new Set(geometry.top).size).toBe(1);
         const date = (await choose(page, day).boundingBox())!;
-        expect(date.width).toBeCloseTo(88, 0);
-        expect(date.height).toBeCloseTo(44, 0);
+        // CalendarDay729:935 and gridI732:5559;731:938 replace the old horizontal pills.
+        // The runtime keeps all seven real dates; narrow grids have four columns.
+        const grid = await dates(page).evaluate((node) => ({
+          width: node.getBoundingClientRect().width,
+          columns: getComputedStyle(node).gridTemplateColumns.split(' ').length,
+        }));
+        expect(date.width).toBeGreaterThanOrEqual(68);
+        expect(date.width).toBeCloseTo((grid.width - (grid.columns - 1) * 8) / grid.columns, 0);
+        if (width === 390) expect(grid.columns).toBe(4);
+        expect(date.height).toBeCloseTo(68, 0);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,
         );
@@ -337,19 +361,22 @@ test('mouse drag, trackpad and keyboard move the RTL rail without accidental nav
   await rail.scrollIntoViewIfNeeded();
   const box = (await rail.boundingBox())!;
   const y = box.y + box.height / 2;
-  await page.mouse.move(box.x + 50, y);
+  const rtlTrack = await rail.evaluate((element) => getComputedStyle(element).direction === 'rtl');
+  const signedScroll = () =>
+    rail.evaluate((el) => el.scrollLeft * (getComputedStyle(el).direction === 'rtl' ? -1 : 1));
+  await page.mouse.move(box.x + (rtlTrack ? 50 : 260), y);
   await page.mouse.down();
-  await page.mouse.move(box.x + 260, y, { steps: 12 });
+  await page.mouse.move(box.x + (rtlTrack ? 260 : 50), y, { steps: 12 });
   await page.mouse.up();
-  expect(await rail.evaluate((el) => el.scrollLeft)).toBeLessThan(-100);
+  expect(await signedScroll()).toBeGreaterThan(100);
   await expect(page).toHaveURL(/\/personal\/education$/);
   await rail.locator('a').last().focus();
   await expect(rail.locator('a').last()).toBeInViewport();
   await rail.locator('a').first().focus();
   await expect(rail.locator('a').first()).toBeInViewport();
   await page.mouse.move(box.x + 200, y);
-  await page.mouse.wheel(-160, 0);
-  await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBeLessThan(-80);
+  await page.mouse.wheel(rtlTrack ? -160 : 160, 0);
+  await expect.poll(signedScroll).toBeGreaterThan(80);
   await expect(page).toHaveURL(/\/personal\/education$/);
   const schedule = rail.locator('a[href="/personal/education/schedule"]');
   await schedule.click();
@@ -385,7 +412,7 @@ test('context changes cancel the old day and preserve private message drafts', a
     emptyDay,
   );
   await requestedDay;
-  await page.getByRole('button', { name: 'ماکان؛ انتخاب نقش و فضای کار', exact: true }).click();
+  await page.getByRole('button', { name: /ماکان؛ انتخاب نقش و فضای کار$/ }).click();
   const picker = page.getByRole('dialog', { name: v6Ui.schoolPicker, exact: true });
   await expect(picker).toBeVisible();
   await picker
@@ -446,11 +473,17 @@ test('long events, large text and narrow or short viewports retain every control
     await choose(page, emptyDay).click();
     const dateGeometry = await dates(page).evaluate((rail) => ({
       rail: rail.getBoundingClientRect().height,
+      rowCount: new Set(
+        [...rail.querySelectorAll('button')].map((e) => e.getBoundingClientRect().top),
+      ).size,
       buttons: Math.max(
         ...[...rail.querySelectorAll('button')].map((e) => e.getBoundingClientRect().height),
       ),
     }));
-    expect(dateGeometry.rail).toBeLessThanOrEqual(dateGeometry.buttons + 1);
+    // All seven dates remain visible: the approved narrow grid wraps to two rows.
+    expect(dateGeometry.rail).toBeLessThanOrEqual(
+      dateGeometry.buttons * dateGeometry.rowCount + 8 * (dateGeometry.rowCount - 1) + 1,
+    );
     await expect(
       choose(page, emptyDay),
       `Selected date remains visible at ${width}x${height}`,

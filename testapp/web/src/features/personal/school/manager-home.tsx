@@ -10,7 +10,7 @@ import {
   ChartNoAxesCombined,
   Settings,
   Mail,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { V4List, V4Row } from '@/components/v4/page';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { ErrorState, LoadingSkeleton, label } from '@/components/ui/states';

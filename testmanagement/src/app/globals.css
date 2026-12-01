@@ -6,7 +6,7 @@
 @import './design/responsive.css';
 @source not '../generated';
 @theme inline {
-  --font-sans: 'Vazirmatn Variable', sans-serif;
+  --font-sans: var(--font-vazirmatn), Vazirmatn, sans-serif;
   --color-background: var(--bg);
   --color-foreground: var(--text);
   --color-primary: var(--primary);

@@ -16,7 +16,7 @@ import {
   type SetStateAction,
 } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Shield, UserMinus, ChevronLeft, Search } from 'lucide-react';
+import { Shield, UserMinus, ChevronLeft, Search } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ConfirmAction } from '@/components/ui/confirm-action';

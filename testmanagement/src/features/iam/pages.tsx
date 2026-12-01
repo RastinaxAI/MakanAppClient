@@ -1,6 +1,6 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
-import { Info } from 'lucide-react';
+import { Info } from '@/components/ui/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/layout/page-header';
 import { Panel, DataView, IdCopy } from '@/components/ui/data-view';

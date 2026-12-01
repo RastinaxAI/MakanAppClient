@@ -1,0 +1,52 @@
+.actionGlyph {
+  width: 22px;
+  height: 22px;
+}
+.guidance,
+.context {
+  margin: 0;
+  color: var(--muted);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.guidance {
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: calc(26px * var(--text-scale, 1));
+}
+.context {
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: calc(22px * var(--text-scale, 1));
+}
+.results {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.results > p {
+  margin: 0;
+}
+.results a {
+  overflow-wrap: anywhere;
+}
+.active {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-inline-size: 100%;
+  justify-self: start;
+  margin-block-end: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  background: var(--soft);
+}
+.active > button:first-child {
+  min-block-size: 44px;
+  min-inline-size: 0;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  font: inherit;
+  overflow-wrap: anywhere;
+}

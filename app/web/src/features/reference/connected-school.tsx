@@ -9,6 +9,7 @@ import { ProductContext, V5Scene } from '@/components/v5/scene';
 
 import { label } from '@/components/ui/states';
 import { NotificationLink } from '@/components/navigation/notification-link';
+import { ScopedSearchAction } from '@/components/ui/scoped-search';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForReferenceSchoolFrame = {
   navigation_education: defaultInterfaceCopy.navigation_education,
@@ -57,7 +58,12 @@ export function ReferenceSchoolFrame({
       deep={false}
       kind="list"
       context={context}
-      headerTools={<NotificationLink />}
+      headerTools={
+        <>
+          {organization && <ScopedSearchAction scope="school" />}
+          <NotificationLink />
+        </>
+      }
       onBack={() => window.dispatchEvent(new Event('makan:workspace-picker'))}
     >
       <div className={uiClass('v5-school ' + appearance.school)} data-mk-view={id}>

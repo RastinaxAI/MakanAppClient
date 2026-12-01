@@ -20,7 +20,14 @@ import {
   useQueryClient,
   type InfiniteData,
 } from '@tanstack/react-query';
-import { ArrowUpLeft, Building2, Check, CheckCheck, Clock, PanelRight } from 'lucide-react';
+import {
+  ArrowUpLeft,
+  Building2,
+  Check,
+  CheckCheck,
+  Clock,
+  PanelRight,
+} from '@/components/ui/icons';
 import { Pin, Mic, ChevronRight, X } from './messenger-icons';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import { Composer, ComposerField } from '@/components/ui/composer';
@@ -279,10 +286,23 @@ function ResolvedConversationRoom({
       if (!node) return;
       const workspace = node.closest<HTMLElement>('[data-messenger]');
       if (!workspace) return;
-      const observer = new ResizeObserver(() => {
-        workspace.style.setProperty(property, `${node.getBoundingClientRect().height}px`);
-      });
+      const measure = () => {
+        const height = node.getBoundingClientRect().height;
+        workspace.style.setProperty(property, `${height}px`);
+        if (property === '--chat-composer-height') {
+          const field = node.querySelector('textarea');
+          workspace.style.setProperty('--chat-workspace-height', `${workspace.clientHeight}px`);
+          if (field)
+            workspace.style.setProperty(
+              '--chat-composer-chrome',
+              `${Math.max(0, height - field.getBoundingClientRect().height)}px`,
+            );
+        }
+      };
+      const observer = new ResizeObserver(measure);
       observer.observe(node);
+      if (property === '--chat-composer-height') observer.observe(workspace);
+      measure();
       return () => observer.disconnect();
     },
     [],

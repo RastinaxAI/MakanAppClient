@@ -27,7 +27,7 @@ import {
   Search,
   Trash2,
   MoreHorizontal,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';

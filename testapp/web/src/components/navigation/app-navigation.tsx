@@ -132,6 +132,7 @@ export function AppNavigation({
                   name={icon}
                   size={presentation === 'dock' ? 22 : tokens.layout.navIcon}
                   navigationState={current === item.href ? 'selected' : 'muted'}
+                  appearance="flat"
                 />
               </span>
               <span className={uiClass(s.label)}>{label}</span>

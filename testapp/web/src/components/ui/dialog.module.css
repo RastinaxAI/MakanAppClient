@@ -9,7 +9,7 @@
   --dialog-overflow: visible;
   --dialog-body-flex: 0 1 auto;
   --dialog-body-overflow: auto;
-  font-family: var(--font-family, Estedad, Vazirmatn, sans-serif);
+  font-family: var(--font-family, Vazirmatn, sans-serif);
   line-height: 1.65;
   position: fixed;
   top: calc(var(--app-visual-height, 100dvh) / 2);
@@ -31,6 +31,26 @@
   scroll-padding-block: 16px;
   overscroll-behavior: contain;
   box-shadow: var(--dialog-shadow, none);
+}
+.dialog-content.search-content {
+  --dialog-max-width: 640px;
+  --dialog-radius: var(--radius-card);
+  --dialog-border: 1px solid var(--line);
+  width: calc(100% - 24px);
+  max-height: calc(var(--app-visual-height, 100dvh) - 24px);
+}
+.search-content .dialog-heading {
+  padding: 16px 16px 0;
+}
+.search-content .dialog-heading > div {
+  flex: 1;
+  min-inline-size: 0;
+}
+.search-content .dialog-body {
+  padding: 16px;
+}
+.search-content .close {
+  border-radius: var(--radius-pill);
 }
 @media (prefers-reduced-motion: no-preference) {
   :global(:root:not([data-motion='reduce'])) .dialog-overlay[data-state='open'] {
@@ -82,16 +102,19 @@
   flex: none;
 }
 .dialog-heading h2 {
-  font-size: calc(18px * var(--text-scale, 1));
-  line-height: calc(30px * var(--text-scale, 1));
-  font-weight: 700;
+  font-size: calc(var(--type-title-size) * var(--text-scale, 1));
+  line-height: calc(var(--type-title-line-height) * var(--text-scale, 1));
+  font-weight: 600;
   margin: 0;
   overflow-wrap: anywhere;
 }
 .dialog-description {
-  font-size: calc(15px * var(--text-scale, 1));
+  font-size: calc(var(--comfortable-font-size) * var(--text-scale, 1));
   color: var(--muted);
-  line-height: calc(28px * var(--text-scale, 1));
+  line-height: calc(var(--comfortable-line-height) * var(--text-scale, 1));
+}
+.close {
+  border-radius: var(--radius-pill);
 }
 .dialog-content :global(.dialog-policy) {
   color: var(--muted);

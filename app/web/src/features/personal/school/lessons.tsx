@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { useQueryClient } from '@tanstack/react-query';
 import { EmptyState, ErrorState, label, LoadingSkeleton } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
-import { Pencil } from 'lucide-react';
+import { Pencil } from '@/components/ui/icons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { schoolRoutes } from '@/config/navigation';

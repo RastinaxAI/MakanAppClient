@@ -2,7 +2,7 @@
 import { useInterfaceCopy } from '@/content/i18n';
 
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import type { RefObject } from 'react';
+import type { ReactNode } from 'react';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForLoginHelp = {
   text_a55bf6a5c36c: defaultInterfaceCopy.text_a55bf6a5c36c,
@@ -12,9 +12,11 @@ const interfaceCopyForLoginHelp = {
 export default function LoginHelp({
   onClose,
   returnFocus,
+  children,
 }: {
   onClose: () => void;
-  returnFocus: RefObject<HTMLButtonElement | null>;
+  returnFocus: () => void;
+  children?: ReactNode;
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForLoginHelp);
 
@@ -24,10 +26,11 @@ export default function LoginHelp({
         title={uiText.text_b55a7e83c439}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
-          returnFocus.current?.focus();
+          returnFocus();
         }}
       >
         <p>{uiText.text_a55bf6a5c36c}</p>
+        {children}
       </DialogContent>
     </Dialog>
   );

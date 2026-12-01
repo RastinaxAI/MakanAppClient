@@ -1,5 +1,6 @@
 /* Page regions follow the V5 viewport, independent of the reference document frames. */
 .scene {
+  --body-font-size: var(--comfortable-font-size);
   --v5-layout-gap: 20px;
   display: flex;
   flex-direction: column;
@@ -11,27 +12,20 @@
   margin: 0;
 }
 .scene :global(.rx-head) {
-  min-height: var(--header-height);
-  padding: 0;
-  gap: 8px;
+  min-width: 0;
 }
 .scene :global(.rx-crumb) {
   display: none;
 }
 .scene :global(.rx-head h1) {
   letter-spacing: normal;
-  font-size: calc(15px * var(--text-scale, 1));
-  font-weight: 600;
-  line-height: 28px;
   margin: 0;
   overflow-wrap: anywhere;
   min-height: calc(26px * var(--text-scale, 1));
 }
 .scene :global(.rx-head p) {
-  font-size: calc(11px * var(--text-scale, 1));
-  line-height: 1.6364;
   margin-top: 0;
-  min-height: calc(18px * var(--text-scale, 1));
+  min-height: calc(var(--type-caption-line-height) * var(--text-scale, 1));
   overflow-wrap: anywhere;
 }
 .headingLink {
@@ -39,6 +33,35 @@
   flex-direction: column;
   justify-content: center;
   min-height: 44px;
+}
+.headingSwitch {
+  min-height: 44px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+@media (max-width: 767px) {
+  .scene :global(.rx-head) {
+    min-height: var(--header-height);
+    padding: 0;
+    gap: 8px;
+  }
+  .scene :global(.rx-head:has(> [data-scoped-search-trigger])) {
+    gap: var(--space-16);
+  }
+  .scene :global(.rx-head h1) {
+    font-size: calc(var(--comfortable-font-size) * var(--text-scale, 1));
+    font-weight: 600;
+    line-height: var(--comfortable-line-height);
+  }
+  .scene :global(.rx-head p) {
+    font-size: calc(var(--type-caption-size) * var(--text-scale, 1));
+    line-height: calc(var(--type-caption-line-height) * var(--text-scale, 1));
+  }
 }
 .scene .contextToggle {
   display: grid;
@@ -132,9 +155,6 @@
   }
 }
 @media (min-width: 600px) and (max-width: 1099px) {
-  .scene :global(.rx-head) {
-    padding: 0;
-  }
   .scene :global(.rx-content) {
     padding: 0;
   }
@@ -156,10 +176,6 @@
 @media (max-width: 599px) {
   .scene {
     --v5-layout-gap: 20px;
-  }
-  .scene :global(.rx-head) {
-    padding: 0;
-    gap: 8px;
   }
   .scene :global(.rx-content) {
     padding: 0;

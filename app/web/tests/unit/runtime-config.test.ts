@@ -121,6 +121,36 @@ describe('runtime connection trust boundary', () => {
     expect(persistent.getItem('makan-theme')).toBe('dark');
     expect(persistent.getItem('makan:assistant:history-references:account')).toBeNull();
   });
+  it.each(['network interruption', 'server failure'])(
+    'revokes old private references before reset I/O on %s',
+    async (failure) => {
+      const previous = 'b'.repeat(16);
+      const session = storage({
+        [deploymentStorageKey]: previous,
+        'makan:draft:deployment-check': 'private',
+        unrelated: 'keep',
+      });
+      const persistent = storage({
+        'makan:assistant:history-references:account': 'old refs',
+        'makan-theme': 'dark',
+      });
+      let draftAtRequest: string | null | undefined;
+      const fetchImpl = vi.fn(async () => {
+        draftAtRequest = session.getItem('makan:draft:deployment-check');
+        if (failure === 'network interruption') throw new Error('Reset interrupted');
+        return new Response(null, { status: 503 });
+      });
+      await expect(
+        bindRuntimeDeployment(valid, { session, persistent, signal: signal(), fetchImpl }),
+      ).rejects.toThrow();
+      expect(draftAtRequest).toBeNull();
+      expect(session.getItem('makan:draft:deployment-check')).toBeNull();
+      expect(persistent.getItem('makan:assistant:history-references:account')).toBeNull();
+      expect(session.getItem(deploymentStorageKey)).toBe(previous);
+      expect(session.getItem('unrelated')).toBe('keep');
+      expect(persistent.getItem('makan-theme')).toBe('dark');
+    },
+  );
   it('does not activate a new deployment after a failed local reset', async () => {
     const session = storage({ [deploymentStorageKey]: 'b'.repeat(16) });
     await expect(

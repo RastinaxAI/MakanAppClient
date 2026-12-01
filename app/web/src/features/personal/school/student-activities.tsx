@@ -88,6 +88,7 @@ export function StudentActivities({
       <SceneLead scene={kind === 'assignments' ? 'SCH03' : 'SCH04'} />
       <ChoiceRail
         label={t('school.activityFilter')}
+        align="end"
         value={view.filter}
         onChange={(filter) => setView((current) => ({ ...current, filter }))}
         items={(['all', 'completed', 'upcoming'] as const).map((value) => ({
@@ -111,7 +112,7 @@ export function StudentActivities({
                 <V4Row
                   title={item.title}
                   description={item.description}
-                  icon={<FigmaIcon name="clipboard-list" size={24} monochrome />}
+                  icon={<FigmaIcon name="file-text" size={24} monochrome tone="brand" />}
                   href={`${base}/${kind}/${item.id}`}
                 />
               </article>

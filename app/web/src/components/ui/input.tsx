@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, X } from '@/components/ui/icons';
 import { uiClass } from '@/components/v5/classes';
 import * as uiText from '@/content/fa';
 import s from './field.module.css';
@@ -10,7 +10,14 @@ export function Input({ className, type, ...props }: ComponentProps<'input'>) {
     <input
       {...props}
       type={type}
-      className={uiClass(type === 'checkbox' || type === 'radio' ? s.choice : s.control, className)}
+      className={uiClass(
+        type === 'checkbox' || type === 'radio'
+          ? s.choice
+          : type === 'file'
+            ? s.fileControl
+            : s.control,
+        className,
+      )}
     />
   );
 }
@@ -78,6 +85,8 @@ export function SearchField({
   onClear,
   showEmptyClear = true,
   containerClassName,
+  iconPosition = 'start',
+  variant = 'default',
   ...props
 }: ComponentProps<'input'> & {
   'aria-label': string;
@@ -85,10 +94,21 @@ export function SearchField({
   onClear?: () => void;
   showEmptyClear?: boolean;
   containerClassName?: string;
+  iconPosition?: 'start' | 'end';
+  variant?: 'default' | 'scoped';
 }) {
+  const icon =
+    action === undefined ? (
+      <Search size={22} strokeWidth={variant === 'scoped' ? 1.7 : undefined} aria-hidden="true" />
+    ) : (
+      action
+    );
   return (
-    <div className={uiClass(s.search, containerClassName)} data-ui="search">
-      {action === undefined ? <Search size={22} aria-hidden="true" /> : action}
+    <div
+      className={uiClass(s.search, variant === 'scoped' && s.scopedSearch, containerClassName)}
+      data-ui="search"
+    >
+      {iconPosition === 'start' && icon}
       <Input {...props} className={uiClass(s.searchInput, props.className)} />
       {onClear && (!!props.value || showEmptyClear) && (
         <button
@@ -104,6 +124,7 @@ export function SearchField({
           <X size={20} aria-hidden="true" />
         </button>
       )}
+      {iconPosition === 'end' && icon}
     </div>
   );
 }

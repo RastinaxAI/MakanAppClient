@@ -1,9 +1,8 @@
 'use client';
 import { useInterfaceCopy, useI18n } from '@/content/i18n';
 
-import { useId, useState, useRef, useEffect } from 'react';
+import { useId, useState } from 'react';
 import Link from 'next/link';
-import { useScrollRail, revealScrollRailItem } from '@/components/hooks/use-scroll-rail';
 import { ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
@@ -105,13 +104,6 @@ function DayTimeline({
     () => localCalendarDay(asOf) || localCalendarDay(new Date().toISOString()),
   );
   const id = useId();
-  const rail = useScrollRail();
-  const days = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const container = days.current;
-    const active = container?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (container && active) revealScrollRailItem(container, active);
-  }, [selected]);
   const week = schoolWeekRange(currentSchoolWeek(new Date(selected + 'T12:00:00')));
   const day = week.days.find((item) => item.date === selected)!;
   const range = schoolDayRange(selected);
@@ -133,12 +125,7 @@ function DayTimeline({
         {schoolDashboard.timeline}
       </h3>
       <p className={s.timelineSubtitle}>{subtitle}</p>
-      <nav
-        ref={days}
-        className={`${s.scrollRail} ${s.dayRail}`}
-        aria-label={schoolDashboard.selectDay}
-        {...rail}
-      >
+      <nav className={s.dayRail} aria-label={schoolDashboard.selectDay}>
         {week.days.map((item) => (
           <button
             key={item.date}

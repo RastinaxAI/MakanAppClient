@@ -12,8 +12,8 @@ import { ApiError } from '@/lib/api/errors';
 import type { TransferProgress } from '@/lib/api/file-transfer';
 import type { TransferOptions } from '@/lib/api/file-transfer';
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { Check, LoaderCircle, RefreshCw } from 'lucide-react';
-import { BarChart3, ListChecks } from 'lucide-react';
+import { Check, LoaderCircle, RefreshCw } from '@/components/ui/icons';
+import { BarChart3, ListChecks } from '@/components/ui/icons';
 import Link from 'next/link';
 import {
   Smile,

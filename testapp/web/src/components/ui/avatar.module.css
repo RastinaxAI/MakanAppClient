@@ -7,9 +7,9 @@
   border-radius: 999px;
   background: var(--primary-soft);
   color: var(--primary);
-  font-size: 18px;
-  line-height: 30px;
-  font-weight: 700;
+  font-size: var(--type-title-size);
+  line-height: var(--type-title-line-height);
+  font-weight: var(--type-title-weight);
   overflow: clip;
 }
 .avatar img {

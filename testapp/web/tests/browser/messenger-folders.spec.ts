@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { test, expect, login, fixture, ids } from './test';
+import { test, expect, login, fixture, ids, settleLayout } from './test';
 import type { Page } from '@playwright/test';
 
 const labels = ['همه', 'نخوانده', 'رسمی', 'مستقیم', 'گروه‌ها', 'کانال‌ها'];
@@ -128,20 +128,24 @@ test('one RTL rail is shared by list and room in both themes, without the old re
         await expect(rail(page)).toHaveCount(1);
         await expect(rail(page).getByRole('button')).toHaveText(labels);
         await expect(preset(page, 'همه')).toHaveAttribute('aria-pressed', 'true');
-        await page.evaluate(() => document.fonts.ready);
+        await settleLayout(rail(page));
         const geometry = await rail(page).evaluate((el) => ({
+          direction: getComputedStyle(el).direction,
           scrollbar: getComputedStyle(el).scrollbarWidth,
           overflow: getComputedStyle(el).overflowX,
           gap: getComputedStyle(el).gap,
           top: el.parentElement!.getBoundingClientRect().height,
           buttons: [...el.querySelectorAll('button')].map((b) => {
             const r = b.getBoundingClientRect();
+            const text = document.createRange();
+            text.selectNodeContents(b);
             return {
               x: r.x,
               y: r.y,
               width: r.width,
               height: r.height,
               weight: getComputedStyle(b).fontWeight,
+              labelWidth: text.getBoundingClientRect().width,
               paintedHeight:
                 r.height -
                 parseFloat(getComputedStyle(b, '::before').top) -
@@ -155,14 +159,16 @@ test('one RTL rail is shared by list and room in both themes, without the old re
         // Native frame: 56px search + 12px gap + 40px painted strip; its hit targets remain 44px.
         expect(geometry.top).toBeCloseTo(108, 0);
         expect(new Set(geometry.buttons.map((b) => b.y)).size).toBe(1);
+        // Latest RTL reference: All starts at the right; labels hug their
+        // content with 16px inline padding and at least a 44px touch target.
+        expect(geometry.direction).toBe('rtl');
         expect(geometry.buttons[0].x).toBeGreaterThan(geometry.buttons[1].x);
         expect(geometry.buttons[0].weight).toBe('500');
         expect(geometry.buttons[1].weight).toBe('500');
         for (const b of geometry.buttons) {
           expect(b.height).toBeCloseTo(44, 0);
           expect(b.paintedHeight).toBeCloseTo(40, 0);
-          expect(b.width).toBeGreaterThanOrEqual(88);
-          expect(b.width).toBeLessThan(132);
+          expect(b.width).toBeCloseTo(Math.max(44, b.labelWidth + 32), 0);
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,
@@ -341,9 +347,10 @@ test('custom folders keep their stable identifiers and narrow rails support drag
   }
   await page.setViewportSize({ width: 390, height: 620 });
   const box = (await rail(page).boundingBox())!;
-  await page.mouse.move(box.x + 40, box.y + 20);
+  const rtlTrack = await rail(page).evaluate((el) => getComputedStyle(el).direction === 'rtl');
+  await page.mouse.move(box.x + (rtlTrack ? 40 : 250), box.y + 20);
   await page.mouse.down();
-  await page.mouse.move(box.x + 250, box.y + 20, { steps: 12 });
+  await page.mouse.move(box.x + (rtlTrack ? 250 : 40), box.y + 20, { steps: 12 });
   await page.mouse.up();
   await expect(page).toHaveURL(/filter=All&list=1/);
   await expect

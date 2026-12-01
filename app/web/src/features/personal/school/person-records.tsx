@@ -7,7 +7,14 @@ import { uiClass } from '@/components/v5/classes';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { CircleUserRound, FileUser, Link2, Unlink, Pencil, FolderOpen } from 'lucide-react';
+import {
+  CircleUserRound,
+  FileUser,
+  Link2,
+  Unlink,
+  Pencil,
+  FolderOpen,
+} from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingSkeleton, StatusBadge } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';

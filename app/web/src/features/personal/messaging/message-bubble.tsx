@@ -4,7 +4,7 @@ import { uiClass } from '@/components/v5/classes';
 
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { V4List, V4Row } from '@/components/v4/page';
-import { Forward, Bookmark, Flag } from 'lucide-react';
+import { Forward, Bookmark, Flag } from '@/components/ui/icons';
 import {
   Info,
   Download,

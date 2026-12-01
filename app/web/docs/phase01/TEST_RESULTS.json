@@ -1,0 +1,189 @@
+{
+  "date": "2026-11-29",
+  "scope": "Real source working snapshots, isolated fixture browser tests; no production backend calls",
+  "checks": [
+    {
+      "name": "patched-build",
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "/home/omidreza-bagheriyan/Documents/Codex/2026-11-02/referenced-chatgpt-conversation-this-is-an/work/phase01-audit/client",
+      "exitCode": 0,
+      "seconds": 59.07,
+      "passedTests": null,
+      "failedTests": 0
+    },
+    {
+      "name": "patched-unit",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "cwd": "/home/omidreza-bagheriyan/Documents/Codex/2026-11-02/referenced-chatgpt-conversation-this-is-an/work/phase01-audit/client",
+      "exitCode": 0,
+      "seconds": 15.08,
+      "passedTests": 636,
+      "failedTests": 0
+    },
+    {
+      "name": "patched-typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "/home/omidreza-bagheriyan/Documents/Codex/2026-11-02/referenced-chatgpt-conversation-this-is-an/work/phase01-audit/client",
+      "exitCode": 0,
+      "seconds": 43.85,
+      "passedTests": null,
+      "failedTests": 0
+    },
+    {
+      "name": "patched-lint",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "cwd": "/home/omidreza-bagheriyan/Documents/Codex/2026-11-02/referenced-chatgpt-conversation-this-is-an/work/phase01-audit/client",
+      "exitCode": 0,
+      "seconds": 45.32,
+      "passedTests": null,
+      "failedTests": 0
+    },
+    {
+      "name": "browser-final",
+      "command": [
+        "npm",
+        "run",
+        "test:e2e",
+        "--",
+        "tests/browser/phase01-foundations.spec.ts",
+        "tests/browser/v1-migration.spec.ts",
+        "tests/browser/ui-depth.spec.ts",
+        "--grep",
+        "Phase01|core responsive shell|prepared prompts|role page|profile stacks|school class overview|archive confirmation|profile refresh|compact conversation|depth icons|vector brand"
+      ],
+      "cwd": "/home/omidreza-bagheriyan/Documents/Codex/2026-11-02/referenced-chatgpt-conversation-this-is-an/work/phase01-audit/client",
+      "exitCode": 1,
+      "seconds": 129.05,
+      "passedTests": 36,
+      "failedTests": 2
+    },
+    {
+      "name": "admin-build",
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "/home/omidreza-bagheriyan/Documents/Codex/2026-11-02/referenced-chatgpt-conversation-this-is-an/work/phase01-audit/admin",
+      "exitCode": 0,
+      "seconds": 21.93,
+      "passedTests": null,
+      "failedTests": 0
+    },
+    {
+      "name": "admin-unit",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "cwd": "/home/omidreza-bagheriyan/Documents/Codex/2026-11-02/referenced-chatgpt-conversation-this-is-an/work/phase01-audit/admin",
+      "exitCode": 0,
+      "seconds": 4.77,
+      "passedTests": 277,
+      "failedTests": 0
+    },
+    {
+      "name": "admin-typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "/home/omidreza-bagheriyan/Documents/Codex/2026-11-02/referenced-chatgpt-conversation-this-is-an/work/phase01-audit/admin",
+      "exitCode": 0,
+      "seconds": 14.4,
+      "passedTests": null,
+      "failedTests": 0
+    }
+  ],
+  "adminLint": "NOT_CONFIGURED_IN_PACKAGE_SCRIPTS",
+  "manualScreenReader": "NOT_RUN",
+  "productionCoreWebVitals": "NOT_MEASURED",
+  "productionBackendAuthorization": "NOT_VERIFIED",
+  "knownFailures": [
+    {
+      "id": "P01-PRO",
+      "tests": 2,
+      "expectedWidth": 564,
+      "observedWidth": 392,
+      "note": "Profile CSS existed before this phase and was not edited. Test expectations were not changed or skipped."
+    }
+  ],
+  "npmProductionAuditBefore": {
+    "info": 0,
+    "low": 0,
+    "moderate": 1,
+    "high": 0,
+    "critical": 0,
+    "total": 1
+  },
+  "npmProductionAuditAfter": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "originalTreeChecks": [
+    {
+      "name": "original-build",
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "/home/omidreza-bagheriyan/Desktop/MakanApp/testapp/web",
+      "exitCode": 0,
+      "seconds": 68.05
+    },
+    {
+      "name": "original-unit",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "cwd": "/home/omidreza-bagheriyan/Desktop/MakanApp/testapp/web",
+      "exitCode": 0,
+      "seconds": 16.7
+    },
+    {
+      "name": "original-lint",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "cwd": "/home/omidreza-bagheriyan/Desktop/MakanApp/testapp/web",
+      "exitCode": 0,
+      "seconds": 51.93
+    },
+    {
+      "name": "original-typecheck",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "/home/omidreza-bagheriyan/Desktop/MakanApp/testapp/web",
+      "exitCode": 0,
+      "seconds": 30.79
+    }
+  ],
+  "appliedToOriginal": true
+}

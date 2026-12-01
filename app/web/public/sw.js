@@ -1,6 +1,6 @@
 /* Only public offline assets are cached. Authenticated pages and APIs are network-only. */
 importScripts('/ui-copy.js');
-const CACHE = 'makan-client-public-v1';
+const CACHE = 'makan-client-public-v1-mim-1';
 const isLegacyCache = (key) =>
   (key.startsWith('makan-client-public-') && key !== CACHE) ||
   /^makan-[a-f0-9]{12}$/.test(key) ||
@@ -8,7 +8,9 @@ const isLegacyCache = (key) =>
   key.startsWith('makan-admin-public-');
 const PUBLIC_ASSETS = [
   '/offline.html',
+  '/fonts/makan-reference/Vazirmatn.woff2',
   '/ui-copy.js',
+  '/icons/makan-32.png',
   '/icons/makan-192.png',
   '/icons/makan-512.png',
   '/icons/makan-maskable-512.png',

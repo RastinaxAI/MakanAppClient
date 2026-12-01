@@ -32,7 +32,7 @@ import {
   Info as InfoIcon,
   type LucideIcon,
   type LucideProps,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 
 /** V7 uses the same 24px outline family throughout the product. */
 function icon(Component: LucideIcon) {

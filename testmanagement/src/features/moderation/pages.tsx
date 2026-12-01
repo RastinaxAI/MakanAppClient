@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from '@/components/ui/icons';
 import { PageHeader } from '@/components/layout/page-header';
 import { ListView } from '@/components/ui/list-view';
 import { Panel, DataView } from '@/components/ui/data-view';

@@ -1,0 +1,35 @@
+{
+  "scope": "Current production build, all JS chunks; not initial-route payload, not before/after performance",
+  "chunks": 116,
+  "uncompressedBytes": 4044739,
+  "largest": [
+    {
+      "file": ".next/static/chunks/26f_us7nevthb.js",
+      "bytes": 524301
+    },
+    {
+      "file": ".next/static/chunks/0rpa2hv4l5lp2.js",
+      "bytes": 281920
+    },
+    {
+      "file": ".next/static/chunks/3_ix6ym42qr-f.js",
+      "bytes": 231299
+    },
+    {
+      "file": ".next/static/chunks/39_j1bdzreq0m.js",
+      "bytes": 229288
+    },
+    {
+      "file": ".next/static/chunks/3_-scul-bpw8-.js",
+      "bytes": 159581
+    },
+    {
+      "file": ".next/static/chunks/2edf1u5bybkg-.js",
+      "bytes": 125879
+    },
+    {
+      "file": ".next/static/chunks/26yb1fqy378tk.js",
+      "bytes": 117998
+    }
+  ]
+}

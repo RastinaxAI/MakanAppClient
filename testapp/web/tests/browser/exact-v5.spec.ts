@@ -141,7 +141,8 @@ test('V1 auth keeps its compact larger-screen action and its policy dialog resto
       expect(action.width).toBe(
         (await page.locator('[data-ui="phone-field"]').boundingBox())!.width,
       );
-    else expect(action.width).toBe(176);
+    // AUTH01 533:935 / 533:967: the live action is 220 CSS pixels.
+    else expect(action.width).toBe(220);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

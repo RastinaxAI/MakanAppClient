@@ -2,19 +2,20 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import { buttonClass } from '@/components/ui/button';
-
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import Link from 'next/link';
-import { Search } from 'lucide-react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForSchoolSectionMenu = {
   text_589d5004f227: defaultInterfaceCopy.text_589d5004f227,
-  text_8e87c1832a1e: defaultInterfaceCopy.text_8e87c1832a1e,
 };
 
-export function SchoolSectionMenu({ children }: { children: ReactNode }) {
+export function SchoolSectionMenu({
+  children,
+  trigger: triggerNode,
+}: {
+  children: ReactNode;
+  trigger?: ReactNode;
+}) {
   const uiText = useInterfaceCopy(interfaceCopyForSchoolSectionMenu);
 
   const [open, setOpen] = useState(false);
@@ -31,6 +32,7 @@ export function SchoolSectionMenu({ children }: { children: ReactNode }) {
   return (
     <>
       <Dialog open={open} onOpenChange={setOpen}>
+        {triggerNode && <DialogTrigger asChild>{triggerNode}</DialogTrigger>}
         <DialogContent
           title={uiText.text_589d5004f227}
           onCloseAutoFocus={(event) => {
@@ -59,13 +61,6 @@ export function SchoolSectionMenu({ children }: { children: ReactNode }) {
             }}
           >
             {children}
-            <Link
-              className={uiClass(buttonClass('button button-outline'))}
-              href="/personal/education/search"
-            >
-              <Search size={18} />
-              {uiText.text_8e87c1832a1e}
-            </Link>
           </div>
         </DialogContent>
       </Dialog>

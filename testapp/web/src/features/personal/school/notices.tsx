@@ -2,7 +2,7 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import Link from 'next/link';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Megaphone, ShieldCheck, Plus, Paperclip } from 'lucide-react';
+import { Megaphone, ShieldCheck, Plus, Paperclip } from '@/components/ui/icons';
 import { V5Scene } from '@/components/v5/scene';
 import { useSceneFormAction } from '@/components/v5/form-actions';
 import { Button } from '@/components/ui/button';

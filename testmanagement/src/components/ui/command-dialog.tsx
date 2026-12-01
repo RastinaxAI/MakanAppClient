@@ -4,7 +4,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, Plus, Trash2 } from '@/components/ui/icons';
 import { Dialog, DialogTrigger, DialogContent } from './dialog';
 import { Button } from './button';
 import { DataView, fieldLabels } from './data-view';

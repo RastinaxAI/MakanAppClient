@@ -17,7 +17,7 @@ import {
   Sparkles,
   UserRound,
   Wallet,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import Link from 'next/link';
 import { useState } from 'react';
 import s from './personal.module.css';
@@ -277,7 +277,7 @@ export function PersonalProfile() {
           </V4List>
         )}
       </section>
-      <Button variant="ghost" onClick={() => void logout()}>
+      <Button variant="destructive" onClick={() => void logout()}>
         <LogOut size={18} />
         {uiText.account_logout}
       </Button>

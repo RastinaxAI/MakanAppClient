@@ -33,7 +33,7 @@ import {
   Globe,
   Link2,
   Type,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { V5Scene } from '@/components/v5/scene';
 import {
   SceneMenuClose,

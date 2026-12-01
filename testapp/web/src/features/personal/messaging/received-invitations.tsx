@@ -1,10 +1,10 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { Mail, ChevronLeft } from 'lucide-react';
+import { FigmaIcon } from '@/components/ui/figma-icon';
+import { useI18n } from '@/content/i18n';
 
 import { Button } from '@/components/ui/button';
 import { SceneLead } from '@/components/ui/page-lead';
@@ -22,7 +22,6 @@ import { conversationTitle } from './model';
 import { OfficialBadge } from './official';
 import s from './received-invitations.module.css';
 import * as defaultInterfaceCopy from '@/content/fa';
-const interfaceCopyForMessagingInvitationsLink = { v71Ui: defaultInterfaceCopy.v71Ui };
 const interfaceCopyForMessagingInvitationsPage1 = {
   messagingInvitations: defaultInterfaceCopy.messagingInvitations,
   v71Ui: defaultInterfaceCopy.v71Ui,
@@ -54,45 +53,45 @@ function useReceivedInvitations() {
     : null;
   return { query, received, pendingCount, now };
 }
-export function MessagingInvitationsLink({
+export function MessagingInvitationsAction({
   returnPath,
   className,
-  label,
 }: {
   returnPath: string;
   className: string;
-  label?: string;
 }) {
-  const { v71Ui: u } = useInterfaceCopy(interfaceCopyForMessagingInvitationsLink);
-
+  const { t: copy } = useI18n();
+  const router = useRouter();
   const { query, pendingCount } = useReceivedInvitations();
+  const label = copy('messages.invites');
   return (
-    <Link
-      href={
-        '/personal/messages/invitations?' +
-        new URLSearchParams({ from: messagingReturnPath(returnPath) })
+    <button
+      type="button"
+      onClick={() =>
+        router.push(
+          '/personal/messages/invitations?' +
+            new URLSearchParams({ from: messagingReturnPath(returnPath) }),
+        )
       }
       className={className}
-      title={u.invitations}
-      aria-label={pendingCount === null ? u.invitations : u.invitationCount(number(pendingCount))}
+      title={label}
+      aria-label={
+        pendingCount !== null && pendingCount > 0
+          ? copy('messages.invitationActionLabel', { count: number(pendingCount) })
+          : label
+      }
       aria-busy={query.isPending || undefined}
       data-messaging-invitations-entry
     >
-      <span className={s.entryIcon}>
-        <Mail size={22} aria-hidden="true" />
-        {pendingCount !== null && pendingCount > 0 && (
-          <b className={s.badge} aria-hidden="true">
-            {number(pendingCount)}
-          </b>
-        )}
-      </span>
-      {label && (
-        <>
-          <span className={s.entryLabel}>{label}</span>
-          <ChevronLeft size={20} aria-hidden="true" />
-        </>
+      <FigmaIcon name="mail" size={22} monochrome tone="ink" />
+      {pendingCount !== null && pendingCount > 0 && (
+        <b className={s.badge} aria-hidden="true">
+          <bdi dir="ltr">
+            {pendingCount > 9 ? copy('messages.invitationOverflowCount') : number(pendingCount)}
+          </bdi>
+        </b>
       )}
-    </Link>
+    </button>
   );
 }
 export function MessagingInvitationsPage() {

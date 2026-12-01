@@ -20,9 +20,13 @@
 .surface .field {
   width: 100%;
   min-width: 0;
-  min-height: max(44px, calc(28px * var(--text-scale, 1) + 16px));
-  height: 44px;
-  max-height: min(260px, calc(var(--app-viewport-height, 100dvh) * 0.32));
+  min-height: max(46px, calc(30px * var(--text-scale, 1) + 16px));
+  height: 46px;
+  max-height: min(
+    260px,
+    calc(var(--app-viewport-height, 100dvh) * 0.32),
+    var(--composer-field-max-height, 260px)
+  );
   margin-block: -8px;
   padding: 8px 0;
   border: 0;
@@ -31,10 +35,16 @@
   box-shadow: none;
   color: var(--text);
   font: inherit;
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: 1.866667;
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
+  line-height: 1.875;
   resize: none;
   overflow-wrap: anywhere;
+}
+@media (max-width: 1099px) {
+  .surface .field {
+    font-size: calc(16px * var(--text-scale, 1));
+    line-height: 1.875;
+  }
 }
 /* Empty dir=auto controls otherwise default to LTR even in the Persian shell.
    Typed content retains native auto direction; only the placeholder inherits locale. */

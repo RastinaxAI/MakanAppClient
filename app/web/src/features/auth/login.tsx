@@ -29,7 +29,6 @@ import {
 import { AuthLayout } from './auth-layout';
 import { Button } from '@/components/ui/button';
 import { BrandMark } from '@/components/ui/brand';
-import { LoaderCircle } from 'lucide-react';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import s from './login.module.css';
 import { useI18n } from '@/content/i18n';
@@ -55,6 +54,7 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
   const [help, setHelp] = useState(false);
   const [resume, setResume] = useState(false);
   const helpTrigger = useRef<HTMLButtonElement | null>(null);
+  const editPhoneAfterHelp = useRef(false);
   const form = useForm<LoginValues>({
     defaultValues: { phoneNumber: '', code: '' },
   });
@@ -215,7 +215,7 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
         >
           <div className={s.card}>
             <div className={s.authMark} data-auth-mark>
-              <BrandMark size={72} letter={t('auth.mark')} />
+              <BrandMark size={72} letter={t('auth.mark')} appearance="glyph" />
             </div>
             <div className={s.identity} data-auth-identity>
               <h1>{t(challenge ? 'auth.codeTitle' : 'auth.welcome')}</h1>
@@ -272,38 +272,26 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
                 type="button"
                 data-auth-policy
                 aria-haspopup="dialog"
-                aria-label={t('auth.policyLabel')}
+                aria-describedby="auth-help-description"
                 className={s.privacyNotice}
                 onClick={(event) => {
                   helpTrigger.current = event.currentTarget;
                   setHelp(true);
                 }}
               >
-                <span className={s.noticeTitle}>
+                <span id="auth-help-title" className={s.noticeTitle}>
                   <FigmaIcon name="check" size={22} monochrome />
                   {t(challenge ? 'auth.resendTitle' : 'auth.privacyTitle')}
                 </span>
-                <span>{t(challenge ? 'auth.resendBody' : 'auth.privacyBody')}</span>
+                <span id="auth-help-description">
+                  {t(challenge ? 'auth.resendBody' : 'auth.privacyBody')}
+                </span>
+                {!challenge && (
+                  <span id="auth-policy-purpose" className={s.srOnly}>
+                    {t('auth.policyLabel')}
+                  </span>
+                )}
               </button>
-              {challenge && (
-                <div className={s.codeActions}>
-                  <Button variant="ghost" type="button" disabled={busy} onClick={back}>
-                    {t('auth.editPhone')}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    type="button"
-                    disabled={busy || now < resendAt}
-                    onClick={() => void resend()}
-                  >
-                    {now >= resendAt
-                      ? t('auth.resend')
-                      : t('auth.resendIn', {
-                          count: Math.max(0, Math.ceil((resendAt - now) / 1000)),
-                        })}
-                  </Button>
-                </div>
-              )}
               {error && (
                 <div className={s.error} role="alert">
                   {loginFailureMessage(error, !!challenge)}
@@ -316,19 +304,62 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
                 </div>
               )}
               <footer className={s.actions}>
-                <Button type="submit" disabled={unavailable} aria-busy={busy}>
-                  {busy && <LoaderCircle className={s.spinner} size={18} />}
-                  {t(busy ? 'auth.sending' : challenge ? 'auth.verify' : 'auth.sendCode')}
+                <Button type="submit" disabled={unavailable} loading={busy}>
+                  {t(challenge ? 'auth.verify' : 'auth.sendCode')}
                 </Button>
               </footer>
             </div>
-            <button type="button" className={s.terms} onClick={() => setHelp(true)}>
+            <button
+              type="button"
+              className={s.terms}
+              onClick={(event) => {
+                helpTrigger.current = event.currentTarget;
+                setHelp(true);
+              }}
+            >
               {t('auth.terms')}
             </button>
           </div>
         </form>
       </AuthLayout>
-      {help && <LoginHelp onClose={() => setHelp(false)} returnFocus={helpTrigger} />}
+      {help && (
+        <LoginHelp
+          onClose={() => setHelp(false)}
+          returnFocus={() => {
+            if (editPhoneAfterHelp.current) {
+              editPhoneAfterHelp.current = false;
+              form.setFocus('phoneNumber');
+            } else helpTrigger.current?.focus();
+          }}
+        >
+          {challenge && (
+            <div className={s.codeActions}>
+              <Button
+                variant="ghost"
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  editPhoneAfterHelp.current = true;
+                  setHelp(false);
+                  back();
+                }}
+              >
+                {t('auth.editPhone')}
+              </Button>
+              <Button
+                variant="secondary"
+                type="button"
+                disabled={busy || now < resendAt}
+                onClick={() => void resend()}
+              >
+                {now >= resendAt
+                  ? t('auth.resend')
+                  : t('auth.resendIn', { count: Math.max(0, Math.ceil((resendAt - now) / 1000)) })}
+              </Button>
+            </div>
+          )}
+        </LoginHelp>
+      )}
       {resume && <LoginResume onClose={() => setResume(false)} />}
     </>
   );

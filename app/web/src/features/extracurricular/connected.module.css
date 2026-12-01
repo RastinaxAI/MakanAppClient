@@ -73,9 +73,6 @@
   display: none;
 }
 @media (max-width: 767px) {
-  .inlineCreate {
-    display: inline-flex;
-  }
   .mobileFooter {
     display: flex;
     padding: 12px 16px;
@@ -172,11 +169,34 @@
 .searchZone {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 24px;
   min-width: 0;
+}
+.searchRequest {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-width: 0;
+}
+.requestAction {
+  width: 176px;
+  flex: none;
+}
+:global(html[dir='rtl']) .filters {
+  direction: rtl;
+}
+:global(html[dir='rtl']) .filters > button {
+  direction: rtl;
+}
+@media (max-width: 599px) {
+  .requestAction {
+    width: auto;
+    max-width: 100%;
+  }
 }
 .filters {
   display: flex;
+  margin-block: -2px;
   align-items: center;
   gap: 8px;
   min-width: 0;
@@ -185,24 +205,38 @@
   scrollbar-width: none;
 }
 .filters button {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 8px 14px;
+  padding: 9px 16px;
   color: var(--muted);
   border: 0;
   border-radius: var(--radius-button);
-  background: var(--soft);
-  font-size: calc(13px * var(--text-scale, 1));
-  line-height: 24px;
+  background: transparent;
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: calc(26px * var(--text-scale, 1));
   font-weight: 500;
-  min-width: 88px;
+  min-width: 44px;
+}
+.filters button::before {
+  content: '';
+  position: absolute;
+  inset: 2px 0;
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background: var(--soft);
 }
 .filters .activeFilter {
-  border-color: var(--accent);
-  background: var(--primary-button);
   color: var(--on-primary);
+}
+.filters .activeFilter::before {
+  background: var(--primary-button);
+}
+.filters button:focus-visible {
+  outline-offset: -3px;
 }
 
 .openClass {
@@ -249,9 +283,29 @@
   align-items: stretch;
   background: var(--surface);
   min-width: 0;
-  padding: 24px;
-  gap: 16px;
+  padding: 20px;
+  gap: 12px;
   border-radius: var(--radius-card);
+}
+.classMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.membershipBadge {
+  display: grid;
+  place-items: center;
+  min-width: 88px;
+  min-height: 28px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: calc(var(--type-caption-size) * var(--text-scale, 1));
+  line-height: calc(var(--type-caption-line-height) * var(--text-scale, 1));
+  font-weight: 400;
 }
 .classTitle {
   display: flex;
@@ -261,14 +315,16 @@
 }
 .classTitle h3 {
   color: var(--text);
-  font-weight: 700;
+  font-weight: 600;
   overflow-wrap: anywhere;
   font-size: calc(18px * var(--text-scale, 1));
-  line-height: 30px;
+  line-height: calc(30px * var(--text-scale, 1));
 }
 .classCard p {
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: 28px;
+  font-size: calc(var(--type-label-size) * var(--text-scale, 1));
+  line-height: calc(var(--type-label-line-height) * var(--text-scale, 1));
+  font-weight: 500;
+  color: var(--muted);
 }
 .classEnter {
   align-self: stretch;
@@ -279,8 +335,21 @@
   gap: 20px;
   min-width: 0;
 }
-@media (min-width: 820px) {
+:global(html[dir='rtl']) .classGrid,
+:global(html[dir='rtl']) .homeLinks {
+  direction: rtl;
+}
+:global(html[dir='rtl']) .classGrid > *,
+:global(html[dir='rtl']) .homeLinks > * {
+  direction: rtl;
+}
+@media (min-width: 1100px) {
   .classGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .homeLinks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
   }
 }

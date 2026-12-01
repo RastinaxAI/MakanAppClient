@@ -1,7 +1,7 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Info } from 'lucide-react';
+import { AlertTriangle, Info } from '@/components/ui/icons';
 import { PageHeader } from '@/components/layout/page-header';
 import { ListView, type ListColumn } from '@/components/ui/list-view';
 import { CommandDialog } from '@/components/ui/command-dialog';
@@ -15,7 +15,7 @@ import { ApiError } from '@/lib/api/errors';
 import { number } from '@/lib/formatting';
 import { ProvisionOrganization } from './provisioning';
 import { subscriptionReady } from './provisioning-state';
-import { CheckCircle2, Circle } from 'lucide-react';
+import { CheckCircle2, Circle } from '@/components/ui/icons';
 import Link from '@/components/ui/app-link';
 import { CommercialSummary } from '@/features/commerce/commercial-contracts';
 import { ActionConfirmation } from '@/components/ui/action-confirmation';

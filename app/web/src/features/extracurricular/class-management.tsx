@@ -69,7 +69,7 @@ import {
   ArrowUpLeft,
   Megaphone,
   Bell,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { readableOfficialEndpoint } from '@/features/personal/messaging/official-model';
 import appearance from './connected.module.css';
 import * as defaultInterfaceCopy from '@/content/fa';

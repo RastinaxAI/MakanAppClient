@@ -5,7 +5,7 @@ import { uiClass } from '@/components/v5/classes';
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Building2, ArrowRight } from 'lucide-react';
+import { Building2, ArrowRight } from '@/components/ui/icons';
 
 import type { components } from '@/generated/api/schema';
 import { Button } from '@/components/ui/button';

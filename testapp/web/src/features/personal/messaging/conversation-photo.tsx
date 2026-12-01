@@ -6,7 +6,7 @@ import { uiClass } from '@/components/v5/classes';
 
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Camera } from 'lucide-react';
+import { Camera } from '@/components/ui/icons';
 import type { components } from '@/generated/api/schema';
 import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';

@@ -158,8 +158,8 @@
 }
 .card {
   padding: 22px;
-  border: 1px solid var(--border);
-  border-radius: 19px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-invitation, 18px);
   background: var(--surface);
   min-width: 0;
 }
@@ -314,10 +314,13 @@
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
+  direction: ltr;
+  justify-content: flex-start;
 }
 .actions > * {
-  flex: 1;
-  min-height: 46px;
+  flex: 0 1 auto;
+  direction: rtl;
+  min-height: 50px;
 }
 .actions > :last-child {
   color: var(--danger);
@@ -383,7 +386,6 @@
   }
   .card {
     padding: 16px;
-    border-radius: 15px;
   }
   .card > header {
     grid-template-columns: 40px minmax(0, 1fr);
@@ -406,9 +408,6 @@
     padding: 12px;
     gap: 8px;
     flex-direction: column;
-  }
-  .actions {
-    gap: 8px;
   }
   .actions button {
     font-size: calc(12px * var(--text-scale, 1));

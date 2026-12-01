@@ -1,4 +1,4 @@
-import { test, expect, login, fixture, ids } from './test';
+import { test, expect, login, fixture, ids, origin } from './test';
 import { v6Ui as t, integration80c as c, text_fe721ecda2f5 } from '../../src/content/fa';
 const base = '/personal/extracurricular/classes/00000000-0000-4000-8000-000000001800';
 const group = '00000000-0000-4000-8000-000000001950';
@@ -111,7 +111,7 @@ test('an ordinary local learner can read the official channel and the server rej
   const r = await context.request.post(
     '/api/client/backend/api/v1/conversations/' + channel + '/messages',
     {
-      headers: { Origin: 'http://127.0.0.1:3132', 'X-Makan-Context': s.revision },
+      headers: { Origin: origin, 'X-Makan-Context': s.revision },
       data: {
         clientMessageId: crypto.randomUUID(),
         kind: 'Text',

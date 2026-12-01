@@ -116,7 +116,13 @@
     "requestStepComplete": "Complete",
     "requestStepReview": "2. Owner / Admin review",
     "requestStepSetup": "3. Class setup",
-    "requestWaitingApproval": "Setup follows approval of the request."
+    "requestWaitingApproval": "Setup follows approval of the request.",
+    "filters": {
+      "all": "All",
+      "managed": "Managed by me",
+      "joined": "Joined"
+    },
+    "enter": "Open class"
   },
   "messages": {
     "title": "Conversations",
@@ -133,6 +139,9 @@
     "selectChat": "Select a conversation to start.",
     "emptyFolderLabel": "Empty folder",
     "invites": "Invitations and requests",
+    "invitationReviewCount": "{{count}} invitations awaiting review",
+    "invitationActionLabel": "Invitations and requests, {{count}} pending invitations",
+    "invitationOverflowCount": "9+",
     "saved": "Saved messages",
     "archive": "Archived conversations",
     "write": "Write a message…",
@@ -291,5 +300,19 @@
     "emptyTitle": "Nothing here yet",
     "emptyHint": "Start with a small step.",
     "offlineTitle": "Connection lost"
+  },
+  "scopedSearch": {
+    "schoolTitle": "Search this school",
+    "extraTitle": "Search independent classes",
+    "schoolPlaceholder": "Enter a class or subject name",
+    "extraPlaceholder": "Enter a class name",
+    "guidance": "Results only include this section and information you are allowed to access.",
+    "schoolContext": "Active school",
+    "extraContext": "Your independent classes",
+    "active": "Search: {{query}}",
+    "clear": "Clear this section’s search",
+    "more": "More sections",
+    "results": "{{count}} results",
+    "noResults": "No results found."
   }
 }

@@ -4,7 +4,7 @@ import { uiClass } from '@/components/v5/classes';
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { Pencil } from 'lucide-react';
+import { Pencil } from '@/components/ui/icons';
 import * as copy from '@/content/fa';
 import { V5Scene } from '@/components/v5/scene';
 import { Button } from '@/components/ui/button';

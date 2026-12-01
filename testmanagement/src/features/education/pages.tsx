@@ -1,6 +1,6 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
-import { Info } from 'lucide-react';
+import { Info } from '@/components/ui/icons';
 import { PageHeader } from '@/components/layout/page-header';
 import { ListView, type ListColumn } from '@/components/ui/list-view';
 import { SectionTabs } from '@/components/ui/section-tabs';

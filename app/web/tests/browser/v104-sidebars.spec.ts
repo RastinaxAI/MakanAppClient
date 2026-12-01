@@ -1,8 +1,14 @@
 import type { Page, APIRequestContext } from '@playwright/test';
 import { test, expect, fixture, login, ids } from './test';
-import { v103Ui, v104Ui, navigation_messages, liveFigmaMessaging } from '../../src/content/fa';
+import {
+  v103Ui,
+  v104Ui,
+  v6Ui,
+  navigation_messages,
+  liveFigmaMessaging,
+} from '../../src/content/fa';
 
-const main = (page: Page) => page.locator('[data-sidebar-toggle="main"]');
+const main = (page: Page) => page.locator('[data-sidebar-toggle="main-header"]');
 const assistant = (page: Page) => page.locator('[data-sidebar-toggle="assistant"]');
 const messages = (page: Page) => page.locator('[data-sidebar-toggle="messages"]');
 const nav = (page: Page) => page.locator('[data-navigation-presentation="sidebar"]');
@@ -301,6 +307,46 @@ test('all desktop preferences stay independent of tablet/mobile layout and prese
   ).toHaveLength(0);
 });
 
+test('legacy account preferences migrate only to their desktop namespace and tablet cannot change them', async ({
+  page,
+  context,
+}) => {
+  const student = await login(context, 'Student', false);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/personal/profile');
+  const legacy = 'makan:layout:sidebars:' + student.user.id;
+  await page.evaluate((key) => {
+    localStorage.removeItem(key + ':desktop');
+    localStorage.setItem(
+      key,
+      JSON.stringify({ mainExpanded: false, assistantContextExpanded: false }),
+    );
+  }, legacy);
+  await page.reload();
+  await width(page, '#personal-main-navigation', 76);
+  await expect
+    .poll(() => page.evaluate((key) => localStorage.getItem(key + ':desktop'), legacy))
+    .toBe(JSON.stringify({ mainExpanded: false, assistantContextExpanded: false }));
+  await page.setViewportSize({ width: 834, height: 1112 });
+  await expect(main(page)).toBeHidden();
+  await expect(page.locator('[data-sidebar-toggle="main-header"]')).toBeHidden();
+  // Programmatic activation is also constrained by the tablet layout policy.
+  await main(page).evaluate((node) => (node as HTMLButtonElement).click());
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await width(page, '#personal-main-navigation', 76);
+  expect(
+    await page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key + ':desktop')!).mainExpanded,
+      legacy,
+    ),
+  ).toBe(false);
+  await main(page).click();
+  await width(page, '#personal-main-navigation', 232);
+  // The retired208px footer action is gone; AppNavigation's surviving upper icon is44px.
+  expect((await main(page).boundingBox())!.width).toBe(44);
+  expect((await main(page).boundingBox())!.height).toBe(44);
+});
+
 test('account preferences are isolated and corrupt or unavailable local storage never blocks toggles', async ({
   page,
   context,
@@ -320,7 +366,7 @@ test('account preferences are isolated and corrupt or unavailable local storage 
   await width(page, '#personal-main-navigation', 76);
   await expect(assistant(page)).toHaveAttribute('aria-expanded', 'false');
   await page.evaluate(
-    (id) => localStorage.setItem('makan:layout:sidebars:' + id, '{invalid'),
+    (id) => localStorage.setItem('makan:layout:sidebars:' + id + ':desktop', '{invalid'),
     student.user.id,
   );
   await page.reload();
@@ -367,14 +413,14 @@ test('desktop width transitions honor reduced motion and the room consumes relea
     await page
       .locator('#personal-main-navigation')
       .evaluate((el) => getComputedStyle(el).transitionDuration),
-  ).toBe('0.18s');
+  ).toBe('0.24s');
   await main(page).click();
   await width(page, '[data-message-room]', 1272);
   await noOverflow(page);
   await page.setViewportSize({ width: 1440, height: 320 });
   await page
     .locator('#personal-main-navigation')
-    .getByRole('link', { name: 'حساب من', exact: true })
+    .getByRole('link', { name: v6Ui.personalIdentity, exact: true })
     .focus();
   const toggle = (await main(page).boundingBox())!;
   expect(toggle.y).toBeGreaterThanOrEqual(0);

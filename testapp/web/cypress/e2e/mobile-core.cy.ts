@@ -395,11 +395,11 @@ for (const theme of ['light', 'dark'] as Theme[]) {
       inViewport(send, 44);
       noOverflow();
     }
-    cy.get('[data-app-navigation]:visible').should('be.visible');
-    cy.get(composer).should('have.css', 'font-size', '30px');
+    cy.get('[data-app-navigation]:visible').should('have.length', 0);
+    cy.get(composer).should('have.css', 'font-size', '32px');
     visit('/personal/assistant?view=chat', theme, true);
     cy.get(question)
-      .should('have.css', 'font-size', '30px')
+      .should('have.css', 'font-size', '32px')
       .scrollIntoView()
       .type('پیش‌نویس خوانا و قابل دسترس', { delay: 0 });
     noOverflow();

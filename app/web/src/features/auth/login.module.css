@@ -12,6 +12,7 @@
   background: var(--bg);
 }
 .card {
+  --body-font-size: var(--comfortable-font-size);
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
@@ -28,7 +29,7 @@
   width: 72px;
   height: 72px;
   flex: none;
-  border-radius: 28px;
+  border-radius: var(--radius-card);
   overflow: clip;
 }
 .authMark :global(.brand-mark) {
@@ -49,8 +50,8 @@
   font-weight: 700;
 }
 .identity p {
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: calc(28px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
+  line-height: calc(var(--comfortable-line-height) * var(--text-scale, 1));
   color: var(--muted);
 }
 .controls {
@@ -61,15 +62,16 @@
   min-width: 0;
 }
 .field {
+  --phone-field-border-width: 0px;
   display: flex;
   flex-direction: column;
   gap: 20px;
   min-width: 0;
 }
 .field label {
-  font-size: calc(13px * var(--text-scale, 1));
+  font-size: calc(var(--label-font-size) * var(--text-scale, 1));
   font-weight: 500;
-  line-height: calc(24px * var(--text-scale, 1));
+  line-height: calc(var(--label-line-height) * var(--text-scale, 1));
   color: var(--text);
 }
 .field input {
@@ -96,9 +98,9 @@
   text-align: start;
   color: var(--muted);
   font: inherit;
-  font-size: calc(13px * var(--text-scale, 1));
+  font-size: calc(var(--label-font-size) * var(--text-scale, 1));
   font-weight: 500;
-  line-height: calc(24px * var(--text-scale, 1));
+  line-height: calc(var(--label-line-height) * var(--text-scale, 1));
 }
 .noticeTitle {
   display: flex;
@@ -106,8 +108,8 @@
   gap: 12px;
   width: 100%;
   color: var(--primary);
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: calc(28px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
+  line-height: calc(var(--comfortable-line-height) * var(--text-scale, 1));
   font-weight: 600;
 }
 .privacyNotice > :last-child {
@@ -124,14 +126,15 @@
 .actions > :global(.button) {
   width: 100%;
   min-height: 50px;
+  border-radius: var(--radius-input);
 }
 .terms {
   border: 0;
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: calc(11px * var(--text-scale, 1));
-  line-height: calc(20px * var(--text-scale, 1));
+  font-size: calc(var(--caption-font-size) * var(--text-scale, 1));
+  line-height: calc(var(--caption-line-height) * var(--text-scale, 1));
   text-align: start;
   min-height: 44px;
   width: 100%;
@@ -149,26 +152,26 @@
   padding: 8px;
   min-height: 44px;
 }
-.spinner {
-  animation: spin 900ms linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 @media (min-width: 600px) {
   .identity h1 {
     font-size: calc(32px * var(--text-scale, 1));
     line-height: calc(48px * var(--text-scale, 1));
-    font-weight: 900;
+    font-weight: 800;
   }
   .actions > :global(.button) {
-    width: 176px;
+    width: 220px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation: none;
-  }
+
+/* Accessible action text; visible wording remains the accessible name prefix. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

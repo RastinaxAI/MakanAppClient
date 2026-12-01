@@ -14,7 +14,7 @@ import {
   Handshake,
   ShieldCheck,
   UserRoundCheck,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { V4List, V4Row } from '@/components/v4/page';
 import {

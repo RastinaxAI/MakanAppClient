@@ -10,7 +10,7 @@ import { uiClass } from '@/components/v5/classes';
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Sparkles } from 'lucide-react';
+import { Sparkles } from '@/components/ui/icons';
 import { ViewTabs } from '@/components/ui/tabs';
 import type { components } from '@/generated/api/schema';
 

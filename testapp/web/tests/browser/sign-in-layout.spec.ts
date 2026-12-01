@@ -3,7 +3,9 @@ import { captureExactState } from './exact-state-capture';
 
 test('entry help opens on demand and returns focus when closed with Escape', async ({ page }) => {
   await page.goto('/enter');
-  const policy = page.getByRole('button', { name: 'شرایط استفاده و حریم خصوصی', exact: true });
+  const policy = page
+    .getByRole('button', { name: /شرایط استفاده و حریم خصوصی/ })
+    .and(page.locator('[data-auth-policy]'));
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await policy.click();
   await expect(page.getByRole('dialog', { name: 'ورود به ماکان', exact: true })).toBeVisible();
@@ -138,7 +140,8 @@ test('live Figma entry action fills mobile and stays compact and centered on lar
       expect(box.x).toBe(inset);
       expect(box.width).toBe(width - inset * 2);
     } else {
-      expect(box.width).toBe(176);
+      // Live approved AUTH01 nodes 533:953 (desktop) and 533:984 (tablet), verified 2026-11-29.
+      expect(box.width).toBe(220);
       expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

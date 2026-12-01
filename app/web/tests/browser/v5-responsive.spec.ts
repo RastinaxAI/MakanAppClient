@@ -237,8 +237,8 @@ test('V5.2 a published lesson keeps readable text and a bounded reading column a
         overflow: document.documentElement.scrollWidth > innerWidth,
       };
     });
-    expect(geometry.font).toBe(width < 768 ? 30 : 15);
-    expect(geometry.lineHeight).toBeCloseTo(width < 768 ? 56 : 28, 0);
+    expect(geometry.font).toBe(width < 768 ? 32 : 16);
+    expect(geometry.lineHeight).toBeCloseTo(width < 768 ? 60 : 30, 0);
     expect(geometry.width).toBeLessThanOrEqual(800);
     expect(geometry.overflow).toBe(false);
   }
@@ -268,7 +268,7 @@ test('mobile class cards and the independent-class action remain usable while th
     if (width < 768) expect(box.height).toBeGreaterThanOrEqual(130);
     else expect(box.height).toBeLessThan(110);
     await page.goto('/personal/extracurricular');
-    const create = page.getByRole('link', { name: copy.text_2d5123fde88c, exact: true });
+    const create = page.locator('a[href^="/personal/extracurricular/requests/new"]:visible');
     await expect(create).toHaveCount(1);
     if (width < 600) {
       await create.scrollIntoViewIfNeeded();

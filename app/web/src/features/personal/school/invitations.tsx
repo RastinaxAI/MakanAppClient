@@ -15,7 +15,7 @@ import {
   ChevronDown,
   RefreshCw,
   CalendarDays,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';

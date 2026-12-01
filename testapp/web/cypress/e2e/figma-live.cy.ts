@@ -33,7 +33,7 @@ for (const theme of ['light', 'dark'] as Theme[]) {
       cy.get('[data-auth-step] button[type="submit"]').should(($button) => {
         const r = $button[0].getBoundingClientRect();
         expect(Math.abs(r.x + r.width / 2 - width / 2)).to.be.lessThan(1);
-        expect(r.width).to.be.closeTo(width < 600 ? width - 80 : 176, 1);
+        expect(r.width).to.be.closeTo(width < 600 ? width - 80 : 220, 1);
       });
       fixture('fault', {
         path: '/api/v1/auth/otp/challenges',
@@ -50,6 +50,8 @@ for (const theme of ['light', 'dark'] as Theme[]) {
       cy.get('#otp-code').should('be.focused').and('have.attr', 'dir', 'ltr');
       cy.get('#otp-code').should('have.css', 'text-align', 'center');
       cy.contains('button', 'ارسال مجدد').should('not.exist');
+      // AUTH02 533:1032 keeps recovery actions inside its native notice.
+      button(/^کد نرسیده؟(?:\s|$)/).click();
       button('ویرایش شماره').click();
       cy.get('#phone-number').should('have.value', '9120000101');
       noOverflow();

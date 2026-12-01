@@ -3,7 +3,7 @@ import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import { useEffect, useRef, useState } from 'react';
-import { Download, FileImage, FileText, Paperclip } from 'lucide-react';
+import { Download, FileImage, FileText, Paperclip } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';

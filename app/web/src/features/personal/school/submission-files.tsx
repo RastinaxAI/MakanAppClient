@@ -13,7 +13,7 @@ import type { components } from '@/generated/api/schema';
 import type { TransferProgress } from '@/lib/api/file-transfer';
 import { ApiError } from '@/lib/api/errors';
 import { submissionFileAccept, submissionFileError } from '@/lib/submission-file';
-import { Download, FileImage, FileText, Paperclip, Trash2 } from 'lucide-react';
+import { Download, FileImage, FileText, Paperclip, Trash2 } from '@/components/ui/icons';
 import { useEffect, useRef, useState } from 'react';
 import { usePersonal } from '../provider';
 import { Card } from './shared';

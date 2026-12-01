@@ -12,14 +12,14 @@
   gap: 12px;
   min-height: 54px;
   padding: 12px 16px;
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-input);
   text-decoration: none;
   color: var(--muted);
   min-width: 0;
   text-align: start;
-  font-size: calc(15px * var(--text-scale, 1));
+  font-size: calc(var(--comfortable-font-size) * var(--text-scale, 1));
   font-weight: 600;
-  line-height: 24px;
+  line-height: var(--comfortable-line-height);
   transition:
     background-color var(--motion-normal) ease,
     color var(--motion-fast) ease;
@@ -43,8 +43,8 @@
 }
 .label {
   min-width: 0;
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: 24px;
+  font-size: calc(var(--comfortable-font-size) * var(--text-scale, 1));
+  line-height: var(--comfortable-line-height);
   overflow-wrap: anywhere;
 }
 .item:focus-visible {
@@ -61,15 +61,10 @@
 }
 @keyframes navigation-select {
   0% {
-    translate: 0 3px;
     opacity: 0.55;
   }
-  55% {
-    translate: 0 -2px;
-    opacity: 1;
-  }
   100% {
-    translate: 0 0;
+    opacity: 1;
   }
 }
 .sidebar {
@@ -107,8 +102,8 @@
 }
 .dock .label,
 .adaptive .label {
-  font-size: calc(11px * var(--text-scale, 1));
-  line-height: 20px;
+  font-size: calc(var(--caption-font-size) * var(--text-scale, 1));
+  line-height: var(--caption-line-height);
   white-space: normal;
 }
 .dock .item[aria-current='page'],
@@ -165,7 +160,7 @@
     gap: 12px;
   }
   .sidebar .item {
-    padding: 12px 16px;
+    padding: 10px 6px;
     justify-content: center;
   }
   .sidebar .label {
@@ -216,7 +211,7 @@
   }
   .adaptive .label {
     display: block;
-    font-size: calc(15px * var(--text-scale, 1));
+    font-size: calc(var(--comfortable-font-size) * var(--text-scale, 1));
   }
   .adaptive .glyph {
     width: 24px;
@@ -233,7 +228,7 @@
 @media (min-width: 1100px) {
   .compact .item {
     justify-content: center;
-    padding: 12px 16px;
+    padding: 10px 6px;
   }
   .compact .label {
     display: none;

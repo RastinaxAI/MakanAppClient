@@ -299,6 +299,8 @@ test('mobile keyboard-height, 200% text and live theme/width changes preserve th
   context,
   request,
 }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
   await request.post(fixture + '/__test__/design');
   await login(context, 'Student', false);
   await page.goto('/personal/messages/' + ids.chat);
@@ -318,6 +320,17 @@ test('mobile keyboard-height, 200% text and live theme/width changes preserve th
         document.documentElement.dataset.reading = 'large';
       }, theme);
       await expect(input).toHaveValue(draft);
+      // Viewport and textarea resizing are scheduled on animation frames. Check
+      // the settled keyboard layout with the same 1px bound, without a sleep.
+      await expect
+        .poll(
+          async () => {
+            const rect = await page.locator('[data-ui="composer"]').boundingBox();
+            return rect ? rect.y + rect.height : Number.POSITIVE_INFINITY;
+          },
+          { timeout: 1000 },
+        )
+        .toBeLessThanOrEqual(height + 1);
       const composer = await page.locator('[data-ui="composer"]').boundingBox();
       expect(composer!.y).toBeGreaterThanOrEqual(0);
       expect(composer!.y + composer!.height).toBeLessThanOrEqual(height + 1);
@@ -327,6 +340,7 @@ test('mobile keyboard-height, 200% text and live theme/width changes preserve th
         `Responsive extension of Components 12,20,21; 200% text, ${height} CSS px height`,
       );
     }
+  expect(pageErrors).toEqual([]);
 });
 
 for (const theme of ['light', 'dark'])
@@ -705,7 +719,11 @@ for (const theme of ['light', 'dark'])
     ]);
     const attachmentMenu = (await page.getByRole('menu').boundingBox())!;
     expect(attachmentMenu.width).toBeCloseTo(172, 0);
-    expect(attachmentMenu.height).toBeCloseTo(244, 0);
+    // No V1 frame covers this five-command extension. Keep the44px targets and
+    // viewport bounds while allowing the approved16/30 typography to reflow.
+    expect(attachmentMenu.height).toBeGreaterThanOrEqual(244);
+    for (const item of await page.getByRole('menuitem').all())
+      expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     expect(attachmentMenu.x).toBeGreaterThanOrEqual(0);
     expect(attachmentMenu.x + attachmentMenu.width).toBeLessThanOrEqual(375);
     expect(attachmentMenu.y + attachmentMenu.height).toBeLessThanOrEqual(

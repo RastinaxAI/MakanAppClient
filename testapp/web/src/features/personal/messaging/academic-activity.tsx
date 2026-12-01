@@ -4,7 +4,13 @@ import { uiClass } from '@/components/v5/classes';
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { BookOpen, ClipboardList, FileQuestion, RefreshCw, CalendarDays } from 'lucide-react';
+import {
+  BookOpen,
+  ClipboardList,
+  FileQuestion,
+  RefreshCw,
+  CalendarDays,
+} from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/states';
 import { date } from '@/lib/formatting';

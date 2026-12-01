@@ -6,7 +6,7 @@ import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
 import { Button } from '@/components/ui/button';
-import { Search, ChevronDown, BookOpen, CalendarDays, Check } from 'lucide-react';
+import { Search, ChevronDown, BookOpen, CalendarDays, Check } from '@/components/ui/icons';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/states';

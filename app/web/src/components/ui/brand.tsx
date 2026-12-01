@@ -2,8 +2,16 @@ import { uiClass } from '@/components/v5/classes';
 import * as uiText from '@/content/fa';
 import type { CSSProperties } from 'react';
 import s from './brand.module.css';
-export function BrandMark({ size = 40, letter }: { size?: number; letter?: string }) {
-  if (letter)
+export function BrandMark({
+  size = 40,
+  letter,
+  appearance = 'asset',
+}: {
+  size?: number;
+  letter?: string;
+  appearance?: 'asset' | 'glyph';
+}) {
+  if (appearance === 'glyph' || (letter && letter !== uiText.coreCopy.auth.mark))
     return (
       <span
         className={uiClass('brand-mark', s['brand-mark'], s.letter)}
@@ -17,7 +25,7 @@ export function BrandMark({ size = 40, letter }: { size?: number; letter?: strin
         role="img"
         aria-label={uiText.text_3e23e3fb6347}
       >
-        {letter}
+        {letter || uiText.coreCopy.auth.mark}
       </span>
     );
   return (

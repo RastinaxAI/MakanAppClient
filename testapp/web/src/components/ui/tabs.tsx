@@ -15,15 +15,17 @@ export function ChoiceRail<T extends string>({
   onChange,
   items,
   label,
+  align = 'start',
 }: {
   value: T;
   onChange: (value: T) => void;
   items: readonly { value: T; label: string; disabled?: boolean }[];
   label: string;
+  align?: 'start' | 'end';
 }) {
   const scroll = useScrollRail({ horizontalOnly: true });
   return (
-    <div className={s.rail} role="group" aria-label={label} {...scroll}>
+    <div className={s.rail} data-align={align} role="group" aria-label={label} {...scroll}>
       {items.map((item) => (
         <button
           key={item.value}

@@ -3,21 +3,26 @@
   flex: none;
   align-items: center;
   min-width: 0;
-  gap: 16px;
   height: auto;
-  /* AST native toolbar is60px; page-header64 does not own this feature. */
-  min-height: 60px;
-  padding: 0;
   color: var(--text);
-  background: transparent;
 }
 .header h1 {
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: calc(28px * var(--text-scale, 1));
-  font-weight: 600;
+}
+@media (max-width: 767px) {
+  .header {
+    gap: 16px;
+    min-height: 60px;
+    padding: 0;
+    background: transparent;
+  }
+  .header h1 {
+    font-size: calc(var(--body-font-size) * var(--text-scale, 1));
+    line-height: calc(var(--comfortable-line-height) * var(--text-scale, 1));
+    font-weight: 600;
+  }
 }
 .contextTrigger {
   flex: none;
@@ -39,14 +44,19 @@
   min-height: 50px;
   padding: 0 12px;
   gap: 8px;
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: calc(28px * var(--text-scale, 1));
+  font-size: calc(var(--button-font-size) * var(--text-scale, 1));
+  line-height: calc(var(--button-line-height) * var(--text-scale, 1));
   font-weight: 600;
   white-space: normal;
+  border-radius: var(--radius-input);
+}
+@media (min-width: 600px) {
+  .header .promptAction {
+    width: 176px;
+  }
 }
 :global(:root[data-reading='large']) .header {
   flex-wrap: wrap;
-  padding-block: 8px;
 }
 :global(:root[data-reading='large']) .header h1 {
   flex-basis: calc(100% - 60px);
@@ -97,6 +107,7 @@
   min-width: 0;
   height: 100%;
   container: assistant-chat / inline-size;
+  gap: 12px;
 }
 .body {
   display: flex;
@@ -104,18 +115,42 @@
   flex: 1;
   min-height: 0;
   min-width: 0;
-  gap: 24px;
-  padding: 24px 16px;
+  gap: 16px;
+  padding: 20px 0;
   align-items: center;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+.promptBody {
+  padding-block: 16px;
+}
+.startHint {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 360px;
+  max-width: 100%;
+  margin-block: auto;
+  padding: 16px 24px;
+  text-align: center;
+}
+.startHint h2 {
+  font-size: calc(var(--type-title-size) * var(--text-scale, 1));
+  line-height: calc(var(--type-title-line-height) * var(--text-scale, 1));
+  font-weight: var(--type-title-weight);
+}
+.startHint p {
+  color: var(--muted);
+  font-size: calc(var(--type-label-size) * var(--text-scale, 1));
+  line-height: calc(var(--type-label-line-height) * var(--text-scale, 1));
+  font-weight: var(--type-label-weight);
 }
 .turn {
   display: flex;
   flex-direction: column;
   align-self: center;
   flex: none;
-  gap: 24px;
+  gap: 16px;
   width: 100%;
   max-width: none;
   min-width: 0;
@@ -123,34 +158,41 @@
 .turn :global(.bubble.mine) {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 12px;
   align-self: flex-start;
   min-width: 0;
-  width: 231.531px;
-  max-width: calc(100% - 32px);
-  background: var(--incoming-message);
+  width: 280px;
+  max-width: 100%;
+  background: var(--chat-outgoing);
   color: var(--text);
-  padding: 10px 12px 8px;
+  padding: 12px 16px;
   border: 0;
-  border-radius: 14px 14px 14px 4px;
+  border-radius: var(--radius-bubble);
 }
 .turn :global(.bubble.mine .message) {
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: calc(28px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
+  line-height: calc(var(--comfortable-line-height) * var(--text-scale, 1));
   overflow-wrap: anywhere;
 }
 .you {
-  color: var(--primary);
-  font-size: calc(14px * var(--text-scale, 1));
-  line-height: calc(24px * var(--text-scale, 1));
-  font-weight: 500;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .answerTime {
-  display: block;
-  padding-top: 6px;
+  display: flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 4px;
+  direction: ltr;
   color: var(--muted);
-  font-size: calc(11px * var(--text-scale, 1));
-  line-height: calc(18px * var(--text-scale, 1));
+  font-size: calc(var(--caption-font-size) * var(--text-scale, 1));
+  line-height: calc(var(--caption-line-height) * var(--text-scale, 1));
 }
 .body :is([data-assistant-result], [data-assistant-partial]) {
   display: flex;
@@ -162,15 +204,15 @@
   min-width: 0;
   padding: 16px;
   border: 0;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-bubble);
   background: var(--surface);
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: calc(28px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
+  line-height: calc(var(--comfortable-line-height) * var(--text-scale, 1));
 }
 .body :is([data-assistant-result], [data-assistant-partial]) > p {
   color: var(--text);
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: calc(28px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
+  line-height: calc(var(--comfortable-line-height) * var(--text-scale, 1));
 }
 .body [data-assistant-response-header] + p {
   padding-top: 13px;
@@ -182,7 +224,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: calc(15px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   line-height: calc(28px * var(--text-scale, 1));
 }
 .body [data-assistant-response-header] b {
@@ -221,7 +263,7 @@
   background: var(--assistant-formula-surface);
   white-space: pre;
   text-align: center;
-  font-size: calc(15px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   line-height: calc(28px * var(--text-scale, 1));
 }
 .body [data-assistant-result] :global(.v5-assistant-citations) {
@@ -309,21 +351,21 @@
   color: var(--on-primary);
 }
 .composeControls .send:disabled {
-  background: var(--soft);
-  color: var(--text);
-  opacity: 0.4;
+  background: var(--primary-button);
+  color: var(--on-primary);
+  opacity: 0.5;
 }
 .prepared {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 12px;
   width: 100%;
   min-width: 0;
 }
 .promptGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px 12px;
+  gap: 12px;
   min-width: 0;
   width: 100%;
   max-width: none;
@@ -333,9 +375,9 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-height: 116px;
+  min-height: 132px;
   min-width: 0;
-  padding: 24px;
+  padding: 20px;
   border: 0;
   border-radius: var(--radius-card);
   background: var(--surface);
@@ -346,6 +388,7 @@
 }
 .promptCard > span {
   display: flex;
+  flex-direction: column-reverse;
   align-items: flex-start;
   gap: 8px;
   width: 100%;
@@ -354,15 +397,15 @@
 .promptCard strong {
   flex: 1;
   min-width: 0;
-  font-size: calc(14px * var(--text-scale, 1));
-  line-height: calc(24px * var(--text-scale, 1));
-  font-weight: 500;
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
+  line-height: calc(var(--comfortable-line-height) * var(--text-scale, 1));
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 .promptCard small {
   color: var(--muted);
-  font-size: calc(13px * var(--text-scale, 1));
-  line-height: calc(22px * var(--text-scale, 1));
+  font-size: calc(var(--caption-font-size) * var(--text-scale, 1));
+  line-height: calc(var(--caption-line-height) * var(--text-scale, 1));
 }
 .notice,
 .recovery {
@@ -467,7 +510,7 @@
   border-radius: 12px;
   background: var(--surface);
   color: var(--text);
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
   line-height: calc(24px * var(--text-scale, 1));
   box-shadow: 0 4px 16px #00000015;
 }
@@ -498,26 +541,18 @@
     animation: none;
   }
 }
-@container assistant-chat (min-width: 440px) {
-  .promptGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (min-width: 820px) {
   .workspace {
     padding: 0;
   }
-  .header {
-    padding-inline: 0;
-  }
   .body {
-    padding-inline: 24px;
+    padding-inline: 0;
   }
   .composeDock {
     padding: 0;
   }
   .turn :global(.bubble.mine) {
-    width: 222.12px;
+    width: 320px;
   }
 }
 @media (min-width: 1100px) {
@@ -528,9 +563,6 @@
   }
   .workspace[data-inline-context] {
     column-gap: 16px;
-  }
-  .turn :global(.bubble.mine) {
-    width: 210.72px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

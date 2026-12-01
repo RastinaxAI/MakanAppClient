@@ -12,7 +12,7 @@ import { ConfirmAction } from '@/components/ui/confirm-action';
 import { ErrorState, LoadingSkeleton, EmptyState } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
 import { date } from '@/lib/formatting';
-import { MonitorSmartphone, ChevronLeft, ShieldCheck, LogOut } from 'lucide-react';
+import { MonitorSmartphone, ChevronLeft, ShieldCheck, LogOut } from '@/components/ui/icons';
 import Link from 'next/link';
 import { useState } from 'react';
 import { usePersonal, usePersonalApi } from './provider';

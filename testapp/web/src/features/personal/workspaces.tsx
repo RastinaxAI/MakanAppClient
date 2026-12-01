@@ -6,7 +6,7 @@ import type { components } from '@/generated/api/schema';
 import { usePersonalApi } from './provider';
 import { usePersonal } from './provider';
 import { useEffect, useRef, useState } from 'react';
-import { Info, Check } from 'lucide-react';
+import { Info, Check } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/states';

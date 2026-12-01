@@ -1,5 +1,5 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { useInterfaceCopy, useI18n } from '@/content/i18n';
 import Link from 'next/link';
 import type { ComponentProps } from 'react';
 import { useScrollRail } from '@/components/hooks/use-scroll-rail';
@@ -18,17 +18,19 @@ import {
   Building2,
   UserRoundCheck,
   HeartHandshake,
-  Search,
   ClipboardCheck,
   ListChecks,
   Settings2,
   TableProperties,
   MessagesSquare,
+  MoreHorizontal,
   type LucideIcon,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { usePersonal } from '../provider';
 
 import { base } from './shared';
+import { Button, buttonClass } from '@/components/ui/button';
+import { SchoolSectionMenu } from './section-menu';
 import s from './dashboard-layout.module.css';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForSchoolQuickActions = {
@@ -59,7 +61,7 @@ const referenceIcons = new Map<LucideIcon, ComponentProps<typeof FigmaIcon>['nam
 function ShortcutIcon({ icon: Icon }: { icon: LucideIcon }) {
   const name = referenceIcons.get(Icon);
   return name ? (
-    <FigmaIcon name={name} size={24} />
+    <FigmaIcon name={name} size={24} tone="ink" monochrome />
   ) : (
     <Icon size={24} strokeWidth={2} aria-hidden="true" />
   );
@@ -78,6 +80,7 @@ export function SchoolQuickActions() {
   } = useInterfaceCopy(interfaceCopyForSchoolQuickActions);
 
   const { session } = usePersonal();
+  const { t: copy } = useI18n();
   const rail = useScrollRail();
   const role = session.context.activeRole;
   const common = [
@@ -117,7 +120,7 @@ export function SchoolQuickActions() {
           ] as const)),
   ];
   const program = base + (role === 'Parent' ? '?view=program' : '/schedule');
-  const primary =
+  const preferred =
     role === 'Manager'
       ? ([
           [v7Ui.schoolClasses, base + '/classes', BookOpen],
@@ -132,6 +135,7 @@ export function SchoolQuickActions() {
             [v7Ui.schoolSchedule, program, CalendarDays],
             [v7Ui.schoolAttendance, base + '/schedule', ClipboardCheck],
             [v7Ui.schoolGrades, base + '/assignments', GraduationCap],
+            [v7Ui.schoolExams, base + '/exams', NotebookPen],
           ] as const)
         : role === 'Teacher'
           ? ([
@@ -150,12 +154,55 @@ export function SchoolQuickActions() {
               [v7Ui.schoolExams, base + '/exams', ListChecks],
               [v7Ui.schoolNotices, base + '/notices', Megaphone],
             ] as const);
-  const primaryPaths = new Set<string>(primary.map(([, href]) => href));
-  // Keep the pre-existing school destinations reachable after the reference shortcuts.
-  const remaining = items.filter(([, href]) => !primaryPaths.has(href));
+  const primary = preferred.slice(0, 4);
+  // Keep meaningful query variants distinct: attendance, grades and assessment reports are different actions.
+  function destination(href: string) {
+    const url = new URL(href, 'https://school.invalid');
+    url.searchParams.sort();
+    return 'navigate:school:' + url.pathname + url.search;
+  }
+  const seen = new Set(primary.map(([, href]) => destination(href)));
+  const remaining = [...preferred.slice(4), ...items].filter(([, href]) => {
+    const key = destination(href);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
   return (
     <section className={s.quickSection}>
-      <h3>{v7Ui.quickAccess}</h3>
+      <div className={s.quickHeading}>
+        <h3>{v7Ui.quickAccess}</h3>
+        <SchoolSectionMenu
+          trigger={
+            <Button
+              size="icon"
+              variant="ghost"
+              className={s.quickMore}
+              aria-label={copy('scopedSearch.more')}
+              title={copy('scopedSearch.more')}
+            >
+              <MoreHorizontal size={24} aria-hidden="true" />
+            </Button>
+          }
+        >
+          <nav aria-label={copy('scopedSearch.more')} className={s.moreSections}>
+            {remaining.map(([label, href, Icon]) => (
+              <Link key={href} href={href} className={buttonClass('button button-outline')}>
+                <ShortcutIcon icon={Icon} />
+                {label}
+              </Link>
+            ))}
+            {role === 'Parent' && (
+              <Button
+                variant="outline"
+                onClick={() => window.dispatchEvent(new Event('makan:workspace-picker'))}
+              >
+                {text_d6541f139845}
+              </Button>
+            )}
+          </nav>
+        </SchoolSectionMenu>
+      </div>
       <nav
         className={`${s.scrollRail} ${s.quickGrid}`}
         aria-label={v7Ui.quickAccess}
@@ -170,33 +217,6 @@ export function SchoolQuickActions() {
             <b>{label}</b>
           </Link>
         ))}
-        {remaining.map(([label, href, Icon]) => (
-          <Link key={href} href={href} title={label} data-secondary-shortcut>
-            <span className={s.quickIcon}>
-              <ShortcutIcon icon={Icon} />
-            </span>
-            <b>{label}</b>
-          </Link>
-        ))}
-        <Link href={base + '/search'} title={schoolDashboard.search} data-secondary-shortcut>
-          <span className={s.quickIcon}>
-            <ShortcutIcon icon={Search} />
-          </span>
-          <b>{schoolDashboard.search}</b>
-        </Link>
-        {role === 'Parent' && (
-          <button
-            type="button"
-            data-secondary-shortcut
-            title={text_d6541f139845}
-            onClick={() => window.dispatchEvent(new Event('makan:workspace-picker'))}
-          >
-            <span className={s.quickIcon}>
-              <ShortcutIcon icon={Building2} />
-            </span>
-            <b>{text_d6541f139845}</b>
-          </button>
-        )}
       </nav>
     </section>
   );

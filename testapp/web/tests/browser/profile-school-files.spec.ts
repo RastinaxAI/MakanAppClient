@@ -1,4 +1,4 @@
-import { test, expect, login, schoolSections, fixture, ids, origin } from './test';
+import { test, expect, login, fixture, ids, origin } from './test';
 import { liveFigmaMessaging as messaging } from '../../src/content/fa';
 import { mkdir } from 'node:fs/promises';
 
@@ -81,17 +81,16 @@ test('school header searches authorized classes, assignments and published exams
 }) => {
   await login(context);
   await page.goto('/personal/education/classes');
-  await schoolSections(page);
-  await page.getByRole('link', { name: 'جستجو در آموزشگاه', exact: true }).click();
-  await page.getByRole('textbox', { name: 'جستجوی کلاس، تکلیف یا آزمون' }).fill('ریاضی');
-  await page.getByRole('button', { name: 'جستجو', exact: true }).click();
-  await expect(page.getByRole('link', { name: /کلاس آزمایشی ریاضی/ })).toBeVisible();
+  await page.goto('/personal/education');
+  await page.locator('[data-scoped-search-trigger="school"]:visible').click();
+  const searchPanel = page.getByRole('dialog', { name: 'جست‌وجو در آموزشگاه' });
+  await searchPanel.getByRole('textbox').fill('ریاضی');
+  await expect(searchPanel.getByRole('link', { name: /کلاس آزمایشی ریاضی/ })).toBeVisible();
   await page
     .getByRole('navigation', { name: 'نوع نتیجهٔ جستجو' })
     .getByRole('link', { name: 'تکلیف‌ها', exact: true })
     .click();
-  const results = page
-    .locator('main')
+  const results = searchPanel
     .getByRole('link', { name: /تکلیف‌ها/ })
     .filter({ has: page.locator('h2') });
   await expect(results).toHaveCount(1);

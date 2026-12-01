@@ -148,6 +148,34 @@ test('Teacher manages ready attachments, retains them after failure, checks Pend
   for (const width of [390, 834, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await panel.scrollIntoViewIfNeeded();
+    await test.info().attach(`attachment-layout-${width}`, {
+      body: JSON.stringify(
+        await page.evaluate(() => ({
+          viewport: innerWidth,
+          documentWidth: document.documentElement.scrollWidth,
+          outside: [...document.querySelectorAll('body *')]
+            .map((element) => {
+              const r = element.getBoundingClientRect(),
+                css = getComputedStyle(element);
+              return {
+                tag: element.tagName,
+                class: element.className,
+                type: element.getAttribute('type'),
+                x: r.x,
+                right: r.right,
+                width: r.width,
+                position: css.position,
+                minWidth: css.minWidth,
+                maxWidth: css.maxWidth,
+                clip: css.clipPath,
+              };
+            })
+            .filter((r) => r.right > innerWidth + 1 || r.x < -1)
+            .slice(0, 30),
+        })),
+      ),
+      contentType: 'application/json',
+    });
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       .toBe(true);

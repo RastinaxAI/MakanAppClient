@@ -16,9 +16,17 @@ export function parseTextDraft(value: string | null): TextDraft | undefined {
     /* Invalid browser state is ignored, never sent as an API command. */
   }
 }
-export function clearDraftStorage(storage: Pick<Storage, 'length' | 'key' | 'removeItem'>) {
-  for (let i = storage.length - 1; i >= 0; i--) {
-    const key = storage.key(i);
-    if (key?.startsWith(draftPrefix)) storage.removeItem(key);
+type MutableStorage = Pick<Storage, 'length' | 'key' | 'removeItem'>;
+
+/** Storage key order may change after removal; collect keys before mutating it. */
+export function clearStoragePrefix(storage: MutableStorage, prefix: string) {
+  const keys: string[] = [];
+  for (let index = 0; index < storage.length; index++) {
+    const key = storage.key(index);
+    if (key?.startsWith(prefix)) keys.push(key);
   }
+  for (const key of keys) storage.removeItem(key);
+}
+export function clearDraftStorage(storage: MutableStorage) {
+  clearStoragePrefix(storage, draftPrefix);
 }

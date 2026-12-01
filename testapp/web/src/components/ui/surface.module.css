@@ -1,4 +1,31 @@
 /* Shared surfaces and rows. Feature modules own composition, never these base rules. */
+.v5-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--primary-soft);
+  color: var(--muted);
+  font-size: calc(var(--type-label-size) * var(--text-scale, 1));
+  line-height: calc(var(--type-label-line-height) * var(--text-scale, 1));
+  overflow-wrap: anywhere;
+}
+.v5-note p {
+  min-width: 0;
+  margin: 0;
+}
+.v5-note[data-tone='warning'] {
+  background: var(--warnbg);
+  color: var(--text);
+}
+.v5-note [data-note-icon] {
+  flex: none;
+  margin-top: 2px;
+  color: var(--primary);
+}
 .card {
   min-width: 0;
   padding: 24px;
@@ -6,17 +33,18 @@
   border-radius: var(--radius-card);
   background: var(--surface);
   color: var(--text);
+  box-shadow: var(--section-shadow);
 }
 .card h3 {
   margin: 0 0 12px;
   font-size: calc(18px * var(--text-scale, 1));
-  font-weight: 700;
+  font-weight: 600;
   line-height: calc(30px * var(--text-scale, 1));
 }
 .card p {
   color: var(--muted);
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: calc(28px * var(--text-scale, 1));
+  font-size: calc(var(--comfortable-font-size) * var(--text-scale, 1));
+  line-height: calc(var(--comfortable-line-height) * var(--text-scale, 1));
 }
 .card-section {
   display: flex;
@@ -34,6 +62,7 @@
   border: 0;
   border-radius: var(--radius-card);
   background: var(--surface);
+  box-shadow: var(--section-shadow);
 }
 .row {
   display: flex;
@@ -44,7 +73,7 @@
   gap: 12px;
   padding: 16px 20px;
   border: 0;
-  border-radius: inherit;
+  border-radius: 0;
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -54,24 +83,40 @@
 .row + .row {
   border-block-start: 1px solid var(--line);
 }
+.list > .row:first-child {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.list > .row:last-child {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
 .row :global(.v5-row-copy) {
   display: flex;
-  flex: 1;
+  flex: 1 1 0%;
   flex-direction: column;
-  min-width: 0;
+  min-inline-size: 0;
   gap: 4px;
+  align-items: stretch;
+  text-align: start;
   overflow-wrap: anywhere;
 }
+.row :global(.v5-row-copy) > :is(strong, small) {
+  inline-size: 100%;
+  min-inline-size: 0;
+  white-space: normal;
+}
 .row strong {
-  font-size: calc(15px * var(--text-scale, 1));
+  font-size: calc(var(--comfortable-font-size) * var(--text-scale, 1));
   font-weight: 600;
-  line-height: calc(28px * var(--text-scale, 1));
+  line-height: calc(var(--comfortable-line-height) * var(--text-scale, 1));
 }
 .row small {
   display: block;
   color: var(--muted);
-  font-size: calc(13px * var(--text-scale, 1));
-  line-height: calc(24px * var(--text-scale, 1));
+  font-size: calc(var(--label-font-size) * var(--text-scale, 1));
+  line-height: calc(var(--label-line-height) * var(--text-scale, 1));
+  font-weight: 500;
 }
 .row:is(a, button):hover {
   background: var(--soft);
@@ -83,11 +128,11 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
   color: var(--primary);
-  background: transparent;
+  background: var(--primary-soft);
 }
 .tile-icon > svg {
   width: 24px;
@@ -97,18 +142,20 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
   color: var(--muted);
 }
 .list-separated {
   gap: 16px;
   border: 0;
   background: transparent;
+  box-shadow: none;
 }
 .list-separated > .row,
 .list-separated > article {
   border: 0;
   border-radius: var(--radius-card);
   background: var(--surface);
+  box-shadow: var(--section-shadow);
 }

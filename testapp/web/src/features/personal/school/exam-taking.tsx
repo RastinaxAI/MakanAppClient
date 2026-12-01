@@ -14,7 +14,7 @@ import { date } from '@/lib/formatting';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { usePersonalApi } from '../provider';
-import { ChevronRight, CheckCircle2, Clock3, FileCheck2, Save } from 'lucide-react';
+import { ChevronRight, CheckCircle2, Clock3, FileCheck2, Save } from '@/components/ui/icons';
 import { useUnsavedChanges } from '@/components/hooks/use-unsaved-changes';
 import { examClockLabel } from './exam-clock';
 import { useExamClock } from './use-exam-clock';

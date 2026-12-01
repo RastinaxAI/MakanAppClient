@@ -6,7 +6,7 @@ import { uiClass } from '@/components/v5/classes';
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Link2 } from 'lucide-react';
+import { Link2 } from '@/components/ui/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/states';

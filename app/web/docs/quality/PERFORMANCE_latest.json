@@ -1,19 +1,19 @@
 {
   "environment": "isolated local fixture; synthetic latency; not production latency",
   "entry": {
-    "javascriptRequests": 11,
-    "javascriptDecodedBytes": 758869,
-    "documentTtfbMs": 7,
-    "firstContentfulPaintMs": 64
+    "javascriptRequests": 12,
+    "javascriptDecodedBytes": 804749,
+    "documentTtfbMs": 50,
+    "firstContentfulPaintMs": 384
   },
-  "schoolReadyMs": 525,
+  "schoolReadyMs": 1365,
   "school": {
-    "javascriptRequests": 19,
-    "javascriptDecodedBytes": 1084853,
-    "documentTtfbMs": 12,
-    "firstContentfulPaintMs": 68
+    "javascriptRequests": 20,
+    "javascriptDecodedBytes": 1122438,
+    "documentTtfbMs": 36,
+    "firstContentfulPaintMs": 440
   },
-  "concurrentBatchMs": 318,
+  "concurrentBatchMs": 433,
   "identityReads": 1,
   "contextReads": 1
 }

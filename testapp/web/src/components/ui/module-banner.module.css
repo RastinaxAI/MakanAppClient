@@ -38,17 +38,21 @@
   height: 36px;
 }
 .welcome {
-  padding: 28px;
+  padding: 16px;
   border-radius: var(--radius-card);
   background: var(--primary-soft);
 }
 .welcome .copy {
-  gap: 16px;
+  gap: 12px;
 }
 .welcome .copy h2 {
-  font-size: calc(32px * var(--text-scale, 1));
-  line-height: calc(48px * var(--text-scale, 1));
-  font-weight: 900;
+  font-size: calc(24px * var(--text-scale, 1));
+  line-height: calc(38px * var(--text-scale, 1));
+  font-weight: 700;
+}
+.welcome .copy p {
+  font-size: calc(var(--type-label-size) * var(--text-scale, 1));
+  line-height: calc(var(--type-label-line-height) * var(--text-scale, 1));
 }
 @media (min-width: 600px) {
   .copy h2 {
@@ -56,13 +60,31 @@
     line-height: calc(48px * var(--text-scale, 1));
     font-weight: 900;
   }
+  .welcome {
+    padding: 20px;
+  }
+  .welcome .copy p {
+    font-size: calc(16px * var(--text-scale, 1));
+    line-height: calc(30px * var(--text-scale, 1));
+  }
 }
 .welcome small {
-  margin-block-start: 8px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: calc(var(--type-caption-size) * var(--text-scale, 1));
+  line-height: calc(var(--type-caption-line-height) * var(--text-scale, 1));
   align-self: flex-end;
 }
-@media (max-width: 599px) {
+@media (min-width: 1100px) {
   .welcome {
-    padding: 28px 24px;
+    padding: 24px;
+  }
+  .welcome .copy h2 {
+    font-size: calc(32px * var(--text-scale, 1));
+    line-height: calc(48px * var(--text-scale, 1));
+    font-weight: var(--type-display-weight);
   }
 }

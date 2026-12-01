@@ -15,7 +15,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { SchoolContextPicker } from './workspaces';
 import { notificationPath } from '@/lib/notification-target';
 import { useContext, useState } from 'react';
-import { ClipboardList, MessageSquare, Bell, ChevronLeft, CheckCheck } from 'lucide-react';
+import { ClipboardList, MessageSquare, Bell, ChevronLeft, CheckCheck } from '@/components/ui/icons';
 import { usePersonal, usePersonalApi } from './provider';
 import { Pager } from './school/shared';
 import s from './account-services.module.css';

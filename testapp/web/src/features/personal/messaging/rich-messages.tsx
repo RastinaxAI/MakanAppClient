@@ -10,7 +10,7 @@ import { uiClass } from '@/components/v5/classes';
 
 import { useContext, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { BarChart3, ListChecks, Clock, Plus, X } from 'lucide-react';
+import { BarChart3, ListChecks, Clock, Plus, X } from '@/components/ui/icons';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';

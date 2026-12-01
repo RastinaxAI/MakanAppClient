@@ -1,17 +1,14 @@
 'use client';
 import { useInterfaceCopy, useI18n } from '@/content/i18n';
-import {
-  Input as NativeInput,
-  Textarea as NativeTextarea,
-  SearchField,
-} from '@/components/ui/input';
+import { Input as NativeInput, Textarea as NativeTextarea } from '@/components/ui/input';
 
 import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { Plus, UsersRound, Mail, ClipboardList, ChevronLeft, Link2, BookOpen } from 'lucide-react';
+import { UsersRound, Link2 } from '@/components/ui/icons';
+import { FigmaIcon } from '@/components/ui/figma-icon';
 import type { components } from '@/generated/api/schema';
 import { usePersonal, usePersonalApi } from '@/features/personal/provider';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
@@ -33,12 +30,14 @@ import { requestInput, validRequest, requestApi } from './api-model';
 import { StaticConnectedFrame, useFrameActions, FrameNotice } from './frame';
 import { emptyClassDraft, validateClassDraft, type ClassDraft } from './model';
 import { V5Scene } from '@/components/v5/scene';
-import { V4Field, V4Note } from '@/components/v4/page';
+import { V4Field, V4Note, V4List, V4Row } from '@/components/v4/page';
 import wizard from './formation-wizard.module.css';
 import appearance from './connected.module.css';
 import { ViewTabs } from '@/components/ui/tabs';
 import { SceneLead } from '@/components/ui/page-lead';
 import { useSearchParams } from 'next/navigation';
+import { ScopedSearchPanel, ScopedSearchAction } from '@/components/ui/scoped-search';
+import { NotificationLink } from '@/components/navigation/notification-link';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForExtracurricularHome = {
   navigation_extracurricular: defaultInterfaceCopy.navigation_extracurricular,
@@ -63,7 +62,6 @@ const interfaceCopyForExtracurricularHome = {
   text_ae57af37bd8e: defaultInterfaceCopy.text_ae57af37bd8e,
   text_d034f3bcfe7f: defaultInterfaceCopy.text_d034f3bcfe7f,
   text_d047c7316e02: defaultInterfaceCopy.text_d047c7316e02,
-  text_d77e2ea74d81: defaultInterfaceCopy.text_d77e2ea74d81,
   text_d8fc6a9ac464: defaultInterfaceCopy.text_d8fc6a9ac464,
   text_e33b10d290c6: defaultInterfaceCopy.text_e33b10d290c6,
   text_f025323df559: defaultInterfaceCopy.text_f025323df559,
@@ -167,6 +165,35 @@ export function ExtracurricularHome() {
   const body = (
     <>
       <SceneLead scene="EXT01" />
+      <ScopedSearchPanel
+        scope="extra"
+        title={copy('scopedSearch.extraTitle')}
+        context={copy('scopedSearch.extraContext')}
+        value={search}
+        onChange={setSearch}
+        maxLength={200}
+      >
+        {query.isPending ? (
+          <LoadingSkeleton />
+        ) : query.isError ? (
+          <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+        ) : (
+          <>
+            <p role="status" aria-live="polite">
+              {copy('scopedSearch.results', { count: items.length.toLocaleString('fa-IR') })}
+            </p>
+            {items.length ? (
+              <V4List variant="separated">
+                {items.map((value) => (
+                  <V4Row key={value.id} href={`${base}/classes/${value.id}`} title={value.title} />
+                ))}
+              </V4List>
+            ) : (
+              <p>{copy('scopedSearch.noResults')}</p>
+            )}
+          </>
+        )}
+      </ScopedSearchPanel>
       <ConnectionNotice
         cached={!!query.data}
         error={query.isError}
@@ -178,22 +205,23 @@ export function ExtracurricularHome() {
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : (
         <>
-          {!!query.data?.items.length && (
-            <div className={appearance.searchZone}>
-              <SearchField
-                aria-label={uiText.text_74c3aeacf724}
-                placeholder={uiText.text_74c3aeacf724}
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                onClear={() => setSearch('')}
-              />
+          <div className={appearance.searchZone}>
+            <div className={appearance.searchRequest}>
+              <Link
+                className={uiClass(buttonClass('button button-primary'), appearance.requestAction)}
+                href={`${base}/requests/new?step=details`}
+              >
+                {copy('extra.request')}
+              </Link>
+            </div>
+            {!!query.data?.items.length && (
               <div
                 className={appearance.filters}
                 data-ui="filters"
                 role="group"
                 aria-label={uiText.text_80c38e90f3ff}
               >
-                {[uiText.text_15270886eadd, uiText.text_740e6f513649, uiText.text_512b7d535f79].map(
+                {[uiText.text_15270886eadd, uiText.text_512b7d535f79, uiText.text_740e6f513649].map(
                   (name) => (
                     <button
                       key={name}
@@ -201,13 +229,19 @@ export function ExtracurricularHome() {
                       aria-pressed={filter === name}
                       onClick={() => setFilter(name)}
                     >
-                      {name}
+                      {copy(
+                        name === uiText.text_15270886eadd
+                          ? 'extra.filters.all'
+                          : name === uiText.text_512b7d535f79
+                            ? 'extra.filters.managed'
+                            : 'extra.filters.joined',
+                      )}
                     </button>
                   ),
                 )}
               </div>
-            </div>
-          )}
+            )}
+          </div>
           {!items.length ? (
             <div className={uiClass('empty')}>
               <div className={uiClass('empty-mark')}>
@@ -235,12 +269,9 @@ export function ExtracurricularHome() {
               {items.map((value) => (
                 <div key={value.id}>
                   <div className={appearance.classCard}>
-                    <Link className={appearance.classTitle} href={`${base}/classes/${value.id}`}>
-                      <BookOpen size={24} />
-                      <h3>{value.title}</h3>
-                    </Link>
-                    <div className={uiClass('between')}>
-                      <span className={uiClass('badge')}>
+                    <div className={appearance.classMeta}>
+                      <FigmaIcon name="course-book" size={28} />
+                      <span className={appearance.membershipBadge}>
                         {value.managerUserId === session.user.id
                           ? uiText.text_d047c7316e02
                           : uiText.text_740e6f513649}
@@ -249,6 +280,9 @@ export function ExtracurricularHome() {
                         <span className={uiClass('badge neutral')}>{uiText.text_9defd77e1a5d}</span>
                       )}
                     </div>
+                    <Link className={appearance.classTitle} href={`${base}/classes/${value.id}`}>
+                      <h3>{value.title}</h3>
+                    </Link>
                     <p>
                       {copy(
                         value.managerUserId === session.user.id
@@ -263,8 +297,7 @@ export function ExtracurricularHome() {
                       )}
                       href={`${base}/classes/${value.id}`}
                     >
-                      {uiText.text_d77e2ea74d81}
-                      <ChevronLeft size={16} />
+                      {copy('extra.enter')}
                     </Link>
                   </div>
                 </div>
@@ -275,50 +308,41 @@ export function ExtracurricularHome() {
             <Pager page={page} total={query.data.totalCount} onChange={setPage} />
           )}
           {
-            <div className={uiClass('list')}>
-              <Link className={uiClass('row')} href={`${base}?tab=requests`}>
-                <span className={uiClass('tile-icon')}>
-                  <ClipboardList />
-                </span>
-                <span className={uiClass('grow')}>
-                  <h4>{uiText.text_7c552fd97407}</h4>
-                  <p>{draft.title ? uiText.text_d8fc6a9ac464 : uiText.text_f025323df559}</p>
-                </span>
-                {draft.title && (
-                  <span className={uiClass('badge warn')}>{uiText.text_410c47c7f8b7}</span>
-                )}
-              </Link>
-              <Link className={uiClass('row')} href={`${base}?tab=invitations`}>
-                <span className={uiClass('tile-icon')}>
-                  <Mail />
-                </span>
-                <span className={uiClass('grow')}>
-                  <h4>{uiText.text_ae57af37bd8e}</h4>
-                  <p>
-                    {invitations.isPending
-                      ? uiText.text_80516c4adbbe
-                      : invitations.isError
-                        ? uiText.text_9c0bec309b99
-                        : uiText.text_7c8abbb43e1e}
-                  </p>
-                </span>
-                {invitations.data?.items.length !== undefined && (
-                  <span className={uiClass('badge')}>
-                    {invitations.data.items
-                      .filter((x) => x.status === 'Pending')
-                      .length.toLocaleString('fa-IR')}
-                  </span>
-                )}
-              </Link>
-            </div>
+            <V4List variant="separated" className={appearance.homeLinks}>
+              <V4Row
+                href={`${base}?tab=requests`}
+                title={uiText.text_7c552fd97407}
+                description={draft.title ? uiText.text_d8fc6a9ac464 : uiText.text_f025323df559}
+                icon={<FigmaIcon name="file-text" size={24} />}
+                end={
+                  draft.title ? (
+                    <span className={uiClass('badge warn')}>{uiText.text_410c47c7f8b7}</span>
+                  ) : undefined
+                }
+              />
+              <V4Row
+                href={`${base}?tab=invitations`}
+                title={uiText.text_ae57af37bd8e}
+                description={
+                  invitations.isPending
+                    ? uiText.text_80516c4adbbe
+                    : invitations.isError
+                      ? uiText.text_9c0bec309b99
+                      : uiText.text_7c8abbb43e1e
+                }
+                icon={<FigmaIcon name="mail" size={24} />}
+                end={
+                  invitations.data?.items.some((item) => item.status === 'Pending') ? (
+                    <span className={uiClass('badge')}>
+                      {invitations.data.items
+                        .filter((item) => item.status === 'Pending')
+                        .length.toLocaleString('fa-IR')}
+                    </span>
+                  ) : undefined
+                }
+              />
+            </V4List>
           }
-          <Link
-            className={uiClass(buttonClass('btn'), appearance.inlineCreate)}
-            href={`${base}/requests/new?step=details`}
-          >
-            <Plus size={19} />
-            {uiText.text_2d5123fde88c}
-          </Link>
           {!query.data?.items.length && (
             <section className={uiClass('card flex')}>
               <Link2 size={24} />
@@ -338,6 +362,14 @@ export function ExtracurricularHome() {
     <StaticConnectedFrame
       id={id}
       primary
+      headerTools={
+        tab === 'classes' ? (
+          <>
+            <ScopedSearchAction scope="extra" />
+            <NotificationLink />
+          </>
+        ) : undefined
+      }
       title={uiText.navigation_extracurricular}
       subtitle={uiText.text_d034f3bcfe7f}
       back="/personal/education"

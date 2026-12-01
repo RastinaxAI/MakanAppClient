@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { EmptyState, ErrorState, label, LoadingSkeleton } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
-import { UserRoundPlus, School } from 'lucide-react';
+import { UserRoundPlus, School } from '@/components/ui/icons';
 import Link from 'next/link';
 import { useState } from 'react';
 import { usePersonal, usePersonalApi } from '../provider';

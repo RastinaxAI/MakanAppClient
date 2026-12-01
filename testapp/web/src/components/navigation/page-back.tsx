@@ -186,7 +186,12 @@ export function usePageBackTarget(fallback?: string) {
     registry = useContext(Context);
   const match =
     registry && [...registry.destinations.values()].reverse().find((item) => item.path === path);
-  return registry?.previous?.href ?? fallback ?? match?.href ?? defaultBackTarget(path);
+  return (
+    registry?.previous?.href ??
+    safeAuthReturnPath(fallback) ??
+    safeAuthReturnPath(match?.href) ??
+    defaultBackTarget(path)
+  );
 }
 /** Keep a real safe href for modified clicks and preserve unsaved-navigation guards. */
 export function ContextBackLink({

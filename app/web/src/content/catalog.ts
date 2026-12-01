@@ -7377,7 +7377,7 @@ function createCopy(locale: Locale) {
   };
   const assistantPreparedPrompts = [
     {
-      id: 'summary',
+      id: 'summarize',
       title: translate(locale, 'catalog.assistant.preparedPrompts.item1.title'),
       description: translate(locale, 'catalog.assistant.preparedPrompts.item1.description'),
       text: translate(locale, 'catalog.assistant.preparedPrompts.item1.text'),

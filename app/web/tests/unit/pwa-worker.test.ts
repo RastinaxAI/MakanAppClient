@@ -50,6 +50,7 @@ describe('PWA cache and notification boundaries', () => {
     w.caches.keys.mockResolvedValue([
       'makan-012345abcdef',
       'makan-admin-public-v4',
+      'makan-client-public-v1',
       'makan-client-public-v5',
       'makan-client-public-blue-v6',
       'makan-client-public-blue-v7',
@@ -66,6 +67,7 @@ describe('PWA cache and notification boundaries', () => {
     expect(w.caches.delete.mock.calls.map(([key]) => key)).toEqual([
       'makan-012345abcdef',
       'makan-admin-public-v4',
+      'makan-client-public-v1',
       'makan-client-public-v5',
       'makan-client-public-blue-v6',
       'makan-client-public-blue-v7',
@@ -88,10 +90,14 @@ describe('PWA cache and notification boundaries', () => {
     await pending;
     const assets = w.cache.addAll.mock.calls[0][0];
     expect(assets).toContain('/offline.html');
+    expect(assets).toContain('/fonts/makan-reference/Vazirmatn.woff2');
     expect(
       assets.every(
         (path: string) =>
-          path === '/offline.html' || path === '/ui-copy.js' || path.startsWith('/icons/'),
+          path === '/offline.html' ||
+          path === '/ui-copy.js' ||
+          path === '/fonts/makan-reference/Vazirmatn.woff2' ||
+          path.startsWith('/icons/'),
       ),
     ).toBe(true);
     for (const path of [

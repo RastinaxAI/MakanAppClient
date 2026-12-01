@@ -21,18 +21,21 @@ test('V1 entry keeps phone and code in one centered form at tablet and desktop w
     await phone.fill('09120000199');
     await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
     await expect(page.getByLabel('کد شش‌رقمی', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: /^کد نرسیده؟/ }).click();
     await page.getByRole('button', { name: /ویرایش شماره/ }).click();
     await expect(phone).toHaveValue('9120000199');
   }
 });
-test('V5 education destinations preserve contextual navigation and use the full reading area', async ({
-  page,
-  context,
-  request,
-}) => {
-  await request.post(fixture + '/__test__/design');
-  await login(context, 'Manager');
-  for (const width of [390, 834, 1440, 1920]) {
+// Each viewport has the same six-route assertions and its own normal timeout.
+// No cross-width state transition is asserted by this navigation-only case.
+for (const width of [390, 834, 1440, 1920])
+  test(`V5 education destinations preserve contextual navigation and use the full reading area ${width}`, async ({
+    page,
+    context,
+    request,
+  }) => {
+    await request.post(fixture + '/__test__/design');
+    await login(context, 'Manager');
     await page.setViewportSize({ width, height: 1000 });
     for (const path of ['', '/classes', '/members', '/guardians', '/invitations', '/reports']) {
       await page.goto('/personal/education' + path);
@@ -52,8 +55,7 @@ test('V5 education destinations preserve contextual navigation and use the full 
         );
       }
     }
-  }
-});
+  });
 test('V1 settings keeps the prior account destinations, adds language selection and persists theme', async ({
   page,
   context,

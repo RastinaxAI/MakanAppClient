@@ -7,7 +7,7 @@ import { uiClass } from '@/components/v5/classes';
 import { useAcademicScope } from './academic-scope';
 
 import { useEffect, useRef, useState } from 'react';
-import { Download, Paperclip, Upload } from 'lucide-react';
+import { Download, Paperclip, Upload } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';

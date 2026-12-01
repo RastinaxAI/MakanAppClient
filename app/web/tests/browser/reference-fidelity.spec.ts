@@ -173,8 +173,14 @@ test('Parent sees only the selected child dashboard and Manager uses the referen
   }
   await login(context, 'Manager');
   await page.goto('/personal/education');
-  await expect(page.getByRole('heading', { name: 'مدیریت آموزشگاه', exact: true })).toBeVisible();
-  const sections = await schoolSections(page);
+  // The existing context-switch heading also announces the school and role.
+  // Keep that natural accessible name and assert the returned Manager context.
+  const managerHeading = page
+    .getByRole('banner')
+    .getByRole('heading', { level: 1, name: /^مدیریت آموزشگاه(?:\s|$)/ });
+  await expect(managerHeading).toBeVisible();
+  await expect(managerHeading.getByRole('button')).toContainText('آموزشگاه آفتاب · مدیر آموزشگاه');
+  const sections = await schoolSections(page, '/personal/education/members');
   await expect(sections.locator('a[href="/personal/education/members"]')).toBeVisible();
   await page.keyboard.press('Escape');
   for (const [width, height] of [

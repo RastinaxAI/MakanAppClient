@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ErrorState } from '@/components/ui/states';
 import { routes } from '@/config/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight } from '@/components/ui/icons';
 import { PageBack } from '@/components/navigation/page-back';
 import { PageHeading } from '@/components/navigation/page-heading';
 import { PageLead, SceneLead, type SceneCode } from '@/components/ui/page-lead';

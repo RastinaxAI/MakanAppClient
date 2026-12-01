@@ -2,11 +2,12 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 import { SegmentedNavigation } from '@/components/ui/tabs';
+import { ScopedSearchAction } from '@/components/ui/scoped-search';
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { CheckCircle2, Clock3, Search } from 'lucide-react';
+import { CheckCircle2, Clock3, Search } from '@/components/ui/icons';
 import * as uiText from '@/content/fa';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -119,14 +120,17 @@ export function ParentWorkspace({ reports }: { reports?: 'assignments' | 'exams'
       }
       headerTools={
         <>
+          {!reports && <ScopedSearchAction scope="school" />}
           {dashboard && <NotificationLink />}
-          <Link
-            href="/personal/education/search"
-            className={uiClass('rx-icon-button')}
-            aria-label={uiText.text_8e87c1832a1e}
-          >
-            <Search size={22} aria-hidden="true" />
-          </Link>
+          {reports && (
+            <Link
+              href="/personal/education/search"
+              className={uiClass('rx-icon-button')}
+              aria-label={uiText.text_8e87c1832a1e}
+            >
+              <Search size={22} aria-hidden="true" />
+            </Link>
+          )}
         </>
       }
     >

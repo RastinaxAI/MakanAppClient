@@ -2,7 +2,7 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
-import { CalendarCheck, CalendarDays } from 'lucide-react';
+import { CalendarCheck, CalendarDays } from '@/components/ui/icons';
 import { useMemo, type ReactNode } from 'react';
 import { Select } from '@/components/ui/input';
 import type { components } from '@/generated/api/schema';

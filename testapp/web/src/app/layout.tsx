@@ -1,24 +1,39 @@
 import { uiClass } from '@/components/v5/classes';
 import * as uiText from '@/content/fa';
 import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
 import tokens from '../../design/tokens.json';
-import '@majidh1/jalalidatepicker/dist/jalalidatepicker.min.css';
 import './globals.css';
 import '@/design/tokens.css';
-import './jalali-date-input.css';
 
 import foundations from '@/components/v5/foundations.module.css';
 import fields from '@/components/ui/field.module.css';
 import { RootProviders } from '@/components/providers';
 import { cookies } from 'next/headers';
 import { locales, resolveLocale } from '@/content/translate';
+const vazirmatn = localFont({
+  src: '../../public/fonts/makan-reference/Vazirmatn.woff2',
+  weight: '100 900',
+  style: 'normal',
+  display: 'swap',
+  variable: '--font-vazirmatn',
+  preload: true,
+  adjustFontFallback: 'Arial',
+});
+
 export const metadata: Metadata = {
   title: { default: uiText.text_3ddc4fb260f2, template: uiText.text_9f26748fd7d4 },
   description: uiText.text_5d42da0bfff2,
   robots: { index: false, follow: false },
   applicationName: uiText.brand_name,
   appleWebApp: { capable: true, title: uiText.brand_name, statusBarStyle: 'default' },
-  icons: { icon: '/icons/makan-192.png?v=blue-v2', apple: '/icons/makan-apple-180.png?v=blue-v2' },
+  icons: {
+    icon: [
+      { url: '/icons/makan-32.png?v=mim-1', sizes: '32x32', type: 'image/png' },
+      { url: '/brand/makan-mark.svg?v=mim-1', sizes: 'any', type: 'image/svg+xml' },
+    ],
+    apple: '/icons/makan-apple-180.png?v=mim-1',
+  },
 };
 export const viewport: Viewport = {
   width: 'device-width',
@@ -31,6 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = resolveLocale((await cookies()).get('makan-locale')?.value);
   return (
     <html
+      className={vazirmatn.variable}
       lang={locale}
       dir={locales[locale].direction}
       data-design-version="1"
@@ -42,13 +58,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script data-cy-bootstrap suppressHydrationWarning>
           {'/* Cypress bootstrap marker. */'}
         </script>
-        <link
-          rel="preload"
-          href="/fonts/estedad/Estedad.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
         <script
           id="makan-theme-bootstrap"
           dangerouslySetInnerHTML={{

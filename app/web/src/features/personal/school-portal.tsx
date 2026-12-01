@@ -18,7 +18,7 @@ import {
   UserRoundCheck,
   ChartNoAxesCombined,
   Megaphone,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { usePersonal } from './provider';
@@ -29,7 +29,7 @@ import s from './school/school.module.css';
 import { base, Card, SchoolHeading } from './school/shared';
 import { ChildSelector } from './school/child-selector';
 import { useAuthorizedChildren } from './school/use-authorized-children';
-import { SchoolSearch } from './school/search';
+import { SchoolSearch, SchoolHomeSearch } from './school/search';
 import layout from './school/education-layout.module.css';
 import { ReferenceSchoolFrame } from '@/features/reference/connected-school';
 import { SchoolCatalog } from './school/catalog';
@@ -288,9 +288,16 @@ export function PersonalEducation({ section = [] }: { section?: string[] }) {
   );
   if (!isSchoolPath(section)) return <ErrorState error={new ApiError(404)} />;
   if (section.length === 0 || (section.length === 1 && page === 'overview')) {
-    if (active && parent) return <ParentWorkspace />;
+    if (active && parent)
+      return (
+        <>
+          <SchoolHomeSearch key={session.revision} />
+          <ParentWorkspace />
+        </>
+      );
     return (
       <ReferenceSchoolFrame>
+        {active && isSchoolRole(role) && <SchoolHomeSearch key={session.revision} />}
         {!active ? (
           <WorkspaceList />
         ) : !isSchoolRole(role) ? (

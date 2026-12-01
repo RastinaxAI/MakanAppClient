@@ -17,7 +17,7 @@ import {
   GraduationCap,
   ChartNoAxesCombined,
   Download,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import {
   ReportExportDialog,

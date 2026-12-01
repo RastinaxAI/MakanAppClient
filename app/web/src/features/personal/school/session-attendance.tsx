@@ -5,7 +5,7 @@ import { Input as NativeInput, Select as NativeSelect, SearchField } from '@/com
 import { uiClass } from '@/components/v5/classes';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Building2, ChevronDown, Info } from 'lucide-react';
+import { Building2, ChevronDown, Info } from '@/components/ui/icons';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { Button } from '@/components/ui/button';

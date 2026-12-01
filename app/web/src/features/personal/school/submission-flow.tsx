@@ -17,7 +17,7 @@ import { date } from '@/lib/formatting';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useId, useRef, useState } from 'react';
-import { CheckCircle2, ChevronDown, FilePenLine, FileText, Save } from 'lucide-react';
+import { CheckCircle2, ChevronDown, FilePenLine, FileText, Save } from '@/components/ui/icons';
 import { usePersonal, usePersonalApi } from '../provider';
 import r from './assessment.module.css';
 import { SubmissionFiles } from './submission-files';

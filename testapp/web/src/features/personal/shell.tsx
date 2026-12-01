@@ -2,14 +2,15 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
+import { ScopedSearchAction } from '@/components/ui/scoped-search';
 import { BrandMark } from '@/components/ui/brand';
-import { FigmaIcon } from '@/components/ui/figma-icon';
+import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTrigger, DialogStyleContext } from '@/components/ui/dialog';
 import { LoadingSkeleton, label } from '@/components/ui/states';
 import { isFocusedPage, isMessageRoom, isPrimaryNavigationPage } from '@/config/navigation';
 import type { components } from '@/generated/api/schema';
-import { ChevronDown, Bell, Search, ChevronRight, Settings, MoreHorizontal } from 'lucide-react';
+import { ChevronDown, Bell, ChevronRight, Settings, MoreHorizontal } from '@/components/ui/icons';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -30,7 +31,6 @@ import { PageHeadingProvider, usePageHeading } from '@/components/navigation/pag
 import messengerTheme from './messaging/messaging-theme.module.css';
 import { SidebarLayoutProvider, useSidebarLayout } from '@/components/navigation/sidebar-layout';
 import { DesktopSidebarToggle } from '@/components/navigation/sidebar-toggle';
-import { useI18n } from '@/content/i18n';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForPersonalShellContent = {
   brand_name: defaultInterfaceCopy.brand_name,
@@ -143,7 +143,6 @@ export function PersonalShell({ children }: { children: ReactNode }) {
 function PersonalShellContent({ children }: { children: ReactNode }) {
   const uiText = useInterfaceCopy(interfaceCopyForPersonalShellContent);
 
-  const { t: copy } = useI18n();
   const { preferences, toggle, isDesktop } = useSidebarLayout();
   const heading = usePageHeading();
   const backTarget = usePageBackTarget();
@@ -181,6 +180,15 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
     messageLayout ||
     (pathname.startsWith('/personal/messages/') && pathname !== '/personal/messages/join');
   const educationLayout = pathname.startsWith('/personal/education') || pathname === '/personal';
+  const homeSearchScope =
+    pathname === '/personal/education' ||
+    pathname === '/personal/education/overview' ||
+    pathname === '/personal'
+      ? 'school'
+      : pathname === '/personal/extracurricular' &&
+          !['requests', 'invitations'].includes(search.get('tab') ?? '')
+        ? 'extra'
+        : null;
   const [picker, setPicker] = useState(false);
   const pickerTrigger = useRef<HTMLElement | null>(null);
   function openPicker() {
@@ -276,6 +284,12 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
                                         : pathname.includes('/assistant')
                                           ? uiText.text_7168b7bf2f42
                                           : uiText.brand_name;
+  const headerTitle =
+    heading?.title ??
+    (home ? uiText.navigation_education : assistantRoot ? uiText.navigation_assistant : pageTitle);
+  const headerContext = assistantRoot
+    ? uiText.text_e3ca4bcedb43
+    : `${workspaceTitle}${uiText.text_78887da22764} ${session.context.activeRole ? label(session.context.activeRole) : uiText.text_d034f3bcfe7f}${selectedChild ? ` · ${selectedChild.displayName}` : ''}`;
   return (
     <div
       className={uiClass(
@@ -304,9 +318,13 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
           pathname,
         ) ||
         pathname.startsWith('/personal/extracurricular') ||
+        /^\/personal\/education\/(?:assignments|exams|schedule|classes\/[0-9a-f-]{36}(?:\/members)?)$/.test(
+          pathname,
+        ) ||
         undefined
       }
       data-messaging={messageLayout || undefined}
+      data-chat-open={isMessageRoom(pathname) || undefined}
       data-messaging-page={messagingPage || undefined}
       data-messaging-header-owned={messagingHeaderOwned || undefined}
       data-assistant={
@@ -319,15 +337,16 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
       <aside className={uiClass(s.sidebar)} id="personal-main-navigation">
         <div className={s.brandRow}>
           <Link className={s.brand} href="/personal/profile" aria-label={uiText.brand_name}>
-            <BrandMark letter={copy('auth.mark')} />
+            <BrandMark size={40} appearance="glyph" />
             <span>{uiText.brand_name}</span>
           </Link>
           <DesktopSidebarToggle
-            pane="main"
+            pane="main-header"
             controls="personal-main-navigation"
             expanded={preferences.mainExpanded}
             label={preferences.mainExpanded ? uiText.v104Ui.collapseMain : uiText.v104Ui.expandMain}
             onToggle={() => toggle('mainExpanded')}
+            collapsedIcon={<BrandMark size={40} appearance="glyph" />}
           />
         </div>
         <AppNavigation presentation="sidebar" compact={isDesktop && !preferences.mainExpanded} />
@@ -335,21 +354,21 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
           <Link
             href="/personal/profile"
             className={s.account}
-            aria-label={uiText.text_8b4cb595cd35}
-            title={uiText.text_8b4cb595cd35}
+            aria-label={uiText.v6Ui.personalIdentity}
+            title={uiText.v6Ui.personalIdentity}
           >
-            <FigmaIcon name="v105-account" size={21} />
-            <span>{uiText.text_8b4cb595cd35}</span>
+            <Avatar name={uiText.brand_name} size={32} decorative />
+            <span className={s.accountLabel}>{uiText.v6Ui.personalIdentity}</span>
           </Link>
         </div>
       </aside>
       <div className={uiClass(s.workspace)}>
-        <header className={uiClass(s.header)}>
+        <header className={uiClass(s.header, frameStyles.webHeader)} data-web-page-header="page">
           <Dialog open={picker} onOpenChange={setPicker}>
             {peerRoot ? (
               <DialogTrigger asChild>
                 <button
-                  className={uiClass(s.context)}
+                  className={uiClass(s.context, frameStyles.mobileOnly)}
                   aria-label={
                     uiText.text_4fdfc489ee16 +
                     workspaceTitle +
@@ -364,7 +383,7 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
               </DialogTrigger>
             ) : (
               <ContextBackLink
-                className={uiClass(s.context)}
+                className={uiClass(s.context, frameStyles.webHeaderBack)}
                 href={backTarget}
                 aria-label={uiText.common_back}
               >
@@ -385,17 +404,19 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
               <SchoolContextPicker onSelected={() => setPicker(false)} />
             </DialogContent>
           </Dialog>
-          <div className={uiClass(s.headerTitle)}>
+          {peerRoot && (
+            <ContextBackLink
+              className={uiClass(s.context, frameStyles.webHeaderBack, frameStyles.webOnly)}
+              href={pathname}
+              aria-label={uiText.common_back}
+            >
+              <ChevronRight size={20} />
+            </ContextBackLink>
+          )}
+          <div className={uiClass(s.headerTitle, frameStyles.webHeaderCopy)}>
             <HeaderHeading
-              className={uiClass(s.pageTitle)}
-              aria-label={
-                heading?.title ??
-                (home
-                  ? uiText.navigation_education
-                  : assistantRoot
-                    ? uiText.navigation_assistant
-                    : pageTitle)
-              }
+              className={uiClass(s.pageTitle, frameStyles.webHeaderTitle)}
+              aria-label={headerTitle}
             >
               {heading ? (
                 heading.title
@@ -403,9 +424,15 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
                 <button
                   className={uiClass(s.titleSwitch)}
                   onClick={openPicker}
-                  aria-label={uiText.text_ea58c94d0d26}
+                  aria-label={[headerTitle, headerContext, uiText.text_ea58c94d0d26].join(' ')}
                 >
-                  {uiText.navigation_education}
+                  <span>{uiText.navigation_education}</span>
+                  <span
+                    className={uiClass(s.headerSubtitle, frameStyles.webHeaderContext)}
+                    data-web-header-context
+                  >
+                    {headerContext}
+                  </span>
                 </button>
               ) : assistantRoot ? (
                 uiText.navigation_assistant
@@ -413,52 +440,44 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
                 pageTitle
               )}
             </HeaderHeading>
-            <p className={uiClass(s.headerSubtitle)}>
-              {assistantRoot ? (
-                uiText.text_e3ca4bcedb43
-              ) : (
-                <>
-                  {workspaceTitle}
-                  {uiText.text_78887da22764}{' '}
-                  {session.context.activeRole
-                    ? label(session.context.activeRole)
-                    : uiText.text_d034f3bcfe7f}
-                  {selectedChild ? ` · ${selectedChild.displayName}` : ''}
-                </>
-              )}
-            </p>
+            {(!home || heading) && (
+              <p
+                className={uiClass(s.headerSubtitle, frameStyles.webHeaderContext)}
+                data-web-header-context
+              >
+                {headerContext}
+              </p>
+            )}
           </div>
           <div className={uiClass(s.headerEnd)}>
             {heading?.action && <div className={uiClass(s.pageAction)}>{heading.action}</div>}
-            {pathname === '/personal/profile' ? (
+            {pathname === '/personal/profile' && (
               <Button asChild size="icon" variant="ghost">
                 <Link href="/personal/profile/preferences" aria-label={uiText.text_8aa6893911d9}>
                   <Settings size={21} />
                 </Link>
               </Button>
-            ) : (
-              (educationLayout || messageLayout || pathname === '/personal/contacts') && (
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  aria-label={educationLayout ? uiText.text_589d5004f227 : uiText.text_2a93eb7f06ce}
-                  onClick={() => {
-                    if (educationLayout) {
-                      window.dispatchEvent(new Event('makan:education-sections'));
-                      return;
-                    }
-                    const field = document.querySelector<HTMLInputElement>(
-                      'main [role="search"] input',
-                    );
-                    if (field) field.focus();
-                  }}
-                >
-                  {educationLayout ? <MoreHorizontal size={20} /> : <Search size={20} />}
-                </Button>
-              )
             )}
-            {!messageLayout && !heading?.action && (
-              <Button asChild size="icon" variant="ghost">
+            {homeSearchScope &&
+            (homeSearchScope !== 'school' || session.context.workspaceType === 'Organization') ? (
+              <ScopedSearchAction scope={homeSearchScope} />
+            ) : educationLayout && !homeSearchScope ? (
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label={uiText.text_589d5004f227}
+                onClick={() => window.dispatchEvent(new Event('makan:education-sections'))}
+              >
+                <MoreHorizontal size={20} aria-hidden="true" />
+              </Button>
+            ) : null}
+            {!messageLayout && (
+              <Button
+                asChild
+                size="icon"
+                variant="ghost"
+                className={heading?.action ? frameStyles.webOnly : undefined}
+              >
                 <Link aria-label={uiText.text_9f2a436a61f3} href="/personal/notifications">
                   <Bell size={20} />
                 </Link>

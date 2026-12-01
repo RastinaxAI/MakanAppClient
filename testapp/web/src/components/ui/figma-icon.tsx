@@ -1,7 +1,12 @@
 import type { CSSProperties } from 'react';
 import s from './figma-icon.module.css';
+import motion from './icon.module.css';
 
 type Name =
+  | 'message-check'
+  | 'mail'
+  | 'file-text'
+  | 'course-book'
   | 'system-folder'
   | 'system-shield'
   | 'system-upload'
@@ -14,6 +19,10 @@ type Name =
   | 'key-round'
   | 'credit-card'
   | 'profile-circle-user-round'
+  | 'profile-phone'
+  | 'profile-shield'
+  | 'profile-settings'
+  | 'row-chevron'
   | 'arrow-left-right'
   | 'alert-triangle'
   | 'plus'
@@ -71,17 +80,21 @@ type Name =
   | 'table-properties'
   | 'messages-square';
 
-/** Original vector exports from the live Makan Figma library, in their native slots. */
+/** Approved theme assets; legacy appearance markers remain compatible while rendering stays flat. */
 export function FigmaIcon({
   name,
   size = 21,
   monochrome = false,
+  tone,
   navigationState,
+  appearance = 'flat',
 }: {
   name: Name;
   size?: number;
   monochrome?: boolean;
+  tone?: 'brand' | 'muted' | 'ink';
   navigationState?: 'selected' | 'muted';
+  appearance?: 'depth' | 'tile' | 'flat';
 }) {
   const navigationNames: Partial<Record<Name, string>> = {
     school: 'school',
@@ -97,20 +110,63 @@ export function FigmaIcon({
       : name === 'v103-plus'
         ? 'assistant-start-plus'
         : name;
+  const flat =
+    appearance === 'flat' || size < 18 || /^(chevron|arrow|check|close|v104-collapse)/.test(name);
+  const tile = appearance === 'tile';
   const style = {
-    width: name === 'chevron-down' ? 10 : size,
-    height: name === 'chevron-down' ? 6 : size,
-    ...(monochrome ? { maskImage: `url('/icons/figma-live/${assetName}-light.svg')` } : {}),
-  } satisfies CSSProperties;
-  if (monochrome)
-    return <span className={`${s.icon} ${s.monochrome}`} style={style} aria-hidden="true" />;
+    color:
+      monochrome && tone
+        ? { brand: 'var(--primary)', muted: 'var(--muted)', ink: 'var(--text)' }[tone]
+        : undefined,
+    width: name === 'chevron-down' ? 10 : size + (tile ? 12 : 0),
+    height: name === 'chevron-down' ? 6 : size + (tile ? 12 : 0),
+    '--icon-size': `${size}px`,
+    '--icon-height': `${name === 'chevron-down' ? 6 : size}px`,
+    '--icon-mask': `url('/icons/figma-live/${assetName}-light.svg')`,
+  } as CSSProperties;
+  if (flat && !monochrome)
+    return (
+      <span
+        className={`${s.icon} ${motion.icon} ${s.asset}`}
+        style={style}
+        data-product-icon
+        data-icon-motion={/search/.test(name) ? 'search' : undefined}
+        data-icon-name={name}
+        aria-hidden="true"
+      >
+        <img
+          className={s.light}
+          src={`/icons/figma-live/${assetName}-light.svg`}
+          alt=""
+          width={navigationState ? size : undefined}
+          height={navigationState ? size : undefined}
+          decoding="async"
+        />
+        <img
+          className={s.dark}
+          src={`/icons/figma-live/${assetName}-dark.svg`}
+          alt=""
+          width={navigationState ? size : undefined}
+          height={navigationState ? size : undefined}
+          decoding="async"
+        />
+      </span>
+    );
   return (
-    <span className={s.icon} style={style} aria-hidden="true">
-      {/* These local SVGs retain the exact exported viewBox and theme colors. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={s.light} src={`/icons/figma-live/${assetName}-light.svg`} alt="" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={s.dark} src={`/icons/figma-live/${assetName}-dark.svg`} alt="" />
-    </span>
+    <span
+      className={[
+        s.icon,
+        motion.icon,
+        flat ? s.flat : s.depth,
+        tile ? s.tile : '',
+        monochrome ? s.inherit : '',
+      ].join(' ')}
+      style={style}
+      data-icon-depth={flat ? undefined : 'relief'}
+      data-product-icon
+      data-icon-motion={/search/.test(name) ? 'search' : undefined}
+      data-icon-name={name}
+      aria-hidden="true"
+    />
   );
 }

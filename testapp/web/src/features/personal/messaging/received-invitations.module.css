@@ -1,17 +1,17 @@
 .badge {
   position: absolute;
-  top: 0;
-  right: 0;
+  inset-block-start: 0;
+  inset-inline-start: 0;
   display: grid;
   place-items: center;
-  min-width: 18px;
-  min-height: 18px;
-  padding: 1px 4px;
-  border-radius: 12px;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: var(--radius-pill);
   background: var(--primary-button);
   color: var(--on-primary);
-  font-size: calc(10px * var(--text-scale, 1));
-  line-height: 1.5;
+  font-size: var(--caption-font-size);
+  font-weight: 400;
+  line-height: var(--caption-line-height);
 }
 .body {
   display: flex;
@@ -88,18 +88,4 @@
   min-height: 44px;
   max-width: 100%;
   white-space: normal;
-}
-
-.entryIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  flex: none;
-  width: 44px;
-  height: 44px;
-}
-.entryLabel {
-  flex: 1;
-  min-width: 0;
 }

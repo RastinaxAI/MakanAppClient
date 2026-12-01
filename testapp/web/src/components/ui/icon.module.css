@@ -1,0 +1,76 @@
+.icon {
+  flex-shrink: 0;
+  vertical-align: middle;
+  transform-origin: center;
+}
+
+/* One finite feedback cycle; functional state never waits for an animation. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root:not([data-motion='reduce']) [data-ui='search']:focus-within)
+    .icon[data-icon-motion='search'] {
+    animation: search-feedback var(--motion-icon, 240ms) var(--motion-ease, ease-out) 1;
+  }
+  :global(:root:not([data-motion='reduce']) :is(button, a):is(:hover, :focus-visible))
+    .icon[data-icon-motion='download'] {
+    animation: download-feedback var(--motion-icon, 240ms) var(--motion-ease, ease-out) 1;
+  }
+  :global(:root:not([data-motion='reduce']))
+    .icon[data-icon-motion='success'][data-state='success'] {
+    animation: success-feedback var(--motion-icon, 240ms) var(--motion-ease, ease-out) 1;
+  }
+  :global(:root:not([data-motion='reduce']))
+    .icon[data-icon-motion='notification'][data-state='new'] {
+    animation: notification-feedback var(--motion-icon, 240ms) var(--motion-ease, ease-out) 1;
+  }
+}
+
+@keyframes search-feedback {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.08);
+  }
+}
+@keyframes download-feedback {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(2px);
+  }
+}
+@keyframes success-feedback {
+  from {
+    transform: scale(0.88);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes notification-feedback {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(8deg);
+  }
+  75% {
+    transform: rotate(-6deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:global(:root[data-motion='reduce']) .icon {
+  animation: none !important;
+  transition: none !important;
+}

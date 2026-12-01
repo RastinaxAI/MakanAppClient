@@ -6,7 +6,7 @@ import { uiClass } from '@/components/v5/classes';
 
 import { useContext, useEffect, useId, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { FileText } from 'lucide-react';
+import { FileText } from '@/components/ui/icons';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as copy from '@/content/fa';

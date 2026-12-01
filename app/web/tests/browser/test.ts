@@ -33,7 +33,7 @@ export async function settleLayout(target: import('@playwright/test').Locator) {
   });
 }
 /** Main school destinations live in quick access; deep editors retain their section sheet. */
-export async function schoolSections(page: import('@playwright/test').Page) {
+export async function schoolSections(page: import('@playwright/test').Page, destination?: string) {
   await page
     .locator('.bootstrap:visible,.skeleton-wrap:visible')
     .first()
@@ -55,6 +55,10 @@ export async function schoolSections(page: import('@playwright/test').Page) {
     .toBe(true);
   if (await quick.isVisible()) {
     await settleLayout(quick);
+    if (destination && !(await quick.locator(`a[href="${destination}"]`).count())) {
+      await page.getByRole('button', { name: 'سایر بخش‌ها', exact: true }).click();
+      return page.getByRole('dialog').getByRole('navigation', { name: 'سایر بخش‌ها', exact: true });
+    }
     return quick;
   }
   if (!(await nav.isVisible()) && !(await sections.isVisible()) && !(await more.isVisible())) {
@@ -63,6 +67,10 @@ export async function schoolSections(page: import('@playwright/test').Page) {
     await back.click();
     await expect(quick).toBeVisible();
     await settleLayout(quick);
+    if (destination && !(await quick.locator(`a[href="${destination}"]`).count())) {
+      await page.getByRole('button', { name: 'سایر بخش‌ها', exact: true }).click();
+      return page.getByRole('dialog').getByRole('navigation', { name: 'سایر بخش‌ها', exact: true });
+    }
     return quick;
   }
   if (!(await nav.isVisible())) {

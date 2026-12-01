@@ -1,4 +1,13 @@
 import { defineConfig } from '@playwright/test';
+const browserOrigin =
+  process.env.MAKAN_BROWSER_ORIGIN ?? `http://127.0.0.1:${process.env.MAKAN_TEST_PORT ?? '3132'}`;
+const testUrl = new URL(browserOrigin);
+if (
+  !['http:', 'https:'].includes(testUrl.protocol) ||
+  !['127.0.0.1', 'localhost', '[::1]'].includes(testUrl.hostname) ||
+  testUrl.origin !== browserOrigin
+)
+  throw Error('Browser tests require an HTTP(S) loopback origin');
 export default defineConfig({
   testDir: 'tests/browser',
   workers: 1,
@@ -8,7 +17,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   use: {
-    baseURL: 'http://127.0.0.1:3132',
+    baseURL: browserOrigin,
     headless: true,
     channel: process.env.PLAYWRIGHT_CHANNEL || 'chromium',
     timezoneId: 'Asia/Tehran',
@@ -17,7 +26,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'node scripts/test-server.mjs',
-    url: 'http://127.0.0.1:3132/enter',
+    url: browserOrigin + '/enter',
     reuseExistingServer: false,
     timeout: process.env.MAKAN_EXACT_UI_EVIDENCE === 'true' ? 120000 : 60000,
   },

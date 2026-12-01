@@ -31,7 +31,14 @@ import {
 import { StaticConnectedFrame, useClassViewState } from './frame';
 import { usePersonal } from '@/features/personal/provider';
 import { V4List, V4Row, V4Note } from '@/components/v4/page';
-import { CheckCircle2, Clock3, AlertCircle, Users, MessagesSquare, Megaphone } from 'lucide-react';
+import {
+  CheckCircle2,
+  Clock3,
+  AlertCircle,
+  Users,
+  MessagesSquare,
+  Megaphone,
+} from '@/components/ui/icons';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForFormationList = { integration80c: defaultInterfaceCopy.integration80c };
 const interfaceCopyForFormationDetail1 = {

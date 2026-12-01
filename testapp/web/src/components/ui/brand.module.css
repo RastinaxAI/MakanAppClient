@@ -13,10 +13,16 @@
   flex: none;
   width: var(--brand-mark-size, 40px);
   height: var(--brand-mark-size, 40px);
-  border-radius: 18px;
+  border-radius: calc(var(--brand-mark-size, 40px) * 0.31);
   padding: 0;
   object-fit: cover;
   overflow: clip;
+  transition: transform var(--motion-normal) var(--motion-ease);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root:not([data-motion='reduce']) :is(a, button):is(:hover, :focus-visible)) .brand-mark {
+    transform: perspective(240px) rotateY(-12deg) translateY(-1px);
+  }
 }
 .letter {
   display: grid;
@@ -26,4 +32,5 @@
   font-size: var(--brand-mark-letter-size, 18px);
   line-height: 1.5;
   font-weight: var(--brand-mark-weight, 700);
+  border-radius: var(--radius-input);
 }

@@ -81,9 +81,31 @@ test('a custom folder uses the same icon-only state and never uses it for a fail
   await login(context, 'Student', false);
   await page.goto('/personal/messages/folders?folder=00000000-0000-4000-8000-000000001900');
   await expect(page.locator('[data-empty-folder]')).toBeVisible();
-  const glyph = page.locator('[data-empty-folder] [style*="mask-image"]');
+  const glyph = page.locator('[data-empty-folder] [data-icon-name="empty-folder"]');
   await expect(glyph).toHaveCount(1);
   await expect(glyph).toBeVisible();
+  const paint = await glyph.evaluate((element) => {
+    const image = [...element.querySelectorAll('img')].find((img) => {
+      const rect = img.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && getComputedStyle(img).visibility !== 'hidden';
+    });
+    const pseudo = getComputedStyle(element, '::after');
+    const rect = element.getBoundingClientRect();
+    return {
+      width: rect.width,
+      height: rect.height,
+      asset: image?.currentSrc || pseudo.maskImage,
+      painted: image
+        ? image.complete && image.naturalWidth > 0
+        : pseudo.content !== 'none' &&
+          pseudo.maskImage !== 'none' &&
+          !['transparent', 'rgba(0, 0, 0, 0)'].includes(pseudo.backgroundColor),
+    };
+  });
+  expect(paint.width).toBe(52);
+  expect(paint.height).toBe(52);
+  expect(paint.painted).toBe(true);
+  expect(paint.asset).toContain('/icons/figma-live/empty-folder-');
   await expect(page.locator('[data-empty-folder]')).toHaveAccessibleName('این پوشه خالی است');
   await request.post(fixture + '/__test__/fault', {
     data: { path: '/api/v1/conversations', method: 'GET', repeat: true, status: 503 },

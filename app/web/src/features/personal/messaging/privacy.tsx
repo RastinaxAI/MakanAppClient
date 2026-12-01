@@ -29,7 +29,7 @@ import {
   Users,
   Clock,
   Inbox,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { useContext, useId, useMemo, useRef, useState } from 'react';
 import { useUnsavedChanges } from '@/components/hooks/use-unsaved-changes';
 import { useViewState } from '@/components/hooks/use-view-state';

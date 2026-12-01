@@ -18,7 +18,7 @@ test('V1 supports the saved large-text preference and safely ignores legacy nume
         .evaluate((el) => getComputedStyle(el).getPropertyValue('--text-scale').trim()),
     ).toBe(saved === 'large' ? '2' : '1');
     expect(await page.locator('body').evaluate((el) => getComputedStyle(el).fontSize)).toBe(
-      saved === 'large' ? '30px' : '15px',
+      saved === 'large' ? '32px' : '16px',
     );
     expect(await page.evaluate(() => localStorage.getItem('makan-reading'))).toBe(saved);
   }

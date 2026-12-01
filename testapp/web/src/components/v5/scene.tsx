@@ -21,7 +21,7 @@ import { isPrimaryNavigationPage } from '@/config/navigation';
 import { currentLayouts, currentDeepViews } from '@/design/v5-layouts';
 import { useScrollMemory } from '@/components/navigation/scroll-memory';
 import { ContextBackLink } from '@/components/navigation/page-back';
-import { ChevronRight, MoreHorizontal, PanelRight } from 'lucide-react';
+import { Bell, ChevronRight, MoreHorizontal, PanelRight } from '@/components/ui/icons';
 import frameStyles from './frame.module.css';
 import sceneStyles from './scene.module.css';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -43,6 +43,7 @@ const interfaceCopyForV5Scene = {
   navigation_profile: defaultInterfaceCopy.navigation_profile,
   text_3a3510c0ba99: defaultInterfaceCopy.text_3a3510c0ba99,
   text_e357d20c5ae7: defaultInterfaceCopy.text_e357d20c5ae7,
+  text_9f2a436a61f3: defaultInterfaceCopy.text_9f2a436a61f3,
   v4Text: defaultInterfaceCopy.v4Text,
   v4_more: defaultInterfaceCopy.v4_more,
   v5Product: defaultInterfaceCopy.v5Product,
@@ -127,6 +128,7 @@ export function V5Scene({
   const uiText = useInterfaceCopy(interfaceCopyForV5Scene);
 
   const pathname = usePathname();
+  const personalPage = pathname.startsWith('/personal');
   const showBack = backWithinPage || overlayActive || !isPrimaryNavigationPage(pathname);
   const sceneKind = overlayActive ? 'modal' : kind || currentLayouts[id] || 'form';
   const [formAction, setFormAction] = useState<ReactNode>();
@@ -196,16 +198,71 @@ export function V5Scene({
   ) : (
     navigationMenu
   );
+  // Root pages used the decorative avatar to open their existing workspace picker.
+  // Keep that operation in the web title; Back continues to follow owned history.
+  const contextSwitch = personalPage && !showBack && !!onBack && !workspaceHeading?.href;
+  const headingContent = (
+    <>
+      <h1
+        ref={headingRef}
+        tabIndex={-1}
+        className={personalPage ? frameStyles.webHeaderTitle : undefined}
+      >
+        {contextSwitch ? (
+          <>
+            <button
+              type="button"
+              className={uiClass(sceneStyles.headingSwitch, frameStyles.webOnly)}
+              onClick={onBack}
+              aria-label={[heading, headingSubtitle || place.role, uiText.text_e357d20c5ae7]
+                .filter(Boolean)
+                .join(' ')}
+            >
+              <span>{heading}</span>
+              {(headingSubtitle || place.role) && (
+                <span className={frameStyles.webHeaderContext} data-web-header-context>
+                  {headingSubtitle || place.role}
+                </span>
+              )}
+            </button>
+            <span className={frameStyles.mobileOnly}>{heading}</span>
+          </>
+        ) : (
+          heading
+        )}
+      </h1>
+      {(headingSubtitle || place.role) && (
+        <p
+          className={uiClass(
+            personalPage && frameStyles.webHeaderContext,
+            contextSwitch && frameStyles.mobileOnly,
+          )}
+          data-web-header-context
+        >
+          {headingSubtitle || place.role}
+        </p>
+      )}
+    </>
+  );
   const content = (
     <>
       <div className={uiClass('rx-page-scroll-region')} ref={compactScroll}>
         {header ?? (
-          <header className={uiClass('rx-head', headerClassName)} role="banner">
-            {showBack &&
-              (onBack ? (
+          <header
+            className={uiClass('rx-head', personalPage && frameStyles.webHeader, headerClassName)}
+            data-web-page-header={personalPage ? 'page' : undefined}
+            role="banner"
+          >
+            {(showBack || personalPage) &&
+              (onBack && showBack ? (
                 <button
                   type="button"
-                  className={uiClass('rx-icon-button rx-back')}
+                  className={uiClass(
+                    'rx-icon-button',
+                    showBack && 'rx-back',
+                    personalPage && frameStyles.webHeaderBack,
+                    !showBack && frameStyles.webOnly,
+                  )}
                   aria-label={uiText.common_back}
                   data-navigation-target={backWithinPage ? undefined : back}
                   onClick={onBack}
@@ -214,8 +271,13 @@ export function V5Scene({
                 </button>
               ) : (
                 <ContextBackLink
-                  className={uiClass('rx-icon-button rx-back')}
-                  href={back}
+                  className={uiClass(
+                    'rx-icon-button',
+                    showBack && 'rx-back',
+                    personalPage && frameStyles.webHeaderBack,
+                    !showBack && frameStyles.webOnly,
+                  )}
+                  href={showBack ? back : pathname}
                   aria-label={uiText.common_back}
                 >
                   <ChevronRight />
@@ -224,15 +286,19 @@ export function V5Scene({
             {!showBack && onBack && (
               <button
                 type="button"
-                className={uiClass('rx-icon-button')}
+                className={uiClass('rx-icon-button', personalPage && frameStyles.mobileOnly)}
                 onClick={onBack}
                 aria-label={uiText.text_e357d20c5ae7}
               >
                 <Avatar name={uiText.brand_name} size={40} decorative />
               </button>
             )}
-            {!showBack && !onBack && <Avatar name={uiText.brand_name} size={40} decorative />}
-            <div className={uiClass('grow')}>
+            {!showBack && !onBack && (
+              <span className={personalPage ? frameStyles.mobileOnly : undefined}>
+                <Avatar name={uiText.brand_name} size={40} decorative />
+              </span>
+            )}
+            <div className={uiClass('grow', personalPage && frameStyles.webHeaderCopy)}>
               <div className={uiClass('rx-crumb')}>
                 {contextTitle || (place.role ? place.title : uiText.brand_name) || title}
               </div>
@@ -242,18 +308,10 @@ export function V5Scene({
                   href={workspaceHeading.href}
                   aria-label={uiText.text_3a3510c0ba99}
                 >
-                  <h1 ref={headingRef} tabIndex={-1}>
-                    {heading}
-                  </h1>
-                  {(headingSubtitle || place.role) && <p>{headingSubtitle || place.role}</p>}
+                  {headingContent}
                 </Link>
               ) : (
-                <>
-                  <h1 ref={headingRef} tabIndex={-1}>
-                    {heading}
-                  </h1>
-                  {(headingSubtitle || place.role) && <p>{headingSubtitle || place.role}</p>}
-                </>
+                headingContent
               )}
             </div>
             {sceneActions && <div className={uiClass('head-action')}>{sceneActions}</div>}
@@ -278,6 +336,15 @@ export function V5Scene({
               >
                 <MoreHorizontal />
               </button>
+            )}
+            {personalPage && !tools && (
+              <Link
+                href="/personal/notifications"
+                className={frameStyles.webOnly}
+                aria-label={uiText.text_9f2a436a61f3}
+              >
+                <Bell size={22} />
+              </Link>
             )}
           </header>
         )}

@@ -1,8 +1,8 @@
-import { test, expect } from './test';
+import { test, expect, origin } from './test';
 import { mkdir, writeFile } from 'node:fs/promises';
 test('client entry, install targets and former platform surfaces', async ({ browser }) => {
   const context = await browser.newContext({
-    baseURL: 'http://127.0.0.1:3132',
+    baseURL: origin,
     viewport: { width: 390, height: 844 },
   });
   const page = await context.newPage();
@@ -40,7 +40,7 @@ test('client entry, install targets and former platform surfaces', async ({ brow
       expect(r.status(), path).toBe(404);
     }
     const oldAuth = await context.request.post('/api/auth/challenge', {
-      headers: { Origin: 'http://127.0.0.1:3132' },
+      headers: { Origin: origin },
       data: {},
     });
     expect(oldAuth.status()).toBe(404);
@@ -50,7 +50,7 @@ test('client entry, install targets and former platform surfaces', async ({ brow
       {
         name: 'makan_session',
         value: '11111111-1111-4111-8111-111111111111',
-        url: 'http://127.0.0.1:3132',
+        url: origin,
         httpOnly: true,
         sameSite: 'Strict',
       },

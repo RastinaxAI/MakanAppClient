@@ -42,8 +42,8 @@
   padding: 0;
   margin: 0;
   flex: 1;
-  min-width: 0;
-  min-height: 36px;
+  min-height: 44px;
+  min-width: 44px;
   justify-content: space-between;
   margin-inline-end: 12px;
   border: 0;
@@ -53,10 +53,9 @@
   font-weight: 700;
   text-align: start;
 }
-.brand img {
-  width: 40px;
-  height: 40px;
-  border-radius: 18px;
+.brand > span:last-child {
+  flex: 1;
+  text-align: center;
 }
 @media (min-width: 1100px) {
   .brandRow {
@@ -80,14 +79,14 @@
   .shell[data-main-collapsed] .account {
     justify-content: center;
   }
-  .shell[data-main-collapsed] .account span {
+  .shell[data-main-collapsed] .account .accountLabel {
     display: none;
   }
   .sidebar {
-    transition: width 180ms ease;
+    transition: width var(--motion-normal) var(--motion-ease);
   }
   .workspace {
-    transition: margin-inline-start 180ms ease;
+    transition: margin-inline-start var(--motion-normal) var(--motion-ease);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -98,6 +97,9 @@
 }
 .contentScope {
   display: contents;
+}
+.shell[data-area='education'] {
+  --body-font-size: var(--comfortable-font-size);
 }
 .workspaceSwitch {
   margin: 0 2px 15px;
@@ -131,6 +133,12 @@
 }
 .sidebarBottom {
   margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.sidebarBottom .account {
+  width: 100%;
 }
 .sidebarSetting {
   display: flex;
@@ -145,15 +153,17 @@
   background: var(--soft);
 }
 .account {
-  padding: 10px 12px;
+  padding: 12px 8px;
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 48px;
+  min-height: 56px;
   color: var(--muted);
   background: var(--soft);
   border-radius: var(--radius-button);
-  font-size: calc(14px * var(--text-scale, 1));
+  font-size: calc(var(--type-label-size) * var(--text-scale, 1));
+  line-height: calc(var(--type-label-line-height) * var(--text-scale, 1));
+  font-weight: var(--type-label-weight);
 }
 .account > span {
   min-width: 0;
@@ -192,14 +202,9 @@
   gap: 20px;
 }
 .header {
-  min-height: var(--personal-header);
   flex: none;
   display: flex;
-  gap: 12px;
   align-items: center;
-  padding: 0;
-  background: transparent;
-  border-bottom: 0;
   z-index: 15;
 }
 .context,
@@ -210,7 +215,6 @@
   min-height: 44px;
   padding: 0;
   border: 0;
-  background: none;
   color: var(--text);
 }
 .context svg {
@@ -222,17 +226,13 @@
   min-width: 0;
 }
 .pageTitle {
-  font-size: calc(18px * var(--text-scale, 1));
-  line-height: 1.65;
-  font-weight: 720;
   margin: 0;
   overflow-wrap: anywhere;
 }
 .headerSubtitle {
-  font-size: calc(12px * var(--text-scale, 1));
   color: var(--muted);
   margin: 0;
-  line-height: 1.7;
+  display: block;
 }
 .titleSwitch {
   padding: 0;
@@ -241,6 +241,12 @@
   color: inherit;
   font: inherit;
   text-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-height: 44px;
+  min-width: 44px;
 }
 .headerEnd {
   display: flex;
@@ -255,6 +261,27 @@
   background: var(--primary-button);
   color: var(--on-primary);
   border-radius: 12px;
+}
+@media (max-width: 767px) {
+  .header {
+    min-height: var(--personal-header);
+    gap: 12px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+  .context {
+    background: none;
+  }
+  .pageTitle {
+    font-size: calc(18px * var(--text-scale, 1));
+    line-height: 1.65;
+    font-weight: 720;
+  }
+  .headerSubtitle {
+    font-size: calc(12px * var(--text-scale, 1));
+    line-height: 1.7;
+  }
 }
 .pageAction svg {
   width: 18px;
@@ -350,7 +377,7 @@
     margin: 0;
     align-self: center;
     justify-content: center;
-    min-height: 36px;
+    min-height: 44px;
     flex: none;
   }
   .brand > :global(span):not(:global(.brand-mark)),
@@ -361,23 +388,14 @@
   .account {
     display: flex;
     justify-content: center;
-    padding: 10px;
+    padding: 8px 6px;
   }
-  .account > span {
+  .account .accountLabel {
     display: none;
   }
   .sidebarSetting {
     justify-content: center;
     padding: 12px;
-  }
-  .header {
-    padding: 0;
-    gap: 12px;
-  }
-  .pageTitle {
-    font-size: calc(18px * var(--text-scale, 1));
-    font-weight: 720;
-    line-height: 1.65;
   }
   .main {
     padding: 0;
@@ -462,11 +480,6 @@
   .main {
     padding: 0;
   }
-  .pageTitle {
-    font-size: calc(18px * var(--text-scale, 1));
-    font-weight: 720;
-    line-height: 1.65;
-  }
 }
 .shell :global(.v5-shell-actions) {
   display: none;
@@ -476,6 +489,18 @@
   background: var(--surface);
   gap: 9px;
   padding: 16px 22px;
+}
+/* Keep navigation mounted, but give an open compact chat its full viewport. */
+@media (max-width: 1099px) {
+  .shell[data-chat-open] {
+    --personal-nav: 0px;
+    --shell-gap: 0px;
+    --personal-bottom: 0px;
+  }
+  .shell[data-chat-open] .sidebar,
+  .shell[data-chat-open] .mobileNav {
+    display: none;
+  }
 }
 .shell:has([data-v5-scene]) :global(.v5-shell-actions) {
   display: none;

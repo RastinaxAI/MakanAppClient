@@ -56,7 +56,8 @@ for (const theme of ['light', 'dark']) {
         });
         expect(geometry.identity.bottom).toBeLessThanOrEqual(geometry.content.y);
         expect(Math.abs(geometry.identity.right - geometry.content.right)).toBeLessThanOrEqual(2);
-        expect(geometry.fontSize).toBe('15px');
+        // Current MSG02 native body typography is Vazirmatn16/30.
+        expect(geometry.fontSize).toBe('16px');
         expect(geometry.clipped).toBe(false);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,

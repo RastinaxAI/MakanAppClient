@@ -12,7 +12,7 @@ import { useAcademicScope } from './academic-scope';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Download, LockKeyhole, FileText, FileImage } from 'lucide-react';
+import { Download, LockKeyhole, FileText, FileImage } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';

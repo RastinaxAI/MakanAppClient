@@ -148,11 +148,32 @@
 }
 .planCatalog {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.planCatalog > section {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+.planCatalog > section > h3 {
+  margin: 0;
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
 }
 .planCatalog > section > button {
-  margin-top: 12px;
+  width: 100%;
+  margin-top: 0;
+}
+@media (min-width: 1100px) {
+  .planCatalog {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
 }
 .meta {
   font-size: calc(12px * var(--text-scale, 1));

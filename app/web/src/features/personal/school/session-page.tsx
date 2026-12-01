@@ -14,7 +14,7 @@ import {
   useSceneFormAction,
   useSceneMenuTools,
 } from '@/components/v5/form-actions';
-import { BookOpen, MessagesSquare } from 'lucide-react';
+import { BookOpen, MessagesSquare } from '@/components/ui/icons';
 import { useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/generated/api/schema';

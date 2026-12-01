@@ -5,7 +5,7 @@ import { uiClass } from '@/components/v5/classes';
 import * as uiText from '@/content/fa';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { Bell, BellOff, ChevronLeft, type LucideIcon } from 'lucide-react';
+import { Bell, BellOff, ChevronLeft, type LucideIcon } from '@/components/ui/icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { visiblePresence, visiblePresenceDetail } from './model';
 import { date } from '@/lib/formatting';

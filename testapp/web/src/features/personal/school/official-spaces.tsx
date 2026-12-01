@@ -4,7 +4,7 @@ import { uiClass } from '@/components/v5/classes';
 
 import * as uiText from '@/content/fa';
 import Link from 'next/link';
-import { MessageCircle, Megaphone, ShieldCheck, RefreshCw } from 'lucide-react';
+import { MessageCircle, Megaphone, ShieldCheck, RefreshCw } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { ApiError } from '@/lib/api/errors';

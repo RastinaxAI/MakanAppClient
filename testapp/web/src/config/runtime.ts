@@ -1,4 +1,4 @@
-import { clearDraftStorage } from '@/lib/draft-storage';
+import { clearDraftStorage, clearStoragePrefix } from '@/lib/draft-storage';
 
 /** This application provisions exactly one same-origin BFF, never a public server picker. */
 export type RuntimeConfig = Readonly<{
@@ -110,6 +110,16 @@ export async function bindRuntimeDeployment(
   } catch {}
   const changed = !!previous && previous !== config.deploymentId;
   if (changed) {
+    // Revoke private references before network I/O: an interrupted reset must not retain them.
+    try {
+      if (session) {
+        clearDraftStorage(session);
+        session.removeItem('makan:auth:return-to');
+      }
+    } catch {}
+    try {
+      if (persistent) clearStoragePrefix(persistent, 'makan:assistant:history-references:');
+    } catch {}
     const response = await fetchImpl('/api/client/auth/reset-local-session', {
       method: 'POST',
       credentials: 'same-origin',
@@ -119,18 +129,6 @@ export async function bindRuntimeDeployment(
     });
     if (response.status !== 204)
       throw new RuntimeConfigError('CONFIG_UNAVAILABLE', crypto.randomUUID());
-    try {
-      if (session) {
-        clearDraftStorage(session);
-        session.removeItem('makan:auth:return-to');
-      }
-    } catch {}
-    try {
-      for (let index = (persistent?.length ?? 0) - 1; persistent && index >= 0; index--) {
-        const key = persistent.key(index);
-        if (key?.startsWith('makan:assistant:history-references:')) persistent.removeItem(key);
-      }
-    } catch {}
   }
   if (signal.aborted) throw signal.reason;
   try {

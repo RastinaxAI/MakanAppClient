@@ -1,5 +1,6 @@
 import { uiClass } from '@/components/v5/classes';
 import { cn } from '@/lib/utils';
+import { LoaderCircle } from '@/components/ui/icons';
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
@@ -53,10 +54,30 @@ export function Button({
   variant,
   size,
   asChild = false,
+  loading = false,
+  disabled,
+  children,
   ...props
-}: React.ComponentProps<'button'> & VariantProps<typeof variants> & { asChild?: boolean }) {
+}: React.ComponentProps<'button'> &
+  VariantProps<typeof variants> &
+  ({ asChild?: false; loading?: boolean } | { asChild: true; loading?: never })) {
   const Comp = asChild ? Slot : 'button';
   return (
-    <Comp className={uiClass(buttonClass(cn(variants({ variant, size }), className)))} {...props} />
+    <Comp
+      {...props}
+      className={uiClass(buttonClass(cn(variants({ variant, size }), className)))}
+      disabled={disabled || loading}
+      aria-busy={loading || props['aria-busy']}
+      data-loading={loading || undefined}
+    >
+      {loading ? (
+        <>
+          <LoaderCircle className={s.loadingIndicator} size={20} />
+          {children}
+        </>
+      ) : (
+        children
+      )}
+    </Comp>
   );
 }

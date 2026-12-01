@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
-import { ChevronLeft, ContactRound } from 'lucide-react';
+import { ChevronLeft, ContactRound } from '@/components/ui/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';

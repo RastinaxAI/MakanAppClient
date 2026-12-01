@@ -16,19 +16,19 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#156fee',
     icons: [
       {
-        src: '/icons/makan-192.png?v=blue-v2',
+        src: '/icons/makan-192.png?v=mim-1',
         sizes: '192x192',
         type: 'image/png',
         purpose: 'any',
       },
       {
-        src: '/icons/makan-512.png?v=blue-v2',
+        src: '/icons/makan-512.png?v=mim-1',
         sizes: '512x512',
         type: 'image/png',
         purpose: 'any',
       },
       {
-        src: '/icons/makan-maskable-512.png?v=blue-v2',
+        src: '/icons/makan-maskable-512.png?v=mim-1',
         sizes: '512x512',
         type: 'image/png',
         purpose: 'maskable',

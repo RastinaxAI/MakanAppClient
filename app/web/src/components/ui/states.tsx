@@ -7,7 +7,7 @@ import Link from '@/components/ui/app-link';
 import { roleLabels } from '@/config/navigation';
 import { ApiError, validationMessages } from '@/lib/api/errors';
 import { date } from '@/lib/formatting';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw } from '@/components/ui/icons';
 import { useEffect, useState, type ReactNode, type ComponentProps } from 'react';
 import { Button } from './button';
 import { FigmaIcon } from './figma-icon';

@@ -41,13 +41,13 @@
 .state p {
   max-width: 480px;
   color: var(--muted);
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: calc(28px * var(--text-scale, 1));
+  font-size: calc(var(--comfortable-font-size) * var(--text-scale, 1));
+  line-height: calc(var(--comfortable-line-height) * var(--text-scale, 1));
 }
 .state small {
   max-width: 100%;
-  font-size: calc(11px * var(--text-scale, 1));
-  line-height: calc(20px * var(--text-scale, 1));
+  font-size: calc(var(--caption-font-size) * var(--text-scale, 1));
+  line-height: calc(var(--caption-line-height) * var(--text-scale, 1));
   overflow-wrap: anywhere;
 }
 

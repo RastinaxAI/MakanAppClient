@@ -4,7 +4,7 @@ import { Input as NativeInput } from '@/components/ui/input';
 import { uiClass } from '@/components/v5/classes';
 
 import { cloneElement, isValidElement, useId, type ReactNode, type ReactElement } from 'react';
-import { Check, ChevronLeft, Info } from 'lucide-react';
+import { Check } from '@/components/ui/icons';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { FigmaIcon } from '@/components/ui/figma-icon';
@@ -41,7 +41,8 @@ export function V4Row({
   description,
   icon,
   iconClassName = 'tile-icon',
-  iconVariant = 'tile',
+  iconVariant = 'bare',
+  copyAlignment = 'reference',
   end,
   endInteractive = true,
   href,
@@ -57,6 +58,7 @@ export function V4Row({
   icon?: ReactNode;
   iconClassName?: string;
   iconVariant?: 'tile' | 'bare';
+  copyAlignment?: 'reference' | 'identity';
   end?: ReactNode;
   /** A decorative status may remain inside the single row button. */
   endInteractive?: boolean;
@@ -72,13 +74,19 @@ export function V4Row({
     <>
       {icon && (
         <span
-          className={uiClass(iconVariant === 'bare' ? 'v5-row-icon-bare' : iconClassName)}
+          className={uiClass(
+            iconClassName !== 'tile-icon'
+              ? iconClassName
+              : iconVariant === 'bare'
+                ? 'v5-row-icon-bare'
+                : iconClassName,
+          )}
           aria-hidden="true"
         >
           {icon}
         </span>
       )}
-      <span className={uiClass('v5-row-copy grow')}>
+      <span className={uiClass('v5-row-copy grow')} data-copy-alignment={copyAlignment}>
         <strong>
           <bdi dir="auto">{title}</bdi>
         </strong>
@@ -87,7 +95,7 @@ export function V4Row({
       {end ??
         (showChevron && (href || onClick) && (
           <span className={uiClass('chev')}>
-            <ChevronLeft size={18} />
+            <FigmaIcon name="row-chevron" size={18} />
           </span>
         ))}
     </>
@@ -108,7 +116,7 @@ export function V4Row({
               {icon}
             </span>
           )}
-          <span className={uiClass('v5-row-copy grow')}>
+          <span className={uiClass('v5-row-copy grow')} data-copy-alignment={copyAlignment}>
             <strong>
               <bdi dir="auto">{title}</bdi>
             </strong>
@@ -182,13 +190,15 @@ export function V4SwitchRow({
 }
 export function V4Note({ children, tone }: { children: ReactNode; tone?: 'warning' }) {
   return (
-    <div className={uiClass('v5-note alert')} data-tone={tone}>
+    <div className={`${uiClass('v5-note')} alert`} data-tone={tone}>
       {tone === 'warning' ? (
         <span data-note-icon>
           <FigmaIcon name="alert-triangle" size={18} />
         </span>
       ) : (
-        <Info size={18} />
+        <span data-note-icon>
+          <FigmaIcon name="check" size={21} monochrome />
+        </span>
       )}
       <p>{children}</p>
     </div>
@@ -246,11 +256,12 @@ export function V4Field({
         'aria-invalid'?: boolean;
         'aria-required'?: boolean | 'true' | 'false';
         required?: boolean;
+        disabled?: boolean;
       }>)
     : null;
   const id = child?.props.id ?? generated;
   return (
-    <div className={uiClass('v5-field field')}>
+    <div className={uiClass('v5-field field')} data-disabled={child?.props.disabled || undefined}>
       <label htmlFor={id}>
         {label}
         {(child?.props.required ||

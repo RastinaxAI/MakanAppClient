@@ -20,7 +20,7 @@ import { ProfileAvatar } from '@/features/personal/profile-photo';
 import s from './connected-profile.module.css';
 import { PageLead } from '@/components/ui/page-lead';
 import { useI18n } from '@/content/i18n';
-import { Phone } from 'lucide-react';
+import { LogOut } from '@/components/ui/icons';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForReferenceProfile = {
   account_logout: defaultInterfaceCopy.account_logout,
@@ -86,6 +86,7 @@ export function ReferenceProfile({
           <div className={s.identityColumn}>
             <Link
               className={s.summary}
+              data-profile-summary
               href="/personal/profile/edit"
               aria-label={copy('profile.edit')}
             >
@@ -111,7 +112,8 @@ export function ReferenceProfile({
                         : t.noSchool
                     }
                     ariaLabel={t.chooseSchool}
-                    icon={<FigmaIcon name="school" size={24} monochrome />}
+                    icon={<FigmaIcon name="school-context" size={24} />}
+                    iconVariant="bare"
                     onClick={() => setChooser(true)}
                   />
                 </V4List>
@@ -127,7 +129,8 @@ export function ReferenceProfile({
                   description={
                     <bdi dir="ltr">{user.phoneNumber.replace(/^0(?=9[0-9]{9}$)/, '+98')}</bdi>
                   }
-                  icon={<Phone size={24} />}
+                  icon={<FigmaIcon name="profile-phone" size={24} />}
+                  iconVariant="bare"
                   href="/personal/profile/details"
                 />
                 <V4Row
@@ -137,7 +140,8 @@ export function ReferenceProfile({
                       {user.username ? '@' + user.username : text.text_becb77371bdf}
                     </bdi>
                   }
-                  icon={<FigmaIcon name="circle-user-round" size={24} monochrome />}
+                  icon={<FigmaIcon name="profile-circle-user-round" size={24} />}
+                  iconVariant="bare"
                   href="/personal/profile/details"
                 />
               </V4List>
@@ -147,25 +151,29 @@ export function ReferenceProfile({
                 <V4Row
                   title={t.myAccess}
                   description={t.accessHint}
-                  icon={<FigmaIcon name="shield-check" size={24} monochrome />}
+                  icon={<FigmaIcon name="profile-shield" size={24} />}
+                  iconVariant="bare"
                   onClick={() => setAccess(true)}
                 />
                 <V4Row
                   title={t.planServices}
                   description={validSummary ? subscriptionLabels[current.state] : t.plansHint}
-                  icon={<FigmaIcon name="credit-card" size={24} monochrome />}
+                  icon={<FigmaIcon name="credit-card" size={24} />}
+                  iconVariant="bare"
                   href="/personal/subscription"
                 />
                 <V4Row
                   title={copy('profile.settings')}
                   description={copy('profile.settingsHint')}
-                  icon={<FigmaIcon name="settings" size={24} monochrome />}
+                  icon={<FigmaIcon name="profile-settings" size={24} />}
+                  iconVariant="bare"
                   href="/personal/settings"
                 />
                 <V4Row
                   title={text.text_9f2a436a61f3}
                   description={text.v101Ui.notificationCenterHint}
-                  icon={<FigmaIcon name="bell" size={24} monochrome />}
+                  icon={<FigmaIcon name="bell" size={22} />}
+                  iconVariant="bare"
                   href="/personal/notifications"
                 />
               </V4List>
@@ -175,7 +183,12 @@ export function ReferenceProfile({
             )}
             <ConfirmAction
               trigger={text.account_logout}
-              triggerControl={<Button variant="ghost">{text.account_logout}</Button>}
+              triggerControl={
+                <Button variant="destructive" className={s.logout} data-profile-logout>
+                  <LogOut size={18} />
+                  {text.account_logout}
+                </Button>
+              }
               title={text.text_2ddbb4f12b8f}
               description={text.text_f40112f83ec9}
               confirm={text.account_logout}

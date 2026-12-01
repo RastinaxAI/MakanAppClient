@@ -10,10 +10,13 @@ import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states'
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { useState } from 'react';
-import { BookOpen, ClipboardList, FileQuestion, Search } from 'lucide-react';
+import { useContext, useEffect, useState } from 'react';
+import { useI18n } from '@/content/i18n';
+import { ScopedSearchPanel } from '@/components/ui/scoped-search';
+import { ProductContext } from '@/components/v5/scene';
+import { BookOpen, ClipboardList, FileQuestion, Search } from '@/components/ui/icons';
 import { usePersonal } from '../provider';
 import { Card, Field, SchoolHeading } from './shared';
 import { filterSchoolSearch, mapSchoolSearch, type SchoolSearchItem } from './search-model';
@@ -43,16 +46,10 @@ const labels = {
   assignments: uiText.text_e8fed4d47d62,
   exams: uiText.text_4f7293cf5780,
 };
-export function SchoolSearch() {
+export function useSchoolSearch(query: string) {
   const uiText = useInterfaceCopy(interfaceCopyForSchoolSearch);
-
-  const { session, call } = usePersonal(),
-    router = useRouter(),
-    params = useSearchParams();
-  const query = params.get('q')?.trim() ?? '',
-    type = params.get('type') ?? 'all';
-  const [draft, setDraft] = useState(query);
-  const q = useQuery({
+  const { session, call } = usePersonal();
+  return useQuery({
     queryKey: ['personal', session.user.id, session.revision, 'school-search', query],
     enabled: query.length >= 2,
     queryFn: async ({ signal }) => {
@@ -148,53 +145,42 @@ export function SchoolSearch() {
       return { items, issues, parent: false };
     },
   });
+}
+
+export function SchoolSearchResults({
+  query,
+  type = 'all',
+  debounce = false,
+}: {
+  query: string;
+  type?: string;
+  debounce?: boolean;
+}) {
+  const uiText = useInterfaceCopy(interfaceCopyForSchoolSearch);
+  const [settled, setSettled] = useState(query);
+  useEffect(() => {
+    if (!debounce) return;
+    const timer = window.setTimeout(() => setSettled(query), 250);
+    return () => window.clearTimeout(timer);
+  }, [query, debounce]);
+  const q = useSchoolSearch(debounce ? settled : query);
   const rows = q.data ? filterSchoolSearch(q.data.items, query, type in labels ? type : 'all') : [];
+  const { t: copy, locale } = useI18n();
   return (
     <>
-      <SchoolHeading title={uiText.text_8e87c1832a1e} />
-      <Card>
-        <form
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            router.replace(
-              '/personal/education/search?' + new URLSearchParams({ q: draft.trim(), type }),
-            );
-          }}
-        >
-          <Field label={uiText.text_cd5cdd750175}>
-            <NativeInput
-              autoFocus
-              maxLength={100}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-            />
-          </Field>
-          <Button type="submit" disabled={draft.trim().length < 2}>
-            <Search size={18} />
-            {uiText.text_2a93eb7f06ce}
-          </Button>
-        </form>
-      </Card>
-      <nav className={uiClass(s.tabs)} aria-label={uiText.text_042fb068891a}>
-        {Object.entries(labels).map(([key, title]) => (
-          <Link
-            key={key}
-            href={'/personal/education/search?' + new URLSearchParams({ q: query, type: key })}
-            aria-current={type === key ? 'page' : undefined}
-          >
-            {title}
-          </Link>
-        ))}
-      </nav>
       {query.length < 2 ? (
         <p>{uiText.text_2b19287411ee}</p>
-      ) : q.isPending ? (
+      ) : (debounce && settled !== query) || q.isPending ? (
         <LoadingSkeleton />
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : (
         <>
+          <p role="status" aria-live="polite">
+            {copy('scopedSearch.results', {
+              count: new Intl.NumberFormat(locale).format(rows.length),
+            })}
+          </p>
           {q.data.parent && <p className={uiClass(s.hint)}>{uiText.text_ecf4dfe1fb25}</p>}
           {!!q.data.issues.length && (
             <p role="alert">
@@ -229,5 +215,98 @@ export function SchoolSearch() {
         </>
       )}
     </>
+  );
+}
+
+export function SchoolSearch() {
+  const uiText = useInterfaceCopy(interfaceCopyForSchoolSearch);
+  const router = useRouter(),
+    params = useSearchParams();
+  const query = params.get('q')?.trim() ?? '',
+    type = params.get('type') ?? 'all';
+  const [draft, setDraft] = useState(query);
+  return (
+    <>
+      <SchoolHeading title={uiText.text_8e87c1832a1e} />
+      <Card>
+        <form
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            router.replace(
+              '/personal/education/search?' + new URLSearchParams({ q: draft.trim(), type }),
+            );
+          }}
+        >
+          <Field label={uiText.text_cd5cdd750175}>
+            <NativeInput
+              autoFocus
+              maxLength={100}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+          </Field>
+          <Button type="submit" disabled={draft.trim().length < 2}>
+            <Search size={18} />
+            {uiText.text_2a93eb7f06ce}
+          </Button>
+        </form>
+      </Card>
+      <nav className={uiClass(s.tabs)} aria-label={uiText.text_042fb068891a}>
+        {Object.entries(labels).map(([key, title]) => (
+          <Link
+            key={key}
+            href={'/personal/education/search?' + new URLSearchParams({ q: query, type: key })}
+            aria-current={type === key ? 'page' : undefined}
+          >
+            {title}
+          </Link>
+        ))}
+      </nav>
+      <SchoolSearchResults query={query} type={type} />
+    </>
+  );
+}
+
+export function SchoolHomeSearch() {
+  const { t } = useI18n();
+  const params = useSearchParams(),
+    pathname = usePathname();
+  const context = useContext(ProductContext);
+  const query = params.get('q')?.slice(0, 100) ?? '';
+  const type = params.get('type') ?? 'all';
+  function change(value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set('q', value);
+    else next.delete('q');
+    window.history.replaceState(null, '', pathname + (next.size ? '?' + next : ''));
+  }
+  return (
+    <ScopedSearchPanel
+      scope="school"
+      title={t('scopedSearch.schoolTitle')}
+      context={context.title || t('scopedSearch.schoolContext')}
+      value={query}
+      onChange={change}
+    >
+      <nav className={uiClass(s.tabs)} aria-label={defaultInterfaceCopy.text_042fb068891a}>
+        {Object.entries(labels).map(([key, label]) => {
+          const next = new URLSearchParams(params);
+          next.set('type', key);
+          return (
+            <Link
+              key={key}
+              replace
+              scroll={false}
+              href={pathname + '?' + next}
+              aria-current={type === key ? 'page' : undefined}
+            >
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+      <SchoolSearchResults query={query.trim()} type={type} debounce />
+    </ScopedSearchPanel>
   );
 }

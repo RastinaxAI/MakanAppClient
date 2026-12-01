@@ -43,7 +43,8 @@ for (const theme of ['light', 'dark'])
       const available = width - (width >= 1100 ? 292 : width >= 600 ? 136 : 24);
       await settleLayout(root);
       await expect.poll(async () => Math.round((await root.boundingBox())!.width)).toBe(available);
-      expect((await page.getByRole('banner').boundingBox())!.height).toBe(60);
+      // WebPageHeader760:972 is88px from768; the mobile toolbar retains60px.
+      expect((await page.getByRole('banner').boundingBox())!.height).toBe(width >= 768 ? 88 : 60);
       if (width >= 820) {
         await expect(root).toHaveAttribute('data-inline-context', 'true');
         expect((await page.locator('[data-assistant-context-panel]').boundingBox())!.width).toBe(

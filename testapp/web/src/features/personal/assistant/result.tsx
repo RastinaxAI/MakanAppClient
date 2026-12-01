@@ -7,7 +7,7 @@ import { clientValidator } from '@/lib/api/client-contract';
 import { isRecord } from '@/lib/api/errors';
 import { number } from '@/lib/formatting';
 import type { components } from '@/generated/api/schema';
-import { BookOpen, ChevronLeft } from 'lucide-react';
+import { BookOpen, ChevronLeft } from '@/components/ui/icons';
 import { useEffect, useState } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';

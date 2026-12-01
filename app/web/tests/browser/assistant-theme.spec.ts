@@ -27,28 +27,28 @@ test('an appearance storage failure stays on the editable page and never masquer
   await expect(page.getByRole('radio', { name: 'تاریک', exact: true })).toBeChecked();
 });
 
-test('dark theme persists across panels and real assistant request and result states', async ({
-  page,
-  context,
-  request,
-}) => {
-  expect((await request.post(fixture + '/__test__/design')).ok()).toBeTruthy();
-  expect(
-    (await request.post(fixture + '/__test__/ai-integration', { data: {} })).ok(),
-  ).toBeTruthy();
-  await login(context, 'Student');
-  await mkdir('test-results/assistant-theme', { recursive: true });
-  await page.goto('/personal/settings/appearance');
-  await page.getByRole('radio', { name: 'تاریک', exact: true }).check();
-  await page.getByRole('banner').getByRole('link', { name: 'بازگشت', exact: true }).click();
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  for (const [width, height] of [
-    [390, 844],
-    [834, 1112],
-    [1440, 1000],
-  ]) {
+for (const [width, height] of [
+  [390, 844],
+  [834, 1112],
+  [1440, 1000],
+])
+  test(`dark theme persists across panels and real assistant request and result states ${width}`, async ({
+    page,
+    context,
+    request,
+  }) => {
+    expect((await request.post(fixture + '/__test__/design')).ok()).toBeTruthy();
+    expect(
+      (await request.post(fixture + '/__test__/ai-integration', { data: {} })).ok(),
+    ).toBeTruthy();
+    await login(context, 'Student');
     await page.setViewportSize({ width, height });
+    await mkdir('test-results/assistant-theme', { recursive: true });
+    await page.goto('/personal/settings/appearance');
+    await page.getByRole('radio', { name: 'تاریک', exact: true }).check();
+    await page.getByRole('banner').getByRole('link', { name: 'بازگشت', exact: true }).click();
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     for (const [name, url] of [
       ['education', '/personal/education'],
       ['profile', '/personal/profile'],
@@ -109,9 +109,8 @@ test('dark theme persists across panels and real assistant request and result st
     await page.keyboard.press('Escape');
     await page.goto('/personal/settings/appearance');
     await expect(page.getByRole('radio', { name: 'تاریک', exact: true })).toBeChecked();
-  }
-  await page.getByRole('radio', { name: 'روشن', exact: true }).check();
-  await page.getByRole('banner').getByRole('link', { name: 'بازگشت', exact: true }).click();
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-});
+    await page.getByRole('radio', { name: 'روشن', exact: true }).check();
+    await page.getByRole('banner').getByRole('link', { name: 'بازگشت', exact: true }).click();
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  });

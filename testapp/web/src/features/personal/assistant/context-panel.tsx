@@ -80,7 +80,6 @@ export function AssistantContextPanel({
           {collapseControl}
         </div>
         <div className={s.search}>
-          <FigmaIcon name="v103-search" size={24} />
           <input
             aria-label={v102Ui.historySearch}
             placeholder={copy('messages.search')}
@@ -111,8 +110,9 @@ export function AssistantContextPanel({
                     aria-label={adaptiveUi.historyOpen + ' ' + label}
                     onClick={() => onHistorySelect(item.id)}
                   >
+                    <FigmaIcon name="history-clock" size={24} />
                     <span>{label}</span>
-                    <FigmaIcon name="history-clock" size={20} />
+                    <FigmaIcon name="row-chevron" size={18} />
                   </button>
                 ))}
             </>
@@ -170,13 +170,19 @@ export function AssistantContextPanel({
                 key={source.sourceId}
                 data-selected={checked || undefined}
               >
-                <FigmaIcon name="v103-file" size={24} />
+                <FigmaIcon name="v103-file" size={20} />
                 <span className={s.copy}>
-                  <strong dir="auto" title={source.title}>
-                    {source.title}
+                  <strong title={source.title}>
+                    <bdi dir="auto">{source.title}</bdi>
                   </strong>
-                  <small dir="auto">
-                    {kind} · {status}
+                  <small>
+                    {ready ? (
+                      <>
+                        {kind} · {status}
+                      </>
+                    ) : (
+                      status
+                    )}
                   </small>
                 </span>
                 <span className={s.checkboxSlot}>

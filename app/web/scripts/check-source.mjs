@@ -34,6 +34,12 @@ for (const source of program
       continue;
     const specifier = statement.moduleSpecifier.text;
     if (
+      specifier === 'lucide-react' &&
+      !/\/components\/ui\/icons?\.tsx$/.test(source.fileName.replaceAll(path.sep, '/'))
+    )
+      throw Error('Use the central product icon contract: ' + source.fileName);
+
+    if (
       (source.fileName.replaceAll(path.sep, '/').includes('/components/ui/') ||
         source.fileName.replaceAll(path.sep, '/').includes('/lib/')) &&
       specifier.includes('/features/')

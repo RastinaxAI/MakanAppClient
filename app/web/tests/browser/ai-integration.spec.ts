@@ -17,7 +17,9 @@ async function enable(request: import('@playwright/test').APIRequestContext, opt
   );
 }
 async function requests(request: import('@playwright/test').APIRequestContext, path: string) {
-  const state = await (await request.get(fixture + '/__test__/state')).json();
+  // This read-only fixture probe may hit a closed keep-alive socket. Playwright
+  // retries ECONNRESET only; HTTP errors and all mutation assertions still fail.
+  const state = await (await request.get(fixture + '/__test__/state', { maxRetries: 1 })).json();
   return state.requests.filter(
     (r: { path: string; method: string }) =>
       (r.path === path || (path === '/api/v1/ai/chat' && r.path === '/api/v1/ai/chat/stream')) &&
@@ -519,7 +521,8 @@ test('V1 200 percent text preserves the header and specialist controls on narrow
     document.documentElement.dataset.reading = 'large';
   });
   const heading = page.getByRole('heading', { name: 'دستیار ماکان', level: 1, exact: true });
-  expect(await heading.evaluate((el) => getComputedStyle(el).fontSize)).toBe('30px');
+  // V1 body/strong now use the live Vazirmatn16px role;200% is32px.
+  expect(await heading.evaluate((el) => getComputedStyle(el).fontSize)).toBe('32px');
   expect((await page.getByRole('banner').boundingBox())!.height).toBeGreaterThanOrEqual(60);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const studio = await assistantTools(page);

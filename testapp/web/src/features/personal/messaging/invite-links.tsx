@@ -8,7 +8,7 @@ import * as uiText from '@/content/fa';
 import { useContext, useId, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { Copy, Share2, Link2 } from 'lucide-react';
+import { Copy, Share2, Link2 } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { Dialog, DialogContent } from '@/components/ui/dialog';

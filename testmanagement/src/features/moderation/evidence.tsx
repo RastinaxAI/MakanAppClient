@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { FileDown, Eye, X } from 'lucide-react';
+import { FileDown, Eye, X } from '@/components/ui/icons';
 import type { components } from '@/generated/api/schema';
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/states';

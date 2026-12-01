@@ -1,4 +1,6 @@
 'use client';
+import '@majidh1/jalalidatepicker/dist/jalalidatepicker.min.css';
+import './jalali-date-input.vendor.css';
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
@@ -13,7 +15,7 @@ import {
   toJalaliDate,
 } from '@/lib/jalali-date';
 import { jalaliPickerState } from '@/lib/jalali-picker-state';
-import { CalendarDays, X } from 'lucide-react';
+import { CalendarDays, X } from '@/components/ui/icons';
 import {
   useEffect,
   useLayoutEffect,

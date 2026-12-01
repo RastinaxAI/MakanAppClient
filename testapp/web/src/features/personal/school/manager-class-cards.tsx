@@ -5,7 +5,7 @@ import { uiClass } from '@/components/v5/classes';
 import { useContext, type ReactNode } from 'react';
 import { ProductContext } from '@/components/v5/scene';
 import Link from 'next/link';
-import { BookOpen, Users, CalendarDays, ChevronLeft } from 'lucide-react';
+import { BookOpen, Users, CalendarDays, ChevronLeft } from '@/components/ui/icons';
 import { EmptyState, label } from '@/components/ui/states';
 import { V4Hero, V4List, V4Row, V4Note } from '@/components/v4/page';
 import type { components } from '@/generated/api/schema';

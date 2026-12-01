@@ -111,12 +111,7 @@ test('chat keeps its draft while reflowing and its composer remains outside the 
       await settleLayout(inbox);
       expect((await inbox.boundingBox())!.width).toBe(width >= 1100 ? 340 : 274);
       if (width < 1100) {
-        const destinations = page
-          .getByRole('navigation', { name: 'ناوبری حساب شخصی', exact: true })
-          .getByRole('link');
-        const first = (await destinations.first().boundingBox())!;
-        const last = (await destinations.last().boundingBox())!;
-        expect(Math.abs(last.y - first.y - 264)).toBeLessThan(2);
+        await expect(page.locator('[data-app-navigation]:visible')).toHaveCount(0);
       }
     }
     await expect(composer).toHaveValue('پیش‌نویس گفتگو با نام فایل example-long-file.pdf');

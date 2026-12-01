@@ -4,7 +4,7 @@ import { uiClass } from '@/components/v5/classes';
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { BellOff, Info, Laptop, Smartphone } from 'lucide-react';
+import { BellOff, Info, Laptop, Smartphone } from '@/components/ui/icons';
 import { V5Scene } from '@/components/v5/scene';
 import { V4List, V4Note, V4Row } from '@/components/v4/page';
 import { Button } from '@/components/ui/button';

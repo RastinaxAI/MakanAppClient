@@ -1,7 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Building2, CheckCircle2, Circle, ArrowLeft, ArrowRight, RefreshCw } from 'lucide-react';
+import {
+  Building2,
+  CheckCircle2,
+  Circle,
+  ArrowLeft,
+  ArrowRight,
+  RefreshCw,
+} from '@/components/ui/icons';
 import type { components } from '@/generated/api/schema';
 import Link from '@/components/ui/app-link';
 import { Button } from '@/components/ui/button';

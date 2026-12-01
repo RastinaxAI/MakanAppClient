@@ -10,8 +10,8 @@ import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
 import type { TransferProgress } from '@/lib/api/file-transfer';
 import { useQuery } from '@tanstack/react-query';
-import { Camera, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Camera, Trash2 } from '@/components/ui/icons';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import s from './profile-photo.module.css';
 import { usePersonal } from './provider';
 import * as defaultInterfaceCopy from '@/content/fa';
@@ -46,10 +46,12 @@ export function ProfileAvatar({
   photo,
   name,
   className = '',
+  size,
 }: {
   photo?: Photo;
   name: string;
   className?: string;
+  size?: number;
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForProfileAvatar);
 
@@ -76,9 +78,22 @@ export function ProfileAvatar({
     return () => URL.revokeObjectURL(next);
   }, [query.data]);
   return (
-    <span className={uiClass(`${s.avatar} ${className}`)} aria-label={name}>
+    <span
+      className={uiClass(`${s.avatar} ${className}`)}
+      role="img"
+      aria-label={name}
+      data-profile-avatar
+      style={size ? ({ width: size, height: size } as CSSProperties) : undefined}
+    >
       {url && !broken ? (
-        <img src={url} alt="" onError={() => setBroken(true)} />
+        <img
+          src={url}
+          alt=""
+          width={size}
+          height={size}
+          decoding="async"
+          onError={() => setBroken(true)}
+        />
       ) : (
         <span aria-hidden="true">{name.trim().slice(0, 1) || uiText.text_988ada1c5b97}</span>
       )}

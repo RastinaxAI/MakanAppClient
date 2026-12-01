@@ -26,7 +26,7 @@
   min-width: 0;
   min-height: 0;
 }
-:where(.frame) :global(.rx-head) {
+:where(.frame) :global(.rx-head:not([data-web-page-header])) {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -36,12 +36,12 @@
   background: transparent;
   border-bottom: 0;
 }
-:where(.frame) :global(.rx-head h2) {
+:where(.frame) :global(.rx-head:not([data-web-page-header]) h2) {
   font-size: calc(18px * var(--text-scale, 1));
   font-weight: 750;
   line-height: 1.7;
 }
-:where(.frame) :global(.rx-head p) {
+:where(.frame) :global(.rx-head:not([data-web-page-header]) p) {
   font-size: calc(12px * var(--text-scale, 1));
   color: var(--muted);
   margin-top: 4px;
@@ -51,6 +51,80 @@
   font-size: calc(11px * var(--text-scale, 1));
   color: var(--muted);
   margin-bottom: 4px;
+}
+.webHeader {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-inline-size: 0;
+}
+.webHeaderCopy {
+  flex: 1;
+  min-inline-size: 0;
+}
+.webHeader .webOnly {
+  display: none;
+}
+@media (min-width: 768px) {
+  .webHeader {
+    min-block-size: var(--web-header-height);
+    padding: var(--space-16) var(--space-20);
+    gap: var(--space-16);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+  .webHeaderCopy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .webHeaderTitle {
+    margin: 0;
+    font-size: calc(var(--type-title-size) * var(--text-scale, 1));
+    line-height: calc(var(--type-title-line-height) * var(--text-scale, 1));
+    font-weight: var(--type-title-weight);
+    overflow-wrap: anywhere;
+  }
+  .webHeaderContext {
+    margin: 0;
+    color: var(--muted);
+    font-size: calc(var(--type-caption-size) * var(--text-scale, 1));
+    line-height: calc(var(--type-caption-line-height) * var(--text-scale, 1));
+    font-weight: var(--type-caption-weight);
+    overflow-wrap: anywhere;
+  }
+  .webHeader .webHeaderBack,
+  .webHeader :global(a[href='/personal/notifications']) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 44px;
+    min-inline-size: 44px;
+    block-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    color: var(--header-icon);
+  }
+  .webHeader .webHeaderBack {
+    background: var(--primary-soft);
+  }
+  .webHeader :global(a[href='/personal/notifications']) {
+    background: var(--soft);
+  }
+  .webHeader .webHeaderBack:focus-visible,
+  .webHeader :global(a[href='/personal/notifications']):focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+  .webHeader .webOnly {
+    display: grid;
+  }
+  .webHeader .mobileOnly {
+    display: none;
+  }
 }
 :where(.frame) :global(.rx-icon-button) {
   border: 0;
@@ -226,11 +300,11 @@
   }
 }
 @media (min-width: 600px) and (max-width: 1099px) {
-  :where(.frame) :global(.rx-head) {
+  :where(.frame) :global(.rx-head:not([data-web-page-header])) {
     padding: 0;
     gap: 12px;
   }
-  :where(.frame) :global(.rx-head h2) {
+  :where(.frame) :global(.rx-head:not([data-web-page-header]) h2) {
     font-size: calc(17px * var(--text-scale, 1));
     font-weight: 720;
     line-height: 1.65;
@@ -271,16 +345,16 @@
   }
 }
 @media (max-width: 599px) {
-  :where(.frame) :global(.rx-head) {
+  :where(.frame) :global(.rx-head:not([data-web-page-header])) {
     padding: 0;
     gap: 12px;
   }
-  :where(.frame) :global(.rx-head h2) {
+  :where(.frame) :global(.rx-head:not([data-web-page-header]) h2) {
     font-size: calc(17px * var(--text-scale, 1));
     font-weight: 720;
     line-height: 1.65;
   }
-  :where(.frame) :global(.rx-head p) {
+  :where(.frame) :global(.rx-head:not([data-web-page-header]) p) {
     font-size: calc(11px * var(--text-scale, 1));
   }
   :where(.frame) :global(.rx-crumb) {

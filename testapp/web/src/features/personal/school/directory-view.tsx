@@ -3,7 +3,7 @@ import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/v5/classes';
 
 import Link from 'next/link';
-import { FolderPlus, FolderOpen, Users, UserRound } from 'lucide-react';
+import { FolderPlus, FolderOpen, Users, UserRound } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { base } from './shared';
 import s from './people.module.css';

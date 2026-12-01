@@ -1,6 +1,6 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { FileUser, ShieldCheck } from 'lucide-react';
+import { FileUser, ShieldCheck } from '@/components/ui/icons';
 import { V5Scene } from '@/components/v5/scene';
 import { uiClass } from '@/components/v5/classes';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';

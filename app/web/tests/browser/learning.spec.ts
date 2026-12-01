@@ -1,6 +1,6 @@
 import { v5Lessons as lessons } from '../../src/content/fa';
 import { captureExactState } from './exact-state-capture';
-import { test, expect, login, ids, fixture } from './test';
+import { test, expect, login, ids, fixture, origin } from './test';
 test('Teacher uses independent lesson create, edit and review pages; Student reads only Published', async ({
   page,
   context,
@@ -17,7 +17,7 @@ test('Teacher uses independent lesson create, edit and review pages; Student rea
   await expect(page.getByLabel(lessons.editBody, { exact: true })).toHaveValue(
     'متن درس نمونه برای بررسی ذخیره و انتشار',
   );
-  const student = await browser.newContext({ baseURL: 'http://127.0.0.1:3132' });
+  const student = await browser.newContext({ baseURL: origin });
   const state = await login(student);
   const draft = await student.request.get(
     `/api/client/backend/api/v1/academic/lessons/${lessonId}`,

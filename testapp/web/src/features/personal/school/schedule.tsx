@@ -7,7 +7,7 @@ import { uiClass } from '@/components/v5/classes';
 import * as uiText from '@/content/fa';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ChevronLeft, ChevronRight, Clock3, SlidersHorizontal } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock3, SlidersHorizontal } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';

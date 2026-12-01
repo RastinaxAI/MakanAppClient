@@ -368,17 +368,21 @@ test.fixme(
     await expect(page.getByText('تکلیف مستقل واقعی', { exact: true })).toHaveCount(0);
   },
 );
-test('new connected views keep mobile tablet desktop bounds and actual theme', async ({
-  page,
-  context,
-  request,
-}) => {
-  await login(context, 'Personal', false);
-  await request.post(fixture + '/__test__/personal-class', { data: { academicRecipient: true } });
-  await mkdir(reviewPath('output/review/integration-80c'), { recursive: true });
-  for (const theme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme: theme });
-    for (const width of [320, 390, 834, 1440]) {
+// Keep the live light-to-dark transition and all three routes in each viewport,
+// without sharing one timeout across 24 complete document loads/screenshots.
+for (const width of [320, 390, 834, 1440])
+  test(`new connected views keep mobile tablet desktop bounds and actual theme ${width}`, async ({
+    page,
+    context,
+    request,
+  }) => {
+    await login(context, 'Personal', false);
+    await request.post(fixture + '/__test__/personal-class', {
+      data: { academicRecipient: true },
+    });
+    await mkdir(reviewPath('output/review/integration-80c'), { recursive: true });
+    for (const theme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: theme });
       await page.setViewportSize({ width, height: 1000 });
       for (const [name, path] of [
         ['requests', '/personal/extracurricular/requests'],
@@ -424,8 +428,7 @@ test('new connected views keep mobile tablet desktop bounds and actual theme', a
         ).toBe(true);
       }
     }
-  }
-});
+  });
 
 // The proposal gate is independent of organizational role and API capabilities.
 test('V5.1 keeps independent education unavailable without issuing academic requests', async ({

@@ -95,12 +95,22 @@ export function visit(path: string, theme: Theme = 'light', largeText = false) {
   });
 }
 
-export function button(name: string) {
+export function button(name: string | RegExp) {
   return cy
     .get('button')
-    .filter(
-      (_, element) => (element.getAttribute('aria-label') ?? element.innerText).trim() === name,
-    )
+    .filter((_, element) => {
+      const labelledBy = element.getAttribute('aria-labelledby');
+      const referencedName = labelledBy
+        ?.split(/\s+/)
+        .map((id) => element.ownerDocument.getElementById(id)?.textContent ?? '')
+        .join(' ');
+      const accessibleName = (
+        referencedName ??
+        element.getAttribute('aria-label') ??
+        element.innerText
+      ).trim();
+      return typeof name === 'string' ? accessibleName === name : name.test(accessibleName);
+    })
     .filter(':visible')
     .should('have.length', 1);
 }

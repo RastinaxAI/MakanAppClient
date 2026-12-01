@@ -14,7 +14,7 @@ import type { components } from '@/generated/api/schema';
 import { usePersonal, usePersonalApi } from '../provider';
 import c from './conversation-pages.module.css';
 import { conversationCapability } from './management-policy';
-import { List, Plus } from 'lucide-react';
+import { List, Plus } from '@/components/ui/icons';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForConversationTopics = {
   text_05a7e9536fa3: defaultInterfaceCopy.text_05a7e9536fa3,

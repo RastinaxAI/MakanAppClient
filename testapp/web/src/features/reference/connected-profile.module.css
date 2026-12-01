@@ -1,4 +1,5 @@
 .profile {
+  --body-font-size: var(--comfortable-font-size);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
@@ -7,7 +8,10 @@
 }
 .identityColumn,
 .mainColumn {
-  display: contents;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
 }
 .summary {
   grid-row: 1;
@@ -35,8 +39,8 @@
 }
 .summary p {
   color: var(--muted);
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: calc(28px * var(--text-scale, 1));
+  font-size: calc(var(--body-font-size) * var(--text-scale, 1));
+  line-height: calc(var(--comfortable-line-height) * var(--text-scale, 1));
   overflow-wrap: anywhere;
 }
 .avatar {
@@ -48,8 +52,8 @@
   border-radius: 999px;
   background: var(--primary-soft);
   color: var(--primary);
-  font-size: 24px;
-  line-height: 38px;
+  font-size: 18px;
+  line-height: 30px;
   font-weight: 700;
   overflow: clip;
 }
@@ -59,12 +63,12 @@
   width: 100%;
   min-height: 50px;
   padding: 8px 20px;
-  border-radius: 999px;
+  border-radius: var(--radius-button);
   background: var(--primary-soft);
   color: var(--primary);
-  font-size: calc(15px * var(--text-scale, 1));
+  font-size: calc(var(--button-font-size) * var(--text-scale, 1));
   font-weight: 600;
-  line-height: calc(28px * var(--text-scale, 1));
+  line-height: calc(var(--button-line-height) * var(--text-scale, 1));
 }
 .schoolCard {
   grid-row: 2;
@@ -76,7 +80,6 @@
   min-width: 0;
   gap: 16px;
   padding: 24px;
-  border: 0;
   border-radius: var(--radius-card);
   background: var(--surface);
 }
@@ -92,8 +95,39 @@
   grid-row: 4;
   min-width: 0;
 }
+.logout {
+  width: 100%;
+}
 .profileHeader h1 {
   text-align: start;
+}
+@media (max-width: 599px) {
+  .summary {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: center;
+    padding: 16px;
+  }
+  .summary > div {
+    gap: 8px;
+  }
+  .summary h2 {
+    font-size: calc(var(--type-title-size) * var(--text-scale, 1));
+    line-height: calc(var(--type-title-line-height) * var(--text-scale, 1));
+    font-weight: var(--type-title-weight);
+  }
+  .summary p {
+    font-size: calc(var(--type-label-size) * var(--text-scale, 1));
+    line-height: calc(var(--type-label-line-height) * var(--text-scale, 1));
+    font-weight: var(--type-label-weight);
+  }
+  .avatar {
+    width: 64px;
+    height: 64px;
+  }
+  .edit {
+    grid-column: 1 / -1;
+  }
 }
 /* The native 834px frame stacks these cards; two columns start in a wide workspace. */
 @container content (min-width: 900px) {

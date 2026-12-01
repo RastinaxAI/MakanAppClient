@@ -10,7 +10,7 @@ import { ConfirmAction } from '@/components/ui/confirm-action';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { ApiError } from '@/lib/api/errors';
 import { contextSignature } from '@/lib/client-surface';
-import { ClipboardCheck } from 'lucide-react';
+import { ClipboardCheck } from '@/components/ui/icons';
 import { V5Scene } from '@/components/v5/scene';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react';

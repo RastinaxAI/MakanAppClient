@@ -4,7 +4,7 @@ import { uiClass } from '@/components/v5/classes';
 
 import appearance from './pwa.module.css';
 import { Button } from '@/components/ui/button';
-import { CheckCircle2, Download } from 'lucide-react';
+import { CheckCircle2, Download } from '@/components/ui/icons';
 import { useState } from 'react';
 import { usePwa } from './provider';
 import { InstallHelp } from './install-help';

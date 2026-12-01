@@ -5,7 +5,13 @@ import { useI18n } from '@/content/i18n';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { BookOpen, ClipboardList, CalendarDays, NotebookPen, UserRoundCheck } from 'lucide-react';
+import {
+  BookOpen,
+  ClipboardList,
+  CalendarDays,
+  NotebookPen,
+  UserRoundCheck,
+} from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { ModuleBanner } from '@/components/ui/module-banner';
 import { Select } from '@/components/ui/input';

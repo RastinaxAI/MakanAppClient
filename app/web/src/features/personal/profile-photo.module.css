@@ -31,8 +31,8 @@
   justify-content: center;
 }
 .compact .preview {
-  width: 76px;
-  height: 76px;
+  width: 128px;
+  height: 128px;
 }
 .compact .actions {
   justify-content: center;
@@ -61,8 +61,12 @@
 }
 .preview {
   display: inline-flex;
-  width: 88px;
-  height: 88px;
+  width: 128px;
+  height: 128px;
+  border: 4px solid var(--surface);
+  box-shadow:
+    0 0 0 1px var(--section-border, var(--line)),
+    0 8px 24px color-mix(in srgb, var(--primary) 12%, transparent);
   border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
@@ -133,8 +137,8 @@
     gap: 12px;
   }
   .preview {
-    width: 68px;
-    height: 68px;
+    width: 112px;
+    height: 112px;
   }
 }
 @container content (min-width: 640px) {

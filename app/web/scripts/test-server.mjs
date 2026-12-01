@@ -4,9 +4,16 @@ import { tmpdir } from 'node:os';
 import { randomBytes } from 'node:crypto';
 import { join, resolve, dirname, basename } from 'node:path';
 import { fixtureBackend } from '../tests/fixtures/backend/server.mjs';
+function testPort(value, fallback) {
+  if (value === undefined) return fallback;
+  const port = Number(value);
+  if (!/^\d+$/.test(value) || !Number.isInteger(port) || port < 1024 || port > 65535)
+    throw Error('Invalid isolated test port');
+  return port;
+}
 const ordinaryRuntime = process.argv.includes('--ordinary-runtime'),
-  appPort = ordinaryRuntime ? 3159 : 3132,
-  backendPort = ordinaryRuntime ? 3459 : 3457,
+  appPort = testPort(process.env.MAKAN_TEST_PORT, ordinaryRuntime ? 3159 : 3132),
+  backendPort = testPort(process.env.MAKAN_FIXTURE_PORT, ordinaryRuntime ? 3459 : 3457),
   root = process.cwd(),
   sessions = mkdtempSync(join(tmpdir(), 'makan-isolated-'));
 const backend = await fixtureBackend(backendPort);

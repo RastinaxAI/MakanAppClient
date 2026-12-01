@@ -26,7 +26,7 @@ import {
   Mail,
   ShieldCheck,
   BarChart3,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';

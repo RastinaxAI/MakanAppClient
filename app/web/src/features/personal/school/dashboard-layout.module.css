@@ -126,32 +126,48 @@
 .scrollRail[data-dragging] {
   cursor: grabbing;
 }
+:global(html[dir='rtl']) .scrollRail {
+  direction: rtl;
+}
+:global(html[dir='rtl']) .scrollRail > * {
+  direction: rtl;
+}
 .quickGrid {
   gap: 12px;
   align-items: stretch;
   max-width: none;
   justify-self: stretch;
 }
-.quickGrid[data-primary-count='3'] {
-  max-width: none;
+.quickHeading {
+  position: relative;
+  min-block-size: 30px;
+  padding-inline-end: 60px;
 }
-.quickGrid > a,
-.quickGrid > button {
-  flex: 0 0 140px;
+.quickMore {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: -7px;
+}
+.moreSections {
+  display: grid;
+  gap: 12px;
+}
+.quickGrid > a {
+  flex: 0 0 156px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 8px;
-  min-width: 140px;
-  min-height: 128px;
-  padding: 20px;
-  border: 0;
-  border-radius: var(--radius-card);
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-width: 156px;
+  min-height: 64px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  text-align: center;
+  text-align: start;
 }
 .quickIcon {
   display: grid;
@@ -159,7 +175,7 @@
   width: 24px;
   height: 24px;
   flex: none;
-  color: var(--primary);
+  color: var(--text);
 }
 .quickIcon svg {
   flex: none;
@@ -167,18 +183,12 @@
 }
 .quickGrid b {
   min-width: 0;
-  max-width: 100%;
+  flex: 1;
   font-size: calc(14px * var(--text-scale, 1));
   font-weight: 500;
-  line-height: calc(24px * var(--text-scale, 1));
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-:global(html[data-reading='large']) .quickGrid b {
-  white-space: normal;
-  overflow: visible;
+  line-height: calc(26px * var(--text-scale, 1));
   overflow-wrap: anywhere;
+  text-align: start;
 }
 .quickGrid > a:focus-visible,
 .quickGrid > button:focus-visible,
@@ -199,42 +209,45 @@
   overflow: hidden;
 }
 .dayRail {
-  margin-block: -2px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  min-height: 44px;
-  align-items: center;
+  min-width: 0;
 }
 .dayButton {
-  position: relative;
-  isolation: isolate;
-  flex: 0 0 auto;
-  min-width: 88px;
-  min-height: 44px;
-  display: inline-flex;
-  flex-direction: row;
+  min-width: 0;
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 8px 12px;
+  gap: 0;
+  padding: 8px;
   border: 0;
-  border-radius: 999px;
-  background: transparent;
+  border-radius: 14px;
+  background: var(--surface);
   color: var(--muted);
   font: inherit;
   text-align: center;
 }
 .dayButton span {
-  font-size: calc(13px * var(--text-scale, 1));
-  font-weight: 500;
-  line-height: calc(24px * var(--text-scale, 1));
+  font-size: calc(var(--type-caption-size) * var(--text-scale, 1));
+  font-weight: var(--type-caption-weight);
+  line-height: calc(var(--type-caption-line-height) * var(--text-scale, 1));
+  overflow-wrap: anywhere;
 }
 .dayButton b {
-  font-size: calc(13px * var(--text-scale, 1));
-  font-weight: 500;
-  line-height: calc(24px * var(--text-scale, 1));
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 600;
+  line-height: calc(30px * var(--text-scale, 1));
+  color: var(--text);
 }
 .dayButton[aria-pressed='true'] {
   color: var(--on-primary);
+  background: var(--primary-button);
+}
+.dayButton[aria-pressed='true'] b {
+  color: inherit;
 }
 .dayLabel {
   position: absolute;
@@ -267,26 +280,28 @@
   flex-direction: column;
   align-items: center;
   flex: none;
+  gap: 8px;
   color: var(--primary);
-  font-size: calc(13px * var(--text-scale, 1));
-  line-height: calc(24px * var(--text-scale, 1));
+  font-size: calc(var(--type-body-size) * var(--text-scale, 1));
+  line-height: calc(var(--type-body-line-height) * var(--text-scale, 1));
+  font-weight: 600;
 }
 .eventCopy {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   overflow-wrap: anywhere;
 }
 .eventCopy b {
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: calc(28px * var(--text-scale, 1));
+  font-size: calc(var(--type-body-size) * var(--text-scale, 1));
+  line-height: calc(var(--type-body-line-height) * var(--text-scale, 1));
   font-weight: 600;
 }
 .eventCopy small {
-  font-size: calc(13px * var(--text-scale, 1));
-  line-height: 1.6923;
+  font-size: calc(var(--type-label-size) * var(--text-scale, 1));
+  line-height: calc(var(--type-label-line-height) * var(--text-scale, 1));
   color: var(--muted);
 }
 .eventBadge,
@@ -403,33 +418,14 @@
   }
 }
 @media (min-width: 768px) {
-  .quickGrid > a,
-  .quickGrid > button {
-    flex-basis: 180px;
-    min-width: 180px;
-  }
-
   .dashboardMetrics {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (min-width: 1200px) {
-  .quickGrid,
-  .quickGrid[data-primary-count='3'] {
-    max-width: none;
-    width: 100%;
-    justify-self: stretch;
-    align-items: stretch;
-    gap: 12px;
-  }
-  .quickGrid > a,
-  .quickGrid > button,
-  .quickGrid > [data-secondary-shortcut] {
+  .quickGrid > a {
     flex: 0 0 calc((100% - 36px) / 4);
-    min-width: 140px;
-    width: auto;
-    min-height: 128px;
-    padding: 20px;
+    min-width: 156px;
   }
 }
 @media (max-width: 767px) {
@@ -457,17 +453,6 @@
   }
 }
 
-.dayButton::before {
-  content: '';
-  position: absolute;
-  inset: 2px 0;
-  z-index: -1;
-  border-radius: 999px;
-  background: var(--soft);
-}
-.dayButton[aria-pressed='true']::before {
-  background: var(--primary-button);
-}
 .dayOverview,
 .daySummary {
   display: grid;
@@ -480,11 +465,12 @@
   align-self: start;
 }
 .eventTime small {
-  font-size: 11px;
-  line-height: 20px;
+  font-size: calc(var(--type-caption-size) * var(--text-scale, 1));
+  line-height: calc(var(--type-caption-line-height) * var(--text-scale, 1));
+  font-weight: 400;
   color: var(--muted);
 }
-@media (min-width: 820px) {
+@media (min-width: 1100px) {
   .dayOverview {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;

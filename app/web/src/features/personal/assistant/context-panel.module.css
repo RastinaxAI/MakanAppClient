@@ -34,9 +34,9 @@
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: 15px;
+  font-size: var(--type-title-size);
   font-weight: 600;
-  line-height: 28px;
+  line-height: var(--comfortable-line-height);
 }
 .heading h2 button {
   font: inherit;
@@ -52,9 +52,10 @@
   align-items: center;
   flex: none;
   gap: 12px;
-  height: 44px;
+  height: 56px;
   min-width: 0;
   padding: 0 16px;
+  border: 1px solid var(--control-border);
   background: var(--soft);
   border-radius: var(--radius-input);
 }
@@ -64,12 +65,12 @@
   width: 100%;
   border: 0;
   padding: 0;
-  min-height: 44px;
+  min-height: 54px;
   color: var(--muted);
   background: transparent;
   font: inherit;
   font-size: 16px;
-  line-height: 26px;
+  line-height: 30px;
 }
 .search input:disabled {
   opacity: 1;
@@ -88,26 +89,32 @@
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  min-height: 48px;
-  padding: 8px;
+  min-height: 92px;
+  padding: 16px 20px;
   border: 0;
   border-radius: var(--radius-button);
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 14px;
-  line-height: 24px;
+  font-size: var(--comfortable-font-size);
+  line-height: var(--comfortable-line-height);
   text-align: start;
 }
 .historyRow[aria-current],
 .historyRow:hover {
   background: var(--soft);
 }
+.historyRow > span:not([aria-hidden]) {
+  flex: 1 1 0%;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
 .historyScroll p,
 .sourceScroll > p,
 .problem {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--caption-font-size);
   line-height: 22px;
   padding: 8px;
 }
@@ -136,11 +143,11 @@
   display: flex;
   align-items: center;
   flex: none;
-  gap: 8px;
-  min-height: 68px;
+  gap: 12px;
+  min-height: 76px;
   width: 100%;
   min-width: 0;
-  padding: 8px;
+  padding: 12px;
   border-radius: var(--radius-input);
   background: var(--soft);
   cursor: pointer;
@@ -148,21 +155,22 @@
 .source input {
   appearance: none;
   flex: none;
-  width: 20px;
-  height: 20px;
-  min-height: 20px;
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  border: 1px solid var(--control-border);
+  border-radius: 7px;
   accent-color: var(--primary-button);
-  background: transparent;
+  background: var(--surface);
 }
 .checkboxSlot {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 44px;
+  /* The containing label makes the entire76px row the checkbox hit area. */
+  width: 22px;
   height: 44px;
 }
 .source input:checked {
@@ -176,25 +184,28 @@
 }
 .copy {
   display: flex;
-  flex: 1;
+  flex: 1 1 0%;
   flex-direction: column;
-  min-width: 0;
-  gap: 2px;
+  align-items: stretch;
+  min-inline-size: 0;
+  gap: 4px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.copy > :is(strong, small) {
+  inline-size: 100%;
+  min-inline-size: 0;
 }
 .copy strong {
-  text-align: start;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 14px;
+  white-space: normal;
+  font-size: var(--label-font-size);
   font-weight: 500;
-  line-height: 24px;
+  line-height: var(--label-line-height);
 }
 .copy small {
-  text-align: start;
   color: var(--muted);
-  font-size: 11px;
-  line-height: 18px;
+  font-size: var(--caption-font-size);
+  line-height: var(--caption-line-height);
 }
 .footer {
   margin: 0;
@@ -246,6 +257,16 @@
   justify-content: flex-end;
   flex: none;
 }
+.drawerClose > button {
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  color: var(--text);
+}
 .panel[data-drawer] {
   gap: 20px;
+  padding: 20px;
+}
+.panel[data-drawer] .hint {
+  font-size: var(--label-font-size);
+  line-height: var(--label-line-height);
 }

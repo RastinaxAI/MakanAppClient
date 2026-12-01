@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { Archive, Eye, Info, LogOut, Star, Trash2, Eraser } from 'lucide-react';
+import { Archive, Eye, Info, LogOut, Star, Trash2, Eraser } from '@/components/ui/icons';
 import { BellOff, MoreHorizontal } from './messenger-icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { ConfirmAction } from '@/components/ui/confirm-action';

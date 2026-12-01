@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Search, ArrowUpLeft } from 'lucide-react';
+import { Search, ArrowUpLeft } from '@/components/ui/icons';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { ErrorState } from '@/components/ui/states';
 import Link from '@/components/ui/app-link';

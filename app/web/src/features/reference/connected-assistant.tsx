@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { LoaderCircle } from 'lucide-react';
+import { ChevronRight, LoaderCircle } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { useAutosizeTextarea } from '@/components/hooks/use-autosize-textarea';
 import { Dialog, DialogContent, DialogStyleContext } from '@/components/ui/dialog';
@@ -15,6 +15,7 @@ import { FigmaIcon } from '@/components/ui/figma-icon';
 import { useViewState } from '@/components/hooks/use-view-state';
 import { useSidebarLayout } from '@/components/navigation/sidebar-layout';
 import { DesktopSidebarToggle } from '@/components/navigation/sidebar-toggle';
+import { ContextBackLink } from '@/components/navigation/page-back';
 import { uiClass } from '@/components/v5/classes';
 import { useMediaQuery } from '@/components/hooks/use-media-query';
 import { SceneLead } from '@/components/ui/page-lead';
@@ -49,9 +50,11 @@ import { contextSignature } from '@/lib/client-surface';
 
 import { assistantPreparedPrompts } from '@/content/fa';
 import appearance from './assistant.module.css';
+import frameStyles from '@/components/v5/frame.module.css';
 import tokens from '../../../design/tokens.json';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForAssistantWorkspace = {
+  common_back: defaultInterfaceCopy.common_back,
   text_313cbecb4dd3: defaultInterfaceCopy.text_313cbecb4dd3,
   text_a3dd80a69e93: defaultInterfaceCopy.text_a3dd80a69e93,
   text_c3fd8e948061: defaultInterfaceCopy.text_c3fd8e948061,
@@ -641,7 +644,29 @@ function AssistantWorkspace({
     !request.waiting &&
     !discoveryPending;
   const header = (
-    <header className={appearance.header} role="banner">
+    <header
+      className={uiClass(appearance.header, frameStyles.webHeader)}
+      data-web-page-header="assistant"
+      role="banner"
+    >
+      {promptsOpen ? (
+        <button
+          type="button"
+          className={uiClass(frameStyles.webHeaderBack, frameStyles.webOnly)}
+          aria-label={uiText.common_back}
+          onClick={() => switchView(false)}
+        >
+          <ChevronRight size={22} />
+        </button>
+      ) : (
+        <ContextBackLink
+          href="/personal/assistant?view=chat"
+          className={uiClass(frameStyles.webHeaderBack, frameStyles.webOnly)}
+          aria-label={uiText.common_back}
+        >
+          <ChevronRight size={22} />
+        </ContextBackLink>
+      )}
       {!preferences.assistantContextExpanded && contextControl}
       {!canInline && (
         <Button
@@ -656,7 +681,7 @@ function AssistantWorkspace({
           <FigmaIcon name="composer-context" size={22} />
         </Button>
       )}
-      <h1 aria-label={t.title}>
+      <h1 className={frameStyles.webHeaderTitle} aria-label={t.title}>
         <button
           ref={contextTitle}
           type="button"
@@ -714,7 +739,7 @@ function AssistantWorkspace({
             {header}
             <div
               ref={scroll}
-              className={appearance.body}
+              className={uiClass(appearance.body, promptsOpen && appearance.promptBody)}
               data-assistant-workspace
               onWheel={() => {
                 followResponse.current = false;
@@ -764,7 +789,7 @@ function AssistantWorkspace({
                       >
                         <span>
                           <strong>{prompt.title}</strong>
-                          <FigmaIcon name="v103-sparkles" size={20} />
+                          <FigmaIcon name="v103-sparkles" size={24} />
                         </span>
                         <small>{prompt.description}</small>
                       </button>
@@ -773,6 +798,12 @@ function AssistantWorkspace({
                 </section>
               ) : (
                 <>
+                  {!initialId && !visibleTurns.length && !request.waiting && !request.error && (
+                    <section className={appearance.startHint} data-assistant-start-hint>
+                      <h2>{uiText.v102Ui.startTitle}</h2>
+                      <p>{uiText.v102Ui.startHint}</p>
+                    </section>
+                  )}
                   {initialId && deepLinkBlocked && (
                     <div role="status" data-history-unavailable className={appearance.notice}>
                       <p>
@@ -830,6 +861,7 @@ function AssistantWorkspace({
                           dateTime={turn.receivedAt}
                           title={uiText.v102Ui.responseReceivedAt}
                         >
+                          <FigmaIcon name="message-check" size={14} />
                           {new Intl.DateTimeFormat('fa-IR', {
                             hour: '2-digit',
                             minute: '2-digit',

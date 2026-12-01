@@ -1,7 +1,14 @@
 'use client';
 import { useInterfaceCopy, useI18n } from '@/content/i18n';
 
-import { BookOpen, ShieldCheck, Smartphone, Phone, CircleHelp, Trash2, Folder } from 'lucide-react';
+import {
+  BookOpen,
+  ShieldCheck,
+  Smartphone,
+  Phone,
+  CircleHelp,
+  Trash2,
+} from '@/components/ui/icons';
 import { V4Page, V4Hero, V4List, V4Row, V4Note } from '@/components/v4/page';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { InstallPanel } from '@/features/pwa/install';
@@ -327,6 +334,7 @@ function MessengerSettings() {
   return (
     <V4Page
       id="UPD71-MSG-SETTINGS"
+      contentGap={16}
       title={text.settings}
       subtitle={text.personalMessenger}
       back="/personal/messages?list=1"
@@ -338,25 +346,25 @@ function MessengerSettings() {
         <V4Row
           title={uiText.v71Ui.folders}
           description={text.foldersHint}
-          icon={<Folder size={24} aria-hidden="true" />}
+          icon={<FigmaIcon name="system-folder" size={24} monochrome tone="brand" />}
           href="/personal/messages/folders"
         />
         <V4Row
           title={text.notificationSettings}
           description={text.notificationHint}
-          icon={<FigmaIcon name="bell" size={19} monochrome />}
+          icon={<FigmaIcon name="bell" size={22} monochrome tone="brand" />}
           href="/personal/settings/notifications/Messages"
         />
         <V4Row
           title={text.privacySettings}
           description={text.privacyHint}
-          icon={<FigmaIcon name="shield-check" size={19} monochrome />}
+          icon={<FigmaIcon name="profile-shield" size={24} />}
           href="/personal/settings/privacy"
         />
         <V4Row
           title={copy('messages.archive')}
           description={text.archiveHint}
-          icon={<Folder size={24} />}
+          icon={<FigmaIcon name="system-folder" size={24} monochrome tone="brand" />}
           href="/personal/messages?filter=Archived&list=1"
         />
       </V4List>
