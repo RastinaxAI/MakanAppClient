@@ -92,6 +92,15 @@ ensure_host_tools() {
   fi
 }
 
+apt_candidate() {
+  LC_ALL=C apt-cache policy "$1" | awk '
+    $1 == "Candidate:" && $2 != "(none)" {
+      sub(/^[0-9]+:/, "", $2)
+      print $2
+    }
+  '
+}
+
 install_docker() {
   require_root
   [[ -f /etc/os-release ]] || die 'Install Docker Engine and Docker Compose for your OS.'
@@ -110,16 +119,24 @@ install_docker() {
       fi
     fi
   else
-    say 'Installing Docker Engine from the official Docker apt repository'
     apt-get update
-    DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates curl
-    install -m 0755 -d /etc/apt/keyrings
-    curl --fail --show-error --location --retry 3 --connect-timeout 15 --max-time 120 \
-      "https://download.docker.com/linux/$ID/gpg" -o /etc/apt/keyrings/docker.asc
-    chmod a+r /etc/apt/keyrings/docker.asc
-    local codename="${UBUNTU_CODENAME:-${VERSION_CODENAME:-}}"
-    [[ -n "$codename" ]] || die 'Could not determine the distribution codename.'
-    cat > /etc/apt/sources.list.d/docker.sources <<REPO
+    if [[ "$ID" == ubuntu ]] &&
+        dpkg --compare-versions "$(apt_candidate docker.io)" ge 25 &&
+        dpkg --compare-versions "$(apt_candidate docker-compose-v2)" ge 2.24 &&
+        [[ -n "$(apt_candidate docker-buildx)" ]]; then
+      say 'Installing Docker Engine, Compose and Buildx from the configured Ubuntu repositories'
+      DEBIAN_FRONTEND=noninteractive apt-get --no-remove install -y --no-install-recommends \
+        docker.io docker-compose-v2 docker-buildx
+    else
+      say 'Installing Docker Engine from the official Docker apt repository'
+      DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates curl
+      install -m 0755 -d /etc/apt/keyrings
+      curl --fail --show-error --location --retry 3 --connect-timeout 15 --max-time 120 \
+        "https://download.docker.com/linux/$ID/gpg" -o /etc/apt/keyrings/docker.asc
+      chmod a+r /etc/apt/keyrings/docker.asc
+      local codename="${UBUNTU_CODENAME:-${VERSION_CODENAME:-}}"
+      [[ -n "$codename" ]] || die 'Could not determine the distribution codename.'
+      cat > /etc/apt/sources.list.d/docker.sources <<REPO
 Types: deb
 URIs: https://download.docker.com/linux/$ID
 Suites: $codename
@@ -127,8 +144,9 @@ Components: stable
 Architectures: $(dpkg --print-architecture)
 Signed-By: /etc/apt/keyrings/docker.asc
 REPO
-    DEBIAN_FRONTEND=noninteractive apt-get update
-    DEBIAN_FRONTEND=noninteractive apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+      DEBIAN_FRONTEND=noninteractive apt-get update
+      DEBIAN_FRONTEND=noninteractive apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+    fi
   fi
   command -v systemctl >/dev/null || die 'Start Docker Engine using your system service manager.'
   systemctl enable --now docker

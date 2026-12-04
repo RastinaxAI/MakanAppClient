@@ -41,6 +41,25 @@ bash /opt/makanapp/deploy.sh landing-login
 
 اگر نصب روی دانلود یا انتشار DNS متوقف شد، همان فرمان نصب را با همان IP تکرار کنید. سورس نصب‌شده و کلیدهای ساخته‌شده دوباره استفاده می‌شوند. در سرور با نام کاربری غیر از `root`، فایل را در پوشهٔ خانگی همان کاربر بفرستید و دو فرمان سرور را با `sudo bash` اجرا کنید.
 
+### ادامهٔ نصب پس از خطای 403 مخزن Docker در اوبونتو ۲۶٫۰۴
+
+در نصب تازهٔ اوبونتو، راه‌انداز در صورت وجود نسخه‌های سازگار، Docker Engine و Compose و Buildx را از مخازن تنظیم‌شدهٔ اوبونتو نصب می‌کند. این بسته‌ها در مؤلفهٔ `universe` اوبونتو ۲۶٫۰۴ منتشر شده‌اند. [بسته‌های اوبونتو ۲۶٫۰۴](https://packages.ubuntu.com/search?keywords=docker&suite=resolute)
+
+اگر راه‌انداز قبلی در `download.docker.com` خطای `403 Forbidden` داده و فایل `docker.sources` را ساخته است، در ترمینال `root` همان سرور این بلوک را اجرا کنید. فایل مخزن Docker به `/root` منتقل می‌شود و نصب پس از آماده‌شدن Docker با همان بستهٔ قبلی ادامه پیدا می‌کند. در خط آخر IP همان تلاش قبلی را بگذارید.
+
+```bash
+if grep -Fxq 'URIs: https://download.docker.com/linux/ubuntu' /etc/apt/sources.list.d/docker.sources 2>/dev/null; then
+  mv --backup=numbered /etc/apt/sources.list.d/docker.sources /root/docker.sources.makan-backup
+fi &&
+apt-get -o Acquire::Retries=2 update &&
+apt-get --no-remove install -y --no-install-recommends docker.io docker-compose-v2 docker-buildx &&
+systemctl enable --now docker &&
+docker compose version && docker buildx version &&
+bash /root/makanapp-install.sh --fresh --server-ip NEW_SERVER_IP
+```
+
+اگر APT بسته‌ای را پیدا نکرد، خروجی `apt-cache policy docker.io docker-compose-v2 docker-buildx` را بررسی کنید. برای بسته‌ای که نسخهٔ قابل نصب ندارد، مؤلفهٔ `universe` را در منبع فعال اوبونتو برای همین نسخه بررسی کنید. [مدیریت مخازن اوبونتو](https://documentation.ubuntu.com/server/how-to/software/package-management/)
+
 ### نصب دستی از سورس موجود
 
 اگر Docker همین حالا نصب شده و پیام `Production credentials created with mode 600` را دیده‌اید، ساخت کلیدها موفق بوده است. فایل `.env.production` مخفی است؛ وجودش را با `ls -l /opt/makanapp/.env.production` بررسی کنید و محتوایش را منتشر نکنید.

@@ -156,6 +156,41 @@ class DeploymentTests(unittest.TestCase):
                     name = Path(mount["source"]).relative_to(ROOT).as_posix()
                     self.assertTrue(name in packaged or any(item.startswith(name + "/") for item in packaged), name)
 
+    @unittest.skipUnless(shutil.which("dpkg"), "dpkg is required to compare Ubuntu package versions")
+    def test_fresh_ubuntu_uses_compatible_docker_packages_without_the_vendor_repository(self):
+        (self.folder / "os-release").write_text("ID=ubuntu\nVERSION_CODENAME=resolute\n")
+        launcher = (ROOT / "deploy.sh").read_text()
+        install_functions = launcher[launcher.index("\nrequire_root()") : launcher.index("\nensure_engine()")]
+        shell = install_functions.replace("/etc/os-release", "./os-release").replace("/etc/apt/", "./") + """
+set -Eeuo pipefail
+require_root() { :; }
+say() { :; }
+die() { echo "$*" >&2; exit 1; }
+command() {
+  if [[ "$1" == -v && "$2" == docker ]]; then return 1; fi
+  builtin command "$@"
+}
+apt-cache() {
+  case "$2" in
+    docker.io) echo '  Candidate: 29.1.3-0ubuntu4.1' ;;
+    docker-compose-v2) echo '  Candidate: 2.40.3+ds1-0ubuntu1' ;;
+    docker-buildx) echo '  Candidate: 0.30.1-0ubuntu1' ;;
+  esac
+}
+apt-get() { printf 'apt-get %s\\n' "$*"; }
+curl() { echo '403 Forbidden' >&2; return 22; }
+systemctl() { printf 'systemctl %s\\n' "$*"; }
+install_docker
+"""
+        result = subprocess.run(["bash", "-c", shell], cwd=self.folder, capture_output=True, text=True, timeout=5)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual([
+            "apt-get update",
+            "apt-get --no-remove install -y --no-install-recommends docker.io docker-compose-v2 docker-buildx",
+            "systemctl enable --now docker",
+        ], result.stdout.splitlines())
+        self.assertFalse((self.folder / "sources.list.d/docker.sources").exists())
+
     def test_launcher_refuses_new_keys_when_platform_data_exists(self):
         bin_folder = self.folder / "bin"
         bin_folder.mkdir()
