@@ -1,4 +1,4 @@
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 import type { ReactNode } from 'react';
 import t from './messaging-theme.module.css';
 

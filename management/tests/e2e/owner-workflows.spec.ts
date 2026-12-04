@@ -19,10 +19,11 @@ async function login(page: Page) {
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
   await page.getByLabel('کد ورود', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
-  await expect(page.locator('h1')).toHaveText('نمای کلی');
+  await expect(page.locator('h1')).toHaveText('مدیریت پلتفرم ماکان');
 }
 async function start(page: Page) {
   await page.goto('/admin/organizations');
+  await page.getByText('راه‌اندازی و مدیریت سازمان', { exact: true }).click();
   await page.getByRole('button', { name: 'راه‌اندازی سازمان', exact: true }).click();
   const d = page.getByRole('dialog');
   await expect(d.getByRole('button', { name: 'ادامه', exact: true })).toBeDisabled();
@@ -78,6 +79,7 @@ test('uncertain provisioning survives reload and retries the identical request, 
   await expect(d.getByRole('alert')).toBeVisible();
   const first = (await inspect()).events.find((e) => e.path.endsWith('/provisioning'));
   await page.reload();
+  await page.getByText('راه‌اندازی و مدیریت سازمان', { exact: true }).click();
   await page.getByRole('button', { name: 'راه‌اندازی سازمان', exact: true }).click();
   const restored = page.getByRole('dialog');
   await expect(restored.getByText('مدرسه نوآور', { exact: true })).toBeVisible();
@@ -120,12 +122,14 @@ test('desktop education filter selects an organization by name and sends its rea
 }) => {
   await login(page);
   await page.goto('/admin/education');
-  const filters = page.locator('.filter-bar');
+  await page.getByRole('button', { name: 'نمایش فیلترهای بیشتر', exact: true }).click();
+  const filters = page.getByRole('dialog', { name: 'فیلترهای فهرست', exact: true });
   await filters.getByRole('button', { name: 'سازمان', exact: true }).click();
   await filters.getByRole('button', { name: /مدرسه آزمایشی ماکان/ }).click();
   await filters.getByRole('button', { name: 'اعمال فیلتر', exact: true }).click();
   await expect(page).toHaveURL(new RegExp('organizationId=' + orgId));
   await expect(page.getByRole('link', { name: /^ریاضی هشتم/ })).toBeVisible();
+  await page.getByRole('button', { name: 'نمایش فیلترهای بیشتر', exact: true }).click();
   await expect(filters.getByRole('button', { name: 'سازمان', exact: true })).toContainText(
     'مدرسه آزمایشی ماکان',
   );

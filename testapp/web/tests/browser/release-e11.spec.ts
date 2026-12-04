@@ -71,6 +71,54 @@ test('account replay refreshes a school snapshot without navigation or a page po
   ).toBeVisible();
   expect(navigations).toBe(0);
 });
+test('a busy inbox resumes the same cursor after Retry-After while the school feed stays active', async ({
+  page,
+  context,
+  request,
+}) => {
+  await login(context);
+  const inbox: { cursor: string | null; at: number }[] = [];
+  const schoolReads: number[] = [];
+  page.on('response', (response) => {
+    if (new URL(response.url()).pathname.endsWith('/realtime/changes') && response.ok()) {
+      schoolReads.push(performance.now());
+    }
+  });
+  await page.route('**/realtime/account-inbox/changes?**', async (route) => {
+    inbox.push({
+      cursor: new URL(route.request().url()).searchParams.get('cursor'),
+      at: performance.now(),
+    });
+    if (inbox.length === 2) {
+      const fault = await request.post(fixture + '/__test__/fault', {
+        data: {
+          method: 'GET',
+          path: '/realtime/account-inbox/changes',
+          status: 503,
+          code: 'REALTIME_TEMPORARILY_UNAVAILABLE',
+          retryAfter: 3,
+        },
+      });
+      expect(fault.ok()).toBe(true);
+    }
+    await route.continue();
+  });
+  const unavailable = page.waitForResponse(
+    (response) =>
+      response.url().includes('/realtime/account-inbox/changes?') && response.status() === 503,
+  );
+  await page.goto('/personal/messages?list=1');
+  const response = await unavailable;
+  expect(response.headers()['retry-after']).toBe('3');
+  expect(await response.json()).toMatchObject({ code: 'REALTIME_TEMPORARILY_UNAVAILABLE' });
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect.poll(() => inbox.length).toBeGreaterThanOrEqual(3);
+  expect(inbox[0].cursor).toBeNull();
+  expect(inbox[1].cursor).toBeTruthy();
+  expect(inbox[2].cursor).toBe(inbox[1].cursor);
+  expect(inbox[2].at - inbox[1].at).toBeGreaterThanOrEqual(2950);
+  expect(schoolReads.some((at) => at > inbox[1].at && at < inbox[2].at)).toBe(true);
+});
 test('exam file-only answer waits for Ready, enforces policy, handles conflict and downloads private bytes', async ({
   page,
   context,

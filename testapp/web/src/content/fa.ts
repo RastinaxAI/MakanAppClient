@@ -24,6 +24,11 @@ export const apiErrorCopy = {
   versionConflict:
     'اطلاعات این مورد تغییر کرده است. وضعیت تازه را دریافت و تغییر خود را دوباره بررسی کنید.',
   examDeadline: 'زمان پاسخ‌دادن به این آزمون تمام شده است. وضعیت نهایی پاسخ را بررسی کنید.',
+  examWeightTotal:
+    'مجموع بارم سؤال‌ها با نمرهٔ کل آزمون برابر نیست. پیش از انتشار، بارم‌ها را بازبینی کنید.',
+  examAwardInvalid: 'نمره را از صفر تا بارم همین سؤال، با حداکثر دو رقم اعشار وارد کنید.',
+  examVersionLocked:
+    'این نسخهٔ آزمون منتشر شده است. برای تغییر، از یک نسخهٔ پیش‌نویس استفاده کنید.',
   examWindow: 'بازهٔ شرکت در این آزمون بسته شده است.',
   examNotAvailable: 'زمان شروع این آزمون هنوز نرسیده است.',
   examAttempts: 'تعداد نوبت‌های مجاز شرکت در این آزمون تمام شده است.',
@@ -356,7 +361,7 @@ export const v5Exams = {
   random: 'ترتیب تصادفی',
   invalidDuration: 'مدت پاسخ باید یک عدد صحیحِ مثبت به دقیقه باشد.',
   invalidAttempts: 'تعداد تلاش باید یک عدد صحیحِ مثبت باشد.',
-  invalidScore: 'نمرهٔ مثبت با حداکثر دو رقم اعشار وارد کنید.',
+  invalidScore: 'نمرهٔ کل باید بین ۱ و ۱۰۰ و با حداکثر دو رقم اعشار باشد.',
   invalidRange: 'پایان دسترسی باید پس از شروع آن باشد.',
 };
 export const v5ExamQuestion = {
@@ -373,7 +378,8 @@ export const v5ExamQuestion = {
   edit: 'ویرایش پرسش',
   order: 'ترتیب پرسش',
   invalidOrder: 'ترتیب پرسش باید عدد صحیحِ مثبت و تکرارنشده باشد.',
-  invalidScore: 'بارم نامنفی با حداکثر دو رقم اعشار وارد کنید.',
+  invalidScore:
+    'بارم باید دست‌کم ۰٫۰۱ باشد، از سقف آزمون بیشتر نباشد و حداکثر دو رقم اعشار داشته باشد.',
   invalidLimits: 'محدودیت تعداد و حجم باید مقدار مثبت و معتبر داشته باشد.',
   invalidOptions: 'حداقل دو گزینه با متن‌های متفاوت و دقیقاً یک پاسخ درست لازم است.',
   done: 'انجام شد',
@@ -3696,7 +3702,7 @@ export const v101Ui = {
   bioHint: 'حداکثر ۵۰۰ نویسه؛ متن ساده',
   bioTooLong: 'متن دربارهٔ من نباید بیشتر از ۵۰۰ نویسه باشد.',
   serviceUpdates: 'خبرهای خدمات',
-  unmetered: 'استفاده از دستیار در این نسخه به اشتراک یا سهمیه نیاز ندارد.',
+  unmetered: 'سهمیه‌ای بابت این درخواست کم نمی‌شود.',
   personalAssistant: 'فضای شخصی',
   schoolAssistant: 'فضای آموزشگاه',
   assistantContext: 'زمینهٔ دستیار',
@@ -4553,6 +4559,13 @@ export const coreCopy = {
     recent: 'اخیر',
     mySources: 'منابع من',
     assistantContext: 'زمینهٔ دستیار',
+    personalPlan: 'اشتراک شخصی شما',
+    noActivePlan: 'فعلاً اشتراک فعالی ندارید.',
+    shopPlans: 'مشاهده و خرید اشتراک',
+    planValidUntil: 'اعتبار تا {{date}}',
+    previousPurchases: 'خریدهای قبلی',
+    planPurchase: 'خرید اشتراک',
+    trackPayment: 'پیگیری پرداخت',
     serviceStatus: 'وضعیت خدمت',
     personalChat: 'شخصی',
     groupChat: 'گروه',
@@ -4593,6 +4606,19 @@ export const coreCopy = {
     },
     selectContactHint: 'برای شروع، یکی از مخاطبین را انتخاب کنید.',
     reviewPayment: 'بررسی پرداخت قبلی',
+    examWeights: 'مجموع بارم سؤال‌ها {{total}} از {{maximum}}',
+    examWeightsForPublish: 'برای انتشار، مجموع بارم‌ها باید با نمرهٔ کل برابر باشد.',
+    gradeReleaseDate: 'زمان انتشار نمره',
+    submissionPolicy: 'تنظیم مهلت تحویل و پاسخ دیرهنگام',
+    extendDeadlineHint:
+      'برای تمدید، زمانی بعد از مهلت فعلی و در آینده انتخاب کنید. برای تغییر پذیرش پاسخ دیرهنگام، مهلت را همان‌طور که هست نگه دارید.',
+    examDraftSettings: 'ویرایش تنظیمات پیش‌نویس',
+    examMaxBelowWeight: 'نمرهٔ کل نمی‌تواند از بارم یکی از سؤال‌های موجود کمتر باشد.',
+    assistantClassScope: 'محدودهٔ کلاس',
+    assistantSchoolScope: 'کل آموزشگاه',
+    assistantChildScope: 'فرزند',
+    assistantChooseChild: 'یک فرزند را انتخاب کنید',
+    assistantSwitchSchool: 'برای انتخاب فرزند یا کلاس این نقش، ابتدا وارد فضای همان آموزشگاه شوید.',
   },
   sectionNav: {
     sectionMenu: 'گزینه‌های این بخش',

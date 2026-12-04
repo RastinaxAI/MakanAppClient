@@ -1,5 +1,5 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import {
   Select as NativeSelect,
   Input as NativeInput,
@@ -290,6 +290,7 @@ function CreateAssignment({ classId }: { classId: string }) {
   );
 }
 export function AssignmentDetail({ id, teach }: { id: string; teach: boolean }) {
+  const { t } = useI18n();
   const uiText = useInterfaceCopy(interfaceCopyForAssignmentDetail2);
 
   const scope = useAcademicScope();
@@ -358,6 +359,13 @@ export function AssignmentDetail({ id, teach }: { id: string; teach: boolean }) 
           {!scope.personal && <AssignmentFiles value={item} />}
         </section>
         <aside className={r.assignmentActions} data-assignment-actions>
+          {teach &&
+            (!scope.personal || scope.personal.assignments) &&
+            item.status === 'Published' && (
+              <Button asChild variant="outline">
+                <Link href={`${base}/assignments/${id}/edit`}>{t('client.submissionPolicy')}</Link>
+              </Button>
+            )}
           {teach && (!scope.personal || scope.personal.assignments) && item.status === 'Draft' && (
             <>
               <h2>{uiText.text_4d420238b323}</h2>

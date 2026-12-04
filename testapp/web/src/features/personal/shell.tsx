@@ -370,7 +370,7 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
         data-area={
           educationLayout
             ? 'education'
-            : pathname.startsWith('/personal/profile')
+            : pathname.startsWith('/personal/profile') || pathname === '/personal/workspaces'
               ? 'profile'
               : pathname.startsWith('/personal/settings')
                 ? 'settings'

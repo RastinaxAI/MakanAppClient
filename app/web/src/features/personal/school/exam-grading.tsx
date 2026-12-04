@@ -6,7 +6,7 @@ import {
   Textarea as NativeTextarea,
 } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useAcademicScope } from './academic-scope';
 import { PageBack } from '@/components/navigation/page-back';
@@ -464,7 +464,7 @@ function GradeQuestion({
                 type="number"
                 min={0}
                 max={question.maximumScore}
-                step="any"
+                step="0.01"
                 value={d.values.score}
                 onChange={(ev) => d.set('score', ev.target.value)}
               />

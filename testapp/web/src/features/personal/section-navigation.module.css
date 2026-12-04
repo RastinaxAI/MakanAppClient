@@ -176,3 +176,11 @@
 .menu[data-compact] .item > svg:first-child {
   display: none;
 }
+
+.pinned {
+  flex: none;
+  border-block-start: 1px solid var(--line);
+  padding-inline: 8px;
+  max-block-size: 40%;
+  overflow-y: auto;
+}

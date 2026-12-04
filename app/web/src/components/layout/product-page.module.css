@@ -1,0 +1,192 @@
+/* Product page layout; archived scene IDs only identify route/state tests. */
+.scene {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  --v5-layout-gap: 16px;
+}
+.scene :global(.rx-crumb) {
+  display: none;
+}
+.scene :global(.rx-head) {
+  min-width: 0;
+}
+.scene :global(.rx-head h1) {
+  margin: 0;
+  letter-spacing: normal;
+}
+.scene :global(.rx-head p) {
+  margin: 0;
+}
+.leadingSpace {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+@media (max-width: 767px) {
+  :global([data-section-menu-trigger]) ~ .leadingSpace {
+    display: none;
+  }
+}
+.headerTools {
+  margin-inline-start: auto;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0;
+}
+.headingLink {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+  align-items: center;
+}
+.headingSwitch {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  min-height: 44px;
+}
+.scene .contextToggle,
+.scene :global(.rx-back) {
+  display: grid;
+}
+.scene :global(.rx-head .head-action) {
+  display: flex;
+  gap: 8px;
+}
+.scene:global([data-overlay-active]) :global(.rx-head .head-action),
+.scene:global([data-overlay-active]) > :global(.rx-bottom-actions) {
+  display: none;
+}
+.scene :global(.rx-content) {
+  padding: var(--scene-content-padding, 24px 28px);
+}
+.scene[data-v5-scene^='ORG'] :global(.rx-content),
+.scene:has(:global([data-school-role-overview])) :global(.rx-content),
+.scene[data-school-form]:has(:global([data-page-lead])) :global(.rx-content),
+:global([data-section-dock]) .scene:has(:global([data-page-lead])) :global(.rx-content) {
+  padding-block-start: var(--page-lead-inset, 29px);
+}
+.scene :global(.rx-workspace) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: var(--section-body-width, var(--scene-content-max-width, 706px));
+  margin-inline: auto;
+}
+.scene:global(.kind-form) :global(.rx-workspace) {
+  max-width: var(--section-body-width, var(--scene-content-max-width, 456px));
+}
+.scene:global(.kind-article) :global(.rx-workspace) {
+  max-width: var(--section-body-width, var(--scene-content-max-width, 630px));
+}
+.scene:global(.kind-dashboard) :global(.rx-workspace) {
+  max-width: var(--section-body-width, var(--scene-content-max-width, 920px));
+}
+.scene :global(.rx-body-grid) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v5-layout-gap);
+  min-width: 0;
+}
+.scene :global(.rx-body-grid > *) {
+  min-width: 0;
+}
+.scene :global(.rx-body-grid > form:not([data-layout-owned])),
+.scene:global(.kind-form) :global(.app-body) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--v5-layout-gap);
+  align-content: start;
+}
+.scene :global(.rx-context-panel) {
+  display: none;
+}
+.scene :global(.rx-bottom-actions) {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex: none;
+  min-height: 0;
+  padding: 16px max(16px, calc((100% - var(--section-body-width, 456px)) / 2))
+    max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.scene :global(.rx-bottom-actions > .button) {
+  flex: 1;
+}
+.scene[data-actions-variant='canvas'] :global(.rx-bottom-actions) {
+  border-top: 0;
+  background: var(--bg);
+  padding-bottom: max(22px, env(safe-area-inset-bottom));
+}
+.scene :global(button.input) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: start;
+}
+.scene :global(button.input > svg) {
+  flex: none;
+}
+.scene :global(.rx-workspace-footer) {
+  flex: none;
+  min-width: 0;
+  background: var(--surface);
+}
+.scene:global(.layout-messenger) :global(.rx-content) {
+  padding: 0;
+  display: flex;
+  overflow: visible;
+}
+.scene:global(.layout-messenger) :global(.rx-workspace),
+.scene:global(.layout-messenger) :global(.rx-body-grid) {
+  display: flex;
+  flex: 1;
+  max-width: none;
+  min-height: 0;
+  width: 100%;
+  gap: 0;
+}
+.scene:global(.layout-editor) :global(.rx-workspace) {
+  max-width: none;
+}
+.scene:global(.kind-chat) :global(.rx-content) {
+  background: var(--chat-canvas);
+}
+@media (min-width: 1100px) {
+  .scene[data-desktop-action-placement='header'] :global(.rx-bottom-actions) {
+    display: none;
+  }
+  .scene[data-desktop-action-placement='footer'] :global(.head-action) {
+    display: none;
+  }
+}
+@media (max-width: 1099px) {
+  .scene :global(.rx-head .head-action) {
+    display: none;
+  }
+}
+@media (max-width: 1199px) {
+  .scene :global(.rx-content) {
+    padding: var(--scene-content-padding, 24px var(--section-content-gutter, 16px));
+  }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  :global([data-section-dock]) .scene {
+    --section-content-gutter: 24px;
+  }
+}
+@media (max-height: 640px) {
+  .scene :global(.rx-content) {
+    scroll-padding-block: 24px;
+  }
+}

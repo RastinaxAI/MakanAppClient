@@ -184,6 +184,7 @@
 | `GET /api/v1/workspaces/me` | — | array |
 | `GET /api/v1/workspaces/snapshot` | — | WorkspaceSnapshotResult |
 | `PATCH /api/v1/academic/assignments/{assignmentId}` | UpdateAssignmentDraftCommand | AssignmentResult |
+| `PATCH /api/v1/academic/assignments/{assignmentId}/submission-policy` | — | AssignmentResult |
 | `PATCH /api/v1/academic/classes/{classId}` | UpdateClassSettingsCommand | ClassResult |
 | `PATCH /api/v1/academic/exam-attempts/{attemptId}/grading/questions/{attemptQuestionId}` | GradeExamQuestionCommand | ExamGradeDto |
 | `PATCH /api/v1/academic/exams/{examId}` | UpdateExamDraftCommand | ExamEditorDto |

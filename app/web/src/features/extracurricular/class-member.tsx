@@ -2,7 +2,7 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useContext, useEffect, useId, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -13,13 +13,20 @@ import * as copy from '@/content/fa';
 import { Button, buttonClass } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
-import { V4Field, V4Hero, V4List, V4Note, V4Row, V4SwitchRow } from '@/components/v4/page';
+import {
+  DataField,
+  DataHero,
+  DataList,
+  DataNote,
+  DataRow,
+  DataSwitchRow,
+} from '@/components/ui/data-list';
 import { useClassViewState } from './frame';
 import {
   SceneMenuClose,
   useSceneContextSummary,
   useSceneFormAction,
-} from '@/components/v5/form-actions';
+} from '@/components/layout/page-slots';
 import { usePersonal, usePersonalApi } from '@/features/personal/provider';
 import { ApiError } from '@/lib/api/errors';
 import { contextSignature } from '@/lib/client-surface';
@@ -311,7 +318,7 @@ export function ClassMemberWorkspace({
         <>
           {member.status !== 'Active' && (
             <>
-              <V4Note>{t.ended}</V4Note>
+              <DataNote>{t.ended}</DataNote>
               <div className={uiClass('card')}>
                 <div className={uiClass('kv')}>
                   <span className={uiClass('key')}>{t.endedAt}</span>
@@ -492,23 +499,23 @@ function TeachingResponsibility({
     return <EmptyState title={t.noTeacherResponsibility} />;
   return (
     <>
-      <V4Hero title={classValue.title}>
+      <DataHero title={classValue.title}>
         <p>{t.teachingMember(name)}</p>
-      </V4Hero>
-      <V4List>
-        <V4Row
+      </DataHero>
+      <DataList>
+        <DataRow
           title={t.info}
           description={t.infoHint}
           icon={<FileText size={22} />}
           href={path + '&view=roles'}
         />
-        <V4Row
+        <DataRow
           title={t.related}
           description={t.relatedHint}
           icon={<FileText size={22} />}
           href={`${base}/classes/${classValue.id}/learning`}
         />
-      </V4List>
+      </DataList>
     </>
   );
 }
@@ -544,12 +551,12 @@ function MemberSummary({
   );
   return (
     <>
-      <V4Hero title={name}>
+      <DataHero title={name}>
         <p>{t.localMember}</p>
-      </V4Hero>
-      <V4List>
+      </DataHero>
+      <DataList>
         {(['Teacher', 'Learner', 'Manager'] as const).map((role) => (
-          <V4SwitchRow
+          <DataSwitchRow
             key={role}
             title={labels[role]}
             description={hints[role]}
@@ -558,8 +565,8 @@ function MemberSummary({
             onCheckedChange={() => {}}
           />
         ))}
-      </V4List>
-      <V4Note>{t.rolePolicy}</V4Note>
+      </DataList>
+      <DataNote>{t.rolePolicy}</DataNote>
     </>
   );
 }
@@ -718,9 +725,9 @@ function MemberEditor({
         className={uiClass('v5-native-fields')}
         disabled={command.busy || !ready || !canEdit}
       >
-        <V4List>
+        <DataList>
           {(permissions ? capabilities : roles).map((flag) => (
-            <V4SwitchRow
+            <DataSwitchRow
               key={flag}
               title={labels[flag]}
               description={hints[flag]}
@@ -735,9 +742,9 @@ function MemberEditor({
               }
             />
           ))}
-        </V4List>
+        </DataList>
         {canEdit && (
-          <V4Field label={permissions ? t.permissionReason : t.reason}>
+          <DataField label={permissions ? t.permissionReason : t.reason}>
             <NativeInput
               required
               pattern=".*\S.*"
@@ -748,7 +755,7 @@ function MemberEditor({
                 setDraft((current) => ({ ...current, reason: event.target.value }))
               }
             />
-          </V4Field>
+          </DataField>
         )}
       </fieldset>
       {stale && (
@@ -975,7 +982,7 @@ function MemberActionDialog({
                     ? t.revokePolicy
                     : t.teacherPolicy}
               </p>
-              <V4Field label={t.permissionReason}>
+              <DataField label={t.permissionReason}>
                 <NativeInput
                   required
                   pattern=".*\S.*"
@@ -986,7 +993,7 @@ function MemberActionDialog({
                     setReasons((current) => ({ ...current, [kind]: event.target.value }))
                   }
                 />
-              </V4Field>
+              </DataField>
             </fieldset>
             {stale && (
               <>

@@ -2,10 +2,11 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Textarea as NativeTextarea } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import { useAcademicScope } from './academic-scope';
+import { validExamMaximum } from './evaluation-model';
 import { Button, buttonClass } from '@/components/ui/button';
 import { SceneLead } from '@/components/ui/page-lead';
 import { JalaliDateInput } from '@/components/ui/jalali-date-input';
@@ -527,8 +528,7 @@ function ExamCreator({ classId }: { classId: string }) {
     Number.isInteger(Number(d.values.duration)) &&
     Number(d.values.attempts) > 0 &&
     Number.isInteger(Number(d.values.attempts)) &&
-    d.values.score !== '' &&
-    Number(d.values.score) > 0;
+    validExamMaximum(d.values.score);
   return (
     <WorkflowForm
       ready={d.ready}
@@ -607,8 +607,9 @@ function ExamCreator({ classId }: { classId: string }) {
         <Field key={key} label={title}>
           <NativeInput
             type="number"
-            min={key === 'score' ? 0 : 1}
-            step={key === 'score' ? 'any' : 1}
+            min={1}
+            max={key === 'score' ? 100 : undefined}
+            step={key === 'score' ? 0.01 : 1}
             required
             value={d.values[key]}
             onChange={(e) => d.set(key, e.target.value)}

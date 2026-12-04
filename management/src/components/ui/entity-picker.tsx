@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { ChevronDown, Check, Search } from 'lucide-react';
+import { ChevronDown, Check, Search } from '@/components/ui/icons';
 import { useApi } from '@/lib/api/hooks';
 import { useAccess } from '@/features/access-context/provider';
 import { operationFor } from '@/lib/api/contract';
@@ -36,6 +36,7 @@ export function EntityPicker({
   name,
   nullable = true,
   initialChoice,
+  id: controlId,
 }: {
   kind: ReferenceKind;
   value: string | null;
@@ -44,6 +45,7 @@ export function EntityPicker({
   name?: string;
   nullable?: boolean;
   initialChoice?: Choice;
+  id?: string;
 }) {
   const { can } = useAccess();
   const [endpoint, id, display, sub, noun] = references[kind];
@@ -104,6 +106,7 @@ export function EntityPicker({
       {name && <input type="hidden" name={name} value={value ?? ''} />}
       <button
         type="button"
+        id={controlId}
         className="entity-trigger"
         aria-label={title}
         aria-expanded={open}

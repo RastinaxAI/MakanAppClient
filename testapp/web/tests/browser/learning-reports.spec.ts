@@ -54,3 +54,45 @@ test('teacher report queries use an authorized class and keep private grading in
   );
   expect(denied.status()).toBe(403);
 });
+
+test('f7d0466 teacher release time comes only from the published grade on mobile and desktop', async ({
+  context,
+  page,
+}) => {
+  await login(context, 'Teacher');
+  const actual = '2026-12-02T09:30:01Z';
+  let released = true;
+  await page.route('**/reports/teacher/classes/*/assignments?**', async (route) => {
+    const original = await route.fetch();
+    const data = await original.json();
+    data.items = data.items.map((row: Record<string, unknown>) => ({
+      ...row,
+      isReleased: released,
+      releasedAtUtc: released ? actual : null,
+      dueAtUtc: '2026-01-01T10:00:00Z',
+    }));
+    await route.fulfill({ response: original, json: data });
+  });
+  const expected = new Intl.DateTimeFormat('fa-IR', {
+    timeZone: 'Asia/Tehran',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(actual));
+  await page.goto('/personal/education/reports?kind=assignments');
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(
+      page.getByText('زمان انتشار نمره', { exact: true }).filter({ visible: true }),
+    ).toBeVisible();
+    await expect(page.getByText(expected, { exact: true }).filter({ visible: true })).toBeVisible();
+  }
+  released = false;
+  await page.reload();
+  await expect(
+    page.getByText('زمان انتشار نمره', { exact: true }).filter({ visible: true }),
+  ).toBeVisible();
+  await expect(page.getByText(expected, { exact: true })).toHaveCount(0);
+});

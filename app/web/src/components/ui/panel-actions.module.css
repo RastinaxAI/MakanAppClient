@@ -1,0 +1,42 @@
+.actions,
+.overlay {
+  display: grid;
+  justify-items: left;
+  gap: 8px;
+  flex: none;
+  padding: 12px 16px max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.overlay {
+  position: absolute;
+  z-index: 4;
+  left: max(16px, env(safe-area-inset-left));
+  inset-block-end: max(16px, env(safe-area-inset-bottom));
+  padding: 0;
+}
+.primary,
+.secondary {
+  box-sizing: border-box;
+  inline-size: 52px;
+  block-size: 52px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  color: var(--on-primary);
+  background: var(--primary);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 16%);
+}
+.secondary {
+  background: var(--surface);
+  color: var(--primary);
+  border-color: var(--line);
+}
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.primary:disabled {
+  opacity: 0.5;
+}

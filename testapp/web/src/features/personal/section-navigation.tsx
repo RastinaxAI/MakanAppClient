@@ -47,10 +47,9 @@ import {
   type LucideIcon,
 } from '@/components/ui/icons';
 import type { components } from '@/generated/api/schema';
-import { usePersonal, usePersonalApi } from './provider';
+import { usePersonalApi } from './provider';
 import { label } from '@/components/ui/states';
-import { useWorkspaceSnapshot } from './workspace-snapshot';
-import { ProfileAvatar } from './profile-photo';
+import { ProfileIdentity, useAccountIdentity } from './profile-frame';
 import s from './section-navigation.module.css';
 
 export type ClientArea = 'school' | 'extra' | 'account';
@@ -227,7 +226,6 @@ export function SectionNavigation({
   onAccess?: () => void;
 }) {
   const { t } = useI18n(),
-    { session } = usePersonal(),
     path = usePathname(),
     params = useSearchParams();
   const { v6Ui: accountCopy } = useInterfaceCopy({ v6Ui });
@@ -236,16 +234,8 @@ export function SectionNavigation({
   const [service, setService] = useState<'finance' | 'support' | null>(null);
   const location = path + '?' + params.toString();
   useEffect(() => setService(null), [location]);
-  const snapshot = useWorkspaceSnapshot();
-  const current = session.context;
-  const school = snapshot.data?.workspaces.find(
-    (w) =>
-      w.organizationId === current.organizationId &&
-      w.membershipId === current.membershipId &&
-      w.role === current.activeRole &&
-      w.workspaceType === 'Organization',
-  );
-  const role = current.workspaceType === 'Organization' ? current.activeRole : null;
+  const account = useAccountIdentity();
+  const { school, role, name: identity, user } = account;
   const classId =
     area === 'extra'
       ? path.match(/^\/personal\/extracurricular\/classes\/([\da-f-]{36})(?:\/|$)/i)?.[1]
@@ -255,17 +245,13 @@ export function SectionNavigation({
     { enabled: !!classId },
   );
   const valid = classInfo.data?.id === classId ? classInfo.data : undefined;
-  const manager = !!valid && valid.managerUserId === session.user.id;
+  const manager = !!valid && valid.managerUserId === user.id;
   const canMembers = !!valid?.capabilities?.canManageMembers;
   const classRoot = XROOT + '/classes/' + classId;
   const management = !!classId && (manager || canMembers) && params.get('view') !== 'member';
   const accountSettings =
     path.startsWith(S + '/') && !['help', 'support'].includes(path.split('/').at(-1) ?? '');
-  const isHomeProfile = area === 'account' && (path === P || path === S);
-  const identity =
-    session.user.displayName ||
-    [session.user.firstName, session.user.lastName].filter(Boolean).join(' ') ||
-    t('profile.account');
+  const isHomeProfile = area === 'account' && (path === P || path === W || path === S);
   const sub =
     area === 'school'
       ? role
@@ -374,6 +360,58 @@ export function SectionNavigation({
       if ((desired.get(key) || '') !== (params.get(key) || '')) return false;
     return !desired.has('step') || desired.get('step') === (params.get('step') || 'details');
   };
+  const pinned =
+    area === 'extra' && !management && compact
+      ? extraGroups
+          .flatMap((group) => group.items)
+          .filter((item) => item.key === 'track' || item.key === 'archived')
+      : [];
+  function renderItem(i: Item) {
+    const open =
+      i.key === 'workspaces'
+        ? onWorkspace
+        : i.key === 'access'
+          ? onAccess
+          : area === 'account' && i.key === 'plans'
+            ? () => setService('finance')
+            : area === 'account' && i.key === 'support'
+              ? () => setService('support')
+              : undefined;
+    if (open)
+      return (
+        <button
+          type="button"
+          className={s.item}
+          data-menu-item={i.key}
+          key={i.key}
+          onClick={open}
+          aria-haspopup="dialog"
+          aria-label={i.key === 'workspaces' ? loc('changeWorkspace') : undefined}
+        >
+          <i.icon size={20} aria-hidden="true" />
+          <span>{loc(i.key)}</span>
+          <ChevronLeft size={16} aria-hidden="true" />
+        </button>
+      );
+    return (
+      <Link
+        className={s.item}
+        data-menu-item={i.key}
+        key={i.key}
+        href={i.href}
+        onClick={onFollow}
+        aria-current={active(i) ? 'page' : undefined}
+      >
+        <i.icon size={20} aria-hidden="true" />
+        <span>{loc(i.key)}</span>
+        {active(i) ? (
+          <Check size={16} aria-hidden="true" />
+        ) : (
+          <ChevronLeft size={16} aria-hidden="true" />
+        )}
+      </Link>
+    );
+  }
   return (
     <div
       className={s.menu}
@@ -386,21 +424,7 @@ export function SectionNavigation({
           {isHomeProfile ? (
             <>
               <h2>{title}</h2>
-              <Link
-                href={P + '/edit'}
-                className={s.identity}
-                data-profile-summary
-                aria-label={t('profile.edit')}
-              >
-                <ProfileAvatar photo={session.user.profilePhoto} name={identity} size={56} />
-                <strong>
-                  <bdi>{identity}</bdi>
-                </strong>
-                <small>
-                  {[school?.organizationName, role && label(role)].filter(Boolean).join(' · ') ||
-                    t('profile.account')}
-                </small>
-              </Link>
+              <ProfileIdentity {...account} />
             </>
           ) : (
             <>
@@ -441,59 +465,15 @@ export function SectionNavigation({
             <section key={g.key}>
               <h3>{loc(g.key)}</h3>
               {g.items
-                .filter((i) => i !== primary || mobileHome || searchOpen)
-                .map((i) => {
-                  const open =
-                    i.key === 'workspaces'
-                      ? onWorkspace
-                      : i.key === 'access'
-                        ? onAccess
-                        : area === 'account' && i.key === 'plans'
-                          ? () => setService('finance')
-                          : area === 'account' && i.key === 'support'
-                            ? () => setService('support')
-                            : undefined;
-                  if (open)
-                    return (
-                      <button
-                        type="button"
-                        className={s.item}
-                        data-menu-item={i.key}
-                        key={i.key}
-                        onClick={open}
-                        aria-haspopup="dialog"
-                        aria-label={i.key === 'workspaces' ? loc('changeWorkspace') : undefined}
-                      >
-                        <i.icon size={20} aria-hidden="true" />
-                        <span>{loc(i.key)}</span>
-                        <ChevronLeft size={16} aria-hidden="true" />
-                      </button>
-                    );
-                  return (
-                    <Link
-                      className={s.item}
-                      data-menu-item={i.key}
-                      key={i.key}
-                      href={i.href}
-                      onClick={onFollow}
-                      aria-current={active(i) ? 'page' : undefined}
-                    >
-                      <i.icon size={20} aria-hidden="true" />
-                      <span>{loc(i.key)}</span>
-                      {active(i) ? (
-                        <Check size={16} aria-hidden="true" />
-                      ) : (
-                        <ChevronLeft size={16} aria-hidden="true" />
-                      )}
-                    </Link>
-                  );
-                })}
+                .filter((i) => !pinned.includes(i) && (i !== primary || mobileHome || searchOpen))
+                .map(renderItem)}
             </section>
           ))}
         {searchOpen && query && !viewGroups.some((g) => g.items.length) && (
           <p>{t('scopedSearch.noResults')}</p>
         )}
       </nav>
+      {pinned.length > 0 && <div className={s.pinned}>{pinned.map(renderItem)}</div>}
       {primary && !mobileHome && (
         <PanelActions>
           <PanelAction

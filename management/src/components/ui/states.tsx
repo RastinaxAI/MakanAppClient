@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { AlertCircle, Inbox, LockKeyhole, RefreshCw, WifiOff } from 'lucide-react';
+import { AlertCircle, Inbox, LockKeyhole, RefreshCw, WifiOff } from '@/components/ui/icons';
 import Link from '@/components/ui/app-link';
 import { asApiError } from '@/lib/api/errors';
 import { ErrorDetails } from './error-details';

@@ -15,8 +15,20 @@ describe('current responsive reference integrity', () => {
   it('pins the active version 1 frame registry while preserving historical routes and disabled proposals', () => {
     expect(tokens.version).toBe(current.version);
     expect(current.version).toBe(1);
-    expect(current.frames).toHaveLength(143);
-    expect(new Set(current.frames.map((frame) => frame.id)).size).toBe(143);
+    // Native QZj8BRcu2q5Z5RodsZPyXg map, independently read on 2026-12-02:
+    // 160 client scenarios at 390, 820 and 1440; no platform-owner frames.
+    expect(current.fileKey).toBe('QZj8BRcu2q5Z5RodsZPyXg');
+    expect(current.frames).toHaveLength(480);
+    expect(new Set(current.frames.map((frame) => frame.id)).size).toBe(480);
+    expect(new Set(current.frames.map((frame) => frame.code)).size).toBe(160);
+    for (const code of new Set(current.frames.map((frame) => frame.code))) {
+      expect(
+        current.frames
+          .filter((frame) => frame.code === code)
+          .map((frame) => frame.width)
+          .sort((a, b) => a - b),
+      ).toEqual([390, 820, 1440]);
+    }
     expect(active.tokens.design_version).toBe('7.0');
     expect(active.scenes).toHaveLength(209);
     expect(new Set(active.scenes.map((scene) => scene.id)).size).toBe(209);
@@ -40,11 +52,11 @@ describe('current responsive reference integrity', () => {
     expect(tokens.layout.navIcon).toBe(24);
     expect(tokens.layout.icon).toBe(20);
     expect(tokens.layout.touchTarget).toBeGreaterThanOrEqual(44);
-    expect(tokens.light.brand).toBe('#006CE0');
-    expect(tokens.light['primary-button']).toBe('#006CE0');
-    expect(tokens.dark['on-primary']).toBe('#0E1722');
-    expect(tokens.layout.tabletRail).toBe(76);
-    expect(tokens.layout.desktopNav).toBe(232);
+    expect(tokens.light.brand).toBe('#185CB1');
+    expect(tokens.light['primary-button']).toBe('#185CB1');
+    expect(tokens.dark['on-primary']).toBe('#102743');
+    expect(tokens.layout.tabletRail).toBe(72);
+    expect(tokens.layout.desktopNav).toBe(88);
   });
   it('keeps the same V1 composer icon geometry across light and dark themes', () => {
     const geometry = (name: string, theme: string) => {

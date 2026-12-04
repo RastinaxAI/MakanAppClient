@@ -1,12 +1,12 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { BellOff, Info, Laptop, Smartphone } from '@/components/ui/icons';
-import { V5Scene } from '@/components/v5/scene';
-import { V4List, V4Note, V4Row } from '@/components/v4/page';
+import { ProductPage } from '@/components/layout/product-page';
+import { DataList, DataNote, DataRow } from '@/components/ui/data-list';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
@@ -60,11 +60,11 @@ function DeviceMenu() {
   const { v5NotificationDevices: t } = useInterfaceCopy(interfaceCopyForDeviceMenu);
 
   return (
-    <V4List>
-      <V4Row title={t.title} href={root + '/device'} />
-      <V4Row title={t.devices} href={root + '/devices'} />
-      <V4Row title={t.preferences} href={root + '/device?view=preferences'} />
-    </V4List>
+    <DataList>
+      <DataRow title={t.title} href={root + '/device'} />
+      <DataRow title={t.devices} href={root + '/devices'} />
+      <DataRow title={t.preferences} href={root + '/device?view=preferences'} />
+    </DataList>
   );
 }
 export function NotificationDevice({ preferences = false }: { preferences?: boolean }) {
@@ -90,7 +90,7 @@ export function NotificationDevice({ preferences = false }: { preferences?: bool
     !!device.association?.uncertain ||
     device.active;
   return (
-    <V5Scene
+    <ProductPage
       id={preferences ? 'RX-040' : denied ? 'MK-435' : 'MK-347'}
       title={preferences ? t.preferenceTitle : t.title}
       subtitle={t.account(session.user.firstName || session.user.displayName)}
@@ -147,8 +147,10 @@ export function NotificationDevice({ preferences = false }: { preferences?: bool
       {!preferences && (
         <p className={uiClass('policy')}>{denied ? t.deniedPolicy : t.permissionPolicy}</p>
       )}
-      {!loading && (!device.supported || device.pwaError) && <V4Note>{t.unsupported}</V4Note>}
-      {device.configuration.data?.isConfigured === false && <V4Note>{t.serviceUnavailable}</V4Note>}
+      {!loading && (!device.supported || device.pwaError) && <DataNote>{t.unsupported}</DataNote>}
+      {device.configuration.data?.isConfigured === false && (
+        <DataNote>{t.serviceUnavailable}</DataNote>
+      )}
       {(device.error || device.configuration.isError) && (
         <ErrorState error={device.error || device.configuration.error} onRetry={device.refresh} />
       )}
@@ -214,7 +216,7 @@ export function NotificationDevice({ preferences = false }: { preferences?: bool
           </div>
         </DialogContent>
       </Dialog>
-    </V5Scene>
+    </ProductPage>
   );
 }
 
@@ -242,7 +244,7 @@ export function NotificationDevices() {
   const current = currentPushDevice(device.association, device.fingerprint, rows);
   const dismiss = () => setSelected(undefined);
   return (
-    <V5Scene
+    <ProductPage
       id="MK-348"
       title={t.devices}
       subtitle={t.account(session.user.firstName || session.user.displayName)}
@@ -269,14 +271,14 @@ export function NotificationDevices() {
         />
       ) : (
         <>
-          <V4List>
+          <DataList>
             {rows.length ? (
               rows.map((row) => {
                 const title = platformTitle(row, row.id === current?.id);
                 const duplicate =
                   rows.filter((other) => other.platform === row.platform).length > 1;
                 return (
-                  <V4Row
+                  <DataRow
                     key={row.id}
                     title={title}
                     ariaLabel={title}
@@ -310,7 +312,7 @@ export function NotificationDevices() {
             ) : (
               <EmptyState title={data?.totalCount === 0 ? t.empty : t.emptyPage} />
             )}
-          </V4List>
+          </DataList>
           <p className={uiClass('policy')}>{t.listPolicy}</p>
         </>
       )}
@@ -371,7 +373,7 @@ export function NotificationDevices() {
           />
         )}
       </Dialog>
-    </V5Scene>
+    </ProductPage>
   );
 }
 function DeletePushDevice({

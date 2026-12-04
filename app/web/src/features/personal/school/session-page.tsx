@@ -1,19 +1,21 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import Link from 'next/link';
+import { PageLead } from '@/components/ui/page-lead';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import { JalaliDateInput } from '@/components/ui/jalali-date-input';
-import { V4Field, V4Hero, V4List, V4Note, V4Row } from '@/components/v4/page';
+import { DataField, DataList, DataNote, DataRow } from '@/components/ui/data-list';
 import {
   useSceneContextSummary,
   useSceneFormAction,
   useSceneMenuTools,
-} from '@/components/v5/form-actions';
+} from '@/components/layout/page-slots';
 import { BookOpen, MessagesSquare } from '@/components/ui/icons';
 import { useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -131,6 +133,7 @@ function SessionDetail({
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForSessionDetail1);
 
+  const { t: translate } = useI18n();
   const { session } = usePersonal();
   const official = usePersonalApi<OfficialPair>(
     '/api/v1/organization/classes/' + item.classId + '/official-spaces',
@@ -143,6 +146,7 @@ function SessionDetail({
     pair.sourceKind === 'Class'
       ? readableOfficialEndpoint(pair, 'Group')
       : undefined;
+  const backLabel = translate('sectionNav.openClass');
   const action = useMemo(
     () =>
       item.status === 'Scheduled' && safeMeetingUrl(item.meetingUrl) ? (
@@ -151,8 +155,12 @@ function SessionDetail({
             {t.joinOnline}
           </a>
         </Button>
-      ) : undefined,
-    [item.status, item.meetingUrl],
+      ) : (
+        <Button asChild>
+          <Link href={`${base}/classes/${item.classId}`}>{backLabel}</Link>
+        </Button>
+      ),
+    [item.status, item.meetingUrl, item.classId, backLabel],
   );
   useSceneFormAction(action, true);
   const menu = useMemo(
@@ -166,7 +174,14 @@ function SessionDetail({
   ]);
   return (
     <>
-      <V4Hero title={item.title}>{item.classTitle}</V4Hero>
+      <PageLead title={item.title} description={item.classTitle} variant="form" />
+      <img
+        className={s.workshopArt}
+        src="/illustrations/learning-workshop.webp"
+        alt=""
+        width={840}
+        height={312}
+      />
       <dl className={uiClass('card v4-meta')}>
         <div className={uiClass('kv')}>
           <dt className={uiClass('key')}>{t.time}</dt>
@@ -181,14 +196,14 @@ function SessionDetail({
           <dd className={uiClass('val')}>{label(item.status)}</dd>
         </div>
       </dl>
-      <V4List>
-        <V4Row
+      <DataList>
+        <DataRow
           title={t.resources}
           description={t.resourcesHint}
           icon={<BookOpen />}
           href={`${base}/classes/${item.classId}?tab=lessons`}
         />
-        <V4Row
+        <DataRow
           title={t.official}
           description={group ? t.officialHint : t.officialUnavailable}
           icon={<MessagesSquare />}
@@ -198,7 +213,7 @@ function SessionDetail({
               : undefined
           }
         />
-      </V4List>
+      </DataList>
       {official.isError && (
         <ErrorState error={official.error} onRetry={() => void official.refetch()} />
       )}
@@ -244,7 +259,7 @@ function SessionEditor({
       menu={<SessionMenu session={original} edit onCommand={onCommand} />}
       overlayActive={!!command}
       fieldsClassName="v5-native-fields"
-      notice={<V4Note>{t.reviewHint}</V4Note>}
+      notice={<DataNote>{t.reviewHint}</DataNote>}
       rows={[
         [t.title, d.values.title],
         [t.start, jalaliDisplayValue(d.values.start, true, true)],
@@ -295,15 +310,15 @@ function SessionEditor({
         }
       }}
     >
-      <V4Field label={t.title}>
+      <DataField label={t.title}>
         <NativeInput
           ref={titleInput}
           required
           value={d.values.title}
           onChange={(e) => d.set('title', e.target.value)}
         />
-      </V4Field>
-      <V4Field label={t.start}>
+      </DataField>
+      <DataField label={t.start}>
         <JalaliDateInput
           withTime
           required
@@ -312,8 +327,8 @@ function SessionEditor({
           value={d.values.start}
           onValueChange={(v) => d.set('start', v)}
         />
-      </V4Field>
-      <V4Field label={t.end}>
+      </DataField>
+      <DataField label={t.end}>
         <JalaliDateInput
           withTime
           required
@@ -322,15 +337,15 @@ function SessionEditor({
           value={d.values.end}
           onValueChange={(v) => d.set('end', v)}
         />
-      </V4Field>
-      <V4Field label={t.link}>
+      </DataField>
+      <DataField label={t.link}>
         <NativeInput
           type="url"
           dir="ltr"
           value={d.values.link}
           onChange={(e) => d.set('link', e.target.value)}
         />
-      </V4Field>
+      </DataField>
     </WorkflowForm>
   );
 }

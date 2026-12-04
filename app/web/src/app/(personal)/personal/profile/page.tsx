@@ -1,4 +1,4 @@
-import { ReferenceProfile } from '@/features/reference/connected-profile';
+import { ProfilePage } from '@/features/personal/profile';
 export default function Page() {
-  return <ReferenceProfile />;
+  return <ProfilePage />;
 }

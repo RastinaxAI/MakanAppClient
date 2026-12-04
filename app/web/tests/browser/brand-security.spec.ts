@@ -17,6 +17,8 @@ test('phone and code reject typed letters and normalize Persian and Arabic numer
   await input.fill('١٢٣٤٥٦');
   await expect(input).toHaveValue('123456');
   await page.getByRole('button', { name: /^کد نرسیده؟/ }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'ویرایش شماره', exact: true }).click();
   await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
   await expect(page.getByLabel('کد شش‌رقمی', { exact: true })).toBeVisible();
@@ -38,6 +40,8 @@ test('V1 OTP editing returns to the entered phone and both actions remain reacha
     await action.click();
     await expect(page.getByLabel('کد شش‌رقمی', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: /^کد نرسیده؟/ }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
     const edit = page.getByRole('button', { name: 'ویرایش شماره', exact: true });
     await edit.scrollIntoViewIfNeeded();
     await expect(edit).toBeInViewport();

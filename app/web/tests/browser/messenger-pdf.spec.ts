@@ -1,4 +1,4 @@
-import { test, expect, login, fixture, ids } from './test';
+import { test, expect, login, fixture, ids, settleLayout } from './test';
 import type { Page } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import * as fa from '../../src/content/fa';
@@ -15,6 +15,11 @@ async function ready(page: Page) {
 }
 async function capture(page: Page, name: string, reference: string) {
   await ready(page);
+  for (const overlay of await page
+    .locator('[role="dialog"]:visible, [role="menu"]:visible')
+    .all()) {
+    await settleLayout(overlay);
+  }
   await mkdir(out, { recursive: true });
   const meta = await page.evaluate(() => ({
     route: location.pathname + location.search,
@@ -710,32 +715,29 @@ for (const theme of ['light', 'dark'])
     await page.setViewportSize({ width: 375, height: 728 });
     await page.goto('/personal/messages/' + ids.chat);
     await page.getByRole('button', { name: fa.text_01eac8227680, exact: true }).click();
-    await expect(page.getByRole('menuitem')).toHaveText([
-      fa.v4Text.newPoll,
-      fa.v4Text.quiz,
-      fa.v4Text.newChecklist,
+    const sheet = page.getByRole('dialog', { name: 'انتخاب پیوست', exact: true });
+    const options = sheet.locator('header + div > :is(button,a)');
+    await expect(options).toHaveText([
+      'عکس یا ویدیو',
       fa.text_9974dd3a9f4a,
-      fa.text_4cab0b40565e,
+      fa.v6Ui.voiceRecord,
+      'کارت مخاطب',
+      'چک‌لیست یا نظرسنجی',
     ]);
-    const attachmentMenu = (await page.getByRole('menu').boundingBox())!;
-    expect(attachmentMenu.width).toBeCloseTo(172, 0);
-    // No V1 frame covers this five-command extension. Keep the44px targets and
-    // viewport bounds while allowing the approved16/30 typography to reflow.
-    expect(attachmentMenu.height).toBeGreaterThanOrEqual(244);
-    for (const item of await page.getByRole('menuitem').all())
-      expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    expect(attachmentMenu.x).toBeGreaterThanOrEqual(0);
-    expect(attachmentMenu.x + attachmentMenu.width).toBeLessThanOrEqual(375);
-    expect(attachmentMenu.y + attachmentMenu.height).toBeLessThanOrEqual(
-      (await page.locator('[data-ui="composer"]').boundingBox())!.y,
-    );
+    const attachmentMenu = (await sheet.boundingBox())!;
+    const room = (await page.locator('[data-message-room]').boundingBox())!;
+    expect(attachmentMenu.width).toBeCloseTo(room.width, 0);
+    expect(attachmentMenu.height).toBeCloseTo(340, 0);
+    expect(attachmentMenu.y + attachmentMenu.height).toBeCloseTo(room.y + room.height, 0);
+    for (const option of await options.all())
+      expect((await option.boundingBox())!.height).toBeGreaterThanOrEqual(52);
     await capture(
       page,
       `attachment-empty-${theme}-375`,
-      '172px popover extended by requested poll/quiz/checklist actions; Files/Camera retained.',
+      'MSG-09, frame 6:26301. Five attachment choices in a sheet at the bottom of the room.',
     );
     const chooser = page.waitForEvent('filechooser');
-    await page.getByRole('menuitem', { name: fa.text_9974dd3a9f4a, exact: true }).click();
+    await page.getByRole('button', { name: fa.text_9974dd3a9f4a, exact: true }).click();
     await (
       await chooser
     ).setFiles([
@@ -803,7 +805,7 @@ for (const theme of ['light', 'dark'])
   });
 
 for (const theme of ['light', 'dark'])
-  test(`attachment menu stays above the full draft and remains keyboard reachable at short heights ${theme}`, async ({
+  test(`attachment sheet fits the visible room and remains keyboard reachable at short heights ${theme}`, async ({
     page,
     context,
     request,
@@ -822,17 +824,15 @@ for (const theme of ['light', 'dark'])
       for (const draft of ['', Array(12).fill('پیش‌نویس چندخطی').join('\n')]) {
         await field.fill(draft);
         await trigger.click();
-        const menu = page.getByRole('menu');
+        const menu = page.getByRole('dialog', { name: 'انتخاب پیوست', exact: true });
         await expect(menu).toBeVisible();
-        await expect
-          .poll(async () => {
-            const box = (await menu.boundingBox())!;
-            const compose = (await page.locator('[data-ui="composer"]').boundingBox())!;
-            return box.y >= 0 && box.y + box.height <= Math.min(height, compose.y) + 1;
-          })
-          .toBe(true);
-        await page.keyboard.press('End');
-        const focused = menu.locator('[data-highlighted]');
+        const header = (await page.locator('[data-chat-header]').boundingBox())!;
+        const box = (await menu.boundingBox())!;
+        expect(box.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+        expect(box.y + box.height).toBeLessThanOrEqual(height + 1);
+        const focused = menu.getByRole('button', { name: 'چک‌لیست یا نظرسنجی' });
+        await menu.getByRole('button', { name: 'بستن' }).focus();
+        for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
         await expect(focused).toBeFocused();
         const item = (await focused.boundingBox())!;
         const bounds = (await menu.boundingBox())!;

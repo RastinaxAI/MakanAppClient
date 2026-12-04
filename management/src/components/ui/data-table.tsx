@@ -2,7 +2,7 @@
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table';
 import { useSyncExternalStore } from 'react';
 import { EmptyState } from './states';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from '@/components/ui/icons';
 const mobileQuery = '(max-width: 640px)';
 function subscribeMobile(onChange: () => void) {
   const media = window.matchMedia(mobileQuery);

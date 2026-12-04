@@ -14,7 +14,7 @@ async function login(page: Page) {
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
   await page.getByLabel('کد ورود', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
-  await expect(page.locator('h1')).toHaveText('نمای کلی');
+  await expect(page.locator('h1')).toHaveText('مدیریت پلتفرم ماکان');
   return (await (await page.request.get('/api/session')).json()).revision as string;
 }
 test.beforeEach(async () => {
@@ -72,6 +72,7 @@ test('metadata strips excess official flags and private fields rather than creat
   for (const field of ['title', 'isOfficial', 'officialSpace', 'messages', 'attachments'])
     expect(data.items[0]).not.toHaveProperty(field);
   await page.goto('/admin/messaging');
+  await page.getByText('دربارهٔ دسترسی به فضاها', { exact: true }).click();
   await expect(page.getByText(/مشاهده این فهرست، مجوز ورود به گفتگو/)).toBeVisible();
   await expect(page.getByText('PRIVATE_CONTENT_NOT_FOR_METADATA')).toHaveCount(0);
   await expect(page.getByText('گروه رسمی آزمایشی', { exact: true })).toHaveCount(0);

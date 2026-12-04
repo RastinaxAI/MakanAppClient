@@ -1,6 +1,5 @@
 import { test, expect, login, fixture, origin, ids, settleLayout } from './test';
-import { v101Ui as t, v6Ui } from '../../src/content/fa';
-import { auth_verify, text_515ee981f4a0, text_7f941e8233a2 } from '../../src/content/fa';
+import { auth_verify, text_515ee981f4a0, v101Ui as t } from '../../src/content/fa';
 import { mkdir } from 'node:fs/promises';
 
 test('Unmetered handles an unset 204 context, sends without a billing choice and changes only the assistant context', async ({
@@ -34,19 +33,11 @@ test('Unmetered handles an unset 204 context, sends without a billing choice and
     .getByRole('button', { name: t.assistantContext, exact: true })
     .click();
   const dialog = page.getByRole('dialog');
-  await expect(
-    dialog.getByRole('combobox', { name: t.assistantContext, exact: true }),
-  ).toBeVisible();
-  const choice = await dialog
-    .locator('option')
-    .evaluateAll((nodes) =>
-      nodes
-        .map((node) => (node as HTMLOptionElement).value)
-        .find((value) => value.endsWith(':Student')),
-    );
-  expect(choice).toBeTruthy();
-  await dialog.getByRole('combobox').selectOption(choice!);
-  await dialog.getByRole('button', { name: t.save, exact: true }).click();
+  const group = dialog.getByRole('group', { name: t.assistantContext, exact: true });
+  await expect(group).toBeVisible();
+  const student = group.locator('input[type="radio"][value$=":Student"]').first();
+  await student.check();
+  await dialog.getByRole('button', { name: 'اعمال زمینه', exact: true }).click();
   await expect(dialog).toContainText(t.contextUnavailable);
   const session = await (await context.request.get(origin + '/api/client/session')).json();
   expect(session.context.workspaceType).toBe('Personal');
@@ -126,7 +117,7 @@ test('notifications reauthorize before navigating and a revoked target cannot op
   await expect(page).toHaveURL('/personal/notifications');
 });
 
-test('V10.1 profile uses the available workspace and independent columns in both themes', async ({
+test('profile identity and account details occupy the native panels in both themes', async ({
   page,
   context,
   request,
@@ -143,24 +134,32 @@ test('V10.1 profile uses the available workspace and independent columns in both
         window.dispatchEvent(new Event('makan-theme-changed'));
       }, theme);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-      const profile = page.locator('[data-v6-profile]');
+      const profile = page.locator('[data-client-profile]');
       await settleLayout(profile);
-      const expectedWidth = width - (width >= 1100 ? 292 : width >= 600 ? 136 : 24);
+      // PRO-01 (4:2430, 4:2224, 4:2018) keeps identity in the mobile list or right section panel.
+      const mobile = width < 768;
+      const panelWidth = width < 1200 ? 260 : 344;
+      const railWidth = width < 1200 ? 72 : 88;
+      const expectedWidth = mobile ? width : Math.min(560, width - railWidth - panelWidth - 32);
       await expect
         .poll(async () => Math.abs((await profile.boundingBox())!.width - expectedWidth))
         .toBeLessThan(1);
       const box = (await profile.boundingBox())!;
-      const identity = (await page
-        .getByRole('link', { name: text_7f941e8233a2, exact: true })
-        .boundingBox())!;
-      const details = (await page
-        .getByRole('region', { name: v6Ui.myDetails, exact: true })
-        .boundingBox())!;
-      if (box.width >= 900) {
-        // V1 keeps the edit action below the identity, within the right column.
-        // Native V1 places identity in the left column and account details on the right.
-        expect(identity.x + identity.width).toBeLessThan(details.x);
-      } else expect(details.y).toBeGreaterThan(identity.y + identity.height);
+      const identity = page.locator('[data-profile-summary]:visible');
+      await expect(identity).toHaveAttribute('href', '/personal/profile/edit');
+      const card = (await identity.boundingBox())!;
+      expect(card.height).toBeCloseTo(130, 0);
+      if (mobile) {
+        const details = profile.locator('a[href="/personal/profile/details"]');
+        expect((await details.boundingBox())!.y).toBeGreaterThanOrEqual(card.y + card.height);
+        expect(card.width).toBeCloseTo(width - 2, 0);
+      } else {
+        const panel = (await page.locator('[data-client-context-panel=account]').boundingBox())!;
+        expect(panel.width).toBeCloseTo(panelWidth, 0);
+        expect(card.x).toBeGreaterThanOrEqual(panel.x);
+        expect(box.x + box.width).toBeLessThan(panel.x);
+        await expect(profile.locator('dl')).toBeVisible();
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
@@ -224,4 +223,76 @@ test('support keeps one create/reply intent after lost acknowledgements and neve
   );
   expect(replies).toHaveLength(2);
   expect(replies[1].body).toEqual(replies[0].body);
+});
+
+test('f7d0466 chooses an authorized organization class without changing the school workspace or sending an AI question', async ({
+  context,
+  page,
+  request,
+}) => {
+  await request.post(fixture + '/__test__/ai-integration', { data: { usageMode: 'Unmetered' } });
+  const session = await login(context, 'Teacher');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/personal/assistant?view=chat');
+  await page
+    .getByRole('banner')
+    .getByRole('button', { name: t.assistantContext, exact: true })
+    .click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('input[type=radio][value$=":Teacher"]').first().check();
+  await dialog.getByLabel('محدودهٔ کلاس').selectOption(ids.class);
+  const ack = page.waitForResponse(
+    (r) => r.request().method() === 'PUT' && r.url().endsWith('/ai/assistant-context'),
+  );
+  await dialog.getByRole('button', { name: 'اعمال زمینه' }).click();
+  const response = await ack;
+  expect(response.status()).toBe(200);
+  expect(response.request().postDataJSON()).toMatchObject({
+    kind: 'OrganizationClass',
+    role: 'Teacher',
+    classId: ids.class,
+    subjectOrganizationPersonId: null,
+  });
+  const selected = await response.json();
+  expect(selected.version).toBeTruthy();
+  expect((await (await context.request.get('/api/client/session')).json()).revision).toBe(
+    session.revision,
+  );
+});
+
+test('f7d0466 requires an authorized child for a parent assistant context', async ({
+  context,
+  page,
+  request,
+}) => {
+  await request.post(fixture + '/__test__/parent-case', { data: { foreignChild: true } });
+  await request.post(fixture + '/__test__/ai-integration', { data: { usageMode: 'Unmetered' } });
+  await login(context, 'Parent');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/personal/assistant?view=chat');
+  await page
+    .getByRole('banner')
+    .getByRole('button', { name: t.assistantContext, exact: true })
+    .click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('input[type=radio][value$=":Parent"]').first().check();
+  const apply = dialog.getByRole('button', { name: 'اعمال زمینه' });
+  await expect(apply).toBeDisabled();
+  const child = dialog.getByRole('combobox', { name: 'فرزند', exact: true });
+  await expect(child.getByRole('option', { name: 'نازنین موسوی' })).toHaveCount(1);
+  await expect(child.getByRole('option', { name: 'فرزند آموزشگاه دیگر' })).toHaveCount(0);
+  await child.selectOption({ label: 'نازنین موسوی' });
+  const selected = await child.inputValue();
+  const ack = page.waitForResponse(
+    (r) => r.request().method() === 'PUT' && r.url().endsWith('/ai/assistant-context'),
+  );
+  await apply.click();
+  const response = await ack;
+  expect(response.status()).toBe(200);
+  expect(response.request().postDataJSON()).toMatchObject({
+    kind: 'Organization',
+    role: 'Parent',
+    classId: null,
+    subjectOrganizationPersonId: selected,
+  });
 });

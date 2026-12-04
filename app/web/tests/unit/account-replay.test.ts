@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AccountReplay } from '@/features/personal/messaging/account-replay';
 import { ApiError } from '@/lib/api/errors';
 import type { components } from '@/generated/api/schema';
@@ -14,6 +14,9 @@ const page = (patch: Partial<Page> = {}): Page => ({
   ...patch,
 });
 describe('account replay lifecycle', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
   it('isolates personal and selected-workspace opaque cursors', async () => {
     const personalRead = vi.fn().mockResolvedValue(page({ nextCursor: 'personal-only' }));
     const selectedRead = vi.fn().mockResolvedValue(page({ nextCursor: 'selected-only' }));
@@ -49,6 +52,7 @@ describe('account replay lifecycle', () => {
     expect(invalidate).toHaveBeenCalledTimes(2);
   });
   it('refreshes hints from an accepted page even if the following page fails', async () => {
+    vi.useFakeTimers();
     const read = vi
       .fn()
       .mockResolvedValueOnce(page({ hasMore: true, nextCursor: 'accepted-page' }))
@@ -58,6 +62,7 @@ describe('account replay lifecycle', () => {
       replay = new AccountReplay(read, invalidate);
     await replay.catchUp();
     expect(invalidate).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(5000);
     await replay.catchUp();
     expect(new URL(read.mock.calls[2][0], 'http://test').searchParams.get('cursor')).toBe(
       'accepted-page',
@@ -78,7 +83,7 @@ describe('account replay lifecycle', () => {
     const read = vi.fn().mockResolvedValue(page()),
       invalidate = vi.fn();
     const replay = new AccountReplay(read, invalidate);
-    await replay.catchUp();
+    expect(await replay.catchUp()).toBe(0);
     await replay.catchUp();
     expect(read.mock.calls[0][0]).not.toContain('cursor=');
     expect(new URL(read.mock.calls[1][0], 'http://test').searchParams.get('cursor')).toBe(
@@ -104,26 +109,87 @@ describe('account replay lifecycle', () => {
     expect(read).toHaveBeenCalledTimes(3);
     expect(invalidate).toHaveBeenCalledTimes(1);
   });
-  it('retains the last successful cursor after a temporary failure', async () => {
+  it('retries an interrupted startup snapshot before reading changes from the saved boundary', async () => {
+    const calls: string[] = [];
+    const read = async (path: string) => {
+      calls.push(path.includes('cursor=') ? 'replay' : 'boundary');
+      return page();
+    };
+    const invalidate = vi
+      .fn(async () => {
+        calls.push('snapshot');
+      })
+      .mockImplementationOnce(async () => {
+        calls.push('interrupted snapshot');
+        throw new Error('offline');
+      });
+    const replay = new AccountReplay(read, invalidate);
+    await expect(replay.catchUp()).rejects.toThrow('offline');
+    await replay.catchUp();
+    expect(calls).toEqual(['boundary', 'interrupted snapshot', 'snapshot', 'replay']);
+  });
+  it('honors Retry-After even when the other feed or a reconnect wakes the same cursor early', async () => {
+    vi.useFakeTimers();
     const read = vi
       .fn()
       .mockResolvedValueOnce(page())
       .mockRejectedValueOnce(
-        new ApiError(503, { code: 'REALTIME_TEMPORARILY_UNAVAILABLE', retryAfter: 12 }),
+        new ApiError(503, { code: 'REALTIME_TEMPORARILY_UNAVAILABLE', retryAfter: 90 }),
       )
       .mockResolvedValue(page());
     const replay = new AccountReplay(read, vi.fn());
     await replay.catchUp();
-    expect(await replay.catchUp()).toBe(12000);
+    expect(await replay.catchUp()).toBe(90000);
+    vi.advanceTimersByTime(5000);
+    expect(await replay.catchUp()).toBe(85000);
+    expect(read).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(85000);
     await replay.catchUp();
     expect(read.mock.calls[1][0]).toBe(read.mock.calls[2][0]);
+  });
+  it('waits on an empty hasMore page and resumes from its next cursor', async () => {
+    vi.useFakeTimers();
+    const read = vi
+      .fn()
+      .mockResolvedValueOnce(page())
+      .mockResolvedValueOnce(
+        page({ hasMore: true, retryAfterMilliseconds: 100, nextCursor: 'busy-tail' }),
+      )
+      .mockResolvedValue(page());
+    const replay = new AccountReplay(read, vi.fn());
+    await replay.catchUp();
+    expect(await replay.catchUp()).toBe(100);
+    vi.advanceTimersByTime(60);
+    expect(await replay.catchUp()).toBe(40);
+    expect(read).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(40);
+    await replay.catchUp();
+    expect(new URL(read.mock.calls[2][0], 'http://test').searchParams.get('cursor')).toBe(
+      'busy-tail',
+    );
   });
   it('discards invalid cursors and refreshes snapshots on resync or context boundary changes', async () => {
     for (const reset of [
       new ApiError(409, { code: 'REALTIME_RESYNC_REQUIRED' }),
       page({ contextRevision: 'context-2' }),
     ]) {
-      const read = vi.fn().mockResolvedValueOnce(page());
+      const read = vi
+        .fn()
+        .mockResolvedValueOnce(page())
+        .mockResolvedValueOnce(
+          page({
+            hasMore: true,
+            nextCursor: 'accepted-before-resync',
+            changes: [
+              {
+                eventId: 'earlier-event',
+                streamVersion: '1',
+                conversation: null,
+                invalidation: null,
+              },
+            ],
+          }),
+        );
       if (reset instanceof Error) read.mockRejectedValueOnce(reset);
       else read.mockResolvedValueOnce(reset);
       read.mockResolvedValue(page());
@@ -132,7 +198,7 @@ describe('account replay lifecycle', () => {
       await replay.catchUp();
       expect(await replay.catchUp()).toBe(1000);
       await replay.catchUp();
-      expect(read.mock.calls[2][0]).not.toContain('cursor=');
+      expect(read.mock.calls[3][0]).not.toContain('cursor=');
       expect(invalidate).toHaveBeenCalledTimes(3);
     }
   });

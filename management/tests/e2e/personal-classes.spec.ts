@@ -23,7 +23,7 @@ async function login(page: Page) {
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
   await page.getByLabel('کد ورود', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
-  await expect(page.locator('h1')).toHaveText('نمای کلی');
+  await expect(page.locator('h1')).toHaveText('مدیریت پلتفرم ماکان');
 }
 async function headers(page: Page) {
   const s = await (await page.request.get('/api/session')).json();
@@ -31,8 +31,9 @@ async function headers(page: Page) {
 }
 async function review(page: Page) {
   await page.goto('/admin/personal-class-requests/' + id);
-  await expect(page.locator('h1')).toHaveText('کلاس شخصی آزمایشی');
-  await page.getByRole('button', { name: 'ثبت تصمیم بررسی', exact: true }).click();
+  await expect(page.locator('h1')).toHaveText('بررسی درخواست کلاس مستقل');
+  await page.getByLabel('توضیح', { exact: true }).fill('دلیل اولیه بررسی کلاس');
+  await page.getByRole('button', { name: 'بازبینی تصمیم', exact: true }).click();
   return page.getByRole('dialog');
 }
 const invalidation = (key: string) => ({
@@ -57,7 +58,8 @@ test('reviews a real request version without treating approval as readiness or s
   await login(page);
   await page.goto('/admin/personal-classes');
   await page.getByRole('link', { name: /^کلاس شخصی آزمایشی/ }).click();
-  await page.getByRole('button', { name: 'ثبت تصمیم بررسی', exact: true }).click();
+  await page.getByLabel('توضیح', { exact: true }).fill('دلیل اولیه بررسی کلاس');
+  await page.getByRole('button', { name: 'بازبینی تصمیم', exact: true }).click();
   const d = page.getByRole('dialog');
   await expect(d.getByLabel('تصمیم بررسی', { exact: true }).locator('option')).toHaveCount(3);
   expect(
@@ -78,8 +80,10 @@ test('reviews a real request version without treating approval as readiness or s
     finalManagerUserId: null,
   });
   await expect(page.getByText(/درخواست تأیید شده است/)).toBeVisible();
-  await expect(page.getByText('در حال آماده‌سازی', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'ثبت تصمیم بررسی', exact: true })).toBeDisabled();
+  await expect(
+    page.locator('.staff-case-summary').getByText('در حال آماده‌سازی', { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'بازبینی تصمیم', exact: true })).toHaveCount(0);
   await page.getByRole('link', { name: 'پرونده کلاس و مجوزهای آموزشی', exact: true }).click();
   await expect(page).toHaveURL('/admin/personal-classes/' + classId);
 });
@@ -275,7 +279,7 @@ test('stream resync reloads the snapshot and starts with a fresh cursor', async 
   await control({ resyncOnce: true });
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect.poll(async () => (await inspect()).accountCursorRequests.at(-1)).toBe(null);
-  await expect(page.locator('h1')).toHaveText('کلاس شخصی آزمایشی');
+  await expect(page.locator('h1')).toHaveText('بررسی درخواست کلاس مستقل');
 });
 
 test('a resource-specific 403 refreshes permissions once and remains an error without a reload loop', async ({
@@ -325,8 +329,12 @@ test('actual class member metadata remains available without academic grant cont
 }) => {
   await login(page);
   await page.goto('/admin/personal-classes/' + classId + '?tab=members');
-  await expect(page.getByText('معلم آزمایشی', { exact: true })).toBeVisible();
-  await expect(page.getByText('مدیر آزمایشی', { exact: true }).last()).toBeVisible();
+  await expect(
+    page.locator('.staff-record-main').getByText('معلم آزمایشی', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.locator('.staff-record-main').getByText('مدیر آزمایشی', { exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'اعطای مجوز به عضویت', exact: true })).toHaveCount(
     0,
   );

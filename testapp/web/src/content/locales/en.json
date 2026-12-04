@@ -439,6 +439,13 @@
     "recent": "Recent",
     "mySources": "My sources",
     "assistantContext": "Assistant context",
+    "personalPlan": "Your personal subscription",
+    "noActivePlan": "You have no active subscription.",
+    "shopPlans": "View and buy a plan",
+    "planValidUntil": "Valid until {{date}}",
+    "previousPurchases": "Previous purchases",
+    "planPurchase": "Subscription purchase",
+    "trackPayment": "Track payment",
     "serviceStatus": "Service status",
     "personalChat": "Personal",
     "groupChat": "Group",
@@ -478,7 +485,19 @@
       "account": "Account settings"
     },
     "selectContactHint": "Select a contact to start a conversation.",
-    "reviewPayment": "Check a previous payment"
+    "reviewPayment": "Check a previous payment",
+    "examWeights": "Total question weight {{total}} of {{maximum}}",
+    "examWeightsForPublish": "The weights must add up to the maximum before publishing.",
+    "gradeReleaseDate": "Grade release time",
+    "submissionPolicy": "Submission deadline and late answers",
+    "extendDeadlineHint": "To extend, choose a future date later than the current deadline. Keep the existing date to change late submissions only.",
+    "examDraftSettings": "Edit draft settings",
+    "examMaxBelowWeight": "The maximum cannot be lower than an existing question weight.",
+    "assistantClassScope": "Class scope",
+    "assistantSchoolScope": "School-wide",
+    "assistantChildScope": "Child",
+    "assistantChooseChild": "Choose a child",
+    "assistantSwitchSchool": "Open this school workspace to select a child or class for this role."
   },
   "sectionNav": {
     "sectionMenu": "Section menu",
@@ -580,5 +599,20 @@
     "selectChild": "Select a child",
     "viewChild": "View child dashboard",
     "changeWorkspace": "Change school and role"
+  },
+  "catalog": {
+    "school": {
+      "exams": {
+        "invalidScore": "Enter an exam maximum from 1 to 100 with up to two decimal places."
+      },
+      "questions": {
+        "invalidScore": "Enter a weight of at least 0.01, up to the exam maximum, with up to two decimal places."
+      }
+    },
+    "apiErrors": {
+      "examWeightTotal": "The question weights must add up to the exam maximum before publication.",
+      "examAwardInvalid": "Enter a grade from zero to the weight assigned to this question, with up to two decimal places.",
+      "examVersionLocked": "This exam version is published. Changes require a draft version."
+    }
   }
 }

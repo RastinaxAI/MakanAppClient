@@ -34,7 +34,7 @@ test('Latin contact name and handle share the right edge; phone and OTP values s
   await expect(otp).toHaveValue('123456');
   await expect(otp).toHaveCSS('text-align', 'center');
   await expect(otp).toHaveAttribute('autocomplete', 'one-time-code');
-  await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
+  await page.getByRole('button', { name: 'تأیید و ادامه', exact: true }).click();
   await page.waitForURL('**/personal/workspaces');
   const session = await (await context.request.get('/api/client/session')).json();
   const receipt = await context.request.post(origin + '/api/client/backend/api/v1/contacts', {
@@ -460,9 +460,10 @@ test('conversation menu contains information and personal history actions while 
     await expect(page.getByRole('menuitem', { name, exact: true })).toHaveCount(0);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: fa.text_01eac8227680, exact: true }).click();
+  await page.getByRole('button', { name: 'چک‌لیست یا نظرسنجی' }).click();
   for (const name of [fa.v4Text.newPoll, fa.v4Text.quiz, fa.v4Text.newChecklist])
-    await expect(page.getByRole('menuitem', { name, exact: true })).toBeVisible();
-  await page.getByRole('menuitem', { name: fa.v4Text.newPoll, exact: true }).click();
+    await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
+  await page.getByRole('link', { name: fa.v4Text.newPoll, exact: true }).click();
   await expect(page).toHaveURL(/\/poll-new$/);
   await expect(page.getByLabel(fa.v4Text.question, { exact: true })).toBeVisible();
 });
@@ -682,11 +683,9 @@ test('text creation tools stay available when media permission is unknown, while
   await expect(plus).toBeEnabled();
   await plus.click();
   await expect(
-    page.getByRole('menuitem', { name: fa.v4Text.newPoll, exact: true }),
-  ).not.toHaveAttribute('aria-disabled', 'true');
-  await expect(
-    page.getByRole('menuitem', { name: fa.text_9974dd3a9f4a, exact: true }),
-  ).toHaveAttribute('aria-disabled', 'true');
-  await page.getByRole('menuitem', { name: fa.v4Text.newPoll, exact: true }).click();
+    page.getByRole('button', { name: fa.text_9974dd3a9f4a, exact: true }),
+  ).toBeDisabled();
+  await page.getByRole('button', { name: 'چک‌لیست یا نظرسنجی' }).click();
+  await page.getByRole('link', { name: fa.v4Text.newPoll, exact: true }).click();
   await expect(page).toHaveURL(/\/poll-new$/);
 });

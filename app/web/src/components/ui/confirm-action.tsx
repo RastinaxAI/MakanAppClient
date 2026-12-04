@@ -1,6 +1,6 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import { useLayoutEffect, useRef, useState, cloneElement } from 'react';
@@ -23,6 +23,8 @@ export function ConfirmAction({
   triggerIcon,
   triggerControl,
   confirm = uiText.text_df535a7ee41d,
+  cancelLabel,
+  variant = 'default',
   onConfirm,
   disabled = false,
   destructive = false,
@@ -40,6 +42,8 @@ export function ConfirmAction({
   triggerIcon?: ReactNode;
   triggerControl?: ReactElement<{ disabled?: boolean }>;
   confirm?: string;
+  cancelLabel?: string;
+  variant?: 'default' | 'confirmation-card';
   onConfirm: () => Promise<boolean>;
   disabled?: boolean;
   destructive?: boolean;
@@ -57,6 +61,7 @@ export function ConfirmAction({
     [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>();
   const lock = useRef(false);
+  const cancelButton = useRef<HTMLButtonElement>(null);
   const open = controlledOpen ?? internalOpen;
   useLayoutEffect(() => {
     if (open) setError(undefined);
@@ -66,8 +71,13 @@ export function ConfirmAction({
     onOpenChange?.(value);
   };
   const cancel = (
-    <Button variant="ghost" disabled={busy} onClick={() => setOpen(false)}>
-      {uiText.text_fa7af603d430}
+    <Button
+      ref={cancelButton}
+      variant={variant === 'confirmation-card' ? 'outline' : 'ghost'}
+      disabled={busy}
+      onClick={() => setOpen(false)}
+    >
+      {cancelLabel ?? uiText.text_fa7af603d430}
     </Button>
   );
   return (
@@ -102,6 +112,13 @@ export function ConfirmAction({
         title={title}
         description={description}
         scenario={scenario}
+        variant={variant}
+        onOpenAutoFocus={(event) => {
+          if (variant === 'confirmation-card' && cancelButton.current) {
+            event.preventDefault();
+            cancelButton.current.focus();
+          }
+        }}
         onCloseAutoFocus={onCloseAutoFocus}
       >
         <div className={uiClass('confirm-actions')}>

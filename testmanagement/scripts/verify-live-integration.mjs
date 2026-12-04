@@ -118,6 +118,12 @@ try {
   }
   for (const section of [
     '',
+    'requests',
+    'school-applications',
+    'personal-class-requests',
+    'payment-provider',
+    'support',
+    'privacy',
     'organizations',
     'users',
     'education',
@@ -144,6 +150,45 @@ try {
       visibleErrors: errors,
       fits: await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     });
+  }
+  report.requestNavigation = [];
+  for (const kind of ['school', 'personal']) {
+    await page.goto('/admin/requests?kind=' + kind + '&page=1&pageSize=10');
+    await page.locator('main h1').waitFor();
+    await page.waitForLoadState('networkidle');
+    const queue = page.url(),
+      link = page.locator('.staff-record-link').first();
+    if (!(await link.count())) {
+      report.requestNavigation.push({ kind, recordAvailable: false });
+      continue;
+    }
+    const detailPrefix =
+      '/admin/' + (kind === 'school' ? 'school-applications' : 'personal-class-requests') + '/';
+    await link.click();
+    await page.waitForURL((url) => url.pathname.startsWith(detailPrefix));
+    await page.locator('main h1').waitFor();
+    await page.waitForLoadState('networkidle');
+    const errors = await page.locator('main .error-state[role="alert"]:visible').count();
+    const targetAllowed = new URL(page.url()).pathname.startsWith(detailPrefix);
+    await page.getByRole('link', { name: 'بازگشت به فهرست', exact: true }).click();
+    await page.waitForURL((url) => url.pathname === new URL(queue).pathname);
+    await page.waitForLoadState('networkidle');
+    const actual = new URL(page.url()),
+      before = new URL(queue);
+    const returned =
+      actual.pathname === before.pathname &&
+      ['kind', 'page', 'pageSize'].every(
+        (key) => actual.searchParams.get(key) === before.searchParams.get(key),
+      );
+    report.requestNavigation.push({
+      kind,
+      recordAvailable: true,
+      detailErrors: errors,
+      targetAllowed,
+      returnedToQueue: returned,
+    });
+    if (errors || !targetAllowed || !returned)
+      throw new Error('Authorized request navigation failed');
   }
   const { operations } = JSON.parse(await fs.readFile('src/generated/api/contract.json', 'utf8'));
   for (const op of operations.filter(

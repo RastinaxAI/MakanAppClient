@@ -19347,16 +19347,7 @@
             "name": "Filter",
             "in": "query",
             "schema": {
-              "enum": [
-                "All",
-                "Direct",
-                "Group",
-                "Channel",
-                "Unread",
-                "Archived",
-                "Saved"
-              ],
-              "type": "string"
+              "$ref": "#/components/schemas/ConversationListFilter"
             }
           },
           {
@@ -20046,17 +20037,7 @@
             "name": "filter",
             "in": "query",
             "schema": {
-              "enum": [
-                "All",
-                "Direct",
-                "Group",
-                "Channel",
-                "Unread",
-                "Archived",
-                "Saved"
-              ],
-              "type": "string",
-              "default": "All"
+              "$ref": "#/components/schemas/ConversationListFilter2"
             }
           },
           {
@@ -26309,12 +26290,7 @@
             "name": "classKind",
             "in": "query",
             "schema": {
-              "enum": [
-                "OrganizationClass",
-                "PersonalClass"
-              ],
-              "type": "string",
-              "default": "OrganizationClass"
+              "$ref": "#/components/schemas/AcademicClassKind2"
             }
           },
           {
@@ -48729,6 +48705,7 @@
         "tags": [
           "People"
         ],
+        "description": "جست‌وجوی محدود حساب‌های مجاز در username، نام نمایشی و نام/نام خانوادگی پروفایل؛ @ آغازین، فاصله‌های ورودی، نیم‌فاصله و ی/ک عربی normalize می‌شوند. Block، حساب فعال و پروفایل کامل لازم‌اند؛ شماره تلفن وارد نتایج عمومی نمی‌شود.",
         "operationId": "get_api_v1_people_search",
         "parameters": [
           {
@@ -48818,6 +48795,7 @@
         "tags": [
           "People"
         ],
+        "description": "دقیقاً یکی از username یا شماره کامل؛ @ آغازین username پذیرفته می‌شود. Phone discovery و visibility مستقل‌اند؛ پاسخ عدم کشف، مجوز دور زدن Privacy نیست.",
         "operationId": "post_api_v1_people_resolve",
         "requestBody": {
           "content": {
@@ -86011,6 +85989,14 @@
         ],
         "type": "string"
       },
+      "AcademicClassKind2": {
+        "enum": [
+          "OrganizationClass",
+          "PersonalClass"
+        ],
+        "type": "string",
+        "default": "OrganizationClass"
+      },
       "AcademicClassRefDto": {
         "required": [
           "kind",
@@ -86704,10 +86690,10 @@
           },
           "score": {
             "multipleOf": 0.01,
-            "maximum": 9999999.99,
+            "maximum": 100,
             "minimum": 0.01,
             "type": "number",
-            "description": "حداکثر دو رقم اعشار؛ سقف واقعی نمرهٔ ارزیابی از AssignmentVersion یا QuestionVersion تثبیت‌شده گرفته می‌شود، نه مقدار جهانی ۲۰.",
+            "description": "وزن سؤال بین ۰٫۰۱ و MaxScore همان نسخه؛ مجموع وزن‌ها فقط هنگام Publish باید دقیقاً با MaxScore برابر باشد.",
             "format": "double"
           },
           "options": {
@@ -90417,6 +90403,31 @@
         ],
         "type": "string"
       },
+      "ConversationListFilter": {
+        "enum": [
+          "All",
+          "Direct",
+          "Group",
+          "Channel",
+          "Unread",
+          "Archived",
+          "Saved"
+        ],
+        "type": "string"
+      },
+      "ConversationListFilter2": {
+        "enum": [
+          "All",
+          "Direct",
+          "Group",
+          "Channel",
+          "Unread",
+          "Archived",
+          "Saved"
+        ],
+        "type": "string",
+        "default": "All"
+      },
       "ConversationManagementPolicy": {
         "enum": [
           "None",
@@ -91866,10 +91877,10 @@
           },
           "maxScore": {
             "multipleOf": 0.01,
-            "maximum": 9999999.99,
-            "minimum": 0.01,
+            "maximum": 100,
+            "minimum": 1,
             "type": "number",
-            "description": "حداکثر دو رقم اعشار؛ سقف واقعی نمرهٔ ارزیابی از AssignmentVersion یا QuestionVersion تثبیت‌شده گرفته می‌شود، نه مقدار جهانی ۲۰.",
+            "description": "سقف نسخه جدید آزمون بین ۱ و ۱۰۰ با حداکثر دو رقم اعشار؛ داده تاریخی بدون بازنویسی حفظ می‌شود.",
             "format": "double"
           },
           "randomizationPolicy": {
@@ -108794,6 +108805,11 @@
           },
           "isReleased": {
             "type": "boolean"
+          },
+          "releasedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         }
       },
@@ -109076,6 +109092,11 @@
           },
           "isReleased": {
             "type": "boolean"
+          },
+          "releasedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         }
       },
@@ -109503,10 +109524,10 @@
           },
           "maxScore": {
             "multipleOf": 0.01,
-            "maximum": 9999999.99,
-            "minimum": 0.01,
+            "maximum": 100,
+            "minimum": 1,
             "type": "number",
-            "description": "حداکثر دو رقم اعشار؛ سقف واقعی نمرهٔ ارزیابی از AssignmentVersion یا QuestionVersion تثبیت‌شده گرفته می‌شود، نه مقدار جهانی ۲۰.",
+            "description": "سقف نسخه جدید آزمون بین ۱ و ۱۰۰ با حداکثر دو رقم اعشار؛ داده تاریخی بدون بازنویسی حفظ می‌شود.",
             "format": "double"
           },
           "randomizationPolicy": {
@@ -109549,10 +109570,10 @@
           },
           "score": {
             "multipleOf": 0.01,
-            "maximum": 9999999.99,
+            "maximum": 100,
             "minimum": 0.01,
             "type": "number",
-            "description": "حداکثر دو رقم اعشار؛ سقف واقعی نمرهٔ ارزیابی از AssignmentVersion یا QuestionVersion تثبیت‌شده گرفته می‌شود، نه مقدار جهانی ۲۰.",
+            "description": "وزن سؤال بین ۰٫۰۱ و MaxScore همان نسخه؛ مجموع وزن‌ها فقط هنگام Publish باید دقیقاً با MaxScore برابر باشد.",
             "format": "double"
           },
           "options": {
@@ -110529,7 +110550,7 @@
     }
   ],
   "x-makan-snapshot": {
-    "date": "2026-11-28",
+    "date": "2026-12-04",
     "origin": "http://94.184.32.84:8090"
   }
 }

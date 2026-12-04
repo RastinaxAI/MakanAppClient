@@ -34,6 +34,7 @@ export async function backendFetch(path: string, init: RequestInit = {}, token?:
   return fetch(upstreamUrl(path, serverConfig().backend), {
     ...init,
     headers,
+    credentials: 'omit',
     cache: 'no-store',
     redirect: 'error',
     signal: init.signal

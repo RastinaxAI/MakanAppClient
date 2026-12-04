@@ -1,9 +1,17 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import Link from '@/components/ui/app-link';
-import { Search, ChevronLeft, ChevronRight, SlidersHorizontal, RefreshCw } from 'lucide-react';
-import type { ColumnDef } from '@tanstack/react-table';
+import { StaffPageAction } from '@/components/layout/page-action';
+import { cleanListUrl } from '@/lib/admin-screens';
+import { RecordLink } from './record-link';
+import { StaffRecords, recordIdentity } from './staff-records';
+import {
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  SlidersHorizontal,
+  RefreshCw,
+} from '@/components/ui/icons';
 import { useApi } from '@/lib/api/hooks';
 import { useAccess } from '@/features/access-context/provider';
 import { operationFor, resolve } from '@/lib/api/contract';
@@ -11,7 +19,6 @@ import { ApiError, isRecord } from '@/lib/api/errors';
 import { number, localDateTime, utcDateTime } from '@/lib/formatting';
 import { Value } from './data-view';
 import { Button } from './button';
-import { DataTable } from './data-table';
 import { LoadingSkeleton, ErrorState, UpdatedAt, label } from './states';
 import { Dialog, DialogContent } from './dialog';
 import { EntityPicker, referenceKind } from './entity-picker';
@@ -35,6 +42,10 @@ export function ListView({
   fixed = {},
   statusEnum,
   actions,
+  localSearch = true,
+  primaryActionLabel,
+  context,
+  compactFilters = false,
 }: {
   endpoint: string;
   columns: ListColumn[];
@@ -42,12 +53,19 @@ export function ListView({
   fixed?: Record<string, string>;
   statusEnum?: string;
   actions?: (row: Row) => React.ReactNode;
+  localSearch?: boolean;
+  primaryActionLabel?: string;
+  context?: React.ReactNode;
+  compactFilters?: boolean;
 }) {
   const { can } = useAccess();
   const router = useRouter(),
     pathname = usePathname(),
     search = useSearchParams();
   const [expanded, setExpanded] = useState(false);
+  const [selected, setSelected] = useState('');
+  const restored = useRef('');
+  const listElement = useRef<HTMLElement>(null);
   const operation = operationFor('GET', endpoint);
   const queryNames = operation?.parameters.filter((p) => p.in === 'query').map((p) => p.name) ?? [];
   const searchName = queryNames.includes('Search') ? 'Search' : 'search';
@@ -83,6 +101,8 @@ export function ListView({
   }
   function update(values: Record<string, string>) {
     const next = new URLSearchParams(search.toString());
+    next.delete('restoreFocus');
+    next.delete('restoreScroll');
     for (const [key, value] of Object.entries(values)) {
       if (value) next.set(key, value);
       else next.delete(key);
@@ -107,7 +127,16 @@ export function ListView({
     : pageData && Array.isArray(pageData.items)
       ? pageData.items
       : [];
-  const rows = items.filter(isRecord);
+  const needle = localSearch ? (search.get('q') ?? '').trim().toLocaleLowerCase('fa') : '';
+  const rows = items.filter(isRecord).filter(
+    (row) =>
+      !needle ||
+      columns.some((column) =>
+        String(nested(row, column.key) ?? '')
+          .toLocaleLowerCase('fa')
+          .includes(needle),
+      ),
+  );
   const total =
     pageData && typeof pageData.totalCount === 'number'
       ? pageData.totalCount
@@ -124,49 +153,45 @@ export function ListView({
   const sizeName = queryNames.includes('PageSize') ? 'PageSize' : 'pageSize';
   const page = Math.max(1, Number(params.get(pageName) ?? 1) || 1);
   const size = Math.max(1, Number(params.get(sizeName) ?? 20) || 20);
-  const defs = useMemo<ColumnDef<Row>[]>(
-    () => [
-      ...columns.map(
-        (column): ColumnDef<Row> => ({
-          id: column.key,
-          header: column.title,
-          cell: ({ row }) => {
-            const v = nested(row.original, column.key);
-            if (column.render) return column.render(row.original);
-            return column.link ? (
-              <Link className="table-link" href={column.link(row.original)}>
-                <span className="table-initial" aria-hidden="true">
-                  {typeof v === 'string' ? v.slice(0, 1) : 'م'}
-                </span>
-                <span>
-                  <Value value={v} name={column.key} />
-                  {column.sub && (
-                    <span className="cell-sub">
-                      <Value value={nested(row.original, column.sub)} name={column.sub} />
-                    </span>
-                  )}
-                </span>
-              </Link>
-            ) : (
-              <Value value={v} name={column.key} />
-            );
-          },
-        }),
-      ),
-      ...(actions
-        ? [
-            {
-              id: 'actions',
-              header: 'عملیات',
-              cell: ({ row }: { row: { original: Row } }) => (
-                <div className="row-actions">{actions(row.original)}</div>
-              ),
-            },
-          ]
-        : []),
-    ],
-    [columns, actions],
+  const first = columns[0];
+  const selectedRow = rows.find(
+    (row, index) => recordIdentity(row, index, first?.link?.(row)) === selected,
   );
+  const signature = pathname + '?' + search.toString();
+  useEffect(() => {
+    setSelected('');
+  }, [endpoint, signature]);
+  useEffect(() => {
+    if (!query.isSuccess || restored.current === signature) return;
+    const list = cleanListUrl(pathname, search.toString());
+    let saved: { id?: string; scroll?: number } | null = null;
+    try {
+      saved = JSON.parse(sessionStorage.getItem('makan:list-return:' + list) ?? 'null');
+    } catch {}
+    const id = search.get('restoreFocus') ?? saved?.id;
+    if (!id || !/^[\w:-]{1,160}$/.test(id)) return;
+    const target = document.getElementById('record-' + id) ?? listElement.current;
+    if (!target) return;
+    const scroll = search.has('restoreScroll')
+      ? Number(search.get('restoreScroll'))
+      : saved?.scroll;
+    const frame = requestAnimationFrame(() => {
+      target.focus({ preventScroll: true });
+      if (
+        typeof scroll === 'number' &&
+        Number.isFinite(scroll) &&
+        scroll >= 0 &&
+        scroll <= 10000000
+      )
+        window.scrollTo({ top: scroll, behavior: 'instant' });
+      else target.scrollIntoView({ block: 'nearest' });
+      restored.current = signature;
+      try {
+        sessionStorage.removeItem('makan:list-return:' + list);
+      } catch {}
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [signature, pathname, search, query.isSuccess, query.dataUpdatedAt]);
   if (!can(endpoint))
     return <ErrorState error={new ApiError(403, { code: 'PERMISSION_MAPPING_UNVERIFIED' })} />;
   const statusValues = statusEnum
@@ -190,7 +215,7 @@ export function ListView({
       ].includes(k) && !(k in fixed),
   );
   const inlineNames = extraNames.filter((key) => !!referenceKind(key)).slice(0, 2);
-  const activeFilters = queryNames.filter(
+  const activeFilters = [...queryNames, ...(localSearch ? ['q'] : [])].filter(
     (key) =>
       !/^(page|pageNumber|pageSize|Page|PageNumber|PageSize|sortBy|sortDirection)$/.test(key) &&
       !(key in fixed) &&
@@ -198,23 +223,11 @@ export function ListView({
   );
   return (
     <>
-      <div className="panel">
-        {title && (
-          <div className="panel-heading">
-            <div className="list-heading">
-              <h2>{title}</h2>
-              {total !== undefined && <span className="list-count">{number(total)} مورد</span>}
-            </div>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label="به‌روزرسانی فهرست"
-              onClick={() => void query.refetch()}
-            >
-              <RefreshCw size={16} />
-            </Button>
-          </div>
-        )}
+      <section
+        ref={listElement}
+        tabIndex={-1}
+        className={'staff-list' + (compactFilters ? ' staff-list-compact' : '')}
+      >
         <form
           key={search.toString()}
           className="filter-bar"
@@ -223,14 +236,17 @@ export function ListView({
             update(collect(e.currentTarget));
           }}
         >
-          {queryNames.includes(searchName) && (
+          {context}
+          {(queryNames.includes(searchName) || localSearch) && (
             <div className="search-input">
               <Search size={17} />
               <input
-                name={searchName}
-                aria-label="جست‌وجو"
-                defaultValue={search.get(searchName) ?? ''}
-                placeholder="جست‌وجو در فهرست…"
+                name={queryNames.includes(searchName) ? searchName : 'q'}
+                aria-label={queryNames.includes(searchName) ? 'جست‌وجو' : 'جست‌وجو در این صفحه'}
+                defaultValue={search.get(queryNames.includes(searchName) ? searchName : 'q') ?? ''}
+                placeholder={
+                  queryNames.includes(searchName) ? 'جست‌وجو در فهرست…' : 'جست‌وجو در این صفحه…'
+                }
               />
             </div>
           )}
@@ -270,11 +286,13 @@ export function ListView({
               <span>فیلترها{activeFilters.length ? ` (${number(activeFilters.length)})` : ''}</span>
             </Button>
           )}
-          {(queryNames.includes(searchName) ||
+          {(localSearch ||
+            queryNames.includes(searchName) ||
             queryNames.includes(statusName) ||
             extraNames.length > 0) && (
-            <Button type="submit" variant="outline" size="sm">
-              اعمال فیلتر
+            <Button type="submit" variant="outline" size="sm" aria-label="اعمال فیلتر">
+              <Search size={17} />
+              <span>اعمال فیلتر</span>
             </Button>
           )}
           {activeFilters.length > 0 && (
@@ -283,9 +301,16 @@ export function ListView({
               variant="ghost"
               size="sm"
               onClick={() => {
-                const next = new URLSearchParams();
-                const tab = search.get('tab');
-                if (tab) next.set('tab', tab);
+                const next = new URLSearchParams(search.toString());
+                [
+                  ...activeFilters,
+                  'page',
+                  'pageNumber',
+                  'Page',
+                  'PageNumber',
+                  'restoreFocus',
+                  'restoreScroll',
+                ].forEach((key) => next.delete(key));
                 router.push(pathname + (next.size ? '?' + next : ''));
               }}
             >
@@ -334,6 +359,15 @@ export function ListView({
               })}
             </div>
           )}
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            aria-label="به‌روزرسانی فهرست"
+            onClick={() => void query.refetch()}
+          >
+            <RefreshCw size={16} />
+          </Button>
         </form>
         <Dialog open={expanded} onOpenChange={setExpanded}>
           <DialogContent
@@ -349,6 +383,17 @@ export function ListView({
                 setExpanded(false);
               }}
             >
+              {(queryNames.includes(searchName) || localSearch) && (
+                <label>
+                  {queryNames.includes(searchName) ? 'جست‌وجو' : 'جست‌وجو در این صفحه'}
+                  <input
+                    name={queryNames.includes(searchName) ? searchName : 'q'}
+                    defaultValue={
+                      search.get(queryNames.includes(searchName) ? searchName : 'q') ?? ''
+                    }
+                  />
+                </label>
+              )}
               {queryNames.includes(statusName) && (
                 <label>
                   وضعیت
@@ -413,14 +458,25 @@ export function ListView({
             </form>
           </DialogContent>
         </Dialog>
+        {title && (
+          <div className="list-heading-row">
+            <div className="list-heading">
+              <h2>{title}</h2>
+              {total !== undefined && <span className="list-count">{number(total)} مورد</span>}
+            </div>
+          </div>
+        )}
         {query.isPending ? (
           <LoadingSkeleton />
         ) : query.isError ? (
           <ErrorState error={query.error} onRetry={() => void query.refetch()} />
         ) : (
-          <DataTable
-            data={rows}
-            columns={defs}
+          <StaffRecords
+            rows={rows}
+            columns={columns}
+            actions={actions}
+            selected={selected}
+            onSelect={primaryActionLabel ? setSelected : undefined}
             emptyTitle={activeFilters.length ? 'نتیجه‌ای پیدا نشد' : 'هنوز موردی ثبت نشده است'}
             emptyDescription={
               activeFilters.length
@@ -444,11 +500,13 @@ export function ListView({
                 value={size}
                 onChange={(e) => update({ [sizeName]: e.target.value })}
               >
-                {[10, 20, 30, 50].map((n) => (
-                  <option key={n} value={n}>
-                    {number(n)} در صفحه
-                  </option>
-                ))}
+                {[...new Set([10, 20, 30, 50, size])]
+                  .sort((a, b) => a - b)
+                  .map((n) => (
+                    <option key={n} value={n}>
+                      {number(n)} در صفحه
+                    </option>
+                  ))}
               </select>
               <Button
                 variant="outline"
@@ -474,15 +532,51 @@ export function ListView({
             </div>
           )}
         </div>
-      </div>
-      <div className="list-foot">
-        <UpdatedAt at={query.dataUpdatedAt} />
-        {query.isFetching && !query.isPending && (
-          <span className="updated" role="status">
-            در حال به‌روزرسانی…
-          </span>
+        <div className="list-foot">
+          <UpdatedAt at={query.dataUpdatedAt} />
+          {query.isFetching && !query.isPending && (
+            <span className="updated" role="status">
+              در حال به‌روزرسانی…
+            </span>
+          )}
+        </div>
+        {primaryActionLabel && (
+          <StaffPageAction>
+            {selectedRow && !query.isError && !query.isFetching ? (
+              first?.link ? (
+                <Button asChild>
+                  <RecordLink
+                    href={first.link(selectedRow)}
+                    recordId={selected}
+                    returnTarget={false}
+                  >
+                    {primaryActionLabel}
+                  </RecordLink>
+                </Button>
+              ) : (
+                <Button
+                  onClick={() => {
+                    const target = document
+                      .getElementById('record-' + selected)
+                      ?.querySelector('details');
+                    if (target) {
+                      target.open = true;
+                      target.querySelector('summary')?.focus();
+                      target.scrollIntoView({ block: 'nearest' });
+                    }
+                  }}
+                >
+                  {primaryActionLabel}
+                </Button>
+              )
+            ) : (
+              <Button disabled title="ابتدا نشان کنار یک ردیف را انتخاب کنید">
+                {primaryActionLabel}
+              </Button>
+            )}
+          </StaffPageAction>
         )}
-      </div>
+      </section>
     </>
   );
 }

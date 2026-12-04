@@ -1,7 +1,14 @@
+import type { Page } from '@playwright/test';
+import fa from '../../src/content/locales/fa.json';
 import { test, expect, fixture, login } from './test';
 import { captureExactState } from './exact-state-capture';
 import { v5Product as t, integration80c, serverAlignedUi as v9 } from '../../src/content/fa';
 const path = '/personal/extracurricular/requests/new';
+// Native EXC-05/06 label the next action for its actual destination.
+const nextAction = (page: Page) =>
+  page
+    .getByRole('button', { name: fa.client.classManagerNext, exact: true })
+    .or(page.getByRole('button', { name: fa.client.classReviewNext, exact: true }));
 
 test('V5.1 three-step request validates the registered fields, preserves its draft and requires review before creating anything', async ({
   page,
@@ -12,7 +19,7 @@ test('V5.1 three-step request validates the registered fields, preserves its dra
   await login(context, 'Personal', false);
   await page.goto(path + '?step=details');
   const name = page.getByLabel(t.requestClassTitle, { exact: true });
-  await page.getByRole('button', { name: t.requestNext, exact: true }).click();
+  await nextAction(page).click();
   await expect(name).toBeFocused();
   await expect(name).toHaveAttribute('aria-invalid', 'true');
   await expect(page).toHaveURL(/step=details$/);
@@ -45,13 +52,13 @@ test('V5.1 three-step request validates the registered fields, preserves its dra
     expect(geometry.overflow).toBe(false);
     expect(Math.abs(geometry.stepsWidth! - geometry.cardWidth!)).toBeLessThan(2);
   }
-  await page.getByRole('button', { name: t.requestNext, exact: true }).click();
+  await nextAction(page).click();
   await expect(page).toHaveURL(/step=management$/);
   await expect(
     page.getByRole('radio', { name: t.requestWithoutTeacher, exact: true }),
   ).toBeChecked();
   await expect(page.locator('ol > li')).toHaveCount(3);
-  await page.getByRole('button', { name: t.requestNext, exact: true }).click();
+  await nextAction(page).click();
   await expect(page).toHaveURL(/step=review$/);
   const save = page.getByRole('button', { name: integration80c.draft, exact: true });
   await expect(save).toBeDisabled();
@@ -69,9 +76,9 @@ test('V5.1 three-step request validates the registered fields, preserves its dra
   await expect(page.getByLabel(v9.requestPurpose, { exact: true })).toHaveValue(
     'تمرین نوشتن داستان کوتاه با خواندن و بازخورد گروهی.',
   );
-  await page.getByRole('button', { name: t.requestNext, exact: true }).click();
+  await nextAction(page).click();
   await expect(page).toHaveURL(/step=management$/);
-  await page.getByRole('button', { name: t.requestNext, exact: true }).click();
+  await nextAction(page).click();
   await expect(page).toHaveURL(/step=review$/);
   await page.evaluate(() => localStorage.setItem('makan-reading', 'large'));
   await page.reload();
@@ -107,8 +114,8 @@ test('V5.1 review reconciles a lost Submit acknowledgement without creating a se
   await page
     .getByLabel(v9.requestPurpose, { exact: true })
     .fill('نوشتن داستان کوتاه با بازخورد گروهی');
-  await page.getByRole('button', { name: t.requestNext, exact: true }).click();
-  await page.getByRole('button', { name: t.requestNext, exact: true }).click();
+  await nextAction(page).click();
+  await nextAction(page).click();
   await page.getByRole('checkbox', { name: t.requestAcceptRules, exact: true }).check();
   let lost = false;
   await page.route('**/personal-class-requests/*/submit', async (route) => {

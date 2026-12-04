@@ -1,7 +1,0 @@
-/* Product styles: owned here; original V5 source remains read-only in design/reference-v5. */
-.school {
-  width: 100%;
-  min-width: 0;
-  display: grid;
-  gap: 24px;
-}

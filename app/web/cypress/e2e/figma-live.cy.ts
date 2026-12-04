@@ -24,8 +24,8 @@ for (const theme of ['light', 'dark'] as Theme[]) {
   it(`V1 AUTH01/02 actions, native fields, timer and return path at all three sizes (${theme})`, () => {
     for (const [width, height] of [
       [390, 844],
-      [834, 1112],
-      [1440, 900],
+      [820, 1024],
+      [1440, 960],
     ]) {
       cy.viewport(width, height);
       visit('/enter?returnTo=%2Fpersonal%2Fmessages', theme);
@@ -33,7 +33,8 @@ for (const theme of ['light', 'dark'] as Theme[]) {
       cy.get('[data-auth-step] button[type="submit"]').should(($button) => {
         const r = $button[0].getBoundingClientRect();
         expect(Math.abs(r.x + r.width / 2 - width / 2)).to.be.lessThan(1);
-        expect(r.width).to.be.closeTo(width < 600 ? width - 80 : 220, 1);
+        // AUT-02 (6:103, 6:85, 6:67) uses 16px phone gutters and a 456px form.
+        expect(r.width).to.be.closeTo(Math.min(width - 32, 456), 1);
       });
       fixture('fault', {
         path: '/api/v1/auth/otp/challenges',
@@ -49,9 +50,8 @@ for (const theme of ['light', 'dark'] as Theme[]) {
       button('دریافت کد تأیید').click();
       cy.get('#otp-code').should('be.focused').and('have.attr', 'dir', 'ltr');
       cy.get('#otp-code').should('have.css', 'text-align', 'center');
-      cy.contains('button', 'ارسال مجدد').should('not.exist');
-      // AUTH02 533:1032 keeps recovery actions inside its native notice.
-      button(/^کد نرسیده؟(?:\s|$)/).click();
+      cy.contains('p', /ارسال مجدد تا/).should('be.visible');
+      cy.get('[data-auth-step]').contains('button', 'ارسال دوباره').should('not.exist');
       button('ویرایش شماره').click();
       cy.get('#phone-number').should('have.value', '9120000101');
       noOverflow();
@@ -61,8 +61,8 @@ for (const theme of ['light', 'dark'] as Theme[]) {
     login();
     for (const [width, height] of [
       [390, 844],
-      [834, 1112],
-      [1440, 900],
+      [820, 1024],
+      [1440, 960],
     ]) {
       cy.viewport(width, height);
       visit(`/personal/messages/${chatId}`, theme);
@@ -140,8 +140,8 @@ it('mobile conversation owns the full width; the inbox uses its own tablet and d
   for (const [width, height, pane] of [
     [320, 568, 0],
     [390, 844, 0],
-    [834, 1112, 274],
-    [1440, 900, 340],
+    [820, 1024, 260],
+    [1440, 960, 344],
   ]) {
     cy.viewport(width, height);
     visit(`/personal/messages/${chatId}`);

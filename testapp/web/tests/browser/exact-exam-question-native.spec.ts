@@ -562,3 +562,36 @@ for (const role of ['Student', 'Parent'] as const)
       ).toHaveLength(0);
     },
   );
+
+test('f7d0466 draft settings use the version ceiling and publication waits for the exact sum of weights', async ({
+  context,
+  page,
+}) => {
+  const session = await login(context, 'Teacher');
+  const { exam } = await seed(context, session.revision, true);
+  const edit = '/personal/education/exams/' + exam.id + '/edit';
+  await page.goto(edit.replace('/edit', '/review'));
+  const publish = page.getByRole('button', { name: copy.text_12dfa243b33e, exact: true });
+  await expect(publish).toBeDisabled();
+  await page.goto(edit);
+  await page.getByRole('link', { name: 'ویرایش تنظیمات پیش‌نویس' }).click();
+  await page.getByRole('button', { name: copy.v5Exams.next, exact: true }).click();
+  const score = page.getByLabel(copy.v5Exams.score, { exact: true });
+  await score.fill('۷٫۹۹');
+  const save = page.getByRole('button', { name: 'ذخیره', exact: true });
+  await expect(save).toBeDisabled();
+  await score.fill('۸');
+  const response = page.waitForResponse(
+    (r) => r.url().endsWith(api + exam.id) && r.request().method() === 'PATCH',
+  );
+  await save.click();
+  const saved = await response;
+  expect(saved.status()).toBe(200);
+  expect(saved.request().postDataJSON()).toMatchObject({
+    maxScore: 8,
+    expectedVersionRowVersion: exam.versionRowVersion,
+  });
+  await expect(page).toHaveURL(new RegExp(edit + '$'));
+  await page.getByRole('link', { name: copy.text_eddf3e7e605e }).click();
+  await expect(publish).toBeEnabled();
+});

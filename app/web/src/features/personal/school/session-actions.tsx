@@ -1,6 +1,6 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -9,8 +9,8 @@ import type { components } from '@/generated/api/schema';
 import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
-import { V4CheckLine } from '@/components/v4/page';
-import { SceneMenuClose } from '@/components/v5/form-actions';
+import { DataCheckLine } from '@/components/ui/data-list';
+import { SceneMenuClose } from '@/components/layout/page-slots';
 import { ApiError } from '@/lib/api/errors';
 import { date, number } from '@/lib/formatting';
 import { usePersonal, usePersonalApi } from '../provider';
@@ -188,7 +188,7 @@ export function SessionCommandDialog({
               {attendance.isSuccess && !validAttendance && (
                 <ErrorState error={new ApiError(502, { code: 'CONTRACT_MISMATCH' })} />
               )}
-              <V4CheckLine
+              <DataCheckLine
                 label={t.reviewed}
                 checked={reviewed}
                 required

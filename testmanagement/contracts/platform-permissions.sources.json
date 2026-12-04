@@ -393,5 +393,21 @@
       "expectedVersion",
       "file snapshot"
     ]
-  }
+  },
+  "currentReview": {
+    "reviewedAt": "2026-12-04",
+    "referenceCommit": "69cdbf6fc1ff007bf6892e282233d771226019dd",
+    "guide": "MakanApp-Admin-Production-69cdbf6.pdf",
+    "evidence": "contracts/integration-69cdbf6.sources.json",
+    "adminPoliciesChanged": false
+  },
+  "reviewHistory": [
+    {
+      "reviewedAt": "2026-12-04",
+      "referenceCommit": "f7d046607cb5a441faf285bb3181d96b1dae1dfc",
+      "guide": "MakanApp_Admin_Panel_Integration_TEST_f7d0466_FA.pdf",
+      "evidence": "contracts/integration-f7d0466.sources.json",
+      "adminPoliciesChanged": false
+    }
+  ]
 }

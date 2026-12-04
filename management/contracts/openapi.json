@@ -5730,6 +5730,408 @@
         "x-authentication": "bearer-session"
       }
     },
+    "/api/v1/academic/assignments/{assignmentId}/submission-policy": {
+      "patch": {
+        "tags": [
+          "Assignments"
+        ],
+        "summary": "تمدید مهلت یا تغییر پذیرش پاسخ دیرهنگام تکلیف منتشرشده",
+        "description": "فقط dueAtUtc و allowLateSubmission تغییر می‌کنند. مهلت فقط به UTC آینده تمدید می‌شود؛ کوتاه‌کردن ممنوع است. برای تغییر Late به‌تنهایی همان مهلت قبلی، حتی گذشته، فرستاده می‌شود. عنوان، محتوا، MaxScore، تلاش‌های موجود و رسیدهای تاریخی ثابت می‌مانند. Manager سازمان یا Teacher دارای Assignment جاری همان کلاس مجاز است؛ در PersonalClass اختیار صریح و جاری AuthorAssignments لازم است. هر دو rowversion از GET تکلیف لازم‌اند. نسخهٔ stale، شامل Retry پس از تغییر موفق، مطابق قرارداد موجود 412 CONCURRENCY_CONFLICT است؛ ابتدا GET مجدد، سپس تصمیم آگاهانهٔ کاربر. درخواست یکسان با نسخه‌های جاری تغییر یا Audit اضافه نمی‌سازد. تغییر واقعی و Audit در یک تراکنش ثبت می‌شوند.",
+        "operationId": "patch_api_v1_academic_assignments_by_assignmentId_submission_policy",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "dueAtUtc",
+                  "allowLateSubmission",
+                  "expectedAssignmentRowVersion",
+                  "expectedVersionRowVersion"
+                ],
+                "type": "object",
+                "properties": {
+                  "dueAtUtc": {
+                    "type": "string",
+                    "description": "UTC صریح؛ زمان آینده برای تمدید، یا عین مهلت فعلی برای تغییر Late.",
+                    "format": "date-time"
+                  },
+                  "allowLateSubmission": {
+                    "type": "boolean",
+                    "description": "اجباری؛ حذف فیلد با false یکسان نیست."
+                  },
+                  "expectedAssignmentRowVersion": {
+                    "type": "string",
+                    "description": "نسخهٔ Base64 هشت‌بایتی aggregate از آخرین GET."
+                  },
+                  "expectedVersionRowVersion": {
+                    "type": "string",
+                    "description": "نسخهٔ Base64 هشت‌بایتی AssignmentVersion از همان GET."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "ACADEMIC_PERIOD_INVALID",
+              "ACADEMIC_QUERY_INVALID",
+              "ASSIGNMENT_ATTEMPTS_INVALID",
+              "ASSIGNMENT_DESCRIPTION_INVALID",
+              "ASSIGNMENT_DUE_DATE_INVALID",
+              "ASSIGNMENT_MAX_SCORE_INVALID",
+              "ASSIGNMENT_TITLE_REQUIRED",
+              "ATTENDANCE_CORRECTION_REASON_REQUIRED",
+              "ATTENDANCE_ENROLLMENT_INVALID",
+              "CLASS_INVALID",
+              "COMMERCE_USAGE_INVALID",
+              "COURSE_INVALID",
+              "EVALUATION_CORRECTION_REASON_REQUIRED",
+              "EVALUATION_SCORE_INVALID",
+              "EXAM_ANSWER_KEY_INVALID",
+              "EXAM_ANSWER_OPTION_INVALID",
+              "EXAM_ANSWER_TYPE_INVALID",
+              "EXAM_ATTACHMENT_LIMIT_EXCEEDED",
+              "EXAM_ATTACHMENT_NOT_ALLOWED",
+              "EXAM_ATTEMPTS_INVALID",
+              "EXAM_DURATION_INVALID",
+              "EXAM_GRADE_CORRECTION_REASON_REQUIRED",
+              "EXAM_GRADE_SCORE_INVALID",
+              "EXAM_MAX_SCORE_INVALID",
+              "EXAM_QUESTION_REQUIRED",
+              "EXAM_QUESTION_SCORE_INVALID",
+              "EXAM_RANDOMIZATION_INVALID",
+              "EXAM_SCORE_TOTAL_INVALID",
+              "EXAM_TITLE_REQUIRED",
+              "EXAM_WINDOW_INVALID",
+              "FILE_EMPTY",
+              "ORDER_INVALID",
+              "PAYMENT_INVALID",
+              "PAYMENT_REFERENCE_INVALID",
+              "PERSONAL_CLASS_REQUEST_INVALID",
+              "SESSION_TIME_INVALID",
+              "SUBMISSION_ANSWER_INVALID",
+              "SUBMISSION_EMPTY",
+              "REQUEST_INVALID"
+            ]
+          },
+          "401": {
+            "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN",
+              "ACADEMIC_READ_NOT_ALLOWED",
+              "ASSIGNMENT_NOT_ALLOWED",
+              "ATTENDANCE_NOT_ALLOWED",
+              "COMMERCE_CONTEXT_NOT_ALLOWED",
+              "COMMERCE_SUMMARY_NOT_ALLOWED",
+              "ENTITLEMENT_REQUIRED",
+              "EVALUATION_NOT_ALLOWED",
+              "EXAM_ANSWER_NOT_ALLOWED",
+              "EXAM_ATTEMPT_NOT_ALLOWED",
+              "EXAM_GRADE_NOT_ALLOWED",
+              "EXAM_GRADE_RELEASE_NOT_ALLOWED",
+              "EXAM_NOT_ALLOWED",
+              "EXAM_STUDENT_PREVIEW_NOT_ALLOWED",
+              "FEATURE_NOT_ENTITLED",
+              "FILE_NOT_ALLOWED",
+              "MANAGER_ROLE_REQUIRED",
+              "ORDER_MANAGEMENT_NOT_ALLOWED",
+              "ORGANIZATION_SCOPE_MISMATCH",
+              "SUBMISSION_FILE_NOT_ALLOWED",
+              "SUBMISSION_NOT_ALLOWED",
+              "TEACHER_NOT_ALLOWED",
+              "TEACHER_NOT_ASSIGNED"
+            ]
+          },
+          "404": {
+            "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "ACADEMIC_PERIOD_NOT_FOUND",
+              "ASSIGNMENT_NOT_FOUND",
+              "ASSIGNMENT_RECIPIENT_NOT_FOUND",
+              "CLASS_NOT_FOUND",
+              "COMMERCE_RESOURCE_NOT_FOUND",
+              "COURSE_NOT_FOUND",
+              "EVALUATION_NOT_FOUND",
+              "EXAM_ATTEMPT_NOT_FOUND",
+              "EXAM_GRADE_NOT_FOUND",
+              "EXAM_NOT_FOUND",
+              "FILE_NOT_FOUND",
+              "GRADE_NOT_RELEASED",
+              "LEARNER_NOT_FOUND",
+              "ORDER_NOT_FOUND",
+              "PAYMENT_ATTEMPT_NOT_FOUND",
+              "PERSONAL_CLASS_NOT_FOUND",
+              "SCHEDULE_RULE_NOT_FOUND",
+              "SESSION_NOT_FOUND",
+              "SUBMISSION_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "ASSIGNMENT_ALREADY_PUBLISHED",
+              "ASSIGNMENT_NOT_DRAFT",
+              "ASSIGNMENT_NOT_SUBMITTABLE",
+              "ATTENDANCE_ALREADY_CHANGED",
+              "ATTENDANCE_ALREADY_RECORDED",
+              "CLASS_CAPACITY_EXCEEDED",
+              "CLASS_CREATION_CONFLICT",
+              "CLASS_NOT_ACTIVE",
+              "CLASS_SESSION_CONFLICT",
+              "CLASS_SETTINGS_CONFLICT",
+              "COMMERCE_USAGE_CONFLICT",
+              "ENROLLMENT_ALREADY_ACTIVE",
+              "ENROLLMENT_NOT_ACTIVE",
+              "EVALUATION_ALREADY_RELEASED",
+              "EVALUATION_NOT_READY_FOR_RELEASE",
+              "EVALUATION_SUBMISSION_NOT_FINAL",
+              "EXAM_ALREADY_FINALIZED",
+              "EXAM_ALREADY_PUBLISHED",
+              "EXAM_ANSWER_IDEMPOTENCY_CONFLICT",
+              "EXAM_ANSWER_SET_VERSION_CONFLICT",
+              "EXAM_ANSWER_VERSION_CONFLICT",
+              "EXAM_ATTEMPT_NOT_FINALIZABLE",
+              "EXAM_ATTEMPT_NOT_WRITABLE",
+              "EXAM_ATTEMPTS_EXHAUSTED",
+              "EXAM_DEADLINE_PASSED",
+              "EXAM_FINALIZE_CONFLICT",
+              "EXAM_FINALIZE_IDEMPOTENCY_CONFLICT",
+              "EXAM_GRADE_ALREADY_RELEASED",
+              "EXAM_GRADE_ATTEMPT_NOT_FINALIZED",
+              "EXAM_GRADE_INCOMPLETE",
+              "EXAM_GRADE_NOT_RELEASED",
+              "EXAM_GRADE_QUESTION_NOT_REVIEWED",
+              "EXAM_GRADE_RELEASE_CONFLICT",
+              "EXAM_GRADE_RELEASE_IDEMPOTENCY_CONFLICT",
+              "EXAM_NOT_AVAILABLE_YET",
+              "EXAM_NOT_DRAFT",
+              "EXAM_NOT_PUBLISHED",
+              "EXAM_QUESTION_ORDER_INVALID",
+              "EXAM_QUESTION_SET_INVALID",
+              "EXAM_START_IDEMPOTENCY_CONFLICT",
+              "EXAM_VERSION_LOCKED",
+              "EXAM_WINDOW_CLOSED",
+              "EXAM_WRITE_LEASE_HELD_BY_OTHER_SESSION",
+              "EXAM_WRITE_LEASE_REQUIRED",
+              "EXAM_WRITE_LEASE_STALE",
+              "FILE_ALREADY_DELETED",
+              "FILE_IN_USE",
+              "FILE_NOT_READY",
+              "GRADE_RELEASE_CONFLICT",
+              "ORDER_IDEMPOTENCY_CONFLICT",
+              "ORDER_NOT_PAYABLE",
+              "ORGANIZATION_COMMERCIALLY_LOCKED",
+              "PAYMENT_AMOUNT_MISMATCH",
+              "PAYMENT_CURRENCY_MISMATCH",
+              "PAYMENT_IDEMPOTENCY_CONFLICT",
+              "PAYMENT_PENDING_VERIFICATION",
+              "PAYMENT_REFERENCE_CONFLICT",
+              "PERSONAL_CLASS_CAPACITY_REACHED",
+              "PERSONAL_CLASS_LAST_MANAGER_REQUIRED",
+              "PERSONAL_CLASS_MEMBERSHIP_INACTIVE",
+              "PERSONAL_CLASS_NOT_READY",
+              "PERSONAL_CLASS_PROVISIONING_FAILED",
+              "PERSONAL_CLASS_REQUEST_CONFLICT",
+              "PERSONAL_CLASS_REVIEW_REQUIRED",
+              "PERSONAL_CLASS_VERSION_CONFLICT",
+              "PLAN_NOT_PURCHASABLE",
+              "QUOTA_EXCEEDED",
+              "QUOTA_REQUIRED",
+              "SESSION_CANCELLED",
+              "SESSION_NOT_ACTIVE",
+              "SESSION_TIME_CONFLICT",
+              "SUBMISSION_ATTEMPTS_EXHAUSTED",
+              "SUBMISSION_DEADLINE_PASSED",
+              "SUBMISSION_FILE_NOT_READY",
+              "SUBMISSION_NOT_DRAFT",
+              "SUBMISSION_VERSION_MISMATCH",
+              "SUBSCRIPTION_INACTIVE",
+              "SUBSCRIPTION_REQUIRED",
+              "TEACHER_ASSIGNMENT_ALREADY_ACTIVE",
+              "TEACHER_ASSIGNMENT_NOT_ACTIVE",
+              "TEACHER_SESSION_CONFLICT"
+            ]
+          },
+          "412": {
+            "description": "CONCURRENCY_CONFLICT؛ حداقل یکی از دو rowversion معتبر و جاری نیست. وضعیت تازه را بخوانید؛ Retry کور انجام نشود.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "CONCURRENCY_CONFLICT"
+            ]
+          },
+          "413": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "FILE_TOO_LARGE"
+            ]
+          },
+          "415": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "FILE_CONTENT_INVALID",
+              "FILE_TYPE_NOT_ALLOWED"
+            ]
+          },
+          "422": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "PLAN_TERMS_INCOMPLETE"
+            ]
+          },
+          "429": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "PAYMENT_RATE_LIMITED"
+            ]
+          },
+          "500": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "FILE_UPLOAD_FAILED"
+            ]
+          },
+          "503": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "COMMERCE_METER_UNAVAILABLE",
+              "FILE_STORAGE_FAILED",
+              "PAYMENT_PROVIDER_UNAVAILABLE"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
     "/api/v1/ai/assistant-context": {
       "get": {
         "tags": [
@@ -18945,16 +19347,7 @@
             "name": "Filter",
             "in": "query",
             "schema": {
-              "enum": [
-                "All",
-                "Direct",
-                "Group",
-                "Channel",
-                "Unread",
-                "Archived",
-                "Saved"
-              ],
-              "type": "string"
+              "$ref": "#/components/schemas/ConversationListFilter"
             }
           },
           {
@@ -19644,17 +20037,7 @@
             "name": "filter",
             "in": "query",
             "schema": {
-              "enum": [
-                "All",
-                "Direct",
-                "Group",
-                "Channel",
-                "Unread",
-                "Archived",
-                "Saved"
-              ],
-              "type": "string",
-              "default": "All"
+              "$ref": "#/components/schemas/ConversationListFilter2"
             }
           },
           {
@@ -20193,6 +20576,10 @@
                       ],
                       "type": "boolean"
                     },
+                    "mediaReviewAvailable": {
+                      "type": "boolean",
+                      "description": "در پاسخ رسانه، بررسی دستی واقعی و قابل پیگیری وجود دارد؛ برای سایر رخدادها این فیلد ارسال نمی‌شود."
+                    },
                     "requiredAction": {
                       "enum": [
                         "KEEP_DRAFT_NO_AUTO_RETRY",
@@ -20206,10 +20593,6 @@
                     },
                     "traceId": {
                       "type": "string"
-                    },
-                    "mediaReviewAvailable": {
-                      "type": "boolean",
-                      "description": "در پاسخ رسانه، بررسی دستی واقعی و قابل پیگیری وجود دارد؛ برای سایر رخدادها این فیلد ارسال نمی‌شود."
                     }
                   }
                 }
@@ -25907,12 +26290,7 @@
             "name": "classKind",
             "in": "query",
             "schema": {
-              "enum": [
-                "OrganizationClass",
-                "PersonalClass"
-              ],
-              "type": "string",
-              "default": "OrganizationClass"
+              "$ref": "#/components/schemas/AcademicClassKind2"
             }
           },
           {
@@ -41830,6 +42208,81 @@
         "x-authentication": "bearer-session"
       }
     },
+    "/api/v1/files/{fileId}/messaging-review": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "وضعیت خصوصی بررسی رسانه برای مالک فایل",
+        "description": "NotRequested یعنی هنوز درخواست Send بررسی را آغاز نکرده است؛ PendingReview یعنی پرونده واقعی وجود دارد؛ Approved فقط تصمیم محتوای همان Hash است، نه مجوز منبع؛ Rejected مانع ارسال است. اولین Send مجاز با فایل Ready، Case یکتا می‌سازد. Approval خودکار پیام ارسال نمی‌کند. گیرنده و outsider از این مسیر، وضعیت خصوصی مالک را نمی‌خوانند. از فایل پیام، Source دانش ساخته نمی‌شود.",
+        "operationId": "get_api_v1_files_by_fileId_messaging_review",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaReviewStatusResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaReviewStatusResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaReviewStatusResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
     "/api/v1/files": {
       "post": {
         "tags": [
@@ -48252,6 +48705,7 @@
         "tags": [
           "People"
         ],
+        "description": "جست‌وجوی محدود حساب‌های مجاز در username، نام نمایشی و نام/نام خانوادگی پروفایل؛ @ آغازین، فاصله‌های ورودی، نیم‌فاصله و ی/ک عربی normalize می‌شوند. Block، حساب فعال و پروفایل کامل لازم‌اند؛ شماره تلفن وارد نتایج عمومی نمی‌شود.",
         "operationId": "get_api_v1_people_search",
         "parameters": [
           {
@@ -48341,6 +48795,7 @@
         "tags": [
           "People"
         ],
+        "description": "دقیقاً یکی از username یا شماره کامل؛ @ آغازین username پذیرفته می‌شود. Phone discovery و visibility مستقل‌اند؛ پاسخ عدم کشف، مجوز دور زدن Privacy نیست.",
         "operationId": "post_api_v1_people_resolve",
         "requestBody": {
           "content": {
@@ -85218,483 +85673,6 @@
         ],
         "x-authentication": "anonymous"
       }
-    },
-    "/api/v1/files/{fileId}/messaging-review": {
-      "get": {
-        "tags": [
-          "Files"
-        ],
-        "summary": "وضعیت خصوصی بررسی رسانه برای مالک فایل",
-        "description": "NotRequested یعنی هنوز درخواست Send بررسی را آغاز نکرده است؛ PendingReview یعنی پرونده واقعی وجود دارد؛ Approved فقط تصمیم محتوای همان Hash است، نه مجوز منبع؛ Rejected مانع ارسال است. اولین Send مجاز با فایل Ready، Case یکتا می‌سازد. Approval خودکار پیام ارسال نمی‌کند. گیرنده و outsider از این مسیر، وضعیت خصوصی مالک را نمی‌خوانند. از فایل پیام، Source دانش ساخته نمی‌شود.",
-        "operationId": "get_api_v1_files_by_fileId_messaging_review",
-        "parameters": [
-          {
-            "name": "fileId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/MediaReviewStatusResult"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MediaReviewStatusResult"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MediaReviewStatusResult"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
-                }
-              }
-            },
-            "x-error-codes": [
-              "AUTH_REQUIRED"
-            ]
-          },
-          "403": {
-            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
-                }
-              }
-            },
-            "x-error-codes": [
-              "AUTH_FORBIDDEN"
-            ]
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ],
-        "x-authentication": "bearer-session"
-      }
-    },
-    "/api/v1/academic/assignments/{assignmentId}/submission-policy": {
-      "patch": {
-        "tags": [
-          "Assignments"
-        ],
-        "summary": "تمدید مهلت یا تغییر پذیرش پاسخ دیرهنگام تکلیف منتشرشده",
-        "description": "فقط dueAtUtc و allowLateSubmission تغییر می‌کنند. مهلت فقط به UTC آینده تمدید می‌شود؛ کوتاه‌کردن ممنوع است. برای تغییر Late به‌تنهایی همان مهلت قبلی، حتی گذشته، فرستاده می‌شود. عنوان، محتوا، MaxScore، تلاش‌های موجود و رسیدهای تاریخی ثابت می‌مانند. Manager سازمان یا Teacher دارای Assignment جاری همان کلاس مجاز است؛ در PersonalClass اختیار صریح و جاری AuthorAssignments لازم است. هر دو rowversion از GET تکلیف لازم‌اند. نسخهٔ stale، شامل Retry پس از تغییر موفق، مطابق قرارداد موجود 412 CONCURRENCY_CONFLICT است؛ ابتدا GET مجدد، سپس تصمیم آگاهانهٔ کاربر. درخواست یکسان با نسخه‌های جاری تغییر یا Audit اضافه نمی‌سازد. تغییر واقعی و Audit در یک تراکنش ثبت می‌شوند.",
-        "operationId": "patch_api_v1_academic_assignments_by_assignmentId_submission_policy",
-        "parameters": [
-          {
-            "name": "assignmentId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "required": [
-                  "dueAtUtc",
-                  "allowLateSubmission",
-                  "expectedAssignmentRowVersion",
-                  "expectedVersionRowVersion"
-                ],
-                "type": "object",
-                "properties": {
-                  "dueAtUtc": {
-                    "type": "string",
-                    "description": "UTC صریح؛ زمان آینده برای تمدید، یا عین مهلت فعلی برای تغییر Late.",
-                    "format": "date-time"
-                  },
-                  "allowLateSubmission": {
-                    "type": "boolean",
-                    "description": "اجباری؛ حذف فیلد با false یکسان نیست."
-                  },
-                  "expectedAssignmentRowVersion": {
-                    "type": "string",
-                    "description": "نسخهٔ Base64 هشت‌بایتی aggregate از آخرین GET."
-                  },
-                  "expectedVersionRowVersion": {
-                    "type": "string",
-                    "description": "نسخهٔ Base64 هشت‌بایتی AssignmentVersion از همان GET."
-                  }
-                },
-                "additionalProperties": false
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/AssignmentResult"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AssignmentResult"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AssignmentResult"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
-                }
-              }
-            },
-            "x-error-codes": [
-              "ACADEMIC_PERIOD_INVALID",
-              "ACADEMIC_QUERY_INVALID",
-              "ASSIGNMENT_ATTEMPTS_INVALID",
-              "ASSIGNMENT_DESCRIPTION_INVALID",
-              "ASSIGNMENT_DUE_DATE_INVALID",
-              "ASSIGNMENT_MAX_SCORE_INVALID",
-              "ASSIGNMENT_TITLE_REQUIRED",
-              "ATTENDANCE_CORRECTION_REASON_REQUIRED",
-              "ATTENDANCE_ENROLLMENT_INVALID",
-              "CLASS_INVALID",
-              "COMMERCE_USAGE_INVALID",
-              "COURSE_INVALID",
-              "EVALUATION_CORRECTION_REASON_REQUIRED",
-              "EVALUATION_SCORE_INVALID",
-              "EXAM_ANSWER_KEY_INVALID",
-              "EXAM_ANSWER_OPTION_INVALID",
-              "EXAM_ANSWER_TYPE_INVALID",
-              "EXAM_ATTACHMENT_LIMIT_EXCEEDED",
-              "EXAM_ATTACHMENT_NOT_ALLOWED",
-              "EXAM_ATTEMPTS_INVALID",
-              "EXAM_DURATION_INVALID",
-              "EXAM_GRADE_CORRECTION_REASON_REQUIRED",
-              "EXAM_GRADE_SCORE_INVALID",
-              "EXAM_MAX_SCORE_INVALID",
-              "EXAM_QUESTION_REQUIRED",
-              "EXAM_QUESTION_SCORE_INVALID",
-              "EXAM_RANDOMIZATION_INVALID",
-              "EXAM_SCORE_TOTAL_INVALID",
-              "EXAM_TITLE_REQUIRED",
-              "EXAM_WINDOW_INVALID",
-              "FILE_EMPTY",
-              "ORDER_INVALID",
-              "PAYMENT_INVALID",
-              "PAYMENT_REFERENCE_INVALID",
-              "PERSONAL_CLASS_REQUEST_INVALID",
-              "SESSION_TIME_INVALID",
-              "SUBMISSION_ANSWER_INVALID",
-              "SUBMISSION_EMPTY",
-              "REQUEST_INVALID"
-            ]
-          },
-          "401": {
-            "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
-                }
-              }
-            },
-            "x-error-codes": [
-              "AUTH_REQUIRED"
-            ]
-          },
-          "403": {
-            "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
-                }
-              }
-            },
-            "x-error-codes": [
-              "AUTH_FORBIDDEN",
-              "ACADEMIC_READ_NOT_ALLOWED",
-              "ASSIGNMENT_NOT_ALLOWED",
-              "ATTENDANCE_NOT_ALLOWED",
-              "COMMERCE_CONTEXT_NOT_ALLOWED",
-              "COMMERCE_SUMMARY_NOT_ALLOWED",
-              "ENTITLEMENT_REQUIRED",
-              "EVALUATION_NOT_ALLOWED",
-              "EXAM_ANSWER_NOT_ALLOWED",
-              "EXAM_ATTEMPT_NOT_ALLOWED",
-              "EXAM_GRADE_NOT_ALLOWED",
-              "EXAM_GRADE_RELEASE_NOT_ALLOWED",
-              "EXAM_NOT_ALLOWED",
-              "EXAM_STUDENT_PREVIEW_NOT_ALLOWED",
-              "FEATURE_NOT_ENTITLED",
-              "FILE_NOT_ALLOWED",
-              "MANAGER_ROLE_REQUIRED",
-              "ORDER_MANAGEMENT_NOT_ALLOWED",
-              "ORGANIZATION_SCOPE_MISMATCH",
-              "SUBMISSION_FILE_NOT_ALLOWED",
-              "SUBMISSION_NOT_ALLOWED",
-              "TEACHER_NOT_ALLOWED",
-              "TEACHER_NOT_ASSIGNED"
-            ]
-          },
-          "404": {
-            "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
-                }
-              }
-            },
-            "x-error-codes": [
-              "ACADEMIC_PERIOD_NOT_FOUND",
-              "ASSIGNMENT_NOT_FOUND",
-              "ASSIGNMENT_RECIPIENT_NOT_FOUND",
-              "CLASS_NOT_FOUND",
-              "COMMERCE_RESOURCE_NOT_FOUND",
-              "COURSE_NOT_FOUND",
-              "EVALUATION_NOT_FOUND",
-              "EXAM_ATTEMPT_NOT_FOUND",
-              "EXAM_GRADE_NOT_FOUND",
-              "EXAM_NOT_FOUND",
-              "FILE_NOT_FOUND",
-              "GRADE_NOT_RELEASED",
-              "LEARNER_NOT_FOUND",
-              "ORDER_NOT_FOUND",
-              "PAYMENT_ATTEMPT_NOT_FOUND",
-              "PERSONAL_CLASS_NOT_FOUND",
-              "SCHEDULE_RULE_NOT_FOUND",
-              "SESSION_NOT_FOUND",
-              "SUBMISSION_NOT_FOUND"
-            ]
-          },
-          "409": {
-            "description": "خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
-                }
-              }
-            },
-            "x-error-codes": [
-              "ASSIGNMENT_ALREADY_PUBLISHED",
-              "ASSIGNMENT_NOT_DRAFT",
-              "ASSIGNMENT_NOT_SUBMITTABLE",
-              "ATTENDANCE_ALREADY_CHANGED",
-              "ATTENDANCE_ALREADY_RECORDED",
-              "CLASS_CAPACITY_EXCEEDED",
-              "CLASS_CREATION_CONFLICT",
-              "CLASS_NOT_ACTIVE",
-              "CLASS_SESSION_CONFLICT",
-              "CLASS_SETTINGS_CONFLICT",
-              "COMMERCE_USAGE_CONFLICT",
-              "ENROLLMENT_ALREADY_ACTIVE",
-              "ENROLLMENT_NOT_ACTIVE",
-              "EVALUATION_ALREADY_RELEASED",
-              "EVALUATION_NOT_READY_FOR_RELEASE",
-              "EVALUATION_SUBMISSION_NOT_FINAL",
-              "EXAM_ALREADY_FINALIZED",
-              "EXAM_ALREADY_PUBLISHED",
-              "EXAM_ANSWER_IDEMPOTENCY_CONFLICT",
-              "EXAM_ANSWER_SET_VERSION_CONFLICT",
-              "EXAM_ANSWER_VERSION_CONFLICT",
-              "EXAM_ATTEMPT_NOT_FINALIZABLE",
-              "EXAM_ATTEMPT_NOT_WRITABLE",
-              "EXAM_ATTEMPTS_EXHAUSTED",
-              "EXAM_DEADLINE_PASSED",
-              "EXAM_FINALIZE_CONFLICT",
-              "EXAM_FINALIZE_IDEMPOTENCY_CONFLICT",
-              "EXAM_GRADE_ALREADY_RELEASED",
-              "EXAM_GRADE_ATTEMPT_NOT_FINALIZED",
-              "EXAM_GRADE_INCOMPLETE",
-              "EXAM_GRADE_NOT_RELEASED",
-              "EXAM_GRADE_QUESTION_NOT_REVIEWED",
-              "EXAM_GRADE_RELEASE_CONFLICT",
-              "EXAM_GRADE_RELEASE_IDEMPOTENCY_CONFLICT",
-              "EXAM_NOT_AVAILABLE_YET",
-              "EXAM_NOT_DRAFT",
-              "EXAM_NOT_PUBLISHED",
-              "EXAM_QUESTION_ORDER_INVALID",
-              "EXAM_QUESTION_SET_INVALID",
-              "EXAM_START_IDEMPOTENCY_CONFLICT",
-              "EXAM_VERSION_LOCKED",
-              "EXAM_WINDOW_CLOSED",
-              "EXAM_WRITE_LEASE_HELD_BY_OTHER_SESSION",
-              "EXAM_WRITE_LEASE_REQUIRED",
-              "EXAM_WRITE_LEASE_STALE",
-              "FILE_ALREADY_DELETED",
-              "FILE_IN_USE",
-              "FILE_NOT_READY",
-              "GRADE_RELEASE_CONFLICT",
-              "ORDER_IDEMPOTENCY_CONFLICT",
-              "ORDER_NOT_PAYABLE",
-              "ORGANIZATION_COMMERCIALLY_LOCKED",
-              "PAYMENT_AMOUNT_MISMATCH",
-              "PAYMENT_CURRENCY_MISMATCH",
-              "PAYMENT_IDEMPOTENCY_CONFLICT",
-              "PAYMENT_PENDING_VERIFICATION",
-              "PAYMENT_REFERENCE_CONFLICT",
-              "PERSONAL_CLASS_CAPACITY_REACHED",
-              "PERSONAL_CLASS_LAST_MANAGER_REQUIRED",
-              "PERSONAL_CLASS_MEMBERSHIP_INACTIVE",
-              "PERSONAL_CLASS_NOT_READY",
-              "PERSONAL_CLASS_PROVISIONING_FAILED",
-              "PERSONAL_CLASS_REQUEST_CONFLICT",
-              "PERSONAL_CLASS_REVIEW_REQUIRED",
-              "PERSONAL_CLASS_VERSION_CONFLICT",
-              "PLAN_NOT_PURCHASABLE",
-              "QUOTA_EXCEEDED",
-              "QUOTA_REQUIRED",
-              "SESSION_CANCELLED",
-              "SESSION_NOT_ACTIVE",
-              "SESSION_TIME_CONFLICT",
-              "SUBMISSION_ATTEMPTS_EXHAUSTED",
-              "SUBMISSION_DEADLINE_PASSED",
-              "SUBMISSION_FILE_NOT_READY",
-              "SUBMISSION_NOT_DRAFT",
-              "SUBMISSION_VERSION_MISMATCH",
-              "SUBSCRIPTION_INACTIVE",
-              "SUBSCRIPTION_REQUIRED",
-              "TEACHER_ASSIGNMENT_ALREADY_ACTIVE",
-              "TEACHER_ASSIGNMENT_NOT_ACTIVE",
-              "TEACHER_SESSION_CONFLICT"
-            ]
-          },
-          "412": {
-            "description": "CONCURRENCY_CONFLICT؛ حداقل یکی از دو rowversion معتبر و جاری نیست. وضعیت تازه را بخوانید؛ Retry کور انجام نشود.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
-                }
-              }
-            },
-            "x-error-codes": [
-              "CONCURRENCY_CONFLICT"
-            ]
-          },
-          "413": {
-            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
-                }
-              }
-            },
-            "x-error-codes": [
-              "FILE_TOO_LARGE"
-            ]
-          },
-          "415": {
-            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
-                }
-              }
-            },
-            "x-error-codes": [
-              "FILE_CONTENT_INVALID",
-              "FILE_TYPE_NOT_ALLOWED"
-            ]
-          },
-          "500": {
-            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
-                }
-              }
-            },
-            "x-error-codes": [
-              "FILE_UPLOAD_FAILED"
-            ]
-          },
-          "503": {
-            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
-                }
-              }
-            },
-            "x-error-codes": [
-              "COMMERCE_METER_UNAVAILABLE",
-              "FILE_STORAGE_FAILED",
-              "PAYMENT_PROVIDER_UNAVAILABLE"
-            ]
-          },
-          "422": {
-            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
-                }
-              }
-            },
-            "x-error-codes": [
-              "PLAN_TERMS_INCOMPLETE"
-            ]
-          },
-          "429": {
-            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MakanProblemDetails"
-                }
-              }
-            },
-            "x-error-codes": [
-              "PAYMENT_RATE_LIMITED"
-            ]
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ],
-        "x-authentication": "bearer-session"
-      }
     }
   },
   "components": {
@@ -86010,6 +85988,14 @@
           "PersonalClass"
         ],
         "type": "string"
+      },
+      "AcademicClassKind2": {
+        "enum": [
+          "OrganizationClass",
+          "PersonalClass"
+        ],
+        "type": "string",
+        "default": "OrganizationClass"
       },
       "AcademicClassRefDto": {
         "required": [
@@ -86704,10 +86690,10 @@
           },
           "score": {
             "multipleOf": 0.01,
-            "maximum": 9999999.99,
+            "maximum": 100,
             "minimum": 0.01,
             "type": "number",
-            "description": "حداکثر دو رقم اعشار؛ سقف واقعی نمرهٔ ارزیابی از AssignmentVersion یا QuestionVersion تثبیت‌شده گرفته می‌شود، نه مقدار جهانی ۲۰.",
+            "description": "وزن سؤال بین ۰٫۰۱ و MaxScore همان نسخه؛ مجموع وزن‌ها فقط هنگام Publish باید دقیقاً با MaxScore برابر باشد.",
             "format": "double"
           },
           "options": {
@@ -89453,6 +89439,10 @@
             "type": "string",
             "format": "date-time"
           },
+          "enforcementEnabled": {
+            "type": "boolean",
+            "description": "false یعنی Subscription/Entitlement/Quota تجاری Gate قابلیت‌های عادی نیستند؛ State و سوابق مالی واقعی باقی‌اند. این مقدار مجوز منبع، عضویت، Privacy یا Safety ایجاد نمی‌کند."
+          },
           "version": {
             "type": "string",
             "nullable": true
@@ -89514,10 +89504,6 @@
             "type": "number",
             "format": "double",
             "nullable": true
-          },
-          "enforcementEnabled": {
-            "type": "boolean",
-            "description": "false یعنی Subscription/Entitlement/Quota تجاری Gate قابلیت‌های عادی نیستند؛ State و سوابق مالی واقعی باقی‌اند. این مقدار مجوز منبع، عضویت، Privacy یا Safety ایجاد نمی‌کند."
           }
         }
       },
@@ -90416,6 +90402,31 @@
           "Expired"
         ],
         "type": "string"
+      },
+      "ConversationListFilter": {
+        "enum": [
+          "All",
+          "Direct",
+          "Group",
+          "Channel",
+          "Unread",
+          "Archived",
+          "Saved"
+        ],
+        "type": "string"
+      },
+      "ConversationListFilter2": {
+        "enum": [
+          "All",
+          "Direct",
+          "Group",
+          "Channel",
+          "Unread",
+          "Archived",
+          "Saved"
+        ],
+        "type": "string",
+        "default": "All"
       },
       "ConversationManagementPolicy": {
         "enum": [
@@ -91866,10 +91877,10 @@
           },
           "maxScore": {
             "multipleOf": 0.01,
-            "maximum": 9999999.99,
-            "minimum": 0.01,
+            "maximum": 100,
+            "minimum": 1,
             "type": "number",
-            "description": "حداکثر دو رقم اعشار؛ سقف واقعی نمرهٔ ارزیابی از AssignmentVersion یا QuestionVersion تثبیت‌شده گرفته می‌شود، نه مقدار جهانی ۲۰.",
+            "description": "سقف نسخه جدید آزمون بین ۱ و ۱۰۰ با حداکثر دو رقم اعشار؛ داده تاریخی بدون بازنویسی حفظ می‌شود.",
             "format": "double"
           },
           "randomizationPolicy": {
@@ -96162,6 +96173,10 @@
             "type": "string",
             "format": "date-time"
           },
+          "enforcementEnabled": {
+            "type": "boolean",
+            "description": "false یعنی Subscription/Entitlement/Quota تجاری Gate قابلیت‌های عادی نیستند؛ State و سوابق مالی واقعی باقی‌اند. این مقدار مجوز منبع، عضویت، Privacy یا Safety ایجاد نمی‌کند."
+          },
           "commercialControlEnabled": {
             "type": "boolean"
           },
@@ -96175,10 +96190,6 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
-          },
-          "enforcementEnabled": {
-            "type": "boolean",
-            "description": "false یعنی Subscription/Entitlement/Quota تجاری Gate قابلیت‌های عادی نیستند؛ State و سوابق مالی واقعی باقی‌اند. این مقدار مجوز منبع، عضویت، Privacy یا Safety ایجاد نمی‌کند."
           }
         }
       },
@@ -96431,6 +96442,80 @@
             "nullable": true
           }
         }
+      },
+      "MediaReviewState": {
+        "enum": [
+          "NotRequested",
+          "PendingReview",
+          "Approved",
+          "Rejected"
+        ],
+        "type": "string"
+      },
+      "MediaReviewStatusResult": {
+        "required": [
+          "fileAssetId",
+          "state",
+          "attachmentAllowed",
+          "reviewReference",
+          "reviewedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "fileAssetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "$ref": "#/components/schemas/MediaReviewState"
+          },
+          "attachmentAllowed": {
+            "type": "boolean"
+          },
+          "reviewReference": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "reviewedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "MediaReviewStatusResult2": {
+        "required": [
+          "fileAssetId",
+          "state",
+          "attachmentAllowed",
+          "reviewReference",
+          "reviewedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "fileAssetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "$ref": "#/components/schemas/MediaReviewState"
+          },
+          "attachmentAllowed": {
+            "type": "boolean"
+          },
+          "reviewReference": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "reviewedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "nullable": true
       },
       "MemberRestrictionPageResult": {
         "required": [
@@ -108720,6 +108805,11 @@
           },
           "isReleased": {
             "type": "boolean"
+          },
+          "releasedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         }
       },
@@ -109002,6 +109092,11 @@
           },
           "isReleased": {
             "type": "boolean"
+          },
+          "releasedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         }
       },
@@ -109172,6 +109267,36 @@
             "nullable": true
           }
         }
+      },
+      "UpdateAssignmentSubmissionPolicyCommand": {
+        "required": [
+          "dueAtUtc",
+          "allowLateSubmission",
+          "expectedAssignmentRowVersion",
+          "expectedVersionRowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "dueAtUtc": {
+            "type": "string",
+            "description": "UTC با پسوند Z و پس از زمان جاری سرور؛ deadline هنگام ساخت/ویرایش دوباره بررسی می‌شود.",
+            "format": "date-time"
+          },
+          "allowLateSubmission": {
+            "type": "boolean"
+          },
+          "expectedAssignmentRowVersion": {
+            "type": "string",
+            "description": "Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.",
+            "format": "byte"
+          },
+          "expectedVersionRowVersion": {
+            "type": "string",
+            "description": "Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.",
+            "format": "byte"
+          }
+        },
+        "additionalProperties": false
       },
       "UpdateClassLessonCommand": {
         "required": [
@@ -109399,10 +109524,10 @@
           },
           "maxScore": {
             "multipleOf": 0.01,
-            "maximum": 9999999.99,
-            "minimum": 0.01,
+            "maximum": 100,
+            "minimum": 1,
             "type": "number",
-            "description": "حداکثر دو رقم اعشار؛ سقف واقعی نمرهٔ ارزیابی از AssignmentVersion یا QuestionVersion تثبیت‌شده گرفته می‌شود، نه مقدار جهانی ۲۰.",
+            "description": "سقف نسخه جدید آزمون بین ۱ و ۱۰۰ با حداکثر دو رقم اعشار؛ داده تاریخی بدون بازنویسی حفظ می‌شود.",
             "format": "double"
           },
           "randomizationPolicy": {
@@ -109445,10 +109570,10 @@
           },
           "score": {
             "multipleOf": 0.01,
-            "maximum": 9999999.99,
+            "maximum": 100,
             "minimum": 0.01,
             "type": "number",
-            "description": "حداکثر دو رقم اعشار؛ سقف واقعی نمرهٔ ارزیابی از AssignmentVersion یا QuestionVersion تثبیت‌شده گرفته می‌شود، نه مقدار جهانی ۲۰.",
+            "description": "وزن سؤال بین ۰٫۰۱ و MaxScore همان نسخه؛ مجموع وزن‌ها فقط هنگام Publish باید دقیقاً با MaxScore برابر باشد.",
             "format": "double"
           },
           "options": {
@@ -110138,110 +110263,6 @@
           "Organization"
         ],
         "type": "string"
-      },
-      "MediaReviewState": {
-        "enum": [
-          "NotRequested",
-          "PendingReview",
-          "Approved",
-          "Rejected"
-        ],
-        "type": "string"
-      },
-      "MediaReviewStatusResult": {
-        "required": [
-          "fileAssetId",
-          "state",
-          "attachmentAllowed",
-          "reviewReference",
-          "reviewedAtUtc"
-        ],
-        "type": "object",
-        "properties": {
-          "fileAssetId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "state": {
-            "$ref": "#/components/schemas/MediaReviewState"
-          },
-          "attachmentAllowed": {
-            "type": "boolean"
-          },
-          "reviewReference": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "reviewedAtUtc": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          }
-        }
-      },
-      "MediaReviewStatusResult2": {
-        "required": [
-          "fileAssetId",
-          "state",
-          "attachmentAllowed",
-          "reviewReference",
-          "reviewedAtUtc"
-        ],
-        "type": "object",
-        "properties": {
-          "fileAssetId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "state": {
-            "$ref": "#/components/schemas/MediaReviewState"
-          },
-          "attachmentAllowed": {
-            "type": "boolean"
-          },
-          "reviewReference": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "reviewedAtUtc": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          }
-        },
-        "nullable": true
-      },
-      "UpdateAssignmentSubmissionPolicyCommand": {
-        "required": [
-          "dueAtUtc",
-          "allowLateSubmission",
-          "expectedAssignmentRowVersion",
-          "expectedVersionRowVersion"
-        ],
-        "type": "object",
-        "properties": {
-          "dueAtUtc": {
-            "type": "string",
-            "description": "UTC با پسوند Z و پس از زمان جاری سرور؛ deadline هنگام ساخت/ویرایش دوباره بررسی می‌شود.",
-            "format": "date-time"
-          },
-          "allowLateSubmission": {
-            "type": "boolean"
-          },
-          "expectedAssignmentRowVersion": {
-            "type": "string",
-            "description": "Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.",
-            "format": "byte"
-          },
-          "expectedVersionRowVersion": {
-            "type": "string",
-            "description": "Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.",
-            "format": "byte"
-          }
-        },
-        "additionalProperties": false
       }
     },
     "securitySchemes": {
@@ -110529,10 +110550,10 @@
     }
   ],
   "x-makan-snapshot": {
-    "date": "2026-11-29",
+    "date": "2026-12-04",
     "origin": "http://94.184.32.84:8090",
-    "reviewedAdminGuide": "f8178a4",
-    "referenceCommit": "f8178a47de94eae0ec2431adebcb9256a9789786",
+    "reviewedAdminGuide": "69cdbf6",
+    "referenceCommit": "69cdbf6fc1ff007bf6892e282233d771226019dd",
     "deployedCommitVerified": false
   }
 }

@@ -1,0 +1,225 @@
+import { test, expect, login, settleLayout } from './test';
+import type { Locator } from '@playwright/test';
+import fa from '../../src/content/locales/fa.json';
+
+async function bounds(node: Locator) {
+  await settleLayout(node);
+  return node.evaluate((el) => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return { x, y, width, height };
+  });
+}
+
+test('school and profile keep the same panel and content edges across client navigation and refresh', async ({
+  page,
+  context,
+}) => {
+  await login(context);
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto('/personal/education');
+  const school = page.locator('[data-client-context-panel=school]');
+  const week = page.locator('[data-school-timeline]');
+  const days = week.locator('button[data-date]');
+  await expect(days).toHaveCount(7);
+  const dayBoxes = await days.evaluateAll((items) =>
+    items.map((item) => item.getBoundingClientRect().y),
+  );
+  expect(new Set(dayBoxes).size).toBe(1);
+  const shell = page.locator('main .rx-workspace:visible').first();
+  const homeBody = await bounds(shell);
+  expect((await bounds(week)).width).toBeCloseTo(homeBody.width, 0);
+  const schoolHeader = await bounds(school.locator('header'));
+  const allClasses = school.getByRole('link', { name: fa.client.allClasses });
+  const classesBox = await bounds(allClasses);
+  await allClasses.click();
+  await expect(
+    page.getByRole('heading', { name: fa.sectionNav.classes, exact: true }).first(),
+  ).toBeVisible();
+  expect(await bounds(school.locator('header'))).toEqual(schoolHeader);
+  expect(await bounds(allClasses)).toEqual(classesBox);
+  expect((await bounds(shell)).width).toEqual(homeBody.width);
+  await page.reload();
+  await expect(allClasses).toHaveAttribute('aria-current', 'page');
+  expect(await bounds(school.locator('header'))).toEqual(schoolHeader);
+  await page.goto('/personal/profile');
+  const identity = page.locator('[data-client-context-panel=account] [data-profile-summary]');
+  const profileIdentity = await bounds(identity);
+  const profileWidth = (await bounds(shell)).width;
+  await page.locator('[data-client-context-panel=account] [data-menu-item=workspaces]').click();
+  await expect(page).toHaveURL(/\/personal\/workspaces$/);
+  expect(await bounds(identity)).toEqual(profileIdentity);
+  expect((await bounds(shell)).width).toEqual(profileWidth);
+  await page.reload();
+  expect(await bounds(identity)).toEqual(profileIdentity);
+});
+
+test('mobile profile and workspace selection keep the account identity and theme control aligned', async ({
+  page,
+  context,
+}) => {
+  await login(context);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/personal/profile');
+  const identity = page.locator('[data-profile-summary]:visible');
+  const theme = page.getByRole('button', { name: fa.client.darkMode });
+  const profileIdentity = await bounds(identity);
+  const control = await bounds(theme);
+  await page.goto('/personal/workspaces');
+  await expect(page.locator('[data-school-context-picker]')).toBeVisible();
+  expect(await bounds(identity)).toEqual(profileIdentity);
+  expect(await bounds(theme)).toEqual(control);
+});
+
+test('panel shortcuts stay at the bottom when sources open or extracurricular tabs change', async ({
+  page,
+  context,
+}) => {
+  await login(context);
+  await page.setViewportSize({ width: 1440, height: 720 });
+  await page.goto('/personal/assistant');
+  const sidebar = page.locator('[data-assistant-context-panel]:visible');
+  const sources = sidebar.getByRole('button', { name: fa.client.mySources });
+  const status = sidebar.getByRole('button', { name: fa.client.serviceStatus });
+  const anchor = await bounds(status);
+  expect(anchor.y + anchor.height).toBeGreaterThan(720 - 85);
+  await sources.click();
+  await expect(sidebar.locator('[data-assistant-source-list]')).toBeVisible();
+  expect(await bounds(status)).toEqual(anchor);
+  await sources.click();
+  await sidebar.getByRole('button', { name: fa.client.allThreads }).click();
+  await expect(page.locator('[data-assistant-history-page]')).toBeVisible();
+  expect(await bounds(status)).toEqual(anchor);
+  await expect(page.locator('[data-panel-actions] [data-panel-action]:visible')).toHaveCount(1);
+  const newChat = await bounds(sidebar.locator('[data-panel-action]'));
+  expect(Math.abs(newChat.x - (await bounds(sidebar)).x - 16)).toBeLessThan(2);
+  await expect(page.getByPlaceholder(fa.client.threadSearch)).toHaveCount(1);
+  await page.goto('/personal/extracurricular');
+  const extra = page.locator('[data-client-context-panel=extra]');
+  const create = await bounds(extra.locator('[data-panel-action=createRequest]'));
+  expect(Math.abs(create.x - (await bounds(extra)).x - 16)).toBeLessThan(2);
+  const archived = extra.getByRole('link', { name: fa.client.archivedClasses });
+  const footer = await bounds(archived);
+  expect(footer.y + footer.height).toBeGreaterThan(720 - 85);
+  await extra.getByRole('link', { name: fa.client.myRequests }).click();
+  await expect(page).toHaveURL(/tab=requests/);
+  expect(await bounds(archived)).toEqual(footer);
+  await archived.click();
+  await expect(page).toHaveURL(/filter=archived/);
+  await expect(archived).toHaveAttribute('aria-current', 'page');
+  expect(await bounds(archived)).toEqual(footer);
+});
+
+test('assistant history offers the actual catalog for an account without a plan on mobile', async ({
+  page,
+  context,
+}) => {
+  await login(context);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/personal/assistant?view=history');
+  const card = page.getByRole('region', { name: fa.client.personalPlan });
+  await expect(card).toContainText(fa.client.noActivePlan);
+  await card.getByRole('link', { name: fa.client.shopPlans }).click();
+  await expect(page).toHaveURL(/\/personal\/subscription\?view=plans$/);
+  await expect(page.getByRole('heading', { name: 'پلن آزمون محلی' })).toBeVisible();
+});
+
+test('assistant history shows the purchased plan and links past paid orders to their own receipts', async ({
+  page,
+  context,
+}) => {
+  await login(context);
+  const planId = '12345678-0000-4000-8000-000000000001';
+  const orderId = '12345678-0000-4000-8000-000000000002';
+  await page.route('**/commerce/personal/subscription', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      json: {
+        ...(await response.json()),
+        state: 'Active',
+        planDisplayName: 'اشتراک آموزشی',
+        planVersionId: planId,
+        subscriptionId: orderId,
+        periodEndsAtUtc: '2027-01-03T00:00:00Z',
+      },
+    });
+  });
+  await page.route('**/commerce/personal/orders?**', (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            orderId,
+            planVersionId: planId,
+            status: 'Paid',
+            currency: 'IRR',
+            amount: 100,
+            createdAtUtc: '2026-12-01T10:00:00Z',
+            paidAtUtc: '2026-12-01T10:00:01Z',
+            fulfillmentState: 'SubscriptionActivated',
+            latestPaymentStatus: 'Succeeded',
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto('/personal/assistant?view=history');
+  const card = page.getByRole('region', { name: fa.client.personalPlan });
+  await expect(card.locator('[data-subscription-state=Active]')).toContainText('اشتراک آموزشی');
+  await expect(card.getByRole('link', { name: fa.client.shopPlans })).toHaveCount(0);
+  await card.locator('summary').click();
+  await expect(card.getByRole('link', { name: /اشتراک آموزشی/ })).toHaveAttribute(
+    'href',
+    '/personal/subscription?view=payments&orderId=' + orderId,
+  );
+});
+
+test('a lapsed personal plan offers renewal and an unsettled payment opens payment tracking', async ({
+  context,
+  page,
+}) => {
+  await login(context);
+  let pending = false;
+  await page.route('**/commerce/personal/subscription', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      json: {
+        ...(await response.json()),
+        state: pending ? 'PendingPayment' : 'Expired',
+        planDisplayName: 'اشتراک پیشین',
+        hasPendingPayment: pending,
+      },
+    });
+  });
+  await page.goto('/personal/assistant?view=history');
+  const card = page.getByRole('region', { name: fa.client.personalPlan });
+  await expect(card.locator('[data-subscription-state=Expired]')).toContainText('اشتراک پیشین');
+  await expect(card.getByRole('link', { name: fa.client.shopPlans })).toHaveAttribute(
+    'href',
+    '/personal/subscription?view=plans',
+  );
+  pending = true;
+  await page.reload();
+  await expect(card.locator('[data-subscription-state=PendingPayment]')).toBeVisible();
+  await expect(card.getByRole('link', { name: fa.client.shopPlans })).toHaveCount(0);
+  await expect(card.getByRole('link', { name: fa.client.trackPayment })).toHaveAttribute(
+    'href',
+    '/personal/subscription?view=payments',
+  );
+});
+
+test('a failed subscription lookup does not advertise an unverified purchase', async ({
+  context,
+  page,
+}) => {
+  await login(context);
+  await page.route('**/commerce/personal/subscription', (route) =>
+    route.fulfill({ status: 403, json: { code: 'FORBIDDEN' } }),
+  );
+  await page.goto('/personal/assistant?view=history');
+  const history = page.locator('[data-assistant-history-page]');
+  await expect(history.getByRole('alert')).toBeVisible();
+  await expect(history.getByRole('link', { name: fa.client.shopPlans })).toHaveCount(0);
+  await expect(history.locator('[data-subscription-state]')).toHaveCount(0);
+});

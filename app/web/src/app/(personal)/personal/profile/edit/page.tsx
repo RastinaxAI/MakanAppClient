@@ -1,4 +1,4 @@
-import { PersonalProfileEdit } from '@/features/personal/pages';
+import { PersonalProfileEdit } from '@/features/personal/profile-edit';
 export default function Page() {
   return <PersonalProfileEdit />;
 }

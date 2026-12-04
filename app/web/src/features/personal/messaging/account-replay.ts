@@ -8,6 +8,8 @@ export class AccountReplay {
   private seen = new Set<string>();
   private running = false;
   private stopped = false;
+  private retryAt = 0;
+  private needsSnapshot = false;
   constructor(
     private read: (path: string) => Promise<Page>,
     private invalidate: () => Promise<unknown> | void,
@@ -19,11 +21,30 @@ export class AccountReplay {
     this.cursor = undefined;
     this.seen.clear();
   }
+  private defer(milliseconds: number) {
+    this.retryAt = Date.now() + milliseconds;
+    return milliseconds;
+  }
+  private async refreshSnapshots() {
+    if (!this.needsSnapshot || this.stopped) return;
+    await this.invalidate();
+    this.needsSnapshot = false;
+  }
+  private async resynchronize() {
+    this.cursor = undefined;
+    this.boundary = undefined;
+    this.seen.clear();
+    this.needsSnapshot = true;
+    await this.refreshSnapshots();
+    return 1000;
+  }
   async catchUp(): Promise<number> {
     if (this.running || this.stopped) return 5000;
+    const remaining = this.retryAt - Date.now();
+    if (remaining > 0) return remaining;
     this.running = true;
-    let dirty = false;
     try {
+      if (this.needsSnapshot) await this.refreshSnapshots();
       for (let page = 0; page < 20 && !this.stopped; page++) {
         let next: Page;
         try {
@@ -48,28 +69,18 @@ export class AccountReplay {
             error.status === 409 &&
             error.problem.code === 'REALTIME_RESYNC_REQUIRED'
           ) {
-            this.cursor = undefined;
-            this.boundary = undefined;
-            this.seen.clear();
-            await this.invalidate();
-            return 1000;
+            return await this.resynchronize();
           }
-          // In particular 503 preserves the cursor, including retry-after guidance.
-          // Earlier pages may already have advanced the cursor. Their hints must
-          // still refresh snapshots if a later replay page is temporarily down.
-          if (dirty) await this.invalidate();
-          return error instanceof ApiError && error.problem.retryAfter
-            ? Math.max(1000, Math.min(error.problem.retryAfter * 1000, 60000))
-            : 5000;
+          // Other streams and reconnects may wake this instance before the server allows a retry.
+          const seconds = error instanceof ApiError ? error.problem.retryAfter : undefined;
+          const delay = this.defer(seconds === undefined ? 5000 : Math.max(1000, seconds * 1000));
+          await this.refreshSnapshots();
+          return delay;
         }
         if (this.stopped) return 5000;
         const boundary = JSON.stringify([next.epoch, next.contextRevision]);
         if (this.cursor && this.boundary !== boundary) {
-          this.cursor = undefined;
-          this.boundary = undefined;
-          this.seen.clear();
-          await this.invalidate();
-          return 1000;
+          return await this.resynchronize();
         }
         const initial = this.cursor === undefined;
         this.boundary = boundary;
@@ -77,18 +88,22 @@ export class AccountReplay {
           const eventKey = event.eventId + ':' + event.streamVersion;
           if (this.seen.has(eventKey)) continue;
           this.seen.add(eventKey);
-          dirty = true;
+          this.needsSnapshot = true;
           if (this.seen.size > 2000) this.seen.delete(this.seen.values().next().value!);
         }
         this.cursor = next.nextCursor;
-        // Establish boundary first, then refresh snapshots to close startup races.
-        if (initial) dirty = true;
+        const pageDelay = next.retryAfterMilliseconds ?? 0;
+        const wait = next.hasMore && pageDelay > 0 ? this.defer(pageDelay) : 0;
+        // Read authoritative snapshots after establishing a boundary, before replaying from it.
+        if (initial) this.needsSnapshot = true;
+        if (initial || wait || !next.hasMore) await this.refreshSnapshots();
+        if (wait) return wait;
         if (!next.hasMore) {
-          if (dirty) await this.invalidate();
+          if (initial) return 0;
           return Math.max(1000, Math.min(next.retryAfterMilliseconds ?? 5000, 60000));
         }
       }
-      if (dirty && !this.stopped) await this.invalidate();
+      await this.refreshSnapshots();
       return 1000;
     } finally {
       this.running = false;

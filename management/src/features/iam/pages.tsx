@@ -1,6 +1,6 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
-import { Info } from 'lucide-react';
+import { Info } from '@/components/ui/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/layout/page-header';
 import { Panel, DataView, IdCopy } from '@/components/ui/data-view';
@@ -16,9 +16,8 @@ import { NotificationSettings } from '@/features/pwa/notifications';
 import { ActionConfirmation } from '@/components/ui/action-confirmation';
 export function RolesPage() {
   const { can } = useAccess();
-  const defaultTab = can('/api/admin/v1/roles') ? 'catalog' : 'assignments';
+  const defaultTab = can('/api/admin/v1/role-assignments') ? 'assignments' : 'catalog';
   const tab = useSearchParams().get('tab') ?? defaultTab;
-  const q = useApi<components['schemas']['PlatformRoleCatalogItem'][]>('/api/admin/v1/roles');
   const cache = useQueryClient();
   async function reloadAssignments() {
     await cache.refetchQueries(
@@ -53,32 +52,17 @@ export function RolesPage() {
           />
         }
       />
-      <SectionTabs
-        defaultTab={defaultTab}
-        tabs={[
-          ...(can('/api/admin/v1/roles') ? [{ key: 'catalog', label: 'کاتالوگ نقش‌ها' }] : []),
-          ...(can('/api/admin/v1/role-assignments')
-            ? [{ key: 'assignments', label: 'انتساب نقش‌ها' }]
-            : []),
-        ]}
-      />
-      {tab === 'catalog' &&
-        (q.isPending ? (
-          <LoadingSkeleton />
-        ) : q.isError ? (
-          <ErrorState error={q.error} />
-        ) : (
-          q.data?.map((role) => (
-            <Panel key={role.roleId} title={role.displayName} description={role.key}>
-              <IdCopy value={role.roleId} />
-              <div className="permission-list mt-4">
-                {role.permissions.map((p) => (
-                  <code key={p}>{p}</code>
-                ))}
-              </div>
-            </Panel>
-          ))
-        ))}
+      {tab === 'catalog' && (
+        <ListView
+          endpoint="/api/admin/v1/roles"
+          title="کاتالوگ نقش‌ها"
+          columns={[
+            { key: 'displayName', title: 'نقش', sub: 'key' },
+            { key: 'permissions', title: 'اختیارها' },
+            { key: 'roleId', title: 'شناسهٔ نقش' },
+          ]}
+        />
+      )}
       {tab === 'assignments' && (
         <ListView
           endpoint="/api/admin/v1/role-assignments"
@@ -110,6 +94,21 @@ export function RolesPage() {
           )}
         />
       )}
+      <details
+        className="operational-details staff-module-tools"
+        open={tab !== defaultTab || undefined}
+      >
+        <summary>بخش‌های مدیریت اختیارات</summary>{' '}
+        <SectionTabs
+          defaultTab={defaultTab}
+          tabs={[
+            ...(can('/api/admin/v1/roles') ? [{ key: 'catalog', label: 'کاتالوگ نقش‌ها' }] : []),
+            ...(can('/api/admin/v1/role-assignments')
+              ? [{ key: 'assignments', label: 'انتساب نقش‌ها' }]
+              : []),
+          ]}
+        />
+      </details>
     </>
   );
 }

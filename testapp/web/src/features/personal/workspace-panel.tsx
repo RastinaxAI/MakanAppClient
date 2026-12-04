@@ -15,6 +15,9 @@ import {
   BookOpen,
   ChevronDown,
   ChevronLeft,
+  CalendarDays,
+  ClipboardCheck,
+  School,
   ClipboardList,
   FileText,
   GraduationCap,
@@ -39,13 +42,9 @@ const extra = '/personal/extracurricular';
 export function ClientWorkspacePanel({ area, className }: { area: Area; className?: string }) {
   const { t } = useI18n();
   const path = usePathname();
-  const params = useSearchParams();
   const { session } = usePersonal();
-  const schoolHome =
-    (path === education || path === '/personal') &&
-    session.context.workspaceType === 'Organization' &&
-    session.context.activeRole === 'Student';
-  const extraHome = path === extra && !params.has('tab') && !params.has('filter');
+  const student =
+    session.context.workspaceType === 'Organization' && session.context.activeRole === 'Student';
   const visible = useMediaQuery('(min-width: 768px)');
   return (
     <aside
@@ -60,9 +59,9 @@ export function ClientWorkspacePanel({ area, className }: { area: Area; classNam
       )}
     >
       {visible &&
-        (area === 'school' && schoolHome ? (
+        (area === 'school' && student ? (
           <SchoolPanel />
-        ) : area === 'extra' && extraHome ? (
+        ) : area === 'extra' && (path === extra || path.startsWith(extra + '/requests/')) ? (
           <ExtraPanel />
         ) : (
           <SectionNavigation area={area} />
@@ -73,6 +72,15 @@ export function ClientWorkspacePanel({ area, className }: { area: Area; classNam
 
 function PanelLinks({ items, name }: { items: Destination[]; name: string }) {
   const path = usePathname();
+  const params = useSearchParams();
+  function isCurrent(href: string) {
+    const [target, search] = href.split('?');
+    const wanted = new URLSearchParams(search);
+    return (
+      path === target &&
+      ['tab', 'filter', 'view', 'step'].every((key) => params.get(key) === wanted.get(key))
+    );
+  }
   return (
     <nav aria-label={name} className={s.links}>
       {items.map(({ href, label, icon: Icon }) => (
@@ -80,7 +88,7 @@ function PanelLinks({ items, name }: { items: Destination[]; name: string }) {
           key={href}
           href={href}
           className={s.link}
-          aria-current={path === href ? 'page' : undefined}
+          aria-current={isCurrent(href) ? 'page' : undefined}
         >
           <Icon size={23} aria-hidden="true" />
           <span>{label}</span>
@@ -135,6 +143,7 @@ function SchoolPanel() {
     return on === day ? 'today' : on === tomorrow ? 'tomorrow' : 'later';
   };
   const items: Destination[] = [
+    { label: t('sectionNav.schoolHome'), href: education, icon: School },
     { label: t('client.allClasses'), href: education + '/classes', icon: BookOpen },
     { label: t('client.lessonResources'), href: education + '/resources', icon: ClipboardList },
     {
@@ -142,6 +151,8 @@ function SchoolPanel() {
       href: education + (role === 'Parent' ? '/assignments' : '/reports'),
       icon: GraduationCap,
     },
+    { label: t('sectionNav.assignments'), href: education + '/assignments', icon: ClipboardCheck },
+    { label: t('sectionNav.exams'), href: education + '/exams', icon: CalendarDays },
     { label: t('client.officialSpaces'), href: education + '/official-spaces', icon: Mail },
     ...(role === 'Manager'
       ? [{ label: t('client.schoolPeople'), href: education + '/members', icon: Users }]
@@ -160,15 +171,14 @@ function SchoolPanel() {
         </button>
       </header>
       <div className={s.scroller}>
-        {inSchool &&
-          (path === education && role !== 'Parent' ? (
-            <ScopedSearchAction scope="school" variant="field" label={t('client.schoolSearch')} />
-          ) : (
-            <Link className={s.search} href={education + '/search'}>
-              <Search size={20} aria-hidden="true" />
-              {t('client.schoolSearch')}
-            </Link>
-          ))}
+        {inSchool && (
+          <ScopedSearchAction
+            scope="school"
+            variant="field"
+            label={t('client.schoolSearch')}
+            href={path === education || path === '/personal' ? undefined : education + '/search'}
+          />
+        )}
         {enabled && dashboard.isPending && <LoadingSkeleton />}
         {enabled && dashboard.isError && (
           <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} />
@@ -228,7 +238,7 @@ function SchoolPanel() {
 function ExtraPanel() {
   const { t } = useI18n();
   const [query, setQuery] = useState('');
-  const [archive, setArchive] = useState(false);
+
   const { session } = usePersonal();
   const classes = usePersonalApi<S['PersonalClassPageOfPersonalClassDto']>(
     '/api/v1/personal-classes/page?page=1&pageSize=30',
@@ -240,7 +250,6 @@ function ExtraPanel() {
     title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
   const records = (classes.data?.items ?? []).filter((item) => visible(item.title));
   const active = records.filter((item) => !item.archived);
-  const archived = records.filter((item) => item.archived);
   const mine = (requests.data?.items ?? []).filter((item) => visible(item.details.title));
   const renderClass = (item: S['PersonalClassDto']) => (
     <ActivityRow
@@ -273,7 +282,9 @@ function ExtraPanel() {
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
-        <h2 className={s.strip}>{t('client.schoolClasses')}</h2>
+        <h2 className={s.strip}>
+          <Link href={extra + '?tab=classes'}>{t('client.schoolClasses')}</Link>
+        </h2>
         {classes.isPending ? (
           <LoadingSkeleton />
         ) : classes.isError ? (
@@ -300,29 +311,20 @@ function ExtraPanel() {
         ) : (
           <p className={s.empty}>{t('client.noRequestsHere')}</p>
         )}
+      </div>
+      <div className={s.footerLinks}>
         <PanelLinks
           name={t('client.extraPanel')}
           items={[
             { href: create, label: t('client.classRequestTitle'), icon: Plus },
             { href: extra + '?tab=requests', label: t('client.myRequests'), icon: FileText },
+            {
+              href: extra + '?tab=classes&filter=archived',
+              label: t('client.archivedClasses'),
+              icon: Archive,
+            },
           ]}
         />
-        <button
-          type="button"
-          className={s.link}
-          aria-expanded={archive}
-          onClick={() => setArchive(!archive)}
-        >
-          <Archive size={23} />
-          <span>{t('client.archivedClasses')}</span>
-          <ChevronDown size={18} />
-        </button>
-        {archive &&
-          (archived.length ? (
-            archived.map(renderClass)
-          ) : (
-            <p className={s.empty}>{t('client.noClassHere')}</p>
-          ))}
       </div>
       <PanelActions>
         <PanelAction

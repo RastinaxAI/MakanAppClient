@@ -1,8 +1,9 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { PageLead } from '@/components/ui/page-lead';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -10,8 +11,8 @@ import * as copy from '@/content/fa';
 import type { components } from '@/generated/api/schema';
 import { Button } from '@/components/ui/button';
 import { JalaliDateInput } from '@/components/ui/jalali-date-input';
-import { V4Field, V4List, V4CheckLine, V4SwitchRow } from '@/components/v4/page';
-import { V5Scene } from '@/components/v5/scene';
+import { DataField, DataList, DataCheckLine, DataSwitchRow } from '@/components/ui/data-list';
+import { ProductPage } from '@/components/layout/product-page';
 import { latinDigits, persianDigits } from '@/lib/formatting';
 import { jalaliDisplayValue } from '@/lib/jalali-date';
 import { contextSignature } from '@/lib/client-surface';
@@ -33,6 +34,7 @@ const t = copy.v5Assignments;
 export function AssignmentForm({ classId }: { classId: string }) {
   const copy = useInterfaceCopy(interfaceCopyForAssignmentForm);
 
+  const { t: translate } = useI18n();
   const { session } = usePersonal();
   const router = useRouter(),
     path = usePathname(),
@@ -100,7 +102,7 @@ export function AssignmentForm({ classId }: { classId: string }) {
     if (!rules) titleInput.current?.focus();
   }, [rules]);
   return (
-    <V5Scene
+    <ProductPage
       id={rules ? 'MK-142' : 'MK-141'}
       title={rules ? t.rules : t.statement}
       back={base + '/classes/' + classId + '?tab=assignments'}
@@ -177,7 +179,7 @@ export function AssignmentForm({ classId }: { classId: string }) {
       {rules ? (
         <>
           <fieldset className={uiClass('v5-native-fields')} disabled={disabled}>
-            <V4Field label={t.due}>
+            <DataField label={t.due}>
               <JalaliDateInput
                 required
                 withTime
@@ -185,8 +187,8 @@ export function AssignmentForm({ classId }: { classId: string }) {
                 value={v.due}
                 onValueChange={(value) => draft.set('due', value)}
               />
-            </V4Field>
-            <V4Field
+            </DataField>
+            <DataField
               label={t.attempts}
               error={v.attempts && !validAttempts ? t.invalidAttempts : undefined}
             >
@@ -197,8 +199,8 @@ export function AssignmentForm({ classId }: { classId: string }) {
                 value={persianDigits(v.attempts)}
                 onChange={(event) => draft.set('attempts', latinDigits(event.target.value))}
               />
-            </V4Field>
-            <V4Field label={t.score} error={v.score && !validScore ? t.invalidScore : undefined}>
+            </DataField>
+            <DataField label={t.score} error={v.score && !validScore ? t.invalidScore : undefined}>
               <NativeInput
                 required
                 inputMode="decimal"
@@ -207,18 +209,18 @@ export function AssignmentForm({ classId }: { classId: string }) {
                   draft.set('score', latinDigits(event.target.value).replace(/\u066b/g, '.'))
                 }
               />
-            </V4Field>
+            </DataField>
           </fieldset>
-          <V4List>
-            <V4SwitchRow
+          <DataList>
+            <DataSwitchRow
               title={t.late}
               description={t.lateHint}
               checked={v.late}
               disabled={disabled}
               onCheckedChange={(value) => draft.set('late', value)}
             />
-          </V4List>
-          <V4CheckLine
+          </DataList>
+          <DataCheckLine
             label={t.ready}
             checked={reviewed}
             required
@@ -228,6 +230,11 @@ export function AssignmentForm({ classId }: { classId: string }) {
         </>
       ) : (
         <>
+          <PageLead
+            title={translate('sectionNav.newTask')}
+            description={translate('sectionNav.assignmentFormHint')}
+            variant="form"
+          />
           <LessonFields
             title={v.title}
             body={v.description}
@@ -259,6 +266,6 @@ export function AssignmentForm({ classId }: { classId: string }) {
         </>
       )}
       {action.feedback}
-    </V5Scene>
+    </ProductPage>
   );
 }

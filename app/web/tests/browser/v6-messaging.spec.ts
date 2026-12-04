@@ -1,4 +1,4 @@
-import { test, expect, login, fixture, ids, origin } from './test';
+import { test, expect, login, fixture, ids, origin, settleLayout } from './test';
 import * as copy from '../../src/content/fa';
 import type { Page } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -138,10 +138,44 @@ test('deleting a saved contact is private to its account and does not delete the
   const detail = page.locator('[data-v5-scene="CON-08"]');
   await detail.getByRole('button', { name: copy.text_dae770ce3334, exact: true }).click();
   const edit = page.getByRole('dialog', { name: copy.text_dae770ce3334, exact: true });
-  await edit.getByRole('button', { name: copy.text_539f52498828, exact: true }).click();
+  const remove = edit.getByRole('button', { name: copy.text_539f52498828, exact: true });
+  let deleteRequests = 0;
+  page.on('request', (req) => {
+    if (req.method() === 'DELETE' && /\/contacts\//.test(new URL(req.url()).pathname)) {
+      deleteRequests++;
+    }
+  });
+  await remove.click();
+  const confirm = page.locator('[role="dialog"][data-design-scenario="CON-10"]');
+  await expect(confirm.getByRole('heading')).toContainText('مریم رضایی');
+  const keep = confirm.getByRole('button', { name: 'نگه داشتن مخاطب', exact: true });
+  await expect(keep).toBeFocused();
+  for (const [width, height] of [
+    [390, 844],
+    [820, 1024],
+    [1440, 960],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await settleLayout(confirm);
+    const card = (await confirm.boundingBox())!;
+    const action = (await keep.boundingBox())!;
+    expect(card.width).toBe(Math.min(416, width - 32));
+    expect(action.width).toBeCloseTo(card.width - 48, 0);
+    expect(Math.abs(card.x + card.width / 2 - width / 2)).toBeLessThan(1);
+    expect(
+      await page.evaluate(() => !!document.elementFromPoint(4, 4)?.closest('.dialog-overlay')),
+    ).toBe(true);
+  }
+  await keep.click();
+  await expect(confirm).toHaveCount(0);
+  await expect(remove).toBeFocused();
+  expect(deleteRequests).toBe(0);
+  await remove.click();
+  await confirm.getByRole('button', { name: 'حذف مخاطب', exact: true }).click();
   await expect(
     page.getByRole('button', { name: t.showContact('مریم رضایی'), exact: true }),
   ).toHaveCount(0);
+  expect(deleteRequests).toBe(1);
   await page.goto('/personal/messages/' + ids.chat);
   await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toBeVisible();
   const other = await browser.newContext();

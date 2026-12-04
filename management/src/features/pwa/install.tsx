@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Download, CheckCircle2 } from 'lucide-react';
+import { Download, CheckCircle2 } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { usePwa } from './provider';

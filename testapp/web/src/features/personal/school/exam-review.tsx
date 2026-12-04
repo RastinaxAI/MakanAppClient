@@ -1,10 +1,11 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/ui/classes';
 
 import { useAcademicScope } from './academic-scope';
 import { useState } from 'react';
 import { PublicationReceipt } from './publication-receipt';
+import { examScoreSummary } from './evaluation-model';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
@@ -54,6 +55,7 @@ export function ExamReviewPage({ id }: { id: string }) {
 }
 function ExamReview({ id }: { id: string }) {
   const uiText = useInterfaceCopy(interfaceCopyForExamReview1);
+  const { t } = useI18n();
 
   const [receipt, setReceipt] = useState<components['schemas']['AcademicPublicationReceipt']>();
   const q = usePersonalApi<components['schemas']['ExamEditorDto']>(
@@ -64,7 +66,8 @@ function ExamReview({ id }: { id: string }) {
   if (q.isPending) return <LoadingSkeleton />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   const item = q.data;
-  if (!scope.matches(item)) return <ErrorState error={new ApiError(403)} />;
+  if (item.id !== id || !scope.matches(item)) return <ErrorState error={new ApiError(403)} />;
+  const scores = examScoreSummary(item.maxScore, item.questions);
   return (
     <>
       <section className={uiClass(s.card)}>
@@ -87,14 +90,21 @@ function ExamReview({ id }: { id: string }) {
             </div>
           ))}
         </dl>
+        {item.versionStatus === 'Draft' && (
+          <p role="status" className={uiClass(s.hint)}>
+            {t('client.examWeights', { total: scores.total, maximum: item.maxScore })}
+            {!scores.canPublish && ' ' + t('client.examWeightsForPublish')}
+          </p>
+        )}
         {item.versionStatus === 'Draft' ? (
           <ConfirmAction
             trigger={uiText.text_12dfa243b33e}
             title={uiText.text_08aa67bbee2a}
             description={uiText.text_d5b25400556e}
             confirm={uiText.text_e689b082a308}
-            disabled={!item.questions.length}
+            disabled={!scores.canPublish}
             onConfirm={async () => {
+              if (!scores.canPublish) return false;
               const result = await call<components['schemas']['ExamEditorDto']>(
                 `/api/v1/academic/exams/${id}/publish`,
                 {

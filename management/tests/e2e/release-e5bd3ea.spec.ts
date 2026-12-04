@@ -67,7 +67,7 @@ async function login(page: Page) {
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
   await page.getByLabel('کد ورود', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
-  await expect(page.locator('h1')).toHaveText('نمای کلی');
+  await expect(page.locator('h1')).toHaveText('مدیریت پلتفرم ماکان');
 }
 
 async function headers(page: Page) {
@@ -102,7 +102,7 @@ test('paid order keeps activation pending, distinct masked references, provider 
   });
   await login(page);
   await page.goto('/admin/finance');
-  const row = page.locator('tbody tr').first();
+  const row = page.locator('.staff-record').first();
   await expect(row).toContainText('پرداخت‌شده');
   await expect(row).toContainText('در انتظار فعال‌سازی اشتراک');
   await row.getByRole('link').click();
@@ -230,7 +230,7 @@ test('finance manage without finance read cannot read orders or reveal financial
   await control({ platformPermissions: ['platform.access', 'platform.finance.manage'] });
   await login(page);
   await expect(
-    page.locator('.sidebar').getByRole('link', { name: 'مالی', exact: true }),
+    page.locator('.sidebar').getByRole('link', { name: 'عملیات پرداخت', exact: true }),
   ).toHaveCount(0);
   const response = await page.request.get('/api/backend' + orderPath, {
     headers: await headers(page),
@@ -307,6 +307,7 @@ test('Published Public library metadata never enables downloads against the reso
   await control({ sourcePublished: true, sourceVisibility: 'Public', sourceCanDownload: false });
   await login(page);
   await page.goto('/admin/library');
+  await page.getByText('مدیریت منابع و حدود دسترسی', { exact: true }).click();
   await expect(page.getByText(/دانلود عمومی کتابخانه فعال نیست/)).toBeVisible();
   await page.goto('/admin/library/' + id);
   await expect(page.getByRole('heading', { name: 'راهنمای کتابخانه', exact: true })).toBeVisible();

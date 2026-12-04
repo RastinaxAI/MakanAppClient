@@ -1,7 +1,9 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Info } from 'lucide-react';
+import { AlertTriangle, Info } from '@/components/ui/icons';
+import { useListReturn } from '@/components/layout/return-to-list';
+import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/layout/page-header';
 import { ListView, type ListColumn } from '@/components/ui/list-view';
 import { CommandDialog } from '@/components/ui/command-dialog';
@@ -15,7 +17,7 @@ import { ApiError } from '@/lib/api/errors';
 import { number } from '@/lib/formatting';
 import { ProvisionOrganization } from './provisioning';
 import { subscriptionReady } from './provisioning-state';
-import { CheckCircle2, Circle } from 'lucide-react';
+import { CheckCircle2, Circle } from '@/components/ui/icons';
 import Link from '@/components/ui/app-link';
 import { CommercialSummary } from '@/features/commerce/commercial-contracts';
 import { ActionConfirmation } from '@/components/ui/action-confirmation';
@@ -34,17 +36,18 @@ export const organizationColumns: ListColumn[] = [
 export function OrganizationsPage() {
   return (
     <>
-      <PageHeader
-        title="سازمان‌ها"
-        description="مدیریت سازمان‌ها، اعضا و وضعیت فعالیت آن‌ها"
-        action={<ProvisionOrganization />}
-      />
+      <PageHeader title="سازمان‌ها" description="مدیریت سازمان‌ها، اعضا و وضعیت فعالیت آن‌ها" />
       <ListView
         endpoint="/api/admin/v1/organizations"
         columns={organizationColumns}
         statusEnum="OrganizationStatus"
         title="فهرست سازمان‌ها"
+        primaryActionLabel="پروندهٔ آموزشگاه"
       />
+      <details className="operational-details staff-module-tools">
+        <summary>راه‌اندازی و مدیریت سازمان</summary>
+        <ProvisionOrganization />
+      </details>
     </>
   );
 }
@@ -65,7 +68,11 @@ export function OrganizationDetail({ id }: { id: string }) {
     );
     return {};
   }
-  const tab = useSearchParams().get('tab') ?? 'overview';
+  const search = useSearchParams();
+  const tab = search.get('tab') ?? 'workspace';
+  const overviewQuery = new URLSearchParams(search);
+  overviewQuery.set('tab', 'overview');
+  const back = useListReturn('/admin/organizations');
   if (!can(endpoint)) return <ErrorState error={new ApiError(403)} />;
   if (q.isPending) return <LoadingSkeleton />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
@@ -73,180 +80,238 @@ export function OrganizationDetail({ id }: { id: string }) {
   return (
     <>
       <PageHeader
-        title={org.name}
+        title={tab === 'workspace' ? 'پروندهٔ ' + org.name : org.name}
         description="پرونده سازمان، اعضا و اطلاعات آموزشی"
         parent={{ href: '/admin/organizations', label: 'سازمان‌ها' }}
         action={
-          <>
-            <StatusBadge value={org.status} />
-            {org.status === 'Active' ? (
-              <SuspendOrganization id={id} name={org.name} />
-            ) : org.status === 'Suspended' ? (
-              <CommandDialog
-                title="فعال‌سازی دوباره"
-                path={endpoint + '/reactivate'}
-                onReload={reloadOrganization}
-                preview={
-                  <ActionConfirmation
-                    target={org.name}
-                    targetId={org.id}
-                    consequence="تعلیق سازمان هدف برای فعال‌سازی دوباره تغییر می‌کند. وضعیت نهایی، اشتراک و عضویت مدیر را از پاسخ تازه سرور بررسی کنید."
-                  />
-                }
-              />
-            ) : null}
-          </>
-        }
-      />
-      <div className="mb-5">
-        <IdCopy value={org.id} />
-      </div>
-      <div className="metrics">
-        {[
-          ['اعضای فعال', org.activeMemberCount],
-          ['کلاس فعال', org.classes.activeCount],
-          ['ظرفیت کل کلاس‌ها', org.classes.totalCapacity],
-          ['مدیران سازمان', org.managers.length],
-        ].map(([title, value]) => (
-          <div className="metric" key={title}>
-            <div className="metric-title">{title}</div>
-            <div className="metric-value">{number(Number(value))}</div>
-          </div>
-        ))}
-      </div>
-      <SectionTabs
-        defaultTab="overview"
-        tabs={[
-          { key: 'overview', label: 'اطلاعات سازمان' },
-          ...(can(endpoint + '/memberships') ? [{ key: 'members', label: 'اعضا و عضویت‌ها' }] : []),
-          ...(can('/api/admin/v1/education/classes') ? [{ key: 'classes', label: 'کلاس‌ها' }] : []),
-          ...(can(`/api/admin/v1/commerce/organizations/${id}/subscription`)
-            ? [{ key: 'commercial', label: 'قرارداد و سهمیه‌ها' }]
-            : []),
-        ]}
-      />
-      {tab === 'commercial' && <CommercialSummary kind="organization" id={id} name={org.name} />}
-      {tab === 'overview' && (
-        <>
-          <OrganizationReadiness org={org} />
-          <div className="detail-grid">
-            <Panel title="مشخصات سازمان">
-              <DataView
-                value={org}
-                fields={['name', 'status', 'createdAtUtc', 'activeRoles', 'version']}
-              />
-            </Panel>
-            <Panel title="اشتراک">
-              <DataView value={org.subscription} />
-              <div className="mt-5">
+          tab !== 'workspace' ? (
+            <>
+              <StatusBadge value={org.status} />
+              {org.status === 'Active' ? (
+                <SuspendOrganization id={id} name={org.name} />
+              ) : org.status === 'Suspended' ? (
                 <CommandDialog
-                  title="تغییر مجاز اشتراک"
-                  path={`/api/admin/v1/commerce/organizations/${id}/subscription-override`}
-                  resultView
+                  title="فعال‌سازی دوباره"
+                  path={endpoint + '/reactivate'}
                   onReload={reloadOrganization}
                   preview={
                     <ActionConfirmation
                       target={org.name}
                       targetId={org.id}
-                      consequence="اشتراک همین سازمان طبق پلن، زمان‌ها و دلیل انتخاب‌شده تغییر می‌کند. این اقدام، پرداخت ثبت‌شده یا عضویت آموزشی ایجاد نمی‌کند."
-                      caution
+                      consequence="تعلیق سازمان هدف برای فعال‌سازی دوباره تغییر می‌کند. وضعیت نهایی، اشتراک و عضویت مدیر را از پاسخ تازه سرور بررسی کنید."
+                    />
+                  }
+                />
+              ) : null}
+            </>
+          ) : undefined
+        }
+      />
+      {tab === 'workspace' ? (
+        <>
+          <div className="staff-organization-links">
+            {[
+              {
+                title: 'اطلاعات و راه‌اندازی',
+                description: 'مشخصات، اعضا، کلاس‌ها و وضعیت آماده‌سازی',
+                avatar: 'د',
+                href: '/admin/organizations/' + id + '?' + overviewQuery,
+                allowed: true,
+              },
+              {
+                title: 'فضاهای رسمی',
+                description: 'فرادادهٔ گروه‌ها و کانال‌های مجاز سازمان',
+                avatar: 'ف',
+                href: '/admin/messaging?organizationId=' + id,
+                allowed: can('/api/admin/v1/messaging/conversations'),
+              },
+              {
+                title: 'حسابرسی',
+                description: 'تغییرات ثبت‌شده برای شناسهٔ همین سازمان',
+                avatar: 'ح',
+                href: '/admin/audit?targetId=' + id,
+                allowed: can('/api/admin/v1/audit-logs'),
+              },
+            ]
+              .filter((item) => item.allowed)
+              .map((item) => (
+                <Link className="staff-dashboard-row" key={item.title} href={item.href}>
+                  <span className="staff-row-avatar" aria-hidden="true">
+                    {item.avatar}
+                  </span>
+                  <span className="staff-row-copy">
+                    <strong>{item.title}</strong>
+                    <small>{item.description}</small>
+                  </span>
+                </Link>
+              ))}
+          </div>
+          <div className="staff-primary-action">
+            <Button asChild>
+              <Link href={back}>بازگشت به فهرست</Link>
+            </Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="mb-5">
+            <IdCopy value={org.id} />
+          </div>
+          <div className="staff-summary-list">
+            {[
+              ['اعضای فعال', org.activeMemberCount],
+              ['کلاس فعال', org.classes.activeCount],
+              ['ظرفیت کل کلاس‌ها', org.classes.totalCapacity],
+              ['مدیران سازمان', org.managers.length],
+            ].map(([title, value]) => (
+              <div className="staff-summary-item" key={title}>
+                <div className="staff-summary-label">{title}</div>
+                <div className="staff-summary-value">{number(Number(value))}</div>
+              </div>
+            ))}
+          </div>
+          <SectionTabs
+            defaultTab="overview"
+            tabs={[
+              { key: 'workspace', label: 'پروندهٔ عملیاتی' },
+              { key: 'overview', label: 'اطلاعات سازمان' },
+              ...(can(endpoint + '/memberships')
+                ? [{ key: 'members', label: 'اعضا و عضویت‌ها' }]
+                : []),
+              ...(can('/api/admin/v1/education/classes')
+                ? [{ key: 'classes', label: 'کلاس‌ها' }]
+                : []),
+              ...(can(`/api/admin/v1/commerce/organizations/${id}/subscription`)
+                ? [{ key: 'commercial', label: 'قرارداد و سهمیه‌ها' }]
+                : []),
+            ]}
+          />
+          {tab === 'commercial' && (
+            <CommercialSummary kind="organization" id={id} name={org.name} />
+          )}
+          {tab === 'overview' && (
+            <>
+              <OrganizationReadiness org={org} />
+              <div className="detail-grid">
+                <Panel title="مشخصات سازمان">
+                  <DataView
+                    value={org}
+                    fields={['name', 'status', 'createdAtUtc', 'activeRoles', 'version']}
+                  />
+                </Panel>
+                <Panel title="اشتراک">
+                  <DataView value={org.subscription} />
+                  <div className="mt-5">
+                    <CommandDialog
+                      title="تغییر مجاز اشتراک"
+                      path={`/api/admin/v1/commerce/organizations/${id}/subscription-override`}
+                      resultView
+                      onReload={reloadOrganization}
+                      preview={
+                        <ActionConfirmation
+                          target={org.name}
+                          targetId={org.id}
+                          consequence="اشتراک همین سازمان طبق پلن، زمان‌ها و دلیل انتخاب‌شده تغییر می‌کند. این اقدام، پرداخت ثبت‌شده یا عضویت آموزشی ایجاد نمی‌کند."
+                          caution
+                        />
+                      }
+                    />
+                  </div>
+                </Panel>
+                <Panel title="مدیران سازمان">
+                  <DataView value={{ managers: org.managers }} />
+                </Panel>
+                <Panel
+                  title="خلاصه آخرین فعالیت‌ها"
+                  description="این اطلاعات، تاریخچه کامل سازمان نیست."
+                >
+                  <DataView value={org.activity} />
+                </Panel>
+              </div>
+              <UpdatedAt at={q.dataUpdatedAt} />
+            </>
+          )}
+          {tab === 'members' && (
+            <>
+              <div className="page-actions mb-4">
+                <CommandDialog
+                  title="دعوت عضو"
+                  path={endpoint + '/invitations'}
+                  defaults={{ expiresAtUtc: new Date(Date.now() + 7 * 86400000).toISOString() }}
+                  resultView
+                  preview={
+                    <ActionConfirmation
+                      target={org.name}
+                      targetId={org.id}
+                      consequence="دعوت با نقش مدرسه انتخاب‌شده برای حساب مقصد در این سازمان ثبت می‌شود. پذیرش دعوت با خود حساب مقصد است."
                     />
                   }
                 />
               </div>
-            </Panel>
-            <Panel title="مدیران سازمان">
-              <DataView value={{ managers: org.managers }} />
-            </Panel>
-            <Panel
-              title="خلاصه آخرین فعالیت‌ها"
-              description="این اطلاعات، تاریخچه کامل سازمان نیست."
-            >
-              <DataView value={org.activity} />
-            </Panel>
-          </div>
-          <UpdatedAt at={q.dataUpdatedAt} />
-        </>
-      )}
-      {tab === 'members' && (
-        <>
-          <div className="page-actions mb-4">
-            <CommandDialog
-              title="دعوت عضو"
-              path={endpoint + '/invitations'}
-              defaults={{ expiresAtUtc: new Date(Date.now() + 7 * 86400000).toISOString() }}
-              resultView
-              preview={
-                <ActionConfirmation
-                  target={org.name}
-                  targetId={org.id}
-                  consequence="دعوت با نقش مدرسه انتخاب‌شده برای حساب مقصد در این سازمان ثبت می‌شود. پذیرش دعوت با خود حساب مقصد است."
-                />
-              }
+              <ListView
+                endpoint={endpoint + '/memberships'}
+                columns={[
+                  { key: 'displayName', title: 'عضو', link: (r) => '/admin/users/' + r.userId },
+                  { key: 'status', title: 'وضعیت' },
+                  { key: 'activeRoles', title: 'نقش‌ها' },
+                  { key: 'createdAtUtc', title: 'تاریخ عضویت' },
+                ]}
+                title="عضویت‌های سازمان"
+                actions={(row) => (
+                  <>
+                    <CommandDialog
+                      title="تغییر نقش"
+                      path={`${endpoint}/memberships/${row.membershipId}/role`}
+                      method="PUT"
+                      onReload={reloadOrganization}
+                      defaults={{
+                        fromRole: Array.isArray(row.activeRoles) ? row.activeRoles[0] : undefined,
+                      }}
+                      preview={
+                        <ActionConfirmation
+                          target={`${String(row.displayName)} · ${org.name}`}
+                          targetId={String(row.membershipId)}
+                          consequence="نقش مدرسه در همین دوره عضویت تغییر می‌کند. نقش فعلی و نقش جدید را پیش از ثبت بررسی کنید."
+                        />
+                      }
+                    />
+                    <CommandDialog
+                      title="پایان عضویت"
+                      path={`${endpoint}/memberships/${row.membershipId}`}
+                      method="DELETE"
+                      onReload={reloadOrganization}
+                      danger
+                      preview={
+                        <ActionConfirmation
+                          target={`${String(row.displayName)} · ${org.name}`}
+                          targetId={String(row.membershipId)}
+                          consequence="همین دوره عضویت پایان می‌یابد و دسترسی‌های وابسته به آن طبق سیاست سرور قطع می‌شوند."
+                          caution
+                        />
+                      }
+                    />
+                  </>
+                )}
+              />
+            </>
+          )}
+          {tab === 'classes' && (
+            <ListView
+              endpoint="/api/admin/v1/education/classes"
+              fixed={{ organizationId: id }}
+              columns={[
+                { key: 'title', title: 'کلاس', link: (r) => '/admin/education/' + r.classId },
+                { key: 'courseTitle', title: 'درس' },
+                { key: 'academicPeriodTitle', title: 'دوره' },
+                { key: 'status', title: 'وضعیت' },
+                { key: 'activeTeacherCount', title: 'معلم فعال' },
+                { key: 'activeLearnerCount', title: 'فراگیر فعال' },
+              ]}
+              statusEnum="ClassStatus"
+              title="کلاس‌های همین سازمان"
             />
-          </div>
-          <ListView
-            endpoint={endpoint + '/memberships'}
-            columns={[
-              { key: 'displayName', title: 'عضو', link: (r) => '/admin/users/' + r.userId },
-              { key: 'status', title: 'وضعیت' },
-              { key: 'activeRoles', title: 'نقش‌ها' },
-              { key: 'createdAtUtc', title: 'تاریخ عضویت' },
-            ]}
-            title="عضویت‌های سازمان"
-            actions={(row) => (
-              <>
-                <CommandDialog
-                  title="تغییر نقش"
-                  path={`${endpoint}/memberships/${row.membershipId}/role`}
-                  method="PUT"
-                  onReload={reloadOrganization}
-                  defaults={{
-                    fromRole: Array.isArray(row.activeRoles) ? row.activeRoles[0] : undefined,
-                  }}
-                  preview={
-                    <ActionConfirmation
-                      target={`${String(row.displayName)} · ${org.name}`}
-                      targetId={String(row.membershipId)}
-                      consequence="نقش مدرسه در همین دوره عضویت تغییر می‌کند. نقش فعلی و نقش جدید را پیش از ثبت بررسی کنید."
-                    />
-                  }
-                />
-                <CommandDialog
-                  title="پایان عضویت"
-                  path={`${endpoint}/memberships/${row.membershipId}`}
-                  method="DELETE"
-                  onReload={reloadOrganization}
-                  danger
-                  preview={
-                    <ActionConfirmation
-                      target={`${String(row.displayName)} · ${org.name}`}
-                      targetId={String(row.membershipId)}
-                      consequence="همین دوره عضویت پایان می‌یابد و دسترسی‌های وابسته به آن طبق سیاست سرور قطع می‌شوند."
-                      caution
-                    />
-                  }
-                />
-              </>
-            )}
-          />
+          )}
         </>
-      )}
-      {tab === 'classes' && (
-        <ListView
-          endpoint="/api/admin/v1/education/classes"
-          fixed={{ organizationId: id }}
-          columns={[
-            { key: 'title', title: 'کلاس', link: (r) => '/admin/education/' + r.classId },
-            { key: 'courseTitle', title: 'درس' },
-            { key: 'academicPeriodTitle', title: 'دوره' },
-            { key: 'status', title: 'وضعیت' },
-            { key: 'activeTeacherCount', title: 'معلم فعال' },
-            { key: 'activeLearnerCount', title: 'فراگیر فعال' },
-          ]}
-          statusEnum="ClassStatus"
-          title="کلاس‌های همین سازمان"
-        />
       )}
     </>
   );

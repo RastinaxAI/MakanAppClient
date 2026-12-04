@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-test('ordinary runtime sends the development studio to the real assistant and never mounts sample sources or answers', async ({
+test('ordinary runtime opens the connected studio, ignores demo flags and returns to the real assistant', async ({
   page,
   context,
   request,
@@ -29,13 +29,25 @@ test('ordinary runtime sends the development studio to the real assistant and ne
     },
   });
   expect(verified.status()).toBe(200);
+  const writes: string[] = [];
+  page.on('request', (req) => {
+    const path = new URL(req.url()).pathname;
+    if (path.includes('/api/v1/ai/') && req.method() !== 'GET') writes.push(path);
+  });
   await page.goto('/personal/assistant/studio?demo=1#samples');
+  const studio = page.locator('[data-assistant-studio]');
+  await expect(studio.getByRole('textbox', { name: 'سؤال شما', exact: true })).toBeVisible();
+  await expect(studio.getByRole('textbox', { name: 'سؤال شما', exact: true })).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'دیدن منابع نمونه', exact: true })).toHaveCount(0);
+  await expect(page.locator('[data-assistant-result],[data-app-render-error]')).toHaveCount(0);
+  await page.getByRole('banner').getByRole('link', { name: 'بازگشت', exact: true }).click();
   await expect(page).toHaveURL((url) => url.pathname === '/personal/assistant' && !url.search);
-  await expect(page.locator('[data-v5-scene="MK-38"]')).toBeVisible();
-  await expect(page.locator('[data-assistant]')).toHaveCount(0);
-  await expect(page.locator('a[href="/personal/assistant/studio"]')).toHaveCount(0);
+  await expect(page.locator('[data-assistant-workspace-root]')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true })).toBeVisible();
+  await expect(studio).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'دیدن منابع نمونه', exact: true })).toHaveCount(0);
   await expect(page.locator('[data-assistant-response],[data-app-render-error]')).toHaveCount(0);
+  expect(writes).toEqual([]);
   await info.attach('ordinary-runtime-evidence', {
     contentType: 'application/json',
     body: Buffer.from(

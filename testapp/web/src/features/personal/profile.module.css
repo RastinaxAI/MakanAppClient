@@ -3,7 +3,8 @@
   min-width: 0;
   gap: 24px;
 }
-.accountDetails {
+.accountDetails,
+.workspaceContent {
   display: grid;
   gap: 16px;
   min-width: 0;
@@ -70,6 +71,7 @@
 @media (max-width: 767px) {
   .mobileContent {
     --scene-content-padding: 0;
+    --page-lead-inset: 0px;
     --v5-layout-gap: 0;
   }
   .mobileContent > div,
@@ -86,6 +88,13 @@
   }
   .profile [data-profile-home] header {
     min-height: 130px;
+  }
+  .workspaceIdentity {
+    background: var(--surface);
+    text-align: center;
+  }
+  .workspaceContent {
+    padding: 16px;
   }
   .profile .additional {
     padding: 0 12px 16px;

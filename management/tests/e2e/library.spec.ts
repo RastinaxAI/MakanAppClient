@@ -19,7 +19,7 @@ async function login(page: Page) {
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
   await page.getByLabel('کد ورود', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
-  await expect(page.locator('h1')).toHaveText('نمای کلی');
+  await expect(page.locator('h1')).toHaveText('مدیریت پلتفرم ماکان');
 }
 async function headers(page: Page) {
   const session = await (await page.request.get('/api/session')).json();
@@ -48,6 +48,7 @@ test('uploads a file and creates a Library source with a stable operation ID and
 }) => {
   await login(page);
   await page.goto('/admin/library');
+  await page.getByText('مدیریت منابع و حدود دسترسی', { exact: true }).click();
   await page.getByRole('button', { name: 'افزودن منبع', exact: true }).click();
   const d = page.getByRole('dialog');
   await d.getByLabel('عنوان منبع', { exact: true }).fill('منبع جدید');
@@ -87,7 +88,7 @@ test('shared source and upload endpoints require a current independent Library p
   await control({ platformPermissions: ['platform.access', 'fixture.manage'] });
   await login(page);
   await expect(
-    page.locator('.sidebar').getByRole('link', { name: 'منابع کتابخانه', exact: true }),
+    page.locator('.sidebar').getByRole('link', { name: 'کتابخانه مرکزی', exact: true }),
   ).toHaveCount(0);
   const h = await headers(page);
   expect((await page.request.get('/api/backend' + path, { headers: h })).status()).toBe(403);
@@ -256,13 +257,11 @@ test('new revision uses its own file and current version; published content has 
   await expect(page.getByRole('button', { name: 'ویرایش پیش‌نویس', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'نسخه جدید منبع', exact: true }).click();
   const d = page.getByRole('dialog');
-  await d
-    .getByLabel('فایل منبع', { exact: true })
-    .setInputFiles({
-      name: 'revision.pdf',
-      mimeType: 'application/pdf',
-      buffer: Buffer.from('%PDF-revision'),
-    });
+  await d.getByLabel('فایل منبع', { exact: true }).setInputFiles({
+    name: 'revision.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-revision'),
+  });
   await d.getByLabel('دلیل این اقدام', { exact: true }).fill('بازبینی دوم');
   await d.getByRole('button', { name: 'نسخه جدید منبع', exact: true }).click();
   await expect(d).not.toBeVisible();
@@ -280,14 +279,14 @@ test('revoked library permission clears navigation and prevents subsequent sourc
   await login(page);
   await page.goto('/admin/library');
   await expect(
-    page.locator('.sidebar').getByRole('link', { name: 'منابع کتابخانه', exact: true }),
+    page.locator('.sidebar').getByRole('link', { name: 'کتابخانه مرکزی', exact: true }),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: /^راهنمای کتابخانه/ })).toBeVisible();
   await page.waitForLoadState('networkidle');
   await control({ platformPermissions: ['platform.access', 'fixture.manage'] });
   await page.getByRole('button', { name: 'به‌روزرسانی فهرست', exact: true }).click();
   await expect(
-    page.locator('.sidebar').getByRole('link', { name: 'منابع کتابخانه', exact: true }),
+    page.locator('.sidebar').getByRole('link', { name: 'کتابخانه مرکزی', exact: true }),
   ).toHaveCount(0);
   expect(
     (await page.request.get('/api/backend' + path, { headers: await headers(page) })).status(),

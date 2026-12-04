@@ -136,6 +136,7 @@
   font-size: 13px;
   line-height: 22px;
 }
+.history[hidden],
 .sources[hidden] {
   display: none;
 }
@@ -293,10 +294,14 @@ button.source {
   color: var(--primary);
 }
 .shortcuts {
-  margin: 14px 0 0;
+  flex: none;
+  border-block-start: 1px solid var(--line);
+  max-block-size: 40%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .strip {
-  margin: 14px 0 0;
+  margin: 0;
   padding: 5px 12px;
   min-height: 32px;
   background: var(--soft);

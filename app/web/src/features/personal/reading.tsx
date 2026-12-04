@@ -1,13 +1,13 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useEffect, useId, useMemo, useState } from 'react';
 
-import { V4Hero, V4List, V4SwitchRow } from '@/components/v4/page';
-import { V5Scene } from '@/components/v5/scene';
+import { DataHero, DataList, DataSwitchRow } from '@/components/ui/data-list';
+import { ProductPage } from '@/components/layout/product-page';
 import { Button } from '@/components/ui/button';
-import { useSceneFormAction, useSceneContextSummary } from '@/components/v5/form-actions';
+import { useSceneFormAction, useSceneContextSummary } from '@/components/layout/page-slots';
 import { applyReadingPreference } from '@/lib/reading-preference';
 import { useI18n } from '@/content/i18n';
 import * as defaultInterfaceCopy from '@/content/fa';
@@ -67,8 +67,8 @@ export function ReadingOptions() {
         if (changeMotion(reduce)) setSaved(true);
       }}
     >
-      <V4List>
-        <V4SwitchRow
+      <DataList>
+        <DataSwitchRow
           title={copy('profile.largeText')}
           description={copy('profile.textSizeHint')}
           checked={large}
@@ -83,7 +83,7 @@ export function ReadingOptions() {
             }
           }}
         />
-        <V4SwitchRow
+        <DataSwitchRow
           title={t.reduceMotion}
           description={v5.readingMotionHint}
           checked={reduce}
@@ -91,8 +91,8 @@ export function ReadingOptions() {
             if (changeMotion(checked)) setReduce(checked);
           }}
         />
-      </V4List>
-      <V4Hero title={v5.readingPreview}>{v5.readingPreviewText}</V4Hero>
+      </DataList>
+      <DataHero title={v5.readingPreview}>{v5.readingPreviewText}</DataHero>
       {saved && <p role="status">{v5.readingSaved}</p>}
       {error && (
         <p role="alert" className={uiClass('field-error')}>
@@ -108,8 +108,8 @@ export function ReadingSettings() {
   const { v4Text: t } = useInterfaceCopy(interfaceCopyForReadingSettings1);
 
   return (
-    <V5Scene id="MK-340" title={t.reading} back="/personal/settings">
+    <ProductPage id="MK-340" title={t.reading} back="/personal/settings">
       <ReadingOptions />
-    </V5Scene>
+    </ProductPage>
   );
 }

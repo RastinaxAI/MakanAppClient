@@ -22,7 +22,7 @@ async function login(page: Page) {
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
   await page.getByLabel('کد ورود', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
-  await expect(page.locator('h1')).toHaveText('نمای کلی');
+  await expect(page.locator('h1')).toHaveText('مدیریت پلتفرم ماکان');
 }
 
 test.beforeEach(async () => {
@@ -146,6 +146,7 @@ test('library reads independent readiness and permission and leaves null metadat
   });
   await login(page);
   await page.goto('/admin/library');
+  await page.getByText('مدیریت منابع و حدود دسترسی', { exact: true }).click();
   await expect(
     page.getByText(/استفاده هوش مصنوعی از کتابخانه در این انتشار غیرفعال است/),
   ).toBeVisible();

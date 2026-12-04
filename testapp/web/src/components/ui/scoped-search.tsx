@@ -14,12 +14,20 @@ export function ScopedSearchAction({
   scope,
   variant = 'icon',
   label,
+  href,
 }: {
   variant?: 'icon' | 'field';
   label?: string;
   scope: 'school' | 'extra';
+  href?: string;
 }) {
   const { t } = useI18n();
+  const body = (
+    <>
+      <Search size={variant === 'field' ? 20 : 22} strokeWidth={1.7} aria-hidden="true" />
+      {variant === 'field' && label}
+    </>
+  );
   return (
     <Button
       size={variant === 'field' ? 'default' : 'icon'}
@@ -27,12 +35,15 @@ export function ScopedSearchAction({
       className={variant === 'field' ? s.panelTrigger : undefined}
       aria-label={t(scope === 'school' ? 'scopedSearch.schoolTitle' : 'scopedSearch.extraTitle')}
       data-scoped-search-trigger={scope}
-      onClick={() =>
-        window.dispatchEvent(new CustomEvent('makan:scoped-search', { detail: { scope } }))
+      asChild={!!href}
+      onClick={
+        href
+          ? undefined
+          : () =>
+              window.dispatchEvent(new CustomEvent('makan:scoped-search', { detail: { scope } }))
       }
     >
-      <Search size={variant === 'field' ? 20 : 22} strokeWidth={1.7} aria-hidden="true" />
-      {variant === 'field' && label}
+      {href ? <Link href={href}>{body}</Link> : body}
     </Button>
   );
 }

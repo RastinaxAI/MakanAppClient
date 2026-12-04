@@ -1,4 +1,4 @@
-import { ReferenceAssistant } from '@/features/reference/connected-assistant';
+import { AssistantPage } from '@/features/personal/assistant/workspace';
 export default function Page() {
-  return <ReferenceAssistant />;
+  return <AssistantPage />;
 }

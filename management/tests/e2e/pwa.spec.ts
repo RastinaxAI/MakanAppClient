@@ -5,7 +5,7 @@ async function login(page: Page) {
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
   await page.getByLabel('کد ورود', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
-  await expect(page.locator('main h1')).toHaveText('نمای کلی');
+  await expect(page.locator('main h1')).toHaveText('مدیریت پلتفرم ماکان');
 }
 test.beforeEach(async ({ request }) => {
   await request.post('http://127.0.0.1:4100/__control', { data: { reset: true } });
@@ -96,7 +96,14 @@ test('manifest, icons, worker headers and static-only cache are installable', as
     return result;
   });
   expect(urls).toContain('/offline.html');
-  expect(urls.every((path) => path === '/offline.html' || path.startsWith('/icons/'))).toBe(true);
+  expect(
+    urls.every(
+      (path) =>
+        path === '/offline.html' ||
+        path === '/fonts/vazirmatn/Vazirmatn.woff2' ||
+        path.startsWith('/icons/'),
+    ),
+  ).toBe(true);
 });
 
 test('offline navigation never restores cached account or API data', async ({ page, context }) => {
@@ -163,7 +170,7 @@ test('logout ends the owner session while deferred Push requires no device regis
 }) => {
   await browserPushStub(page);
   await settings(page);
-  await page.locator('.account-trigger').click();
+  await page.getByRole('button', { name: 'حساب کارکنان و تنظیمات', exact: true }).click();
   await page.getByText('خروج از حساب', { exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
   const state = await (await request.get('http://127.0.0.1:4100/__inspect')).json();

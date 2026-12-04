@@ -1,11 +1,30 @@
 import * as uiText from '@/content/fa';
-export function validScore(value: string, maximum: number) {
-  return (
-    value.trim() !== '' &&
-    Number.isFinite(Number(value)) &&
-    Number(value) >= 0 &&
-    Number(value) <= maximum
+export function validScore(value: string, maximum: number, minimum = 0) {
+  return /^\d+(?:\.\d{1,2})?$/.test(value) && Number(value) >= minimum && Number(value) <= maximum;
+}
+
+export function validExamMaximum(value: string) {
+  return validScore(value, 100, 1);
+}
+
+export function validQuestionWeight(value: string, maximum: number) {
+  return validScore(value, Math.min(100, maximum), 0.01);
+}
+
+export function examScoreSummary(maximum: number, questions: readonly { score: number }[]) {
+  // Every valid weight has at most two decimals. Sum integer hundredths so e.g. 0.1 + 0.2 is exact.
+  const hundredths = questions.reduce(
+    (total, question) => total + Math.round(question.score * 100),
+    0,
   );
+  return {
+    total: hundredths / 100,
+    canPublish:
+      validExamMaximum(String(maximum)) &&
+      questions.length > 0 &&
+      questions.every(({ score }) => validQuestionWeight(String(score), maximum)) &&
+      hundredths === Math.round(maximum * 100),
+  };
 }
 export const evaluationLabels = {
   AwaitingEvaluation: uiText.text_fe4c80e49640,

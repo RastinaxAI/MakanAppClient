@@ -1,7 +1,8 @@
 /* Only public offline assets are cached. Authenticated pages and APIs are network-only. */
-const CACHE = 'makan-admin-public-v5';
+const CACHE = 'makan-admin-public-v6';
 const PUBLIC_ASSETS = [
   '/offline.html',
+  '/fonts/vazirmatn/Vazirmatn.woff2',
   '/icons/makan-192.png',
   '/icons/makan-512.png',
   '/icons/makan-maskable-512.png',

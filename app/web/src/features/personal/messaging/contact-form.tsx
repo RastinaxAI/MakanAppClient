@@ -3,7 +3,7 @@ import { useInterfaceCopy } from '@/content/i18n';
 import { useRef, useState } from 'react';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
 
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import { Button } from '@/components/ui/button';
 import { Input, PhoneField } from '@/components/ui/input';
 import { ErrorState } from '@/components/ui/states';
@@ -44,7 +44,7 @@ export function ContactPhoneForm({
     [saved, setSaved] = useState(false);
   useUnsavedChanges(!saved && !!(name || phone));
   return (
-    <V5Scene
+    <ProductPage
       id="CON-02"
       title={t.addContact}
       subtitle={t.personalIdentity}
@@ -189,6 +189,6 @@ export function ContactPhoneForm({
         </div>
         {!!error && <ErrorState error={error} />}
       </form>
-    </V5Scene>
+    </ProductPage>
   );
 }

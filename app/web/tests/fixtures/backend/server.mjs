@@ -221,6 +221,14 @@ export function fixtureBackend(port = 3457) {
           })),
         });
       }
+      if (url.pathname === '/__test__/source-processing') {
+        seedSources(state);
+        const source = state.sources.get(body.sourceId);
+        if (!source) return send({ code: 'NOT_FOUND' }, 404);
+        source.processingStatus = 'Processing';
+        source.aiReady = false;
+        return send({ configured: true });
+      }
       if (url.pathname === '/__test__/source-ai-ready') {
         seedSources(state);
         const source = state.sources.get(body.sourceId);
@@ -228,6 +236,7 @@ export function fixtureBackend(port = 3457) {
         source.fileReady = true;
         source.sourceReady = true;
         source.aiReady = true;
+        source.processingStatus = 'Ready';
         source.aiUnavailableReason = null;
         if (body.reference === true) {
           source.title = 'راهنمای داستان‌نویسی';

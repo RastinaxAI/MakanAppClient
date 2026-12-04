@@ -1,6 +1,6 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useEffect, useRef, useState } from 'react';
 import { Download, FileImage, FileText, Paperclip } from '@/components/ui/icons';

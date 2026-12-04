@@ -1,16 +1,16 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { Pencil } from '@/components/ui/icons';
 import * as copy from '@/content/fa';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHero, DialogTrigger } from '@/components/ui/dialog';
 import { ErrorState } from '@/components/ui/states';
-import { V4CheckLine, V4Note } from '@/components/v4/page';
+import { DataCheckLine, DataNote } from '@/components/ui/data-list';
 import { ApiError } from '@/lib/api/errors';
 import { number } from '@/lib/formatting';
 import { schoolRoutes } from '@/config/navigation';
@@ -79,7 +79,7 @@ export function LessonDraftReview({
         } else setSnapshot(undefined);
       }}
     >
-      <V5Scene
+      <ProductPage
         id="MK-135"
         title={snapshot ? t.edit : t.review}
         back={base + '/classes/' + current.classId + '?tab=lessons'}
@@ -118,9 +118,9 @@ export function LessonDraftReview({
             <LessonDownload key={asset.fileAssetId} lessonId={current.id} asset={asset} compact />
           ))}
         </div>
-        {!ready && <V4Note>{t.filesUnavailable}</V4Note>}
-        <V4Note>{t.draftPolicy}</V4Note>
-      </V5Scene>
+        {!ready && <DataNote>{t.filesUnavailable}</DataNote>}
+        <DataNote>{t.draftPolicy}</DataNote>
+      </ProductPage>
       <DialogContent
         title={t.publishTitle}
         scenario="MK-136"
@@ -183,7 +183,7 @@ export function LessonDraftReview({
               </dd>
             </div>
           </dl>
-          <V4CheckLine
+          <DataCheckLine
             required
             label={t.reviewed}
             checked={reviewed}

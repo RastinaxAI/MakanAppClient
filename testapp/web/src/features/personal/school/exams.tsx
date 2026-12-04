@@ -1,5 +1,5 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import {
   Select as NativeSelect,
   Textarea as NativeTextarea,
@@ -23,6 +23,7 @@ import { usePersonal, usePersonalApi } from '../provider';
 import { ActivityDeliveryStatus } from './activity-delivery';
 import { ExamDiscovery } from './exam-discovery';
 import { ExamQuestionRemove } from './exam-question-remove';
+import { validQuestionWeight } from './evaluation-model';
 import s from './school.module.css';
 import { Card, Field, SchoolHeading, Status, useSchoolAction } from './shared';
 import * as defaultInterfaceCopy from '@/content/fa';
@@ -80,6 +81,9 @@ const interfaceCopyForAddQuestion2 = {
 };
 
 type S = components['schemas'];
+const ExamForm = dynamic(() => import('./exam-form').then((m) => m.ExamForm), {
+  loading: () => <LoadingSkeleton />,
+});
 const ExamQuestionForm = dynamic(
   () => import('./exam-question-form').then((m) => m.ExamQuestionForm),
   {
@@ -186,6 +190,7 @@ function LearnerExams({ classId, teach }: { classId?: string; teach: boolean }) 
 }
 export function ExamEditor({ id }: { id: string }) {
   const uiText = useInterfaceCopy(interfaceCopyForExamEditor1);
+  const { t } = useI18n();
 
   const scope = useAcademicScope();
   const { base } = useAcademicScope();
@@ -207,6 +212,10 @@ export function ExamEditor({ id }: { id: string }) {
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   const item = q.data;
   if (item.id !== id || !scope.matches(item)) return <ErrorState error={new ApiError(404)} />;
+  if (!scope.personal && params.get('settings') === '1') {
+    if (item.versionStatus !== 'Draft') return <ErrorState error={new ApiError(403)} />;
+    return <ExamForm key={item.versionId} classId={item.classId} exam={item} />;
+  }
   if (!scope.personal && selected) {
     const question = item.questions.find((row) => row.id === selected);
     if (!question && deletedSelection === selected) return <LoadingSkeleton />;
@@ -265,6 +274,13 @@ export function ExamEditor({ id }: { id: string }) {
         <p className={uiClass(s.bodyText)}>{item.description}</p>
         {item.versionStatus === 'Draft' && (
           <div className={uiClass(s.row)}>
+            {!scope.personal && (
+              <Button asChild variant="outline">
+                <Link href={`${base}/exams/${id}/edit?settings=1`}>
+                  {t('client.examDraftSettings')}
+                </Link>
+              </Button>
+            )}
             <Button asChild>
               <Link href={`${base}/exams/${id}/questions/new`}>{uiText.text_e109aef32077}</Link>
             </Button>
@@ -339,6 +355,7 @@ export function AddQuestion({ exam, onSaved }: { exam: S['ExamEditorDto']; onSav
         e.preventDefault();
         const form = e.currentTarget;
         const f = new FormData(form);
+        if (!validQuestionWeight(String(f.get('score') ?? ''), exam.maxScore)) return;
         const result = await a.run('/api/v1/academic/exams/' + exam.id + '/questions', {
           order: exam.questions.length + 1,
           type,
@@ -382,7 +399,14 @@ export function AddQuestion({ exam, onSaved }: { exam: S['ExamEditorDto']; onSav
         <NativeTextarea name="prompt" required />
       </Field>
       <Field label={uiText.text_6672f1a95acb}>
-        <NativeInput type="number" name="score" min={0} step="any" required />
+        <NativeInput
+          type="number"
+          name="score"
+          min={0.01}
+          max={Math.min(100, exam.maxScore)}
+          step={0.01}
+          required
+        />
       </Field>
       {type === 'Descriptive' && (
         <fieldset>

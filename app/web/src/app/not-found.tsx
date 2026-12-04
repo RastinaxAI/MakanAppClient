@@ -1,4 +1,4 @@
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 import * as uiText from '@/content/fa';
 import Link from '@/components/ui/app-link';
 export default function NotFound() {

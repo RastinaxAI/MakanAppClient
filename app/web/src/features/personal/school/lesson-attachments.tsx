@@ -2,12 +2,12 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import { useContext, useId, useMemo, useRef, type ReactNode } from 'react';
 import { Upload, FileText, FileImage, Clock3, Trash2, X } from '@/components/ui/icons';
-import { SceneMenuClose, useSceneMenuTools } from '@/components/v5/form-actions';
+import { SceneMenuClose, useSceneMenuTools } from '@/components/layout/page-slots';
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/states';
 import type { TransferProgress } from '@/lib/api/file-transfer';

@@ -2,14 +2,15 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { messagingReturnPath } from './inbox-model';
 import { useQueryClient } from '@tanstack/react-query';
 import { FolderOpen, MessageCircle, Plus, Pencil } from '@/components/ui/icons';
-import { V4Page, V4List, V4Row, V4Field, V4Note } from '@/components/v4/page';
+import { ProductPage } from '@/components/layout/product-page';
+import { DataList, DataRow, DataField, DataNote } from '@/components/ui/data-list';
 import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { EmptyState, EmptyFolderState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
@@ -48,21 +49,21 @@ export function MessagingFolders() {
   const item = data.data?.find((x) => x.id === editing);
   if (editing === 'new')
     return (
-      <V4Page
+      <ProductPage
         id="MK-174"
         title={t.newFolder}
         back="/personal/messages/folders"
         onBack={() => setEditing(null)}
         actions={<Button onClick={() => setEditing(null)}>{t.back}</Button>}
       >
-        <V4Field label={t.folderName}>
+        <DataField label={t.folderName}>
           <NativeInput maxLength={100} />
-        </V4Field>
-        <V4List>
-          <V4Row title={t.folderTypes} description={t.folderTypePending} icon={<FolderOpen />} />
-        </V4List>
-        <V4Note>{t.folderTypePending}</V4Note>
-      </V4Page>
+        </DataField>
+        <DataList>
+          <DataRow title={t.folderTypes} description={t.folderTypePending} icon={<FolderOpen />} />
+        </DataList>
+        <DataNote>{t.folderTypePending}</DataNote>
+      </ProductPage>
     );
   if (item)
     return (
@@ -77,7 +78,7 @@ export function MessagingFolders() {
       />
     );
   return (
-    <V4Page
+    <ProductPage
       id="MK-173"
       title={t.folders}
       back={back}
@@ -88,23 +89,23 @@ export function MessagingFolders() {
         </Button>
       }
     >
-      <V4List>
-        <V4Row
+      <DataList>
+        <DataRow
           title={t.folderRules}
           description={t.folderEmptyHint}
           icon={<MessageCircle />}
           href="/personal/messages"
         />
-      </V4List>
+      </DataList>
       {data.isPending ? (
         <LoadingSkeleton />
       ) : data.isError ? (
         <ErrorState error={data.error} onRetry={() => void data.refetch()} />
       ) : data.data.length ? (
-        <V4List>
+        <DataList>
           {data.data.map((item) => (
             <div key={item.id}>
-              <V4Row
+              <DataRow
                 title={item.name}
                 description={item.unreadOnly ? t.folderUnread : undefined}
                 icon={<FolderOpen />}
@@ -139,7 +140,7 @@ export function MessagingFolders() {
               />
             </div>
           ))}
-        </V4List>
+        </DataList>
       ) : (
         <EmptyState title={t.folderEmpty} description={t.folderEmptyHint} />
       )}
@@ -154,7 +155,7 @@ export function MessagingFolders() {
           <FolderConversations key={folder} id={folder} />
         </section>
       )}
-    </V4Page>
+    </ProductPage>
   );
 }
 function FolderEditor({
@@ -177,7 +178,7 @@ function FolderEditor({
     [error, setError] = useState<unknown>();
   useUnsavedChanges(name !== item.name || unread !== item.unreadOnly);
   return (
-    <V4Page
+    <ProductPage
       id="MK-174"
       title={t.editFolder}
       subtitle={item.name}
@@ -232,15 +233,15 @@ function FolderEditor({
           }
         }}
       >
-        <V4Field label={t.folderName}>
+        <DataField label={t.folderName}>
           <NativeInput
             required
             maxLength={100}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-        </V4Field>
-        <V4List>
+        </DataField>
+        <DataList>
           <label className={uiClass('v4-check')}>
             <span>{t.folderUnread}</span>
             <NativeInput
@@ -249,8 +250,8 @@ function FolderEditor({
               onChange={(e) => setUnread(e.target.checked)}
             />
           </label>
-        </V4List>
-        <V4Note>{t.folderTypePending}</V4Note>
+        </DataList>
+        <DataNote>{t.folderTypePending}</DataNote>
         {!!error && (
           <>
             <ErrorState error={error} />
@@ -268,7 +269,7 @@ function FolderEditor({
           </>
         )}
       </form>
-    </V4Page>
+    </ProductPage>
   );
 }
 function FolderConversations({ id }: { id: string }) {
@@ -294,9 +295,9 @@ function FolderConversations({ id }: { id: string }) {
   ) : (
     <>
       {data.data.length ? (
-        <V4List>
+        <DataList>
           {data.data.map((item) => (
-            <V4Row
+            <DataRow
               key={item.conversationId}
               title={conversationTitle(item)}
               description={item.lastMessagePreview}
@@ -309,7 +310,7 @@ function FolderConversations({ id }: { id: string }) {
               }
             />
           ))}
-        </V4List>
+        </DataList>
       ) : (
         <EmptyFolderState />
       )}

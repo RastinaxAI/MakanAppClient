@@ -1,6 +1,7 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { PageLead } from '@/components/ui/page-lead';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
+import { uiClass } from '@/components/ui/classes';
 
 import { useAcademicScope } from './academic-scope';
 import * as uiText from '@/content/fa';
@@ -11,7 +12,7 @@ import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { ApiError } from '@/lib/api/errors';
 import { contextSignature } from '@/lib/client-surface';
 import { ClipboardCheck } from '@/components/ui/icons';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
 import type { components } from '@/generated/api/schema';
@@ -128,7 +129,7 @@ export function WorkflowPage({
           children
         )
       ) : (
-        <V5Scene
+        <ProductPage
           key={scenario ?? workflowScene(path, !!scope.personal)}
           id={scenario ?? workflowScene(path, !!scope.personal)}
           title={title}
@@ -139,7 +140,7 @@ export function WorkflowPage({
           overlayActive={overlayActive}
           actions={actions}
           layout={
-            /\/(submissions|exam-submissions)\//.test(path)
+            /\/exam-submissions\//.test(path) || (scope.personal && /\/submissions\//.test(path))
               ? 'editor'
               : /\/(evaluations|grading)$/.test(path)
                 ? 'table'
@@ -161,7 +162,7 @@ export function WorkflowPage({
           ) : (
             children
           )}
-        </V5Scene>
+        </ProductPage>
       )}
     </WorkflowContext.Provider>
   );
@@ -319,6 +320,7 @@ export function WorkflowForm({
   fieldsClassName?: string;
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForWorkflowForm3);
+  const { t } = useI18n();
 
   const router = useRouter(),
     path = usePathname(),
@@ -338,7 +340,7 @@ export function WorkflowForm({
     router.replace(path + (q.size ? '?' + q : ''), { scroll: false });
   };
   return (
-    <V5Scene
+    <ProductPage
       id={sceneId}
       kind={review ? 'article' : 'form'}
       title={
@@ -397,6 +399,15 @@ export function WorkflowForm({
         } else step(true);
       }}
     >
+      {!review && (
+        <PageLead
+          title={metadata.title}
+          variant="form"
+          description={
+            path.endsWith('/classes/new') ? t('sectionNav.classFormHint') : metadata.subtitle
+          }
+        />
+      )}
       {review ? (
         <>
           <div className={uiClass(r.panelTitle)}>
@@ -424,6 +435,6 @@ export function WorkflowForm({
       {notice &&
         (typeof notice === 'string' ? <p className={uiClass('policy')}>{notice}</p> : notice)}
       {error}
-    </V5Scene>
+    </ProductPage>
   );
 }

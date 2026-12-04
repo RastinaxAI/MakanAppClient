@@ -1,7 +1,7 @@
-// Release policy reviewed against the f8178a4 frontend integration handoff. API presence and
+// Release policy reviewed against the 69cdbf6 admin production handoff. API presence and
 // an administrative permission do not enable deferred product capabilities.
 export const currentRelease = {
-  contractCommit: 'f8178a47de94eae0ec2431adebcb9256a9789786',
+  contractCommit: '69cdbf6fc1ff007bf6892e282233d771226019dd',
   mediaReviewMode: 'Manual',
   communicationAgeRuntime: 'MetadataOnly',
   ageBasedProductGatingEnabled: false,

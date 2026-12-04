@@ -1,0 +1,58 @@
+{
+  "reviewedAt": "2026-12-04",
+  "referenceCommit": "69cdbf6fc1ff007bf6892e282233d771226019dd",
+  "guide": {
+    "name": "MakanApp-Admin-Production-69cdbf6.pdf",
+    "sha256": "9259ffd0f5d37d9a50689ef5678bfbd222b519c58aec2d66b0be8e7c9129574a",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "releaseLabel": "Production",
+    "reportedBackendTests": 3895,
+    "backendTestsIndependentlyRun": false
+  },
+  "handoffs": [
+    {
+      "path": "docs/platform/BACKOFFICE_FRONTEND_HANDOFF.md",
+      "url": "https://github.com/RastinaxAI/MakanApp/blob/69cdbf6fc1ff007bf6892e282233d771226019dd/docs/platform/BACKOFFICE_FRONTEND_HANDOFF.md",
+      "sha256": "ea5f00ae5a9e7402ee41e7c90df61173197514fad9ea9e042fb4eea4a8db747d",
+      "contentMatchesF7d0466IgnoringTrailingWhitespace": true
+    }
+  ],
+  "liveOpenApi": {
+    "url": "http://94.184.32.84:8090/openapi/v1.json",
+    "sha256": "3e27bc1ce5989dc0e3cedff2955015157d4566599d5b6fec3894964cb8567a02",
+    "paths": 442,
+    "operations": 498,
+    "schemas": 799,
+    "adminOperations": 90,
+    "deployedCommitVerified": false
+  },
+  "comparison": {
+    "baseline": {
+      "date": "2026-12-04",
+      "origin": "http://94.184.32.84:8090",
+      "reviewedAdminGuide": "f7d0466",
+      "referenceCommit": "f7d046607cb5a441faf285bb3181d96b1dae1dfc",
+      "deployedCommitVerified": false
+    },
+    "addedOperations": [],
+    "removedOperations": [],
+    "changedOperations": [],
+    "addedSchemas": [],
+    "removedSchemas": [],
+    "changedSchemas": [],
+    "selectedOperations": 116
+  },
+  "transport": {
+    "requestedOrigin": "http://94.184.32.84:8090",
+    "httpVerified": true,
+    "httpsOnSamePortVerified": false,
+    "httpsProbeResult": "TLS wrong version number; origin was not changed."
+  },
+  "scope": "Existing staff panel; preserve OTP/owner authorization, manual media review, safe finance read models and deferred flags. Reference commit is documentary evidence, not proof of the deployed backend commit."
+}

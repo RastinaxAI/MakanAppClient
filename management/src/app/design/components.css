@@ -809,29 +809,6 @@
 .plan-picker > select {
   margin-top: 10px;
 }
-.global-search-trigger {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  color: var(--muted);
-  padding: 9px 12px;
-  border-radius: 9px;
-  height: 44px;
-  font-size: 11px;
-}
-.global-search-trigger kbd {
-  font: 9px/1.5 sans-serif;
-  padding: 3px;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  margin-inline-start: 14px;
-}
-.global-search-trigger:hover {
-  border-color: #b0c5e3;
-  color: var(--primary);
-}
 .global-search-results {
   display: grid;
   gap: 22px;

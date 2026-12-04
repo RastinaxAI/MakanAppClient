@@ -87,7 +87,7 @@
   margin-top: 16px;
 }
 .sectionBreak {
-  padding-top: 16px;
+  padding-top: 4px;
   border-top: 1px solid var(--line);
 }
 .empty {
@@ -141,7 +141,7 @@
 .schedule:global(.button) {
   display: flex;
   min-height: 44px;
-  margin: 24px 12px;
+  margin: 12px 12px 16px;
   color: var(--text);
 }
 
@@ -163,4 +163,12 @@
   .panel:has(> .scroller) {
     display: none;
   }
+}
+
+.footerLinks {
+  flex: none;
+  border-block-start: 1px solid var(--line);
+  max-block-size: 40%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }

@@ -8,7 +8,7 @@ import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import { useDialogFormAction } from '@/components/ui/dialog';
 import appearance from './workspace.module.css';
 import type { components } from '@/generated/api/schema';
-import { usePersonal } from '../provider';
+import { usePersonal, usePersonalApi } from '../provider';
 import type { AiPayer, AssistantContextBinding } from './model';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { readAssistantQuota, readAssistantPolicy } from './preflight';
@@ -124,6 +124,7 @@ export function AssistantContextPicker({
 
   const context = useAssistantContext(true),
     spaces = useWorkspaceSnapshot();
+  const { session } = usePersonal();
   const command = useResourceCommand('assistant-context', 'account');
   const [selection, setSelection] = useState('');
   const choices = spaces.data
@@ -145,6 +146,42 @@ export function AssistantContextPicker({
   const current =
     typeof active === 'string' ? active : active ? active.membershipId + ':' + active.role : '';
   const value = selection || current;
+  const workspace = choices.find((row) => row.membershipId + ':' + row.role === value);
+  const sameWorkspace =
+    !!workspace &&
+    workspace.membershipId === session.context.membershipId &&
+    workspace.role === session.context.activeRole &&
+    workspace.organizationId === session.context.organizationId;
+  const [pickedChild, setPickedChild] = useState<string>();
+  const [pickedClass, setPickedClass] = useState<string>();
+  const parent = workspace?.role === 'Parent';
+  const children = usePersonalApi<components['schemas']['AuthorizedChildResult'][]>(
+    '/api/v1/guardian/children',
+    { enabled: parent && sameWorkspace, scope: 'context' },
+  );
+  const childId = parent
+    ? (pickedChild ?? (value === current ? context.data?.subjectOrganizationPersonId : null) ?? '')
+    : '';
+  const activeChildren = (children.data ?? []).filter(
+    (row) => row.organizationId === workspace?.organizationId && row.relationStatus === 'Active',
+  );
+  const canListClasses =
+    sameWorkspace &&
+    (!parent || (!!childId && childId === session.context.subjectOrganizationPersonId));
+  const classes = usePersonalApi<components['schemas']['ClassResult'][]>(
+    '/api/v1/academic/classes',
+    { enabled: canListClasses, scope: 'context' },
+  );
+  const activeClasses = (classes.data ?? []).filter(
+    (row) => row.organizationId === workspace?.organizationId && row.status === 'Active',
+  );
+  const classId = workspace
+    ? (pickedClass ?? (value === current ? context.data?.classId : null) ?? '')
+    : '';
+  const unchanged =
+    value === current &&
+    childId === (context.data?.subjectOrganizationPersonId ?? '') &&
+    classId === (context.data?.classId ?? '');
   const formId = useId();
   const { t: translate } = useI18n();
   const submitLabel = translate('assistant.applyContext');
@@ -152,6 +189,13 @@ export function AssistantContextPicker({
     disabled ||
     command.busy ||
     !value ||
+    (!unchanged &&
+      parent &&
+      (!sameWorkspace ||
+        !activeChildren.some((row) => row.learnerOrganizationPersonId === childId))) ||
+    (!unchanged &&
+      !!classId &&
+      (!canListClasses || !activeClasses.some((row) => row.id === classId))) ||
     context.isPending ||
     spaces.isPending ||
     context.isError ||
@@ -168,18 +212,21 @@ export function AssistantContextPicker({
   async function applyContext(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (unavailable) return;
-    if (value === current) {
+    if (unchanged) {
       onClose();
       return;
     }
-    const row = choices.find((item) => item.membershipId + ':' + item.role === value);
+    const row = workspace;
     if (value !== 'personal' && !row) return;
+    const kind = !row ? 'Personal' : classId ? 'OrganizationClass' : 'Organization';
     const result = await command.run<components['schemas']['AssistantContextResult']>(
       '/api/v1/ai/assistant-context',
       {
-        kind: value === 'personal' ? 'Personal' : 'Organization',
+        kind,
         membershipId: row?.membershipId ?? null,
         role: row?.role ?? null,
+        subjectOrganizationPersonId: childId || null,
+        classId: classId || null,
         expectedVersion: context.data?.version ?? null,
       },
       {
@@ -187,13 +234,19 @@ export function AssistantContextPicker({
         idempotent: true,
         expectedStatus: 200,
         acceptResult: (result) =>
-          value === 'personal'
-            ? result.kind === 'Personal'
-            : result.membershipId === row?.membershipId && result.role === row?.role,
+          !!result.version &&
+          result.kind === kind &&
+          result.membershipId === (row?.membershipId ?? null) &&
+          result.role === (row?.role ?? null) &&
+          result.organizationId === (row?.organizationId ?? null) &&
+          result.classId === (classId || null) &&
+          result.subjectOrganizationPersonId === (childId || null),
       },
     );
     if (result) {
       setSelection('');
+      setPickedChild(undefined);
+      setPickedClass(undefined);
       await context.refetch();
       onSelected?.();
       if (result.value.upstreamContextSupported) onClose();
@@ -225,12 +278,63 @@ export function AssistantContextPicker({
                   name={formId}
                   value={choice.id}
                   checked={value === choice.id}
-                  onChange={() => setSelection(choice.id)}
+                  onChange={() => {
+                    setSelection(choice.id);
+                    setPickedChild(undefined);
+                    setPickedClass(undefined);
+                  }}
                 />
                 <span>{choice.title}</span>
               </label>
             ))}
           </fieldset>
+          {workspace && !sameWorkspace && <p>{translate('client.assistantSwitchSchool')}</p>}
+          {sameWorkspace && parent && (
+            <label>
+              {translate('client.assistantChildScope')}
+              <NativeSelect
+                value={childId}
+                disabled={disabled || command.busy || !children.isSuccess}
+                onChange={(event) => {
+                  setPickedChild(event.target.value);
+                  setPickedClass('');
+                }}
+              >
+                <option value="">{translate('client.assistantChooseChild')}</option>
+                {activeChildren.map((child) => (
+                  <option
+                    key={child.learnerOrganizationPersonId}
+                    value={child.learnerOrganizationPersonId}
+                  >
+                    {child.displayName}
+                  </option>
+                ))}
+              </NativeSelect>
+            </label>
+          )}
+          {parent && sameWorkspace && children.isError && (
+            <ErrorState error={children.error} onRetry={() => void children.refetch()} />
+          )}
+          {canListClasses && classes.isSuccess && (
+            <label>
+              {translate('client.assistantClassScope')}
+              <NativeSelect
+                value={classId}
+                disabled={disabled || command.busy}
+                onChange={(event) => setPickedClass(event.target.value)}
+              >
+                <option value="">{translate('client.assistantSchoolScope')}</option>
+                {activeClasses.map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.title}
+                  </option>
+                ))}
+              </NativeSelect>
+            </label>
+          )}
+          {canListClasses && classes.isError && (
+            <ErrorState error={classes.error} onRetry={() => void classes.refetch()} />
+          )}
           {context.data?.upstreamContextSupported === false && (
             <p role="status">{v101Ui.contextUnavailable}</p>
           )}

@@ -36,6 +36,8 @@ const files = [
   'postcss.config.mjs',
   'contracts/platform-permissions.json',
   'contracts/error-handling.sources.json',
+  'contracts/integration-f7d0466.sources.json',
+  'contracts/integration-69cdbf6.sources.json',
   'scripts/docker-start.mjs',
   'docs/SERVER.md',
   'docs/DEVELOPMENT.md',
@@ -50,6 +52,8 @@ const files = [
   'docs/INTEGRATION-6741767.md',
   'docs/INTEGRATION-ac9a239.md',
   'docs/INTEGRATION-f8178a4.md',
+  'docs/INTEGRATION-f7d0466.md',
+  'docs/INTEGRATION-69cdbf6.md',
   'docs/PERSONAL-CLASSES.md',
 ];
 async function collect(directory) {

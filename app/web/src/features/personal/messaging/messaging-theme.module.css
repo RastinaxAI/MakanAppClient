@@ -84,7 +84,7 @@
 .overlay {
   background: var(--dialog-overlay);
 }
-.dialog:global(.dialog-content) {
+.dialog:global(.dialog-content):not([data-workspace-page]) {
   background: var(--surface);
 }
 .durationList {

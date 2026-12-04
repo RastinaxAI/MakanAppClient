@@ -1,11 +1,12 @@
 'use client';
+import { ActivityRow } from '@/components/ui/activity-row';
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { PageBack } from '@/components/navigation/page-back';
-import { ReferenceFrame } from '@/features/reference/frame';
+import { AccountPage } from '@/components/layout/account-page';
 import { ActivityDeliveryStatus } from './activity-delivery';
 import { PublicationReceipt } from './publication-receipt';
 import { Button } from '@/components/ui/button';
@@ -19,8 +20,8 @@ import { schoolRoutes } from '@/config/navigation';
 import { ApiError } from '@/lib/api/errors';
 import { useRef, useState } from 'react';
 import { usePersonal, usePersonalApi } from '../provider';
-import { V5Scene } from '@/components/v5/scene';
-import { V4Field, V4Note } from '@/components/v4/page';
+import { ProductPage } from '@/components/layout/product-page';
+import { DataField, DataNote } from '@/components/ui/data-list';
 import { latinDigits, persianDigits } from '@/lib/formatting';
 import { useResourceCommand } from '../use-resource-command';
 import { WorkflowDraftConflict, useWorkflowDraft } from './workflow';
@@ -152,26 +153,19 @@ export function ClassLessons({ classId, teach }: { classId: string; teach: boole
               description={teach ? uiText.text_4038de890cd2 : uiText.text_b2e65fbf129d}
             />
           ) : (
-            <div className={uiClass(s.editorList)}>
-              {q.data.items.map((l) => (
-                <article key={l.id} className={uiClass(s.classCard)}>
-                  <h3>{l.title}</h3>
-                  <p>
-                    {label(l.status)}
-                    {uiText.text_588da4105320}
-                    {l.attachments.length}
-                    {uiText.text_46b99be686ec}
-                  </p>
-                  <footer className={uiClass(s.cardActions)}>
-                    <Button asChild>
-                      <Link
-                        href={base + '/lessons/' + l.id}
-                        aria-label={uiText.text_0f5761aef3d3 + l.title}
-                      >
-                        {uiText.text_9b8c98558df1}
-                      </Link>
-                    </Button>
-                  </footer>
+            <div>
+              {q.data.items.map((lesson) => (
+                <article key={lesson.id}>
+                  <ActivityRow
+                    title={lesson.title}
+                    description={label(lesson.status)}
+                    meta={
+                      lesson.attachments.length
+                        ? lesson.attachments.length + uiText.text_46b99be686ec
+                        : undefined
+                    }
+                    href={base + '/lessons/' + lesson.id}
+                  />
                 </article>
               ))}
             </div>
@@ -205,15 +199,15 @@ export function LessonDetail({
   const cache = useQueryClient();
   if (q.isPending)
     return (
-      <ReferenceFrame id="MK-05" title={uiText.text_d14bfeb0a316}>
+      <AccountPage id="MK-05" title={uiText.text_d14bfeb0a316}>
         <LoadingSkeleton />
-      </ReferenceFrame>
+      </AccountPage>
     );
   if (q.isError)
     return (
-      <ReferenceFrame id="MK-05" title={uiText.text_d14bfeb0a316}>
+      <AccountPage id="MK-05" title={uiText.text_d14bfeb0a316}>
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
-      </ReferenceFrame>
+      </AccountPage>
     );
   const lesson = q.data;
   if (lesson.id !== id || lesson.organizationId !== session.context.organizationId)
@@ -231,7 +225,7 @@ export function LessonDetail({
       />
     );
   return (
-    <ReferenceFrame
+    <AccountPage
       id="MK-05"
       title={lesson.title}
       subtitle={label(lesson.status)}
@@ -277,7 +271,7 @@ export function LessonDetail({
           </>
         )}
       </article>
-    </ReferenceFrame>
+    </AccountPage>
   );
 }
 export function LessonFormPage({ classId, id }: { classId?: string; id?: string }) {
@@ -381,7 +375,7 @@ function LessonEditor({
   const controlsDisabled =
     a.busy || uploading || !!frozen || !draft.ready || draft.stale || corrupt;
   const orderField = (
-    <V4Field
+    <DataField
       label={labels.order}
       error={order && parsedOrder === null ? labels.invalidOrder : undefined}
     >
@@ -394,7 +388,7 @@ function LessonEditor({
         value={persianDigits(order)}
         onChange={(event) => draft.set('order', latinDigits(event.target.value))}
       />
-    </V4Field>
+    </DataField>
   );
   if (created)
     return (
@@ -406,7 +400,7 @@ function LessonEditor({
       </div>
     );
   return (
-    <V5Scene
+    <ProductPage
       id={original ? 'MK-135' : 'MK-134'}
       title={original ? labels.edit : labels.create}
       back={`${base}/classes/${classId}?tab=lessons`}
@@ -530,7 +524,7 @@ function LessonEditor({
         onCheck={() => void upload()}
         onDismiss={() => setPending(undefined)}
       />
-      {original && <V4Note>{labels.draftPolicy}</V4Note>}
+      {original && <DataNote>{labels.draftPolicy}</DataNote>}
       {!!a.error && (
         <Button
           type="button"
@@ -545,6 +539,6 @@ function LessonEditor({
       )}
 
       {a.feedback}
-    </V5Scene>
+    </ProductPage>
   );
 }

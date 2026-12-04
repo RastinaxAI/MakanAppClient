@@ -7,7 +7,7 @@ import {
   SearchField,
 } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import { SourceKnowledge } from './knowledge';
@@ -34,12 +34,12 @@ import {
   Link2,
   Type,
 } from '@/components/ui/icons';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import {
   SceneMenuClose,
   useSceneFormAction,
   type SceneSummary,
-} from '@/components/v5/form-actions';
+} from '@/components/layout/page-slots';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button, buttonClass } from '@/components/ui/button';
@@ -53,7 +53,7 @@ import type { components } from '@/generated/api/schema';
 import { clientValidator } from '@/lib/api/client-contract';
 import { ApiError } from '@/lib/api/errors';
 import { date, number } from '@/lib/formatting';
-import { V4List, V4Row } from '@/components/v4/page';
+import { DataList, DataRow } from '@/components/ui/data-list';
 import { usePersonal, usePersonalApi } from '../provider';
 import { sourceScopes, sourceDownloadable, sourceReadiness, sourceAiSelectable } from './model';
 import s from '../service-layout.module.css';
@@ -506,8 +506,8 @@ export function SourceCatalog({
             )}
           </div>
           {scope !== 'Library' && (
-            <V4List>
-              <V4Row
+            <DataList>
+              <DataRow
                 title={uiText.v6Ui.authorizedLibrary}
                 description={uiText.v6Ui.authorizedLibraryHint}
                 icon={<LibraryBig />}
@@ -516,7 +516,7 @@ export function SourceCatalog({
                   setPage(1);
                 }}
               />
-            </V4List>
+            </DataList>
           )}
           {(page > 1 || query.data!.totalCount > query.data!.pageSize) && (
             <div className={uiClass('between')}>
@@ -595,8 +595,8 @@ function SourceTypeChoice({ scope, classId }: { scope: Scope; classId: string | 
         <h2>{t.chooseSourceType}</h2>
         <p>{t.sourceTypeHint}</p>
       </div>
-      <V4List>
-        <V4Row
+      <DataList>
+        <DataRow
           title={t.pdfSource}
           description={t.pdfSourceHint}
           icon={<FileText />}
@@ -622,7 +622,7 @@ function SourceTypeChoice({ scope, classId }: { scope: Scope; classId: string | 
             </span>
           </button>
         ))}
-      </V4List>
+      </DataList>
     </div>
   );
 }
@@ -652,7 +652,7 @@ function SourceFrame({
   const uiText = useInterfaceCopy(interfaceCopyForSourceFrame2);
 
   return (
-    <V5Scene
+    <ProductPage
       headingRef={headingRef}
       id={id}
       title={
@@ -671,7 +671,7 @@ function SourceFrame({
       summary={summary}
     >
       {children}
-    </V5Scene>
+    </ProductPage>
   );
 }
 function sourceSummary(source: S['EducationalSourceResult']) {

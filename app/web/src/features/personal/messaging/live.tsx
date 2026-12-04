@@ -47,7 +47,8 @@ export function MessagingLiveProvider({
         .withUrl('/api/client/hub', {
           transport: HttpTransportType.LongPolling,
           headers: { 'X-Makan-Context': revision },
-          withCredentials: true,
+          // SignalR still sends the same-origin BFF session for Long Polling.
+          withCredentials: false,
           logMessageContent: false,
         })
         .configureLogging(LogLevel.None)
@@ -95,7 +96,8 @@ export function MessagingLiveProvider({
         } finally {
           replayPolling = false;
         }
-        if (!disposed) replayTimer = setTimeout(() => void catchUp(), delay);
+        if (!disposed)
+          replayTimer = setTimeout(() => void catchUp(), Math.min(delay, 2_147_483_647));
       }
       const changed = () => {
         if (disposed) return;

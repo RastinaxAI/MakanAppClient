@@ -4,6 +4,30 @@
   min-width: 0;
   gap: 24px;
 }
+.sectionTitle {
+  font-size: calc(18px * var(--text-scale, 1));
+  line-height: calc(28px * var(--text-scale, 1));
+  font-weight: 600;
+}
+.requestCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 94px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.requestCard h2 {
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: 25px;
+}
+.requestCard p {
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 21px;
+}
 .classSummary {
   padding: 18px;
   border: 1px solid var(--line);
@@ -166,33 +190,35 @@
   z-index: -1;
 }
 
-.searchZone {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  min-width: 0;
+.lead {
+  --page-lead-gap: 5px;
+  gap: 5px;
 }
-.searchRequest {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  min-width: 0;
+.lead h2 {
+  font-size: calc(25px * var(--text-scale, 1));
+  line-height: calc(40px * var(--text-scale, 1));
 }
-.requestAction {
-  width: 176px;
-  flex: none;
+.lead p {
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: calc(21px * var(--text-scale, 1));
+}
+@media (min-width: 768px) {
+  .classHome .lead {
+    gap: 0;
+  }
+  .classHome .lead p {
+    margin-block-start: -2px;
+  }
+  .lead h2 {
+    font-size: calc(30px * var(--text-scale, 1));
+    line-height: calc(47px * var(--text-scale, 1));
+  }
 }
 :global(html[dir='rtl']) .filters {
   direction: rtl;
 }
 :global(html[dir='rtl']) .filters > button {
   direction: rtl;
-}
-@media (max-width: 599px) {
-  .requestAction {
-    width: auto;
-    max-width: 100%;
-  }
 }
 .filters {
   display: flex;
@@ -278,31 +304,36 @@
 }
 
 .classCard {
+  min-height: 171px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   background: var(--surface);
   min-width: 0;
-  padding: 20px;
+  padding: 15px 15px 11px;
+  border: 1px solid var(--line);
   gap: 12px;
   border-radius: var(--radius-card);
 }
-.classMeta {
+.classIdentity {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 12px;
   min-width: 0;
 }
-.membershipBadge {
+.classSymbol {
   display: grid;
   place-items: center;
-  min-width: 88px;
-  min-height: 28px;
-  padding: 4px 12px;
-  border-radius: var(--radius-pill);
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 12px;
   background: var(--primary-soft);
   color: var(--primary);
+}
+.classRole {
+  display: block;
+  color: var(--muted);
   font-size: calc(var(--type-caption-size) * var(--text-scale, 1));
   line-height: calc(var(--type-caption-line-height) * var(--text-scale, 1));
   font-weight: 400;
@@ -317,8 +348,8 @@
   color: var(--text);
   font-weight: 600;
   overflow-wrap: anywhere;
-  font-size: calc(18px * var(--text-scale, 1));
-  line-height: calc(30px * var(--text-scale, 1));
+  font-size: calc(17px * var(--text-scale, 1));
+  line-height: calc(27px * var(--text-scale, 1));
 }
 .classCard p {
   font-size: calc(var(--type-label-size) * var(--text-scale, 1));
@@ -326,13 +357,18 @@
   font-weight: 500;
   color: var(--muted);
 }
-.classEnter {
-  align-self: stretch;
+.classEnter:global(.button) {
+  margin-block-start: auto;
+  align-self: flex-start;
+  min-width: 126px;
+  min-height: 44px;
+  background: var(--surface);
+  color: var(--text);
 }
 .classGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: 16px;
   min-width: 0;
 }
 :global(html[dir='rtl']) .classGrid,
@@ -345,11 +381,40 @@
 }
 @media (min-width: 1100px) {
   .classGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
   .homeLinks {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
+  }
+}
+
+.homeContent {
+  --scene-content-padding: 21px 16px 24px;
+  --page-lead-inset: 21px;
+}
+.classHome {
+  --v5-layout-gap: 0px;
+  row-gap: 0;
+}
+.classHome > .sectionTitle {
+  margin-block: 24px 2px;
+  min-height: 38px;
+}
+.classHome > .requestCard {
+  margin-block: 26px 20px;
+}
+.classHome > .homeLinks {
+  margin-block-end: 16px;
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .homeContent {
+    --scene-content-padding: 21px 28px 24px;
+  }
+  .classHome {
+    max-width: 432px;
+    margin-inline: auto;
+    width: 100%;
   }
 }

@@ -25,6 +25,9 @@ export function sourceAiSelectable(source: S['EducationalSourceResult']) {
     source.aiReady
   );
 }
+export function sourceIsProcessing(source: S['EducationalSourceResult']) {
+  return ['Pending', 'Queued', 'Processing'].includes(source.processingStatus);
+}
 export function sourceReadiness(source: S['EducationalSourceResult']) {
   return [
     { title: uiText.text_d099cfd756e0, ready: source.fileReady },

@@ -15,7 +15,7 @@ async function login(page: Page) {
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
   await page.getByLabel('کد ورود', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
-  await expect(page.locator('main h1')).toHaveText('نمای کلی');
+  await expect(page.locator('main h1')).toHaveText('مدیریت پلتفرم ماکان');
 }
 async function fits(page: Page) {
   await expect
@@ -40,18 +40,16 @@ test('new workspace and core pages fit desktop tablet and mobile', async ({ page
   await ready(page);
   await fits(page);
   await page.screenshot({ path: folder + '/dashboard-desktop.png', fullPage: false });
-  await page.getByRole('button', { name: 'فعال کردن حالت تیره', exact: true }).click();
+  await page.getByRole('button', { name: 'حساب کارکنان و تنظیمات', exact: true }).click();
+  await page.getByRole('button', { name: 'حالت تیره', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.getByRole('button', { name: 'تازه‌سازی', exact: true })).toHaveCSS(
-    'background-color',
-    'rgb(23, 34, 52)',
-  );
+  await page.getByRole('button', { name: 'بستن', exact: true }).click();
+  await expect(page.locator('.staff-toolbar')).toHaveCSS('background-color', 'rgb(23, 34, 52)');
   await page.screenshot({ path: folder + '/dashboard-dark.png' });
-  await page.getByRole('button', { name: 'فعال کردن حالت روشن', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'تازه‌سازی', exact: true })).toHaveCSS(
-    'background-color',
-    'rgb(255, 255, 255)',
-  );
+  await page.getByRole('button', { name: 'حساب کارکنان و تنظیمات', exact: true }).click();
+  await page.getByRole('button', { name: 'حالت روشن', exact: true }).click();
+  await page.getByRole('button', { name: 'بستن', exact: true }).click();
+  await expect(page.locator('.staff-toolbar')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   for (const section of ['organizations', 'users', 'commerce', 'roles', 'operations', 'account']) {
     await page.goto('/admin/' + section);
     await ready(page);
@@ -69,7 +67,7 @@ test('new workspace and core pages fit desktop tablet and mobile', async ({ page
   await page.goto('/admin/users');
   await ready(page);
   await fits(page);
-  const card = page.locator('.data-card').first();
+  const card = page.locator('.staff-record').first();
   await expect(card.getByText('تاریخ ثبت‌نام', { exact: true })).not.toBeVisible();
   await card.locator('summary').click();
   await expect(card.getByText('تاریخ ثبت‌نام', { exact: true })).toBeVisible();
@@ -87,7 +85,7 @@ test('keyboard search and mobile navigation lead to the selected real record', a
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'باز کردن منو', exact: true }).click();
   const menu = page.getByRole('dialog', { name: 'منوی مدیریت' });
-  await menu.getByRole('link', { name: 'سازمان‌ها', exact: true }).click();
+  await menu.getByRole('link', { name: 'آموزشگاه‌ها و کلاس‌ها', exact: true }).click();
   await expect(menu).not.toBeVisible();
   await expect(page).toHaveURL(/\/admin\/organizations$/);
   await fits(page);
@@ -96,6 +94,7 @@ test('setup retains named selections and confirmation in a narrow dialog', async
   await login(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/admin/organizations');
+  await page.getByText('راه‌اندازی و مدیریت سازمان', { exact: true }).click();
   await page.getByRole('button', { name: 'راه‌اندازی سازمان', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('نام سازمان', { exact: true }).fill('سازمان بررسی رابط');

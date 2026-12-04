@@ -1,8 +1,9 @@
 'use client';
+import { PageLead } from '@/components/ui/page-lead';
 import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import Link from 'next/link';
@@ -30,7 +31,7 @@ import type { components } from '@/generated/api/schema';
 import { date } from '@/lib/formatting';
 import { usePersonal, usePersonalApi } from '../provider';
 import { base, Card, Field, Pager } from './shared';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import { vnext as t } from '@/content/fa';
 import { ContentActivities } from './content-activities';
 import s from './manager-workspace.module.css';
@@ -128,7 +129,7 @@ export function ManagerReports() {
       <ErrorState error={new ApiError(404)} />
     );
   return (
-    <V5Scene
+    <ProductPage
       id="MK-467"
       title={uiText.text_2cbe62e265bd}
       subtitle={uiText.text_ce15f1346b55}
@@ -151,6 +152,11 @@ export function ManagerReports() {
         )
       }
     >
+      <PageLead
+        variant="form"
+        title={uiText.text_2cbe62e265bd}
+        description={uiText.text_ce15f1346b55}
+      />
       <div className={uiClass(s.stack)}>
         <nav className={uiClass(s.reportTabs)} aria-label={uiText.text_cbdfdaa8e710}>
           {reports.map(([key, title, Icon]) => (
@@ -198,7 +204,7 @@ export function ManagerReports() {
           back={exportBack}
         />
       )}
-    </V5Scene>
+    </ProductPage>
   );
 }
 function ReportTable<T>({

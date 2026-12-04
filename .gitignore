@@ -51,6 +51,7 @@ artifacts/
 # Local API audits and browser evidence stay outside source commits and upgrades.
 /app/reports/
 /testapp/reports/
+/management/reports/
 /testmanagement/reports/
 tmp/
 *.log

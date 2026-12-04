@@ -1,5 +1,14 @@
 import type { Metadata, Viewport } from 'next';
-import '@fontsource-variable/vazirmatn';
+import localFont from 'next/font/local';
+const vazirmatn = localFont({
+  src: '../../public/fonts/vazirmatn/Vazirmatn.woff2',
+  weight: '100 900',
+  style: 'normal',
+  display: 'swap',
+  variable: '--font-vazirmatn',
+  preload: true,
+  adjustFontFallback: 'Arial',
+});
 import './globals.css';
 import { RootProviders } from '@/features/access-context/root-providers';
 export const metadata: Metadata = {
@@ -18,7 +27,7 @@ export const viewport: Viewport = {
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fa" dir="rtl">
+    <html lang="fa" dir="rtl" className={vazirmatn.variable}>
       <body>
         <RootProviders>{children}</RootProviders>
       </body>

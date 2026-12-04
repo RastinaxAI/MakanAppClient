@@ -2,7 +2,7 @@
 import { useInterfaceCopy, useI18n } from '@/content/i18n';
 import { Input as NativeInput, Select as NativeSelect } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import { useEffect, useState } from 'react';
@@ -17,8 +17,8 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { JalaliDateInput } from '@/components/ui/jalali-date-input';
 import { useViewState } from '@/components/hooks/use-view-state';
 import { contextSignature } from '@/lib/client-surface';
-import { useWorkspaceSnapshot } from '../workspaces';
-import { V5Scene } from '@/components/v5/scene';
+import { useWorkspaceSnapshot } from '../workspace-snapshot';
+import { ProductPage } from '@/components/layout/product-page';
 import { SceneLead } from '@/components/ui/page-lead';
 import { SchoolTimeline } from './timeline';
 import { NotificationLink } from '@/components/navigation/notification-link';
@@ -70,7 +70,7 @@ export function SchedulePage({ teach }: { teach: boolean }) {
       ? `${day}T12:00:00Z`
       : new Date().toISOString();
   return (
-    <V5Scene
+    <ProductPage
       id="ORG-27"
       title={uiText.v7Ui.weeklySchedule}
       back={base}
@@ -87,7 +87,7 @@ export function SchedulePage({ teach }: { teach: boolean }) {
         <summary>{t('school.weeklyTools')}</summary>
         {toolsOpen && <Schedule teach={teach} standalone />}
       </details>
-    </V5Scene>
+    </ProductPage>
   );
 }
 export function Schedule({

@@ -4,7 +4,7 @@ import './jalali-date-input.vendor.css';
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { latinDigits } from '@/lib/formatting';
 import {

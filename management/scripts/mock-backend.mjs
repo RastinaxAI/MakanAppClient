@@ -128,6 +128,7 @@ function reset() {
     },
     jobOperations: { counts: [], oldestPendingAtUtc: null, queues: [] },
     librarySources: [],
+    educationExamItems: null,
     personalVersion: 'AAAAAAAAAAE=',
     membershipVersion: 'AAAAAAAAAAI=',
     membershipRole: 'Manager',
@@ -142,6 +143,8 @@ function reset() {
     accountChanges: [],
     accountCursorRequests: [],
     resyncOnce: false,
+    schoolRecords: null,
+    schoolAudit: [],
     schoolVersion: 1,
     schoolStatus: 'Submitted',
     schoolFeedback: null,
@@ -390,6 +393,131 @@ export function createMockBackend() {
     if (url.pathname === '/api/v1/me/profile' && req.method === 'PATCH') {
       state.userProfile = body;
       return send(200, { ...user, ...body });
+    }
+    // Isolated redesign scenarios: independent records, server filtering/paging,
+    // optimistic versions, idempotency, and an audit read tied to the same target.
+    if (state.schoolRecords) {
+      const root = '/api/admin/v1/school-applications';
+      const model = (id) => {
+        const record = state.schoolRecords[id];
+        return named('SchoolApplicationResult', {
+          id,
+          kind: 'IndividualTeacher',
+          status: record.status,
+          version: record.version,
+          revision: 1,
+          data: {
+            schoolName: record.name,
+            legalEntityName: null,
+            teachingHistory: 'ده سال تدریس',
+            workSamples: 'دوره نمونه',
+            degreeField: 'ریاضی',
+            studentCapacity: 40,
+            teacherCapacity: 5,
+          },
+          documents: [{ fileAssetId: ids.class, kind: 'Degree' }],
+          decisions: (record.history ?? []).map((event) =>
+            named('SchoolApplicationDecisionResult', {
+              id: event.id,
+              revision: 1,
+              status: event.status,
+              applicantFeedback: event.reason,
+            }),
+          ),
+          canSubmit: false,
+          submissionLimitation: null,
+          applicantUserId: ids.user,
+          proposedInitialManagerUserId: ids.user,
+          finalInitialManagerUserId: null,
+          progress: {
+            commercialState: 'Deferred',
+            provisioningState: 'NotStarted',
+            orderId: null,
+            paymentState: null,
+            provisioningRequestId: null,
+            organizationId: null,
+            subscriptionId: null,
+          },
+        });
+      };
+      if (url.pathname === root && req.method === 'GET') {
+        const filtered = Object.keys(state.schoolRecords).filter(
+          (id) =>
+            !url.searchParams.get('status') ||
+            state.schoolRecords[id].status === url.searchParams.get('status'),
+        );
+        const page = Number(url.searchParams.get('page') ?? 1),
+          pageSize = Number(url.searchParams.get('pageSize') ?? 20);
+        return send(200, {
+          items: filtered.slice((page - 1) * pageSize, page * pageSize).map(model),
+          total: filtered.length,
+          page,
+          pageSize,
+        });
+      }
+      if (url.pathname.startsWith(root + '/')) {
+        const [id, action] = url.pathname.slice(root.length + 1).split('/'),
+          record = state.schoolRecords[id];
+        if (record) {
+          if (req.method === 'GET' && !action) return send(200, model(id));
+          if (req.method === 'GET' && action === 'history')
+            return send(200, {
+              items: record.history ?? [],
+              total: (record.history ?? []).length,
+              page: 1,
+              pageSize: 20,
+            });
+          if (req.method === 'POST' && ['review', 'decisions'].includes(action)) {
+            const previous = record.intents?.[body.clientOperationId];
+            if (previous)
+              return JSON.stringify(previous) === JSON.stringify(body)
+                ? send(200, model(id))
+                : send(409, { code: 'IDEMPOTENCY_CONFLICT' });
+            if (body.expectedVersion !== record.version)
+              return send(409, { code: 'VERSION_CONFLICT' });
+            record.intents ??= {};
+            record.intents[body.clientOperationId] = body;
+            const before = record.status;
+            record.version++;
+            record.status = action === 'review' ? 'UnderReview' : body.decision;
+            const event = named('SchoolApplicationHistoryResult', {
+              id: crypto.randomUUID(),
+              action: record.status,
+              status: record.status,
+              revision: 1,
+              version: record.version,
+              reason: body.applicantFeedback,
+              actorUserId: ids.user,
+            });
+            record.history ??= [];
+            record.history.push(event);
+            state.schoolAudit.push(
+              named('AdminAuditLogItem', {
+                id: event.id,
+                actorUserId: ids.user,
+                action: record.status,
+                targetType: 'SchoolApplication',
+                targetId: id,
+                reason: body.applicantFeedback,
+                result: 1,
+                beforeSummary: before,
+                afterSummary: record.status,
+              }),
+            );
+            return send(200, model(id));
+          }
+        }
+      }
+      if (url.pathname === '/api/admin/v1/audit-logs' && req.method === 'GET') {
+        const items = state.schoolAudit.filter(
+          (item) =>
+            !url.searchParams.get('targetId') || item.targetId === url.searchParams.get('targetId'),
+        );
+        return send(
+          200,
+          named('AdminAuditLogPage', { items, totalCount: items.length, page: 1, pageSize: 20 }),
+        );
+      }
     }
     const school = () =>
       named('SchoolApplicationResult', {
@@ -968,6 +1096,22 @@ export function createMockBackend() {
             activeRoles: ['Manager'],
           }),
         ],
+      });
+    if (op.path === '/api/admin/v1/education/exams' && Array.isArray(state.educationExamItems))
+      result = named('PlatformExamPage', {
+        items: state.educationExamItems.map((item) =>
+          named('PlatformExamItem', {
+            organization: { id: ids.org, name: 'آموزشگاه آزمون' },
+            classId: ids.class,
+            classTitle: 'کلاس آزمون',
+            status: 'Published',
+            currentVersionNumber: 1,
+            ...item,
+          }),
+        ),
+        totalCount: state.educationExamItems.length,
+        page: 1,
+        pageSize: 30,
       });
     if (op.path === '/api/admin/v1/education/classes')
       result = named('PlatformClassPage', {

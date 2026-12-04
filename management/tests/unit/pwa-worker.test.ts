@@ -47,12 +47,17 @@ describe('PWA cache and notification boundaries', () => {
       'makan-public-v1',
       'makan-admin-public-v4',
       'makan-admin-public-v5',
+      'makan-admin-public-v6',
       'another-app',
     ]);
     let pending;
     w.listeners.activate({ waitUntil: (p: Promise<unknown>) => (pending = p) });
     await pending;
-    expect(w.caches.delete.mock.calls).toEqual([['makan-public-v1'], ['makan-admin-public-v4']]);
+    expect(w.caches.delete.mock.calls).toEqual([
+      ['makan-public-v1'],
+      ['makan-admin-public-v4'],
+      ['makan-admin-public-v5'],
+    ]);
     expect(w.self.clients.claim).toHaveBeenCalledOnce();
   });
   it('preloads only public assets and never cached user pages or APIs', async () => {
@@ -63,12 +68,18 @@ describe('PWA cache and notification boundaries', () => {
     const assets = w.cache.addAll.mock.calls[0][0];
     expect(assets).toContain('/offline.html');
     expect(
-      assets.every((path: string) => path === '/offline.html' || path.startsWith('/icons/')),
+      assets.every(
+        (path: string) =>
+          path === '/offline.html' ||
+          path === '/fonts/vazirmatn/Vazirmatn.woff2' ||
+          path.startsWith('/icons/'),
+      ),
     ).toBe(true);
     for (const path of [
       '/api/session',
       '/api/backend/api/v1/notifications',
       '/_next/static/private.js',
+      '/fonts/private.woff2',
     ]) {
       const respondWith = vi.fn();
       w.listeners.fetch({

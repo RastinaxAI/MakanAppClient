@@ -59,6 +59,7 @@ import {
 } from '@/features/personal/assistant/payer';
 import { AssistantResult, AssistantText } from '@/features/personal/assistant/result';
 import { RecentConversations } from './recent-conversations';
+import { AssistantSubscription } from './subscription';
 import { useAssistantHistory } from '@/features/personal/assistant/history';
 import { useAssistantRequest } from '@/features/personal/assistant/use-assistant-request';
 import { checkAssistantQuota } from '@/features/personal/assistant/preflight';
@@ -687,6 +688,7 @@ function AssistantWorkspace({
       setStatusOpen(true);
     },
     history,
+    historyPage: recentOpen,
     conversationId: conversationId ?? initialId,
     onHistorySelect: (id: string) => {
       setDrawerOpen(false);
@@ -853,7 +855,7 @@ function AssistantWorkspace({
           </aside>
           <div ref={setChatPane} className={appearance.chatPane}>
             {header}
-            {recentOpen && (
+            {recentOpen && !inlinePanel && (
               <PanelActions overlay>
                 <PanelAction
                   id="history-new"
@@ -893,7 +895,7 @@ function AssistantWorkspace({
                 }
               }}
             >
-              {policy.unmetered && (
+              {policy.unmetered && !recentOpen && (
                 <p className={uiClass('sr-only')} role="status" data-assistant-unmetered>
                   {uiText.v101Ui.unmetered}
                 </p>
@@ -905,6 +907,7 @@ function AssistantWorkspace({
               )}
               {recentOpen ? (
                 <section className={appearance.recentPage} data-assistant-history-page>
+                  <AssistantSubscription />
                   <RecentConversations
                     full
                     history={history}
@@ -1395,19 +1398,13 @@ function AssistantWorkspace({
           variant="workspace-page"
           portalContainer={chatPane}
           closeIcon={<ChevronRight size={22} />}
-          footer={
-            <Button asChild>
-              <Link href="/personal/subscription">{translate('client.subscriptionPayments')}</Link>
-            </Button>
-          }
         >
+          <AssistantSubscription />
           {policy.isPending ? (
             <LoadingSkeleton />
           ) : policy.isError ? (
             <ErrorState error={policy.error} onRetry={() => void policy.refetch()} />
-          ) : policy.unmetered ? (
-            <p role="status">{uiText.v101Ui.unmetered}</p>
-          ) : selectedPayer ? (
+          ) : policy.unmetered ? null : selectedPayer ? (
             <AssistantQuotaNotice payer={selectedPayer} />
           ) : (
             <Button

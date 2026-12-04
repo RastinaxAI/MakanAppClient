@@ -2,11 +2,11 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Textarea as NativeTextarea } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useAcademicScope } from './academic-scope';
 import { PageBack } from '@/components/navigation/page-back';
-import { ReferenceFrame } from '@/features/reference/frame';
+import { AccountPage } from '@/components/layout/account-page';
 import { useTextDraft } from '@/components/hooks/use-text-draft';
 import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
@@ -101,7 +101,7 @@ export function SubmissionFlow({ id, stage }: { id: string; stage: SubmissionSta
   if (scope.personal)
     return <OwnSubmission key={session.revision + ':' + id + ':' + stage} id={id} stage={stage} />;
   return (
-    <ReferenceFrame
+    <AccountPage
       id="MK-06"
       title={
         stage === 'review'
@@ -115,7 +115,7 @@ export function SubmissionFlow({ id, stage }: { id: string; stage: SubmissionSta
       contentWidth={1180}
     >
       <OwnSubmission key={session.revision + ':' + id + ':' + stage} id={id} stage={stage} />
-    </ReferenceFrame>
+    </AccountPage>
   );
 }
 function OwnSubmission({ id, stage }: { id: string; stage: SubmissionStage }) {

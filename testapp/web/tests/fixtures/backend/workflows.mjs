@@ -275,7 +275,8 @@ export function workflowRoute({ state, url, body, auth, req, send }) {
     row.versionRowVersion = String(Number(row.versionRowVersion) + 1);
     return req.method === 'DELETE' ? send(undefined, 204) : send(row);
   }
-  const exam = /^\/api\/v1\/academic\/exams\/([^/]+)\/(editor|questions|publish)$/.exec(p);
+  const exam = /^\/api\/v1\/academic\/exams\/([^/]+)(?:\/(editor|questions|publish))?$/.exec(p);
+  if (exam && !exam[2] && req.method !== 'PATCH') return false;
   if (exam) {
     if (!['Teacher', 'Manager'].includes(role)) return send({ code: 'WORKSPACE_NOT_ALLOWED' }, 403);
     const row = w.exams.get(exam[1]);
@@ -284,7 +285,17 @@ export function workflowRoute({ state, url, body, auth, req, send }) {
     if (exam[2] === 'editor') return send(row);
     if (body.expectedVersionRowVersion !== row.versionRowVersion)
       return send({ code: 'VERSION_CONFLICT' }, 409);
-    if (exam[2] === 'questions') {
+    if (!exam[2]) {
+      if (row.versionStatus !== 'Draft') return send({ code: 'EXAM_VERSION_LOCKED' }, 409);
+      const { expectedVersionRowVersion, ...fields } = body;
+      if (
+        fields.maxScore < 1 ||
+        fields.maxScore > 100 ||
+        row.questions.some((q) => q.score > fields.maxScore)
+      )
+        return send({ code: 'EXAM_MAX_SCORE_INVALID' }, 400);
+      Object.assign(row, fields);
+    } else if (exam[2] === 'questions') {
       if (row.versionStatus !== 'Draft') return send({ code: 'EXAM_VERSION_PUBLISHED' }, 409);
       if (row.questions.some((q) => q.order === body.order))
         return send({ code: 'VALIDATION_ERROR' }, 422);

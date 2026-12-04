@@ -1,12 +1,13 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import dynamic from 'next/dynamic';
 import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, label, LoadingSkeleton } from '@/components/ui/states';
 import { isSchoolRole, isSchoolPath } from '@/config/navigation';
+import { SchoolContextPage } from './school/context-page';
 import { TeacherContentPage } from './school/teacher-content';
 import { ApiError } from '@/lib/api/errors';
 import {
@@ -22,16 +23,16 @@ import {
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { usePersonal } from './provider';
-import { useWorkspaceSnapshot } from './workspaces';
+import { useWorkspaceSnapshot } from './workspace-snapshot';
 import { visibleWorkspaces, canEnterWorkspace } from './workspace-model';
 import { SchoolFeed } from './school/feed';
 import s from './school/school.module.css';
-import { base, Card, SchoolHeading } from './school/shared';
+import { base, SchoolHeading } from './school/shared';
 import { ChildSelector } from './school/child-selector';
 import { useAuthorizedChildren } from './school/use-authorized-children';
 import { SchoolSearch, SchoolHomeSearch } from './school/search';
 import layout from './school/education-layout.module.css';
-import { ReferenceSchoolFrame } from '@/features/reference/connected-school';
+import { SchoolDashboardFrame } from '@/features/personal/school/dashboard-frame';
 import { SchoolCatalog } from './school/catalog';
 import { LearningReports } from './school/learning-reports';
 import { SchoolSectionMenu } from './school/section-menu';
@@ -296,7 +297,7 @@ export function PersonalEducation({ section = [] }: { section?: string[] }) {
         </>
       );
     return (
-      <ReferenceSchoolFrame>
+      <SchoolDashboardFrame>
         {active && isSchoolRole(role) && <SchoolHomeSearch key={session.revision} />}
         {!active ? (
           <WorkspaceList />
@@ -309,7 +310,7 @@ export function PersonalEducation({ section = [] }: { section?: string[] }) {
         ) : (
           <SchoolOverview />
         )}
-      </ReferenceSchoolFrame>
+      </SchoolDashboardFrame>
     );
   }
   if (page === 'invitations')
@@ -328,6 +329,10 @@ export function PersonalEducation({ section = [] }: { section?: string[] }) {
       </div>
     );
   if (!isSchoolRole(role)) return <ErrorState error={new ApiError(403)} />;
+  if (page === 'official-spaces') return <SchoolContextPage />;
+  if (page === 'settings')
+    return manager ? <SchoolContextPage settings /> : <ErrorState error={new ApiError(403)} />;
+  if (page === 'reports' && parent) return <ParentWorkspace reports="assignments" />;
   if (page === 'search')
     return (
       <div className={uiClass(s.portal)}>
@@ -508,6 +513,7 @@ export function PersonalEducation({ section = [] }: { section?: string[] }) {
 }
 function WorkspaceList() {
   const uiText = useInterfaceCopy(interfaceCopyForWorkspaceList1);
+  const { t: translate } = useI18n();
 
   const { selectWorkspace } = usePersonal();
   const q = useWorkspaceSnapshot();
@@ -548,9 +554,14 @@ function WorkspaceList() {
           ))}
         </div>
       ) : (
-        <Card>
-          <EmptyState title={uiText.text_aa11114d1a2f} description={uiText.text_d738b763f126} />
-        </Card>
+        <section className={s.membershipEmpty}>
+          <div className={s.membershipNotice}>
+            <EmptyState title={uiText.text_aa11114d1a2f} description={uiText.text_d738b763f126} />
+          </div>
+          <Button asChild>
+            <Link href="/personal/invitations">{translate('sectionNav.invites')}</Link>
+          </Button>
+        </section>
       )}
       {!!error && <ErrorState error={error} />}
     </>

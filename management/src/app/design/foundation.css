@@ -50,7 +50,7 @@ html {
 body {
   margin: 0;
   font:
-    14px/1.8 'Vazirmatn Variable',
+    14px/1.8 var(--font-vazirmatn),
     sans-serif;
   background: var(--bg);
   color: var(--text);

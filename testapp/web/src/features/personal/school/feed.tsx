@@ -328,7 +328,7 @@ export function SchoolFeed() {
               : uiText.schoolDashboard.teacherTimeline)
           }
         />
-        <div className={layout.daySummary}>{!student && sessionCard}</div>
+        {!student && <div className={layout.daySummary}>{sessionCard}</div>}
       </div>
       <div className={layout.grid}>
         <section className={layout.section}>

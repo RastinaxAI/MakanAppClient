@@ -18,7 +18,7 @@ test('V1 supports the saved large-text preference and safely ignores legacy nume
         .evaluate((el) => getComputedStyle(el).getPropertyValue('--text-scale').trim()),
     ).toBe(saved === 'large' ? '2' : '1');
     expect(await page.locator('body').evaluate((el) => getComputedStyle(el).fontSize)).toBe(
-      saved === 'large' ? '32px' : '16px',
+      saved === 'large' ? '30px' : '15px',
     );
     expect(await page.evaluate(() => localStorage.getItem('makan-reading'))).toBe(saved);
   }
@@ -56,9 +56,9 @@ test('the public introduction keeps its approved logo, all reading content and t
   page,
 }) => {
   await page.goto('/welcome');
-  const action = page.getByRole('link', { name: 'شروع با شماره همراه', exact: true });
+  const action = page.getByRole('link', { name: 'ورود با شماره همراه', exact: true });
   await expect(action).toHaveAttribute('href', '/enter');
-  await expect(page.locator('.brand-mark')).toHaveAttribute('src', '/brand/makan-logo-v2.webp');
+  await expect(page.locator('.brand-mark')).toHaveAttribute('src', '/brand/makan-mark.svg');
   await captureExactState(
     page,
     ['MK-01'],
@@ -82,12 +82,12 @@ test('the public introduction keeps its approved logo, all reading content and t
         });
         await action.scrollIntoViewIfNeeded();
         await expect(action).toBeInViewport();
-        const bounds = await page.locator('.rx-content').evaluate((element) => {
+        const bounds = await page.locator('[data-welcome-content]').evaluate((element) => {
           element.scrollTop = 0;
           const region = element.getBoundingClientRect();
-          const first = element.querySelector('h2')!.getBoundingClientRect();
+          const first = element.querySelector('h1')!.getBoundingClientRect();
           element.scrollTop = element.scrollHeight;
-          const last = element.querySelector('.tagline')!.getBoundingClientRect();
+          const last = element.querySelector('button')!.getBoundingClientRect();
           return {
             first: first.top,
             last: last.bottom,
@@ -103,10 +103,10 @@ test('the public introduction keeps its approved logo, all reading content and t
       await page.setViewportSize({ width: 390, height: 500 });
       await action.scrollIntoViewIfNeeded();
       await expect(action).toBeInViewport();
-      await page.locator('.rx-content').evaluate((element) => {
+      await page.locator('[data-welcome-content]').evaluate((element) => {
         element.scrollTop = 0;
       });
-      await expect(page.getByRole('heading', { level: 2 })).toBeInViewport();
+      await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
     }
   }
 });

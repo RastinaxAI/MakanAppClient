@@ -1,6 +1,6 @@
 'use client';
 import type { ComponentProps, ReactNode } from 'react';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 import { useScrollRail } from '@/components/hooks/use-scroll-rail';
 import s from './tabs.module.css';
 

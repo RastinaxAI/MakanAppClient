@@ -28,7 +28,7 @@ async function login(page: Page) {
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
   await page.getByLabel('کد ورود', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
-  await expect(page.locator('h1')).toHaveText('نمای کلی');
+  await expect(page.locator('h1')).toHaveText('مدیریت پلتفرم ماکان');
 }
 async function headers(page: Page) {
   const session = await (await page.request.get('/api/session')).json();
@@ -55,12 +55,16 @@ test('school applications use total pagination and real review versions without 
     )
     .toBe(true);
   await page.getByRole('link', { name: /آموزشگاه آزمایشی سپهر/ }).click();
-  await page.getByRole('button', { name: 'شروع بررسی', exact: true }).click();
+  await page.getByLabel('تصمیم پیشنهادی', { exact: true }).selectOption('UnderReview');
+  await page.getByLabel('دلیل', { exact: true }).fill('دلیل اولیه آزمون پرونده');
+  await page.getByRole('button', { name: 'بازبینی تصمیم', exact: true }).click();
   let dialog = page.getByRole('dialog');
   await dialog.getByLabel('بازخورد برای متقاضی', { exact: true }).fill('مدارک در حال بررسی است.');
   await dialog.getByRole('button', { name: 'شروع بررسی', exact: true }).click();
   await expect(dialog).not.toBeVisible();
-  await page.getByRole('button', { name: 'تأیید پرونده', exact: true }).click();
+  await page.getByLabel('تصمیم پیشنهادی', { exact: true }).selectOption('Approved');
+  await page.getByLabel('دلیل', { exact: true }).fill('دلیل اولیه آزمون پرونده');
+  await page.getByRole('button', { name: 'بازبینی تصمیم', exact: true }).click();
   dialog = page.getByRole('dialog');
   await dialog.getByLabel('بازخورد برای متقاضی', { exact: true }).fill('پرونده تأیید شد.');
   await dialog.getByRole('button', { name: 'تأیید پرونده', exact: true }).click();
@@ -73,6 +77,7 @@ test('school applications use total pagination and real review versions without 
     [school + '/decisions', 2, 'Approved'],
   ]);
   expect(events.some((event) => /confirm|retry|quote|orders/.test(event.path))).toBe(false);
+  await page.locator('.operational-details>summary').click();
   await page.getByRole('link', { name: 'سوابق پرونده', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'تاریخچه پرونده', exact: true })).toBeVisible();
 });
@@ -82,7 +87,9 @@ test('school decision conflicts keep feedback and require an explicit fresh vers
 }) => {
   await login(page);
   await page.goto('/admin/school-applications/' + id);
-  await page.getByRole('button', { name: 'درخواست اصلاح', exact: true }).click();
+  await page.getByLabel('تصمیم پیشنهادی', { exact: true }).selectOption('NeedsChanges');
+  await page.getByLabel('دلیل', { exact: true }).fill('دلیل اولیه آزمون پرونده');
+  await page.getByRole('button', { name: 'بازبینی تصمیم', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog
     .getByLabel('بازخورد برای متقاضی', { exact: true })
@@ -106,9 +113,10 @@ test('historical school revisions stay read-only and failed details remain error
 }) => {
   await login(page);
   await page.goto('/admin/school-applications/' + id);
+  await page.locator('.operational-details>summary').click();
   await page.getByLabel('شماره بازبینی', { exact: true }).fill('1');
   await page.getByRole('button', { name: 'مشاهده بازبینی', exact: true }).click();
-  await expect(page.getByText(/در حال مشاهده بازبینی/)).toBeVisible();
+  await expect(page.getByText(/مشاهدهٔ بازبینی/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'تأیید پرونده', exact: true })).toHaveCount(0);
   await control({ failPath: school, failMethod: 'GET', status: 404 });
   await page.getByRole('button', { name: 'نسخه جاری', exact: true }).click();
@@ -220,7 +228,7 @@ test('support and school management require both independent permissions and res
   await page.reload();
   await expect(page.locator('main [role="alert"]')).toContainText('دسترسی محدود است');
   await expect(
-    page.locator('.sidebar').getByRole('link', { name: 'پشتیبانی', exact: true }),
+    page.locator('.sidebar').getByRole('link', { name: 'تیکت‌ها', exact: true }),
   ).toHaveCount(0);
   expect(
     (await inspect()).events.filter(
@@ -358,7 +366,9 @@ test('new admin details and forms fit desktop and narrow screens with execution 
         .toBe(true);
       await page.screenshot({ path: `${dir}/${section}-${width}.png`, fullPage: true });
       if (section === 'school-applications' || section === 'support') {
-        const action = section === 'support' ? 'پاسخ به تیکت' : 'درخواست اصلاح';
+        const action = section === 'support' ? 'پاسخ به تیکت' : 'بازبینی تصمیم';
+        if (section === 'school-applications')
+          await page.getByLabel('دلیل', { exact: true }).fill('بررسی اندازهٔ فرم');
         await page.getByRole('button', { name: action, exact: true }).click();
         const dialog = page.getByRole('dialog');
         await expect(dialog).toBeVisible();

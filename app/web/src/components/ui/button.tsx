@@ -1,4 +1,4 @@
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 import { cn } from '@/lib/utils';
 import { LoaderCircle } from '@/components/ui/icons';
 import { Slot } from '@radix-ui/react-slot';

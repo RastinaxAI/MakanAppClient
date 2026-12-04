@@ -20,16 +20,17 @@ import { useEffect, useRef, useState, type ClipboardEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import dynamic from 'next/dynamic';
 const LoginHelp = dynamic(() => import('./login-help'));
+const AuthPolicy = dynamic(() => import('./policy'));
 const LoginResume = dynamic(() => import('./login-resume'));
 import {
   takeBrowserAuthReturn,
   peekBrowserAuthReturn,
   safeAuthReturnPath,
 } from '@/lib/auth-return';
-import { AuthLayout } from './auth-layout';
+import { AuthLayout, useAuthPolicy } from './auth-layout';
 import { Button } from '@/components/ui/button';
-import { BrandMark } from '@/components/ui/brand';
-import { FigmaIcon } from '@/components/ui/figma-icon';
+import { CircleHelp } from '@/components/ui/icons';
+import { persianDigits } from '@/lib/formatting';
 import s from './login.module.css';
 import { useI18n } from '@/content/i18n';
 import { useRuntimeConfig } from '@/components/runtime-bootstrap';
@@ -40,7 +41,7 @@ type LoginValues = { phoneNumber: string; code: string };
 export function LoginForm({ returnPath = null }: { returnPath?: string | null } = {}) {
   const uiText = useInterfaceCopy(interfaceCopyForLoginForm);
 
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const authBase = useRuntimeConfig().apiBaseUrl + '/auth';
   const router = useRouter();
   const [challenge, setChallenge] = useState<components['schemas']['RequestOtpResult'] | null>(
@@ -52,9 +53,10 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
     [busy, setBusy] = useState(false);
   const operation = useRef(false);
   const [help, setHelp] = useState(false);
+  const policy = useAuthPolicy();
   const [resume, setResume] = useState(false);
   const helpTrigger = useRef<HTMLButtonElement | null>(null);
-  const editPhoneAfterHelp = useRef(false);
+
   const form = useForm<LoginValues>({
     defaultValues: { phoneNumber: '', code: '' },
   });
@@ -202,10 +204,36 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
     });
     if (activeField === 'code' && digits.length < 6) form.clearErrors(activeField);
   }
+  const remainingResend = Math.max(0, Math.ceil((resendAt - now) / 1000));
+  const clock = [Math.floor(remainingResend / 60), remainingResend % 60]
+    .map((value) => String(value).padStart(2, '0'))
+    .join(':');
+  const destination = '+98 ' + phone.replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3');
   const IdentifierInput = challenge ? OtpField : PhoneField;
   return (
     <>
-      <AuthLayout>
+      <AuthLayout
+        onBack={challenge ? back : undefined}
+        help={
+          <button
+            ref={helpTrigger}
+            type="button"
+            data-auth-policy
+            aria-haspopup="dialog"
+            aria-describedby="auth-help-description"
+            title={t('auth.policyLabel')}
+            onClick={() => (challenge ? setHelp(true) : policy.show())}
+          >
+            <CircleHelp size={20} aria-hidden="true" />
+            <span className={s.srOnly}>
+              {t(challenge ? 'auth.resendTitle' : 'auth.privacyTitle')} · {t('auth.policyLabel')}
+              <span id="auth-help-description">
+                {t(challenge ? 'auth.resendBody' : 'auth.privacyBody')}
+              </span>
+            </span>
+          </button>
+        }
+      >
         <form
           className={s.form}
           onSubmit={form.handleSubmit(submit)}
@@ -214,20 +242,29 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
           aria-label={t(challenge ? 'auth.otpLabel' : 'auth.formLabel')}
         >
           <div className={s.card}>
-            <div className={s.authMark} data-auth-mark>
-              <BrandMark size={72} letter={t('auth.mark')} appearance="glyph" />
-            </div>
             <div className={s.identity} data-auth-identity>
               <h1>{t(challenge ? 'auth.codeTitle' : 'auth.welcome')}</h1>
-              <p>{t(challenge ? 'auth.codeIntro' : 'auth.intro')}</p>
+              <p>
+                {challenge ? (
+                  <>
+                    {t('auth.destination')}{' '}
+                    <bdi dir="ltr">
+                      {locale === 'fa' ? persianDigits(destination) : destination}
+                    </bdi>
+                  </>
+                ) : (
+                  t('auth.intro')
+                )}
+              </p>
             </div>
             <div className={s.controls} data-auth-controls>
               <div className={s.field}>
                 <label htmlFor={challenge ? 'otp-code' : 'phone-number'}>
-                  {t(challenge ? 'auth.otp' : 'auth.phone')}
+                  {t(challenge ? 'auth.otpFieldLabel' : 'auth.phone')}
                 </label>
                 <IdentifierInput
                   {...registration}
+                  {...(challenge && locale === 'fa' ? { displayValue: persianDigits(code) } : {})}
                   id={challenge ? 'otp-code' : 'phone-number'}
                   data-ui={challenge ? 'otp-input' : undefined}
                   aria-label={t(
@@ -267,31 +304,30 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
                   </p>
                 )}
               </div>
-              <button
-                ref={helpTrigger}
-                type="button"
-                data-auth-policy
-                aria-haspopup="dialog"
-                aria-describedby="auth-help-description"
-                className={s.privacyNotice}
-                onClick={(event) => {
-                  helpTrigger.current = event.currentTarget;
-                  setHelp(true);
-                }}
-              >
-                <span id="auth-help-title" className={s.noticeTitle}>
-                  <FigmaIcon name="check" size={22} monochrome />
-                  {t(challenge ? 'auth.resendTitle' : 'auth.privacyTitle')}
-                </span>
-                <span id="auth-help-description">
-                  {t(challenge ? 'auth.resendBody' : 'auth.privacyBody')}
-                </span>
-                {!challenge && (
-                  <span id="auth-policy-purpose" className={s.srOnly}>
-                    {t('auth.policyLabel')}
-                  </span>
-                )}
-              </button>
+              {challenge && (
+                <div className={s.codeActions}>
+                  {remainingResend ? (
+                    <p>
+                      {t('auth.resendCountdown', {
+                        time: locale === 'fa' ? persianDigits(clock) : clock,
+                      })}
+                    </p>
+                  ) : (
+                    <button type="button" disabled={busy} onClick={() => void resend()}>
+                      {t('auth.resend')}
+                    </button>
+                  )}
+                  <Button
+                    variant="secondary"
+                    type="button"
+                    data-otp-edit
+                    disabled={busy}
+                    onClick={back}
+                  >
+                    {t('auth.editPhone')}
+                  </Button>
+                </div>
+              )}
               {error && (
                 <div className={s.error} role="alert">
                   {loginFailureMessage(error, !!challenge)}
@@ -303,64 +339,31 @@ export function LoginForm({ returnPath = null }: { returnPath?: string | null } 
                   )}
                 </div>
               )}
-              <footer className={s.actions}>
-                <Button type="submit" disabled={unavailable} loading={busy}>
-                  {t(challenge ? 'auth.verify' : 'auth.sendCode')}
-                </Button>
-              </footer>
             </div>
-            <button
-              type="button"
-              className={s.terms}
-              onClick={(event) => {
-                helpTrigger.current = event.currentTarget;
-                setHelp(true);
-              }}
-            >
-              {t('auth.terms')}
-            </button>
+            <footer className={s.actions}>
+              <Button
+                type="submit"
+                aria-label={challenge ? undefined : t('auth.sendCodeAccessible')}
+                disabled={unavailable}
+                loading={busy}
+              >
+                {t(challenge ? 'auth.verify' : 'auth.sendCode')}
+              </Button>
+            </footer>
           </div>
         </form>
       </AuthLayout>
       {help && (
-        <LoginHelp
-          onClose={() => setHelp(false)}
-          returnFocus={() => {
-            if (editPhoneAfterHelp.current) {
-              editPhoneAfterHelp.current = false;
-              form.setFocus('phoneNumber');
-            } else helpTrigger.current?.focus();
-          }}
-        >
-          {challenge && (
-            <div className={s.codeActions}>
-              <Button
-                variant="ghost"
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  editPhoneAfterHelp.current = true;
-                  setHelp(false);
-                  back();
-                }}
-              >
-                {t('auth.editPhone')}
-              </Button>
-              <Button
-                variant="secondary"
-                type="button"
-                disabled={busy || now < resendAt}
-                onClick={() => void resend()}
-              >
-                {now >= resendAt
-                  ? t('auth.resend')
-                  : t('auth.resendIn', { count: Math.max(0, Math.ceil((resendAt - now) / 1000)) })}
-              </Button>
-            </div>
-          )}
+        <LoginHelp onClose={() => setHelp(false)} returnFocus={() => helpTrigger.current?.focus()}>
+          <p>{t('auth.privacyTitle')}</p>
+          <p>{t('auth.privacyBody')}</p>
+          <p>{t('auth.terms')}</p>
         </LoginHelp>
       )}
       {resume && <LoginResume onClose={() => setResume(false)} />}
+      {policy.open && (
+        <AuthPolicy close={policy.close} returnFocus={() => helpTrigger.current?.focus()} />
+      )}
     </>
   );
 }

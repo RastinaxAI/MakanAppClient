@@ -8,7 +8,7 @@ import {
   GraduationCap,
   Smartphone,
   ArrowRight,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { useRouter } from 'next/navigation';
 import { InstallPanel } from '@/features/pwa/install';
 import { Button } from '@/components/ui/button';

@@ -1,6 +1,7 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { RoleOverview } from './role-overview';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
+import { uiClass } from '@/components/ui/classes';
 
 import { buttonClass } from '@/components/ui/button';
 
@@ -16,12 +17,12 @@ import {
   UserRoundCheck,
 } from '@/components/ui/icons';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
-import { V4List, V4Row } from '@/components/v4/page';
+import { DataList, DataRow } from '@/components/ui/data-list';
 import {
   useSceneContextSummary,
   useSceneMenuTools,
   SceneMenuClose,
-} from '@/components/v5/form-actions';
+} from '@/components/layout/page-slots';
 import { useContext } from 'react';
 import { ApiError } from '@/lib/api/errors';
 import { date, number, latinDigits } from '@/lib/formatting';
@@ -32,7 +33,7 @@ import styles from './parent-workspace.module.css';
 import layout from './dashboard-layout.module.css';
 import { SchoolQuickActions } from './quick-actions';
 import { SchoolTimeline } from './timeline';
-import { SchoolContextCard, SchoolMetrics } from './dashboard-primitives';
+import { SchoolMetrics } from './dashboard-primitives';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForParentDaily = {
   schoolDashboard: defaultInterfaceCopy.schoolDashboard,
@@ -65,6 +66,7 @@ export function ParentDaily({
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForParentDaily);
 
+  const { t: copy } = useI18n();
   const { session } = usePersonal();
   const closeMenu = useContext(SceneMenuClose);
   const q = usePersonalApi<S['ParentDashboardDto']>('/api/v1/dashboards/parent', { poll: 10000 });
@@ -209,16 +211,29 @@ export function ParentDaily({
         </Link>
       ) : (
         <>
-          <SchoolContextCard
-            title={child.displayName}
-            description={t.authorizedRelation(child.displayName) + ' · ' + child.organizationName}
-            href="/personal/education?view=children"
-            activeChild
+          <RoleOverview
+            school={child.organizationName}
+            identity={[session.user.displayName, child.displayName].filter(Boolean).join(' · ')}
+            rows={[
+              {
+                title: child.displayName,
+                meta: copy('sectionNav.child'),
+                description: child.organizationName,
+                href: '/personal/education?view=children',
+              },
+              {
+                title: nextAssignment?.title || copy('sectionNav.assignments'),
+                meta: number(pending),
+                href: '/personal/education/assignments',
+              },
+              {
+                title: copy('sectionNav.attendance'),
+                description: attendanceDescription,
+                href: '/personal/education/schedule',
+              },
+            ]}
+            action={{ title: copy('sectionNav.report'), href: '/personal/education/reports' }}
           />
-          <section className={layout.section}>
-            <h3>{uiText.schoolDashboard.parentTitle}</h3>
-            <p className={styles.privacy}>{uiText.schoolDashboard.parentHint}</p>
-          </section>
           <SchoolQuickActions />
           <SchoolTimeline
             asOf={d.dataAsOfUtc}
@@ -282,19 +297,19 @@ export function ParentDaily({
       <div className={layout.grid}>
         <section className={layout.section}>
           <h3>{uiText.v6Ui.childEducation}</h3>
-          <V4List>
+          <DataList>
             {followUp.map((row) => (
-              <V4Row key={row.title} {...row} />
+              <DataRow key={row.title} {...row} />
             ))}
             {program && (
-              <V4Row
+              <DataRow
                 title={t.publishedResults}
                 description={released[0]?.assignmentTitle || t.noPublishedResult}
                 icon={<ChartNoAxesCombined />}
                 href="/personal/education/assignments"
               />
             )}
-          </V4List>
+          </DataList>
         </section>
         <section className={layout.section}>
           <h3>{uiText.v6Ui.childConnection}</h3>

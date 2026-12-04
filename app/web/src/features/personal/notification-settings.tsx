@@ -1,16 +1,16 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import {
   SceneMenuClose,
   useSceneContextSummary,
   useSceneFormAction,
   useSceneMenuTools,
-} from '@/components/v5/form-actions';
-import { V4Field, V4List, V4Note, V4Row, V4SwitchRow } from '@/components/v4/page';
+} from '@/components/layout/page-slots';
+import { DataField, DataList, DataNote, DataRow, DataSwitchRow } from '@/components/ui/data-list';
 import { useUnsavedChanges } from '@/components/hooks/use-unsaved-changes';
 import { Button } from '@/components/ui/button';
 import { TimeInput, TimeZoneInput } from '@/components/ui/time-input';
@@ -117,7 +117,7 @@ export function NotificationSettings({ category }: { category?: string }) {
     return <ErrorState error={new ApiError(404)} />;
   const item = q.data?.find((row) => row.category === category);
   return (
-    <V5Scene
+    <ProductPage
       id={category ? 'MK-346' : 'MK-345'}
       title={
         category
@@ -139,20 +139,20 @@ export function NotificationSettings({ category }: { category?: string }) {
           : '/personal/profile/preferences'
       }
       menu={
-        <V4List>
-          <V4Row
+        <DataList>
+          <DataRow
             title={uiText.v5NotificationDevices.title}
             href="/personal/settings/notifications/device"
           />
-          <V4Row
+          <DataRow
             title={uiText.v5NotificationDevices.devices}
             href="/personal/settings/notifications/devices"
           />
-          <V4Row
+          <DataRow
             title={uiText.v5NotificationDevices.preferences}
             href="/personal/settings/notifications/device?view=preferences"
           />
-        </V4List>
+        </DataList>
       }
     >
       {push.data?.isConfigured === false && (
@@ -209,12 +209,12 @@ export function NotificationSettings({ category }: { category?: string }) {
           <EmptyState title={uiText.text_a1e394cdbcf2} />
         )
       ) : (
-        <V4List>
+        <DataList>
           {q.data?.length ? (
             q.data.map((row) => {
               const Icon = categoryIcons[row.category];
               return (
-                <V4Row
+                <DataRow
                   key={row.category}
                   href={`/personal/settings/notifications/${row.category}?scope=${scope}`}
                   title={notificationLabels[row.category]}
@@ -238,9 +238,9 @@ export function NotificationSettings({ category }: { category?: string }) {
           ) : (
             <EmptyState title={uiText.text_63693d28fdf3} />
           )}
-        </V4List>
+        </DataList>
       )}
-    </V5Scene>
+    </ProductPage>
   );
 }
 function PreferenceForm({
@@ -373,22 +373,22 @@ function PreferenceForm({
         }
       }}
     >
-      <V4List>
-        <V4SwitchRow
+      <DataList>
+        <DataSwitchRow
           title={uiText.text_8c12a8350a0e}
           description={t.pushHint}
           checked={values.pushEnabled}
           disabled={busy || !baseline.canDisablePush}
           onCheckedChange={(checked) => set('pushEnabled', checked)}
         />
-        <V4SwitchRow
+        <DataSwitchRow
           title={uiText.text_c7362666bdce}
           description={t.smsHint}
           checked={values.smsEnabled}
           disabled={busy || !baseline.canDisableSms}
           onCheckedChange={(checked) => set('smsEnabled', checked)}
         />
-        <V4SwitchRow
+        <DataSwitchRow
           title={t.quietHours}
           description={t.quietHint}
           checked={values.quietHoursEnabled}
@@ -399,10 +399,10 @@ function PreferenceForm({
               set('timeZoneId', Intl.DateTimeFormat().resolvedOptions().timeZone);
           }}
         />
-      </V4List>
+      </DataList>
       {values.quietHoursEnabled && (
         <fieldset className={uiClass('v5-native-fields')} disabled={busy}>
-          <V4Field label={uiText.text_631f359ae660}>
+          <DataField label={uiText.text_631f359ae660}>
             <TimeInput
               required
               value={values.quietHoursStartLocal}
@@ -410,8 +410,8 @@ function PreferenceForm({
                 set('quietHoursStartLocal', value ? canonicalTime(value) || value : null)
               }
             />
-          </V4Field>
-          <V4Field label={uiText.text_988da0ee1c79}>
+          </DataField>
+          <DataField label={uiText.text_988da0ee1c79}>
             <TimeInput
               required
               value={values.quietHoursEndLocal}
@@ -419,17 +419,17 @@ function PreferenceForm({
                 set('quietHoursEndLocal', value ? canonicalTime(value) || value : null)
               }
             />
-          </V4Field>
-          <V4Field label={uiText.text_9547b882b1cf}>
+          </DataField>
+          <DataField label={uiText.text_9547b882b1cf}>
             <TimeZoneInput
               required
               value={values.timeZoneId}
               onValueChange={(value) => set('timeZoneId', value)}
             />
-          </V4Field>
+          </DataField>
         </fieldset>
       )}
-      {baseline.isMandatory && <V4Note>{uiText.text_d79df76cab90}</V4Note>}
+      {baseline.isMandatory && <DataNote>{uiText.text_d79df76cab90}</DataNote>}
       {!!error && <ErrorState error={error} />}
       {saved && (
         <p role="status" className={uiClass(s.badge)}>
@@ -467,7 +467,7 @@ export function NotificationPermissionPreferences() {
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
   if (!valid) return <ErrorState error={new ApiError(502, { code: 'CONTRACT_MISMATCH' })} />;
   return (
-    <V4List>
+    <DataList>
       {rows.map((row) => (
         <AccountPushSwitch
           key={row.category}
@@ -479,7 +479,7 @@ export function NotificationPermissionPreferences() {
           }}
         />
       ))}
-    </V4List>
+    </DataList>
   );
 }
 function AccountPushSwitch({
@@ -513,7 +513,7 @@ function AccountPushSwitch({
   }, [original, busy, error]);
   return (
     <>
-      <V4SwitchRow
+      <DataSwitchRow
         title={t.categoryTitle(notificationLabels[original.category])}
         description={
           checked ? uiText.v5NotificationDevices.accountOn : uiText.v5NotificationDevices.accountOff

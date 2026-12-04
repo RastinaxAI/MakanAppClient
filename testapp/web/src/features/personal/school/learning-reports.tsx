@@ -170,17 +170,18 @@ function ReportRows({
   const q = usePersonalApi<Page>(endpoint + `?PageNumber=${page}&PageSize=30`);
   if (q.isPending) return <LoadingSkeleton />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
+  const showRelease = teacher && (kind === 'assignments' || kind === 'exams');
   const rows = q.data.items.map((row, index) => {
     const title = 'title' in row ? row.title : row.sessionTitle;
     const context = 'learnerDisplayName' in row ? row.learnerDisplayName : row.classTitle;
     const when =
       'startUtc' in row
         ? row.startUtc
-        : 'releasedAtUtc' in row
-          ? row.releasedAtUtc
-          : 'dueAtUtc' in row
+        : 'isReleased' in row
+          ? 'dueAtUtc' in row
             ? row.dueAtUtc
-            : row.finalizedAtUtc;
+            : row.finalizedAtUtc
+          : row.releasedAtUtc;
     const score =
       'score' in row
         ? row.score
@@ -223,6 +224,10 @@ function ReportRows({
           : null,
       status,
       when: when ? date(when, true) : t.unknown,
+      released:
+        'isReleased' in row && row.isReleased && row.releasedAtUtc
+          ? date(row.releasedAtUtc, true)
+          : t.unknown,
       score:
         score === null
           ? t.noScore
@@ -246,6 +251,7 @@ function ReportRows({
                   {[t.title, teacher ? t.learner : t.class, t.status, t.score, t.when].map((v) => (
                     <th key={v}>{v}</th>
                   ))}
+                  {showRelease && <th>{copy('client.gradeReleaseDate')}</th>}
                 </tr>
               </thead>
               <tbody>
@@ -276,6 +282,7 @@ function ReportRows({
                     <td>{row.status}</td>
                     <td>{kind === 'attendance' ? t.notApplicable : <bdi>{row.score}</bdi>}</td>
                     <td>{row.when}</td>
+                    {showRelease && <td>{row.released}</td>}
                   </tr>
                 ))}
               </tbody>
@@ -310,6 +317,7 @@ function ReportRows({
                     [t.status, row.status],
                     ...(kind === 'attendance' ? [] : [[t.score, row.score]]),
                     [t.when, row.when],
+                    ...(showRelease ? [[copy('client.gradeReleaseDate'), row.released]] : []),
                   ].map(([key, value]) => (
                     <div key={key}>
                       <dt>{key}</dt>

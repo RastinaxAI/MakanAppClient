@@ -1,13 +1,13 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
-import { useEffect, useRef, useState } from 'react';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
-import { ChevronLeft, ContactRound } from '@/components/ui/icons';
+import { AlertCircle, ArrowRight, CheckCircle2, ChevronLeft } from '@/components/ui/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import * as Dialog from '@radix-ui/react-dialog';
 import { ErrorState } from '@/components/ui/states';
 import { ApiError } from '@/lib/api/errors';
 import { latinDigits, number } from '@/lib/formatting';
@@ -59,13 +59,26 @@ function selectedPhones(value: unknown) {
 export default function DeviceContactsDialog({
   onClose,
   onAddManually,
+  overview = false,
 }: {
   onClose: () => void;
   onAddManually: () => void;
+  overview?: boolean;
 }) {
   const fa = useInterfaceCopy(interfaceCopyForDeviceContactsDialog);
 
   const t = fa.deviceContacts;
+  const { t: copy, direction } = useI18n();
+  const [step, setStep] = useState<'intro' | 'permission' | 'results' | 'denied'>(
+    overview ? 'intro' : 'permission',
+  );
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const mount = useCallback((element: HTMLSpanElement | null) => {
+    if (!element) return;
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setHost(element.closest<HTMLElement>('[data-recipient-workspace]') ?? document.body);
+  }, []);
   const { session, call } = usePersonal();
   const cache = useQueryClient();
   const pathname = usePathname(),
@@ -139,15 +152,17 @@ export default function DeviceContactsDialog({
         setProgress({ current: index + 1, total: phones.length });
       }
       setNotice(found.size ? t.found(number(found.size)) : t.notFound);
+      setStep('results');
     } catch (cause) {
       if (!active()) return;
       if (cause instanceof DOMException && cause.name === 'AbortError') setNotice(t.cancelled);
       else if (
         cause instanceof DOMException &&
         ['NotAllowedError', 'SecurityError'].includes(cause.name)
-      )
+      ) {
         setNotice(t.denied);
-      else setError(cause);
+        setStep('denied');
+      } else setError(cause);
     } finally {
       if (active()) {
         lock.current = false;
@@ -192,84 +207,156 @@ export default function DeviceContactsDialog({
       if (mounted.current) setBusy(false);
     }
   }
+  const unavailable = supported === false || step === 'denied';
+  const heading = copy(
+    unavailable
+      ? 'messages.syncUnavailable'
+      : step === 'results'
+        ? 'messages.syncResults'
+        : step === 'intro'
+          ? 'messages.syncIntro'
+          : 'messages.syncPermission',
+  );
+  const Icon = step === 'results' ? CheckCircle2 : AlertCircle;
+  const manual = () => {
+    onClose();
+    onAddManually();
+  };
+  function back() {
+    if (overview && step === 'permission') {
+      setStep('intro');
+      setNotice('');
+      return;
+    }
+    onClose();
+  }
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <DialogContent title={t.title}>
-        <div className={d.deviceContacts} data-device-contacts>
-          <p>{t.privacy}</p>
-          {supported === false ? (
-            <p role="status">{t.unsupported}</p>
-          ) : (
-            <Button
-              type="button"
-              onClick={() => void choose()}
-              disabled={!supported || busy}
-              aria-busy={busy}
+    <>
+      <span ref={mount} hidden />
+      {host && (
+        <Dialog.Root
+          open
+          onOpenChange={(open) => {
+            if (!open) onClose();
+          }}
+        >
+          <Dialog.Portal container={host}>
+            <Dialog.Content
+              className={d.deviceScreen}
+              dir={direction}
+              data-device-contacts
+              onCloseAutoFocus={(event) => {
+                if (opener.current?.isConnected) {
+                  event.preventDefault();
+                  opener.current.focus({ preventScroll: true });
+                }
+              }}
             >
-              <ContactRound size={20} />
-              {t.choose}
-            </Button>
-          )}
-          {busy && progress.total > 0 && (
-            <p role="status">{t.progress(number(progress.current), number(progress.total))}</p>
-          )}
-          {notice && <p role="status">{notice}</p>}
-          {!!error && <ErrorState error={error} />}
-          {!!matches.length && (
-            <ul className={d.deviceMatches}>
-              {matches.map((match) => (
-                <li key={match.profile.userId}>
-                  <Link
-                    className={d.devicePerson}
-                    href={
-                      '/personal/contacts?' +
-                      new URLSearchParams({ person: match.profile.userId, from })
-                    }
-                    aria-label={t.view(match.name || match.profile.displayName)}
-                  >
-                    <ProfileAvatar
-                      name={match.name || match.profile.displayName}
-                      photo={match.profile.profilePhoto}
-                      className={d.recipientAvatar}
-                    />
-                    <span className={d.deviceIdentity}>
-                      <strong>{match.name || match.profile.displayName}</strong>
-                      <small>
-                        <bdi dir="ltr">@{match.profile.username}</bdi>
-                      </small>
-                    </span>
-                    <ChevronLeft size={18} />
-                  </Link>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={busy || match.profile.isSavedContact}
-                    onClick={() => void save(match)}
-                  >
-                    {match.profile.isSavedContact ? t.saved : t.add}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => {
-              onClose();
-              onAddManually();
-            }}
-          >
-            {t.manual}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+              <header className={d.deviceHeader}>
+                <button type="button" aria-label={copy('common.back')} onClick={back}>
+                  <ArrowRight size={20} />
+                </button>
+                <Dialog.Title>{heading}</Dialog.Title>
+              </header>
+              <div className={d.deviceContacts}>
+                <section
+                  className={d.deviceState}
+                  data-tone={unavailable ? 'warning' : step === 'results' ? 'success' : 'info'}
+                >
+                  <span className={d.deviceGlyph}>
+                    <Icon size={28} aria-hidden="true" />
+                  </span>
+                  <h3>{heading}</h3>
+                  <Dialog.Description asChild>
+                    <p role={supported === false || notice ? 'status' : undefined}>
+                      {supported === false ? t.unsupported : notice || t.privacy}
+                    </p>
+                  </Dialog.Description>
+                  {busy && progress.total > 0 && (
+                    <p role="status">
+                      {t.progress(number(progress.current), number(progress.total))}
+                    </p>
+                  )}
+                  {!!error && <ErrorState error={error} />}
+                </section>
+                <div className={d.deviceActions}>
+                  {supported === false || step === 'denied' ? (
+                    <Button type="button" onClick={manual}>
+                      {t.manual}
+                    </Button>
+                  ) : step === 'intro' ? (
+                    <Button type="button" onClick={() => setStep('permission')}>
+                      {copy('messages.syncChoose')}
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      onClick={() => void choose()}
+                      disabled={!supported || busy}
+                      aria-busy={busy}
+                    >
+                      {t.choose}
+                    </Button>
+                  )}
+                  {!!matches.length && (
+                    <ul className={d.deviceMatches}>
+                      {matches.map((match) => (
+                        <li key={match.profile.userId}>
+                          <Link
+                            className={d.devicePerson}
+                            href={
+                              '/personal/contacts?' +
+                              new URLSearchParams({ person: match.profile.userId, from })
+                            }
+                            aria-label={t.view(match.name || match.profile.displayName)}
+                          >
+                            <ProfileAvatar
+                              name={match.name || match.profile.displayName}
+                              photo={match.profile.profilePhoto}
+                              className={d.recipientAvatar}
+                            />
+                            <span className={d.deviceIdentity}>
+                              <strong>{match.name || match.profile.displayName}</strong>
+                              <small>
+                                <bdi dir="ltr">@{match.profile.username}</bdi>
+                              </small>
+                            </span>
+                            <ChevronLeft size={18} />
+                          </Link>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={busy || match.profile.isSavedContact}
+                            onClick={() => void save(match)}
+                          >
+                            {match.profile.isSavedContact ? t.saved : t.add}
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {supported !== false && step !== 'denied' && (
+                    <Button type="button" variant="ghost" onClick={manual}>
+                      {t.manual}
+                    </Button>
+                  )}
+                  {step === 'denied' && supported && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => void choose()}
+                      disabled={busy}
+                    >
+                      {t.choose}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+      )}
+    </>
   );
 }

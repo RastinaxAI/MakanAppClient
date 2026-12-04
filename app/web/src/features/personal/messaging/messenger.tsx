@@ -2,9 +2,10 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { SearchField } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
+import { PanelActions, PanelAction } from '@/components/ui/panel-actions';
 import { Button } from '@/components/ui/button';
 import { ContextBackLink } from '@/components/navigation/page-back';
 import { useMediaQuery } from '@/components/hooks/use-media-query';
@@ -14,7 +15,7 @@ import type { components } from '@/generated/api/schema';
 import { number } from '@/lib/formatting';
 import { ApiError } from '@/lib/api/errors';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
-import { V4List, V4Row } from '@/components/v4/page';
+import { DataList, DataRow } from '@/components/ui/data-list';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Building2,
@@ -23,6 +24,11 @@ import {
   Bookmark,
   FolderOpen,
   ChevronRight,
+  ChevronLeft,
+  ContactRound,
+  Mail,
+  SquarePen,
+  Bell,
 } from '@/components/ui/icons';
 import { MoreHorizontal, BellOff, Pin, Search } from './messenger-icons';
 import Link from 'next/link';
@@ -53,10 +59,9 @@ import { OfficialBadge } from './official';
 import { PresenceIndicator } from './conversation-controls';
 import { MessagingInvitationsAction } from './received-invitations';
 import { useScrollMemory } from '@/components/navigation/scroll-memory';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import inboxStyle from './inbox.module.css';
 import { useI18n } from '@/content/i18n';
-import { FigmaIcon } from '@/components/ui/figma-icon';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForContextMessenger = {
   common_back: defaultInterfaceCopy.common_back,
@@ -173,6 +178,7 @@ function ContextMessenger({
   const cache = useQueryClient();
   const [requestedPages, setRequestedPages] = useState(1);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [localSearchOpen, setLocalSearchOpen] = useState(false);
   useEffect(() => setRequestedPages(1), [filter, q]);
   const [draft, setDraft] = useState(q),
     [hidden, setHidden] = useState<Set<string>>(() => new Set());
@@ -350,13 +356,43 @@ function ContextMessenger({
           title={uiText.liveFigmaMessaging.inboxOptions}
           scenario="UPD71-MSG-INBOX-MORE"
         >
-          <V4List>
-            <V4Row
+          <DataList>
+            <DataRow
+              title={copy('messages.invites')}
+              icon={<Mail size={20} />}
+              href={'/personal/messages/invitations?' + from}
+            />
+            <DataRow
               title={copy('common.search')}
               icon={<Search size={22} />}
               href={'/personal/messages?' + new URLSearchParams({ search: '1', from: returnPath })}
             />
-            <V4Row
+            {(['Unread', 'Official'] as const).map((key) => (
+              <DataRow
+                key={key}
+                title={key === 'Unread' ? filterLabels.Unread : uiText.v6Ui.officialFilter}
+                onClick={() => {
+                  setOptionsOpen(false);
+                  update(
+                    key === 'Unread' ? 'Unread' : 'All',
+                    q,
+                    key === 'Official' ? 'official' : 'all',
+                  );
+                }}
+              />
+            ))}
+            {(folders.data ?? []).map((folder) => (
+              <DataRow
+                key={folder.id}
+                title={folder.name}
+                icon={<FolderOpen size={19} />}
+                href={
+                  '/personal/messages/folders?' +
+                  new URLSearchParams({ folder: folder.id, from: returnPath })
+                }
+              />
+            ))}
+            <DataRow
               title={uiText.text_9f3597ff2f66}
               ariaLabel={uiText.text_9f3597ff2f66}
               description={uiText.liveFigmaMessaging.savedHint}
@@ -366,7 +402,7 @@ function ContextMessenger({
                 update('Saved');
               }}
             />
-            <V4Row
+            <DataRow
               title={uiText.v71Ui.archive}
               ariaLabel={uiText.v71Ui.archive}
               description={uiText.liveFigmaMessaging.archiveHint}
@@ -376,50 +412,47 @@ function ContextMessenger({
                 update('Archived');
               }}
             />
-            <V4Row
+            <DataRow
               title={uiText.v71Ui.folders}
               ariaLabel={uiText.v71Ui.folders}
               description={uiText.liveFigmaMessaging.foldersHint}
               icon={<FolderOpen size={19} />}
               href={'/personal/messages/folders?' + from}
             />
-            <V4Row
+            <DataRow
               title={uiText.text_feab3764e510}
               ariaLabel={uiText.text_feab3764e510}
               description={uiText.liveFigmaMessaging.preferencesHint}
               icon={<Settings size={19} />}
               href="/personal/settings/messaging"
             />
-          </V4List>
+          </DataList>
         </DialogContent>
       </Dialog>
     </div>
   );
   const compose = !searchMode && (
-    <Button asChild size="icon" className={inboxStyle.compose}>
-      <Link
+    <PanelActions overlay>
+      <PanelAction
+        id="contacts"
+        href={'/personal/contacts?' + from}
+        icon={<ContactRound size={22} aria-hidden="true" />}
+        label={copy('client.contacts')}
+        secondary
+      />
+      <PanelAction
+        id="compose"
         href={newMessageHref}
-        aria-label={uiText.v71Ui.newMessage}
-        title={uiText.v71Ui.newMessage}
-        data-composer-trigger
-      >
-        <FigmaIcon name="compose-action" size={24} />
-      </Link>
-    </Button>
+        icon={<SquarePen size={22} aria-hidden="true" />}
+        label={copy('client.newConversation')}
+      />
+    </PanelActions>
   );
   const presets: { key: InboxPreset; label: string }[] = [
     { key: 'All', label: filterLabels.All },
-    { key: 'Unread', label: filterLabels.Unread },
-    { key: 'Official', label: uiText.v6Ui.officialFilter },
-    { key: 'Direct', label: filterLabels.Direct },
-    { key: 'Group', label: filterLabels.Group },
-    { key: 'Channel', label: filterLabels.Channel },
-    ...(['Archived', 'Saved'].includes(filter)
-      ? [{ key: filter, label: filterLabels[filter] }]
-      : []),
-    ...(view === 'personal'
-      ? [{ key: 'Personal' as const, label: uiText.v6Ui.personalFilter }]
-      : []),
+    { key: 'Direct', label: copy('client.personalChat') },
+    { key: 'Group', label: copy('client.groupChat') },
+    { key: 'Channel', label: copy('client.channelChat') },
   ];
   const inboxControls = (
     <>
@@ -474,23 +507,51 @@ function ContextMessenger({
               </>
             ) : (
               <>
+                <button
+                  type="button"
+                  className={inboxStyle.tool}
+                  aria-label={uiText.v71Ui.archive}
+                  onClick={() => update('Archived')}
+                >
+                  <Archive size={22} aria-hidden="true" />
+                </button>
                 <div className={inboxStyle.heading}>
                   {compactSidebar ? (
-                    <h2>{copy('messages.title')}</h2>
+                    <h2>{copy('nav.messages')}</h2>
                   ) : (
-                    <h1>{copy('messages.title')}</h1>
+                    <h1>{copy('nav.messages')}</h1>
                   )}
                 </div>
-                <MessagingInvitationsAction returnPath={returnPath} className={inboxStyle.tool} />
-                {listTools}
+                <div className={inboxStyle.headerActions}>
+                  <button
+                    type="button"
+                    className={inboxStyle.tool}
+                    aria-label={uiText.liveFigmaMessaging.conversationSearch}
+                    aria-expanded={localSearchOpen || !!q}
+                    onClick={() => setLocalSearchOpen((v) => !v)}
+                  >
+                    <Search size={22} aria-hidden="true" />
+                  </button>
+                  {listTools}
+                </div>
               </>
             )}
           </header>
+          {!searchMode && (
+            <div className={inboxStyle.notificationRow}>
+              <Link className={inboxStyle.notificationLink} href="/personal/settings/notifications">
+                <Bell size={22} aria-hidden="true" />
+                <span>{copy('client.messageNotifications')}</span>
+                <ChevronLeft size={18} aria-hidden="true" />
+              </Link>
+              <MessagingInvitationsAction returnPath={returnPath} className={inboxStyle.tool} />
+            </div>
+          )}
           <div
             className={`${inboxStyle.top} ${searchMode ? inboxStyle.searchTop : inboxStyle.folderTop}`}
             data-inbox-controls
           >
-            {!searchMode && (
+            {!searchMode && (localSearchOpen || !!q) && (
               <form
                 className={listStyle.search}
                 role="search"
@@ -562,7 +623,8 @@ function ContextMessenger({
                       onClick={() => {
                         const next = selectInboxPreset(preset.key, { filter, view });
                         lastPreset.current = preset.key;
-                        update(next.filter, q, next.view);
+                        if (listScroll.current) listScroll.current.scrollTop = 0;
+                        update(next.filter, q, 'all');
                       }}
                       aria-pressed={inboxPresetActive(preset.key, { filter, view })}
                     >
@@ -570,21 +632,6 @@ function ContextMessenger({
                     </button>
                   ))
                 )}
-                {!searchMode &&
-                  [...(folders.data ?? [])]
-                    .sort((a, b) => a.sortOrder - b.sortOrder)
-                    .map((folder) => (
-                      <Link
-                        key={folder.id}
-                        href={
-                          '/personal/messages/folders?' +
-                          new URLSearchParams({ folder: folder.id, from: returnPath })
-                        }
-                        data-folder-id={folder.id}
-                      >
-                        {folder.name}
-                      </Link>
-                    ))}
               </nav>
             }
           </div>
@@ -723,17 +770,13 @@ function ContextMessenger({
   );
   if (sidebarOnly)
     return (
-      <section
-        className={`${inboxStyle.sidebar} ${inboxStyle.embeddedLegacy}`}
-        data-chat-list
-        aria-label={uiText.text_bf3af9311de4}
-      >
+      <section className={inboxStyle.sidebar} data-chat-list aria-label={uiText.text_bf3af9311de4}>
         {inboxControls}
       </section>
     );
   if (!displayId)
     return (
-      <V5Scene
+      <ProductPage
         id={
           searchMode
             ? 'MSG-02'
@@ -772,14 +815,21 @@ function ContextMessenger({
           </section>
           {!searchMode && (
             <section className={inboxStyle.noSelection} data-no-conversation-selected>
-              <p>{copy('messages.selectChat')}</p>
+              <header className={inboxStyle.noSelectionHeader}>
+                {copy('client.conversation')}
+              </header>
+              <div className={inboxStyle.selectionContent}>
+                <img src="/illustrations/conversation-empty.svg" width={240} height={190} alt="" />
+                <h2>{copy('client.noSelection')}</h2>
+                <p>{copy('client.noSelectionHint')}</p>
+              </div>
             </section>
           )}
         </div>
-      </V5Scene>
+      </ProductPage>
     );
   return (
-    <V5Scene
+    <ProductPage
       id="MK-179"
       title={uiText.text_f6aa82db3906}
       back={
@@ -812,6 +862,6 @@ function ContextMessenger({
           onAvailable={available}
         />
       </div>
-    </V5Scene>
+    </ProductPage>
   );
 }

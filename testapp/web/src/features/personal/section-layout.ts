@@ -24,7 +24,7 @@ export function sectionLayout(
           width: query.get('tab') === 'lessons' ? 560 : 780,
           dock: true,
         };
-      return { width: role === 'Manager' ? 920 : 560, dock: true };
+      return { width: role === 'Student' ? 920 : 780, dock: true };
     }
     if (['reports', 'schedule'].includes(page)) return { width: 780, dock: true };
     if (
@@ -68,11 +68,11 @@ export function sectionLayout(
     return { width: ['edit', 'invite'].includes(action) ? 456 : 560, dock: page === 'join' };
   }
   if (area === 'profile' || area === 'workspaces' || area === 'settings') {
-    if ((area === 'profile' && !page) || (area === 'settings' && !page))
+    if (area === 'workspaces' || (!page && (area === 'profile' || area === 'settings')))
       return { width: 560, dock: true };
     return {
       width: area === 'settings' && ['support', 'help', 'devices'].includes(page) ? 560 : 456,
-      dock: area === 'workspaces' && !query.get('view'),
+      dock: false,
     };
   }
 }

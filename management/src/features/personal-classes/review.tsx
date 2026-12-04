@@ -29,10 +29,18 @@ export function PersonalClassAction({
   request,
   classId,
   grant,
+  draft,
+  triggerLabel,
+  primary = false,
+  onSuccess,
 }: {
   request?: RequestDetail;
   classId?: string;
   grant?: Grant;
+  draft?: { decision: string; reason: string; manager: string | null };
+  triggerLabel?: string;
+  primary?: boolean;
+  onSuccess?: () => void;
 }) {
   const { can } = useAccess();
   const [open, setOpen] = useState(false);
@@ -47,8 +55,12 @@ export function PersonalClassAction({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" disabled={!reviewable || !memberRead}>
-          {title}
+        <Button
+          size="sm"
+          variant={primary ? 'default' : 'outline'}
+          disabled={!reviewable || !memberRead || (!!draft && !draft.reason.trim())}
+        >
+          {triggerLabel ?? title}
         </Button>
       </DialogTrigger>
       {!memberRead && (
@@ -62,6 +74,8 @@ export function PersonalClassAction({
           }
         >
           <ActionForm
+            onSuccess={onSuccess}
+            draft={draft}
             request={request}
             classId={classId}
             grant={grant}
@@ -79,17 +93,21 @@ function ActionForm({
   grant,
   close,
   title,
+  draft,
+  onSuccess,
 }: {
   request?: RequestDetail;
   classId?: string;
   grant?: Grant;
   close: () => void;
   title: string;
+  draft?: { decision: string; reason: string; manager: string | null };
+  onSuccess?: () => void;
 }) {
   const { guard, can, session } = useAccess();
   const cache = useQueryClient();
-  const [decision, setDecision] = useState<string>('NeedsChanges');
-  const [manager, setManager] = useState<string | null>(null);
+  const [decision, setDecision] = useState<string>(draft?.decision ?? 'NeedsChanges');
+  const [manager, setManager] = useState<string | null>(draft?.manager ?? null);
   const [membership, setMembership] = useState(grant?.membershipId ?? '');
 
   const [reviewVersion, setReviewVersion] = useState(request?.version ?? '');
@@ -98,7 +116,7 @@ function ActionForm({
       ? []
       : (grant?.capabilities.split(',').map((s) => s.trim()) ?? []),
   );
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState(draft?.reason ?? '');
   const [error, setError] = useState<unknown>();
   const [pending, setPending] = useState(false);
   const [stale, setStale] = useState(false);
@@ -184,6 +202,7 @@ function ActionForm({
     try {
       await send('/api/backend' + path, { method, body: JSON.stringify(parsed.data) }, guard);
       await cache.invalidateQueries();
+      onSuccess?.();
       close();
     } catch (e) {
       setError(e);

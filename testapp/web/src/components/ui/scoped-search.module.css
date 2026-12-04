@@ -1,4 +1,5 @@
 .panelTrigger:global(.button) {
+  display: flex;
   justify-content: flex-start;
   width: calc(100% - 24px);
   min-height: 42px;

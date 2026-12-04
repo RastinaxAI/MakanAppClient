@@ -1,6 +1,7 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { PageLead } from '@/components/ui/page-lead';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
+import { uiClass } from '@/components/ui/classes';
 
 import { buttonClass } from '@/components/ui/button';
 
@@ -33,7 +34,7 @@ import {
   type S,
 } from './api-model';
 
-import { V4Note } from '@/components/v4/page';
+import { DataNote } from '@/components/ui/data-list';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForIndependentLearning = {
   integration80c: defaultInterfaceCopy.integration80c,
@@ -47,15 +48,29 @@ const interfaceCopyForAcademicList2 = { integration80c: defaultInterfaceCopy.int
 export function IndependentLearning({ classId, section }: { classId: string; section: string[] }) {
   const { integration80c: t, v5Product } = useInterfaceCopy(interfaceCopyForIndependentLearning);
 
+  const { t: copy } = useI18n();
+  const resourceView = section[0] === 'learning';
+  const title = copy(
+    resourceView
+      ? 'sectionNav.lessons'
+      : section[0] === 'exams'
+        ? 'sectionNav.exams'
+        : 'sectionNav.assignments',
+  );
   if (!independentLearningReleased)
     return (
       <StaticConnectedFrame
         id="MK-82"
-        title={t.learning}
+        title={title}
         kind="status"
         back={`${classBase}/classes/${classId}`}
       >
-        <V4Note>{v5Product.independentLearningPending}</V4Note>
+        <PageLead title={title} description={t.independent} variant="form" />
+        <DataNote>
+          {resourceView
+            ? copy('sectionNav.lessonsUnavailable')
+            : v5Product.independentLearningPending}
+        </DataNote>
         <Link
           className={uiClass(buttonClass('btn secondary'))}
           href={`${classBase}/classes/${classId}`}

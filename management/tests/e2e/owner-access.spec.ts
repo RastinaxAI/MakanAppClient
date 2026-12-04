@@ -61,7 +61,9 @@ test('mismatched platform identity is denied', async ({ page }) => {
 test('owner entry does not grant feature permissions', async ({ page }) => {
   await control({ platformPermissions: ['platform.access'] });
   await verify(page);
-  await expect(page.getByRole('heading', { name: 'نمای کلی', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'مدیریت پلتفرم ماکان', exact: true }),
+  ).toBeVisible();
   await expect(
     page.locator('.sidebar').getByRole('link', { name: 'کاربران', exact: true }),
   ).toHaveCount(0);
@@ -74,7 +76,9 @@ test('owner entry does not grant feature permissions', async ({ page }) => {
 });
 test('revoking owner role invalidates session and blocks direct BFF access', async ({ page }) => {
   await verify(page);
-  await expect(page.getByRole('heading', { name: 'نمای کلی', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'مدیریت پلتفرم ماکان', exact: true }),
+  ).toBeVisible();
   const state = await (await page.request.get('/api/session')).json();
   await page.waitForLoadState('networkidle');
   await control({ platformRoles: ['PlatformAdmin'] });
@@ -91,7 +95,9 @@ test('revocation is checked on a direct page request before any protected shell 
   page,
 }) => {
   await verify(page);
-  await expect(page.getByRole('heading', { name: 'نمای کلی', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'مدیریت پلتفرم ماکان', exact: true }),
+  ).toBeVisible();
   await page.waitForLoadState('networkidle');
   await control({ manager: true });
   const denied = await page.request.get('/admin/organizations', { maxRedirects: 0 });
@@ -104,12 +110,15 @@ test('revocation is checked on a direct page request before any protected shell 
 });
 test('owner status never grants a school Manager workspace', async ({ page }) => {
   await verify(page);
-  await expect(page.getByRole('heading', { name: 'نمای کلی', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'مدیریت پلتفرم ماکان', exact: true }),
+  ).toBeVisible();
   const state = await (await page.request.get('/api/session')).json();
   const result = await page.request.get('/api/backend/api/v1/organization/people', {
     headers: { 'X-Makan-Context': state.revision },
   });
   expect(result.status()).toBe(404);
-  for (const path of ['/organization', '/personal', '/about']) expect((await page.request.get(path)).status()).toBe(404);
+  for (const path of ['/organization', '/personal', '/about'])
+    expect((await page.request.get(path)).status()).toBe(404);
   expect(state.platform.userId).toBe(userId);
 });

@@ -42,6 +42,7 @@ type Props = {
   close?: ReactNode;
   collapseControl?: ReactNode;
   history: ReturnType<typeof useAssistantHistory>;
+  historyPage: boolean;
   conversationId: string | null;
   onHistorySelect: (id: string) => void;
 };
@@ -63,6 +64,7 @@ export function AssistantContextPanel({
   close,
   collapseControl,
   history,
+  historyPage,
   conversationId,
   onHistorySelect,
 }: Props) {
@@ -84,11 +86,11 @@ export function AssistantContextPanel({
         {close ?? collapseControl}
       </div>
       <div className={s.panelScroll}>
-        <section className={s.history} aria-label={v102Ui.history}>
+        <section hidden={sourceChoicesOpen} className={s.history} aria-label={v102Ui.history}>
           <h3 className={s.strip}>{copy('client.recent')}</h3>
           <RecentConversations
             history={history}
-            compactMenu={!!close}
+            compactMenu={!!close || historyPage}
             selected={conversationId}
             disabled={disabled}
             onSelect={onHistorySelect}
@@ -98,30 +100,6 @@ export function AssistantContextPanel({
             <ChevronLeft size={18} />
           </Button>
         </section>
-        <div className={s.shortcuts}>
-          <Button
-            variant="ghost"
-            className={s.shortcut}
-            onClick={onSourceChoices}
-            data-source-toggle
-            aria-controls={choicesId}
-            aria-expanded={sourceChoicesOpen}
-          >
-            <Files size={23} />
-            <span>{copy('client.mySources')}</span>
-            <ChevronLeft size={18} />
-          </Button>
-          <Button variant="ghost" className={s.shortcut} onClick={onOptions}>
-            <Layers size={23} />
-            <span>{copy('client.assistantContext')}</span>
-            <ChevronLeft size={18} />
-          </Button>
-          <Button variant="ghost" className={s.shortcut} onClick={onStatus}>
-            <Info size={23} />
-            <span>{copy('client.serviceStatus')}</span>
-            <ChevronLeft size={18} />
-          </Button>
-        </div>
         <section
           className={s.sources}
           id={choicesId}
@@ -254,6 +232,30 @@ export function AssistantContextPanel({
             <span>{t.prompts}</span>
           </Button>
         )}
+      </div>
+      <div className={s.shortcuts}>
+        <Button
+          variant="ghost"
+          className={s.shortcut}
+          onClick={onSourceChoices}
+          data-source-toggle
+          aria-controls={choicesId}
+          aria-expanded={sourceChoicesOpen}
+        >
+          <Files size={23} />
+          <span>{copy('client.mySources')}</span>
+          <ChevronLeft size={18} />
+        </Button>
+        <Button variant="ghost" className={s.shortcut} onClick={onOptions}>
+          <Layers size={23} />
+          <span>{copy('client.assistantContext')}</span>
+          <ChevronLeft size={18} />
+        </Button>
+        <Button variant="ghost" className={s.shortcut} onClick={onStatus}>
+          <Info size={23} />
+          <span>{copy('client.serviceStatus')}</span>
+          <ChevronLeft size={18} />
+        </Button>
       </div>
       <PanelActions>
         <PanelAction

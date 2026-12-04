@@ -22,6 +22,7 @@ export function hasCapability(capabilities: readonly string[], path: string, met
 
 // A parent navigation section is visible if at least one actual read operation is available.
 const sectionReads: Record<string, readonly string[]> = {
+  requests: ['/api/admin/v1/school-applications', '/api/admin/v1/personal-class-requests'],
   'personal-classes': [
     '/api/admin/v1/personal-class-requests',
     '/api/admin/v1/personal-classes/00000000-0000-0000-0000-000000000001/academic-permissions',

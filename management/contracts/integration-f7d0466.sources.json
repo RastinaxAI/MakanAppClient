@@ -1,0 +1,78 @@
+{
+  "reviewedAt": "2026-12-04",
+  "referenceCommit": "f7d046607cb5a441faf285bb3181d96b1dae1dfc",
+  "guide": {
+    "name": "MakanApp_Admin_Panel_Integration_TEST_f7d0466_FA.pdf",
+    "sha256": "63d7f22389204659ce2897861c2cdea953aa0b6bfe9d73b97105623fd0381a07",
+    "currentPages": [
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ]
+  },
+  "handoffs": [
+    {
+      "path": "docs/platform/ADMIN_PANEL_HANDOFF_FA.md",
+      "url": "https://github.com/RastinaxAI/MakanApp/blob/f7d046607cb5a441faf285bb3181d96b1dae1dfc/docs/platform/ADMIN_PANEL_HANDOFF_FA.md",
+      "sha256": "e604c9c71e7b571d5506898bb88720048db17b30ea536da725d42b7609080c80"
+    },
+    {
+      "path": "docs/frontend-contract/FRONTEND_ERROR_HANDOFF_FA.md",
+      "url": "https://github.com/RastinaxAI/MakanApp/blob/f7d046607cb5a441faf285bb3181d96b1dae1dfc/docs/frontend-contract/FRONTEND_ERROR_HANDOFF_FA.md",
+      "sha256": "e7f6e546a05070e44fb8a196cea472d231cac6fefe0b9727b50b140b31e2063c"
+    },
+    {
+      "path": "docs/platform/BACKOFFICE_FRONTEND_HANDOFF.md",
+      "url": "https://github.com/RastinaxAI/MakanApp/blob/f7d046607cb5a441faf285bb3181d96b1dae1dfc/docs/platform/BACKOFFICE_FRONTEND_HANDOFF.md",
+      "sha256": "f49aa8893f51f1005c42d71fa8999f25befe9340e37ebb8b4fab35616051bd3e"
+    }
+  ],
+  "liveOpenApi": {
+    "url": "http://94.184.32.84:8090/openapi/v1.json",
+    "sha256": "3e27bc1ce5989dc0e3cedff2955015157d4566599d5b6fec3894964cb8567a02",
+    "paths": 442,
+    "operations": 498,
+    "schemas": 799,
+    "adminOperations": 90,
+    "deployedCommitVerified": false
+  },
+  "comparison": {
+    "baseline": {
+      "date": "2026-11-29",
+      "origin": "http://94.184.32.84:8090",
+      "reviewedAdminGuide": "f8178a4",
+      "referenceCommit": "f8178a47de94eae0ec2431adebcb9256a9789786",
+      "deployedCommitVerified": false
+    },
+    "addedOperations": [],
+    "removedOperations": [],
+    "changedAdminOperations": [],
+    "changedSelectedOperations": [],
+    "changedReachableAdminSchemas": [],
+    "fullSemanticSchemaChanges": [
+      "AcademicClassKind2",
+      "AddExamQuestionCommand",
+      "ConversationListFilter",
+      "ConversationListFilter2",
+      "CreateExamDraftCommand",
+      "TeacherAssignmentReportItem",
+      "TeacherExamReportItem",
+      "UpdateExamDraftCommand",
+      "UpdateExamQuestionCommand"
+    ],
+    "note": "Six documented schema updates plus three equivalent enum reference definitions in live Swagger; object property ordering is not a semantic change."
+  },
+  "scope": "Platform admin only. No private AI history, school grading mutation, payment provider configuration or new feature entitlement is inferred from this handoff."
+}

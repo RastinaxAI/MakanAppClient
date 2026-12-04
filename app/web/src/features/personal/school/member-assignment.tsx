@@ -2,13 +2,13 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect, Input as NativeInput } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, buttonClass } from '@/components/ui/button';
 import { ErrorState, EmptyState, LoadingSkeleton, label } from '@/components/ui/states';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import { useUnsavedChanges } from '@/components/hooks/use-unsaved-changes';
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
@@ -178,7 +178,7 @@ export function ClassMemberAssignment({
     }
   }
   return (
-    <V5Scene
+    <ProductPage
       id={teacher ? 'MK-102' : 'MK-99'}
       title={teacher ? uiText.v5Product.assignTeacher : uiText.v5Product.chooseLearner}
       back={`${base}/classes/${classId}`}
@@ -340,6 +340,6 @@ export function ClassMemberAssignment({
           </aside>
         )}
       </div>
-    </V5Scene>
+    </ProductPage>
   );
 }

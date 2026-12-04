@@ -6,7 +6,7 @@ import {
   Textarea as NativeTextarea,
 } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import { useEffect, useRef, useState } from 'react';

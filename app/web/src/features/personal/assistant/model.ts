@@ -228,3 +228,16 @@ export function acceptAssistantResult(intent: AssistantIntent, value: unknown) {
   }
   return parsed.data;
 }
+
+export function assistantAnswerText(value: Record<string, unknown>): string {
+  return ['summary', 'academicSummary', 'explanation', 'answer']
+    .flatMap((key) => {
+      const item = value[key];
+      return typeof item === 'string'
+        ? [item]
+        : isRecord(item) && typeof item.text === 'string'
+          ? [item.text]
+          : [];
+    })
+    .join('\n\n');
+}

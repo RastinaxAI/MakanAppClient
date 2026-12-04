@@ -224,3 +224,75 @@ test('support keeps one create/reply intent after lost acknowledgements and neve
   expect(replies).toHaveLength(2);
   expect(replies[1].body).toEqual(replies[0].body);
 });
+
+test('f7d0466 chooses an authorized organization class without changing the school workspace or sending an AI question', async ({
+  context,
+  page,
+  request,
+}) => {
+  await request.post(fixture + '/__test__/ai-integration', { data: { usageMode: 'Unmetered' } });
+  const session = await login(context, 'Teacher');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/personal/assistant?view=chat');
+  await page
+    .getByRole('banner')
+    .getByRole('button', { name: t.assistantContext, exact: true })
+    .click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('input[type=radio][value$=":Teacher"]').first().check();
+  await dialog.getByLabel('محدودهٔ کلاس').selectOption(ids.class);
+  const ack = page.waitForResponse(
+    (r) => r.request().method() === 'PUT' && r.url().endsWith('/ai/assistant-context'),
+  );
+  await dialog.getByRole('button', { name: 'اعمال زمینه' }).click();
+  const response = await ack;
+  expect(response.status()).toBe(200);
+  expect(response.request().postDataJSON()).toMatchObject({
+    kind: 'OrganizationClass',
+    role: 'Teacher',
+    classId: ids.class,
+    subjectOrganizationPersonId: null,
+  });
+  const selected = await response.json();
+  expect(selected.version).toBeTruthy();
+  expect((await (await context.request.get('/api/client/session')).json()).revision).toBe(
+    session.revision,
+  );
+});
+
+test('f7d0466 requires an authorized child for a parent assistant context', async ({
+  context,
+  page,
+  request,
+}) => {
+  await request.post(fixture + '/__test__/parent-case', { data: { foreignChild: true } });
+  await request.post(fixture + '/__test__/ai-integration', { data: { usageMode: 'Unmetered' } });
+  await login(context, 'Parent');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/personal/assistant?view=chat');
+  await page
+    .getByRole('banner')
+    .getByRole('button', { name: t.assistantContext, exact: true })
+    .click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('input[type=radio][value$=":Parent"]').first().check();
+  const apply = dialog.getByRole('button', { name: 'اعمال زمینه' });
+  await expect(apply).toBeDisabled();
+  const child = dialog.getByRole('combobox', { name: 'فرزند', exact: true });
+  await expect(child.getByRole('option', { name: 'نازنین موسوی' })).toHaveCount(1);
+  await expect(child.getByRole('option', { name: 'فرزند آموزشگاه دیگر' })).toHaveCount(0);
+  await child.selectOption({ label: 'نازنین موسوی' });
+  const selected = await child.inputValue();
+  const ack = page.waitForResponse(
+    (r) => r.request().method() === 'PUT' && r.url().endsWith('/ai/assistant-context'),
+  );
+  await apply.click();
+  const response = await ack;
+  expect(response.status()).toBe(200);
+  expect(response.request().postDataJSON()).toMatchObject({
+    kind: 'Organization',
+    role: 'Parent',
+    classId: null,
+    subjectOrganizationPersonId: selected,
+  });
+});

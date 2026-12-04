@@ -5,9 +5,9 @@ import { useState } from 'react';
 import { SectionNavigation } from './section-navigation';
 import { useMediaQuery } from '@/components/hooks/use-media-query';
 import { PageLead } from '@/components/ui/page-lead';
-import { Building2, ContactRound, Moon, SquarePen, Sun } from '@/components/ui/icons';
+import { Building2, ContactRound } from '@/components/ui/icons';
 import Link from 'next/link';
-import { ProductPage } from '@/components/layout/product-page';
+import { ProfileFrame } from './profile-frame';
 import { DataList, DataRow } from '@/components/ui/data-list';
 import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
@@ -18,7 +18,6 @@ import type { components } from '@/generated/api/schema';
 import { summaryMatches, subscriptionLabels } from '@/features/personal/commerce-model';
 import { useWorkspaceSnapshot } from '@/features/personal/workspace-snapshot';
 import { SchoolContextPicker } from '@/features/personal/workspaces';
-import { useThemePreference } from './theme';
 import { visibleWorkspaces, canEnterWorkspace } from '@/features/personal/workspace-model';
 import s from './profile.module.css';
 import { useI18n } from '@/content/i18n';
@@ -46,9 +45,6 @@ export function ProfilePage() {
   const [chooser, setChooser] = useState(false),
     [access, setAccess] = useState(false);
   const wide = useMediaQuery('(min-width: 768px)');
-  const { theme, changeTheme, error: themeError } = useThemePreference();
-  const systemDark = useMediaQuery('(prefers-color-scheme: dark)');
-  const dark = theme === 'dark' || (theme === 'system' && systemDark);
   const user = session.user;
   const name =
     user.displayName ||
@@ -72,40 +68,13 @@ export function ProfilePage() {
     : undefined;
   return (
     <>
-      <ProductPage
+      <ProfileFrame
         id="MK-47"
-        contentGap={16}
         title={wide ? copy('sectionNav.account') : t.profile}
-        subtitle={t.personalIdentity}
         back="/personal"
-        kind="list"
-        deep={false}
-        contentWidth={560}
-        contentClassName={wide ? s.accountContent : s.mobileContent}
-        headerClassName={s.profileHeader}
-        headerTools={
-          wide ? (
-            <Button asChild size="icon" variant="ghost">
-              <Link href="/personal/profile/edit" aria-label={copy('sectionNav.editProfile')}>
-                <SquarePen size={20} />
-              </Link>
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              aria-label={copy('client.darkMode')}
-              aria-pressed={dark}
-              onClick={() => changeTheme(dark ? 'light' : 'dark')}
-            >
-              {dark ? <Sun size={20} /> : <Moon size={20} />}
-            </Button>
-          )
-        }
+        wide={wide}
       >
         <div className={s.profile} data-v6-profile data-client-profile>
-          {themeError && <p role="status">{themeError}</p>}
           {wide ? (
             <div className={s.accountDetails}>
               <PageLead
@@ -205,7 +174,7 @@ export function ProfilePage() {
             />
           </div>
         </div>
-      </ProductPage>
+      </ProfileFrame>
       <Dialog open={chooser} onOpenChange={setChooser}>
         <DialogContent title={t.schoolPicker}>
           <SchoolContextPicker onSelected={() => setChooser(false)} />

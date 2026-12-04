@@ -1,9 +1,9 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import type { components } from '@/generated/api/schema';
-import { usePersonalApi } from './provider';
+import { useWorkspaceSnapshot } from './workspace-snapshot';
 import { usePersonal } from './provider';
 import { useEffect, useRef, useState } from 'react';
 import { Info, Check } from '@/components/ui/icons';
@@ -13,7 +13,7 @@ import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/
 import { visibleWorkspaces, canEnterWorkspace } from './workspace-model';
 import { ApiError } from '@/lib/api/errors';
 import w from './workspaces.module.css';
-import { V4List, V4Row, V4Note } from '@/components/v4/page';
+import { DataList, DataRow, DataNote } from '@/components/ui/data-list';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import s from './personal.module.css';
 import * as defaultInterfaceCopy from '@/content/fa';
@@ -22,12 +22,6 @@ const interfaceCopyForWorkspaceVisibilityNotice = {
 };
 const interfaceCopyForSchoolContextPicker1 = { v6Ui: defaultInterfaceCopy.v6Ui };
 
-export function useWorkspaceSnapshot() {
-  return usePersonalApi<components['schemas']['WorkspaceSnapshotResult']>(
-    '/api/v1/workspaces/snapshot',
-    { poll: 10000 },
-  );
-}
 export function WorkspaceVisibilityNotice({
   snapshot,
 }: {
@@ -111,9 +105,9 @@ export function SchoolContextPicker({
   if (layout === 'page')
     return (
       <div className={w.picker} data-school-context-picker aria-busy={busy}>
-        <V4List variant="separated">
+        <DataList variant="separated">
           {rows.map((row) => (
-            <V4Row
+            <DataRow
               key={workspaceKey(row)}
               title={row.organizationName ?? row.displayName}
               description={
@@ -127,13 +121,14 @@ export function SchoolContextPicker({
                     ].join(' · ')
               }
               icon={<FigmaIcon name="school" size={24} />}
-              disabled={busy || readOnly || !canEnterWorkspace(row)}
-              onClick={() => void choose(row)}
+              disabled={!readOnly && (busy || !canEnterWorkspace(row))}
+              showChevron={!readOnly}
+              onClick={readOnly ? undefined : () => void choose(row)}
             />
           ))}
-        </V4List>
+        </DataList>
         {!rows.length && <EmptyState />}
-        <V4Note>{uiText.v6Ui.schoolOnly}</V4Note>
+        <DataNote>{uiText.v6Ui.schoolOnly}</DataNote>
         {!!error && <ErrorState error={error} />}
       </div>
     );

@@ -53,8 +53,10 @@ test('native exam steps retain the scoped draft through back, resize, theme, rel
       .evaluate((form: HTMLFormElement) => form.requestSubmit());
   }
   await page.getByLabel(t.duration, { exact: true }).fill('۱۵');
-  await page.getByLabel(t.score, { exact: true }).fill('۲۰٫۱۲۳');
-  await expect(submit).toBeDisabled();
+  for (const invalid of ['۲۰٫۱۲۳', '۰٫۹۹', '۱۰۰٫۰۱']) {
+    await page.getByLabel(t.score, { exact: true }).fill(invalid);
+    await expect(submit).toBeDisabled();
+  }
   const empty = await (await request.get(fixture + '/__test__/state')).json();
   expect(
     empty.requests.filter(

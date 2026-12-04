@@ -1,17 +1,18 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { ProductPage } from '@/components/layout/product-page';
+import { PageLead } from '@/components/ui/page-lead';
+import { ActivityRow } from '@/components/ui/activity-row';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { BookOpen, CalendarRange, Plus } from '@/components/ui/icons';
-import { V4List, V4Row } from '@/components/v4/page';
+import { Plus } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
 import { usePersonalApi } from '../provider';
 import { SchoolSearch, schoolQuery } from './directory';
 import { base, Pager } from './shared';
-import { ManagerPageHeader } from './manager-page-header';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForSchoolCatalog = {
   text_65d3d3894fde: defaultInterfaceCopy.text_65d3d3894fde,
@@ -23,6 +24,7 @@ const interfaceCopyForSchoolCatalog = {
 };
 
 export function SchoolCatalog({ kind }: { kind: 'courses' | 'periods' }) {
+  const { t } = useI18n();
   const uiText = useInterfaceCopy(interfaceCopyForSchoolCatalog);
 
   const [page, setPage] = useState(1),
@@ -32,17 +34,25 @@ export function SchoolCatalog({ kind }: { kind: 'courses' | 'periods' }) {
     | components['schemas']['SchoolPageOfAcademicPeriodResult']
   >(`/api/v1/academic/${kind}?` + schoolQuery(page, search));
   return (
-    <div data-v4-view={kind === 'courses' ? 'MK-91' : 'MK-89'}>
-      <ManagerPageHeader
-        title={kind === 'courses' ? uiText.text_9398dccd15ef : uiText.text_8ce15ef5c0a9}
-        action={
-          <Button asChild>
-            <Link href={base + '/' + kind + '/new'}>
-              <Plus size={18} />
-              {kind === 'courses' ? uiText.text_bc7837ca0bbb : uiText.text_c19ede0cddae}
-            </Link>
-          </Button>
-        }
+    <ProductPage
+      id={kind === 'courses' ? 'MK-91' : 'MK-89'}
+      title={kind === 'courses' ? uiText.text_9398dccd15ef : uiText.text_8ce15ef5c0a9}
+      back={base}
+      kind="list"
+      actionsVariant="canvas"
+      actions={
+        <Button asChild>
+          <Link href={base + '/' + kind + '/new'}>
+            <Plus size={18} />
+            {kind === 'courses' ? uiText.text_bc7837ca0bbb : uiText.text_c19ede0cddae}
+          </Link>
+        </Button>
+      }
+    >
+      <PageLead
+        variant="form"
+        title={t('sectionNav.terms')}
+        description={t('sectionNav.termHint')}
       />
       <SchoolSearch
         label={kind === 'courses' ? uiText.text_7469916c83c5 : uiText.text_65d3d3894fde}
@@ -57,16 +67,11 @@ export function SchoolCatalog({ kind }: { kind: 'courses' | 'periods' }) {
         <ErrorState error={data.error} onRetry={() => void data.refetch()} />
       ) : data.data.items.length ? (
         <>
-          <V4List>
+          <div>
             {data.data.items.map((item) => (
-              <V4Row
-                key={item.id}
-                title={item.title}
-                description={label(item.status)}
-                icon={kind === 'courses' ? <BookOpen /> : <CalendarRange />}
-              />
+              <ActivityRow key={item.id} title={item.title} description={label(item.status)} />
             ))}
-          </V4List>
+          </div>
           <Pager
             page={data.data.page}
             size={data.data.pageSize}
@@ -77,6 +82,6 @@ export function SchoolCatalog({ kind }: { kind: 'courses' | 'periods' }) {
       ) : (
         <EmptyState />
       )}
-    </div>
+    </ProductPage>
   );
 }

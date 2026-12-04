@@ -1,8 +1,8 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Textarea as NativeTextarea } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useAcademicScope } from './academic-scope';
 import { useState } from 'react';
@@ -15,12 +15,12 @@ import { JalaliDateInput } from '@/components/ui/jalali-date-input';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
-import { date, localDateTime } from '@/lib/formatting';
+import { date, localDateTime, utcDateTime } from '@/lib/formatting';
 import { usePersonal, usePersonalApi } from '../provider';
 import { ActivityDeliveryStatus } from './activity-delivery';
 import { WorkflowPage, WorkflowForm, WorkflowDraftConflict, useWorkflowDraft } from './workflow';
 import { useAssessmentAction } from './use-assessment-action';
-import { Field, Status, toUtc } from './shared';
+import { Field, Status, toUtc, useSchoolAction } from './shared';
 import { AssignmentFiles } from './assignment-files';
 import e from './evaluation.module.css';
 import s from './school.module.css';
@@ -89,10 +89,103 @@ function AssignmentLoader({ id, publish }: { id: string; publish: boolean }) {
   if (q.isPending) return <LoadingSkeleton />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   if (q.data.id !== id || !scope.matches(q.data)) return <ErrorState error={new ApiError(404)} />;
+  if (!publish && q.data.status === 'Published' && (!scope.personal || scope.personal.assignments))
+    return <SubmissionPolicy value={q.data} refresh={() => void q.refetch()} />;
   return publish ? (
     <AssignmentPublish value={q.data} refresh={() => q.refetch({ throwOnError: true })} />
   ) : (
     <AssignmentEditor value={q.data} />
+  );
+}
+function SubmissionPolicy({
+  value,
+  refresh,
+}: {
+  value: S['AssignmentResult'];
+  refresh: () => void;
+}) {
+  const { t } = useI18n();
+  const uiText = useInterfaceCopy(interfaceCopyForAssignmentEditor1);
+  const { base } = useAcademicScope();
+  const router = useRouter();
+  const originalDue = localDateTime(value.dueAtUtc);
+  const draft = useWorkflowDraft(
+    'submission-policy:' + value.id,
+    { due: originalDue, late: value.allowLateSubmission },
+    value.assignmentRowVersion + ':' + value.versionRowVersion,
+  );
+  const action = useSchoolAction({ onRefresh: refresh });
+  const extended = draft.values.due !== originalDue;
+  // The picker displays minutes. A change to Late alone must preserve the server's full timestamp.
+  const dueAtUtc = extended ? utcDateTime(draft.values.due) : value.dueAtUtc;
+  const validDeadline =
+    !extended ||
+    (Date.parse(dueAtUtc) > Date.now() && Date.parse(dueAtUtc) > Date.parse(value.dueAtUtc));
+  const canSave =
+    validDeadline && (extended || draft.values.late !== value.allowLateSubmission) && !draft.stale;
+  return (
+    <WorkflowForm
+      ready={draft.ready}
+      busy={action.busy}
+      canCommit={canSave}
+      button={uiText.text_44e4555f21d7}
+      rows={[
+        [uiText.text_fbf33464a790, date(dueAtUtc, true)],
+        [
+          uiText.text_1acb0e529075,
+          draft.values.late ? uiText.text_d70d2d795615 : uiText.text_5c7f069cd852,
+        ],
+      ]}
+      notice={t('client.extendDeadlineHint')}
+      error={
+        <>
+          {action.feedback}
+          <WorkflowDraftConflict stale={draft.stale} onDiscard={draft.acceptServerValues} />
+        </>
+      }
+      onSave={async () => {
+        if (!canSave || (extended && Date.parse(dueAtUtc) <= Date.now())) return;
+        const result = await action.run<S['AssignmentResult']>(
+          '/api/v1/academic/assignments/' + value.id + '/submission-policy',
+          {
+            dueAtUtc,
+            allowLateSubmission: draft.values.late,
+            expectedAssignmentRowVersion: value.assignmentRowVersion,
+            expectedVersionRowVersion: value.versionRowVersion,
+          },
+          'PATCH',
+          (row) =>
+            row.id === value.id &&
+            row.versionId === value.versionId &&
+            row.status === 'Published' &&
+            row.allowLateSubmission === draft.values.late &&
+            Date.parse(row.dueAtUtc) === Date.parse(dueAtUtc) &&
+            !!row.assignmentRowVersion &&
+            !!row.versionRowVersion,
+        );
+        if (result) {
+          draft.reset();
+          router.replace(base + '/assignments/' + value.id);
+        }
+      }}
+    >
+      <Field label={uiText.text_2b26e703adf2}>
+        <JalaliDateInput
+          required
+          withTime
+          value={draft.values.due}
+          onValueChange={(v) => draft.set('due', v)}
+        />
+      </Field>
+      <label className={uiClass(s.check)}>
+        <NativeInput
+          type="checkbox"
+          checked={draft.values.late}
+          onChange={(ev) => draft.set('late', ev.target.checked)}
+        />
+        {uiText.text_8dd151936022}
+      </label>
+    </WorkflowForm>
   );
 }
 function AssignmentEditor({ value }: { value: S['AssignmentResult'] }) {

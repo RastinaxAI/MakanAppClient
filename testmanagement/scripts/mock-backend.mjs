@@ -128,6 +128,7 @@ function reset() {
     },
     jobOperations: { counts: [], oldestPendingAtUtc: null, queues: [] },
     librarySources: [],
+    educationExamItems: null,
     personalVersion: 'AAAAAAAAAAE=',
     membershipVersion: 'AAAAAAAAAAI=',
     membershipRole: 'Manager',
@@ -1095,6 +1096,22 @@ export function createMockBackend() {
             activeRoles: ['Manager'],
           }),
         ],
+      });
+    if (op.path === '/api/admin/v1/education/exams' && Array.isArray(state.educationExamItems))
+      result = named('PlatformExamPage', {
+        items: state.educationExamItems.map((item) =>
+          named('PlatformExamItem', {
+            organization: { id: ids.org, name: 'آموزشگاه آزمون' },
+            classId: ids.class,
+            classTitle: 'کلاس آزمون',
+            status: 'Published',
+            currentVersionNumber: 1,
+            ...item,
+          }),
+        ),
+        totalCount: state.educationExamItems.length,
+        page: 1,
+        pageSize: 30,
       });
     if (op.path === '/api/admin/v1/education/classes')
       result = named('PlatformClassPage', {

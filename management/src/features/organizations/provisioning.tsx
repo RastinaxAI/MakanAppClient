@@ -1,7 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Building2, CheckCircle2, Circle, ArrowLeft, ArrowRight, RefreshCw } from 'lucide-react';
+import {
+  Building2,
+  CheckCircle2,
+  Circle,
+  ArrowLeft,
+  ArrowRight,
+  RefreshCw,
+} from '@/components/ui/icons';
 import type { components } from '@/generated/api/schema';
 import Link from '@/components/ui/app-link';
 import { Button } from '@/components/ui/button';
@@ -367,7 +374,9 @@ function ProvisionForm() {
           {result.request.organizationId &&
             can('/api/admin/v1/organizations/' + result.request.organizationId) && (
               <Button asChild>
-                <Link href={'/admin/organizations/' + result.request.organizationId}>
+                <Link
+                  href={'/admin/organizations/' + result.request.organizationId + '?tab=overview'}
+                >
                   مشاهده پرونده و آمادگی سازمان
                   <ArrowLeft size={16} />
                 </Link>

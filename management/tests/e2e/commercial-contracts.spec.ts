@@ -20,7 +20,7 @@ async function login(page: Page) {
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
   await page.getByLabel('کد ورود', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
-  await expect(page.locator('h1')).toHaveText('نمای کلی');
+  await expect(page.locator('h1')).toHaveText('مدیریت پلتفرم ماکان');
 }
 test.beforeEach(async () => {
   await control({ reset: true });
@@ -150,7 +150,9 @@ test('contract selection keeps the correct owner and fits desktop tablet and mob
   await expect(
     page.getByRole('heading', { name: 'قرارداد تجاری کاربر آزمایشی', exact: true }),
   ).toBeVisible();
-  await fs.mkdir('maintenance/generated/screenshots/admin-commercial-20261030', { recursive: true });
+  await fs.mkdir('maintenance/generated/screenshots/admin-commercial-20261030', {
+    recursive: true,
+  });
   for (const [name, width] of [
     ['desktop', 1440],
     ['tablet', 820],

@@ -461,12 +461,14 @@ test('V1 UI_MOCK activity filters use submission status, never a passed deadline
   await expect(list.locator('article')).toHaveCount(3);
   await page.evaluate(() => document.fonts.ready);
   const lead = (await list.locator('[data-page-lead]').boundingBox())!;
-  expect(Math.abs(lead.y - 92)).toBeLessThan(4);
-  const action = (await list
+  // ORG-09 / mobile 6:4076 uses the full-width footer action below the scroll area.
+  expect(Math.abs(lead.y - 89)).toBeLessThan(3);
+  const action = (await page
+    .locator('footer:visible')
     .getByRole('link', { name: fa.school.openAssignment, exact: true })
     .boundingBox())!;
-  expect(Math.abs(action.width - 176)).toBeLessThan(4);
-  expect(Math.abs(action.x - 12)).toBeLessThan(4);
+  expect(Math.abs(action.width - 358)).toBeLessThan(2);
+  expect(Math.abs(action.x - 16)).toBeLessThan(2);
   await list.getByRole('button', { name: fa.school.activityCompleted, exact: true }).click();
   await expect(list.locator('article')).toHaveCount(1);
   await expect(list.locator('article')).toContainText('تحویل‌شدهٔ آزمایشی');
@@ -579,51 +581,41 @@ for (const theme of ['light', 'dark'] as const)
   });
 
 for (const theme of ['light', 'dark'] as const)
-  test(`V1 profile stacks on tablet and uses the native desktop columns ${theme}`, async ({
+  test(`profile identity follows the mobile menu and the tablet and desktop section panel ${theme}`, async ({
     page,
     context,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await login(context, 'Student');
+    const account = await login(context, 'Student');
     await page.addInitScript((value) => localStorage.setItem('makan-theme', value), theme);
     await page.goto('/personal/profile');
-    const summary = page.getByRole('link', { name: fa.profile.edit, exact: true });
-    const details = page.getByRole('region', { name: 'مشخصات من', exact: true });
-    for (const [width, height] of [
-      [390, 844],
-      [834, 1112],
-      [1440, 1000],
+    const identity = page.locator('[data-profile-summary]');
+    await expect(identity).toHaveAccessibleName(fa.profile.edit);
+    for (const [width, height, nativeWidth] of [
+      [390, 844, 388],
+      [820, 1024, 258],
+      [1440, 960, 342],
     ]) {
       await page.setViewportSize({ width, height });
-      await page.evaluate(() => document.fonts.ready);
-      const expectedWidth = width === 390 ? 366 : width === 834 ? 698 : 564;
       await expect
-        .poll(async () => Math.round((await summary.boundingBox())!.width))
-        .toBe(expectedWidth);
-      const first = (await summary.boundingBox())!,
-        second = (await details.boundingBox())!;
-      const inset = width === 390 ? 12 : 20;
-      expect(Math.abs(first.x - inset)).toBeLessThan(4);
-      expect(Math.abs(first.width - expectedWidth)).toBeLessThan(4);
-      if (width < 1100) {
-        expect(Math.abs(second.x - first.x)).toBeLessThan(4);
-        expect(Math.abs(second.width - first.width)).toBeLessThan(4);
-        expect(second.y).toBeGreaterThan(first.y + first.height);
+        .poll(async () => Math.abs(((await identity.boundingBox())?.width ?? 0) - nativeWidth))
+        .toBeLessThan(2);
+      await expect(identity).toContainText(account.user.displayName);
+      if (width === 390) {
+        await expect(
+          page.getByRole('link', { name: fa.sectionNav.accountInfo, exact: true }),
+        ).toBeVisible();
       } else {
-        expect(Math.abs(second.y - first.y)).toBeLessThan(4);
-        expect(Math.abs(second.x - first.x - first.width - 20)).toBeLessThan(4);
+        const details = page.getByRole('heading', { name: fa.sectionNav.accountInfo, exact: true });
+        await expect(details).toBeVisible();
+        const card = (await details.boundingBox())!;
+        expect(card.x + card.width).toBeLessThanOrEqual((await identity.boundingBox())!.x);
       }
       await noOverflow(page);
     }
     await page.evaluate(() => localStorage.setItem('makan-reading', 'large'));
     await page.reload();
-    expect(
-      await summary
-        .locator('span')
-        .last()
-        .evaluate((e) => parseFloat(getComputedStyle(e).fontSize)),
-    ).toBe(30);
-    await expect(summary.locator('p')).toHaveCSS('font-size', '32px');
+    await expect(identity.locator('strong')).toHaveCSS('font-size', '32px');
     await noOverflow(page);
   });
 
@@ -676,14 +668,14 @@ test('V1 the school class overview uses the native workspace width', async ({ pa
   await page.goto('/personal/education/classes/' + ids.class);
   const lead = page.locator('[data-page-lead]');
   for (const [width, height, contentWidth] of [
-    [390, 844, 366],
-    [834, 1112, 698],
-    [1440, 1000, 1148],
+    [390, 844, 358],
+    [820, 1024, 440],
+    [1440, 960, 780],
   ]) {
     await page.setViewportSize({ width, height });
     await expect.poll(async () => Math.round((await lead.boundingBox())!.width)).toBe(contentWidth);
-    // WebPageHeader760:972 adds24px at>=768; the mobile64px header is unchanged.
-    expect(Math.abs((await lead.boundingBox())!.y - (width === 390 ? 92 : 128))).toBeLessThan(4);
+    // ORG-06 has a 60px header and 29px between the header and the class title.
+    expect(Math.abs((await lead.boundingBox())!.y - 89)).toBeLessThan(4);
     await noOverflow(page);
   }
 });

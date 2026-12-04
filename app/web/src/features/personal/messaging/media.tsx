@@ -1,19 +1,21 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Textarea as NativeTextarea } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import { Button } from '@/components/ui/button';
+import { PageLead } from '@/components/ui/page-lead';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { clientValidator } from '@/lib/api/client-contract';
 import { ApiError } from '@/lib/api/errors';
 import type { TransferProgress } from '@/lib/api/file-transfer';
 import type { TransferOptions } from '@/lib/api/file-transfer';
 import * as Menu from '@radix-ui/react-dropdown-menu';
+import * as Sheet from '@radix-ui/react-dialog';
 import { Check, LoaderCircle, RefreshCw } from '@/components/ui/icons';
-import { BarChart3, ListChecks } from '@/components/ui/icons';
+import { BarChart3, ChevronRight, ContactRound, ListChecks } from '@/components/ui/icons';
 import Link from 'next/link';
 import {
   Smile,
@@ -23,7 +25,6 @@ import {
   FileExcel,
   FilePowerpoint,
   Camera,
-  ChevronLeft,
   Download,
   FileText,
   Mic,
@@ -287,18 +288,21 @@ export function AttachmentPicker({
   toolsEnabled?: boolean;
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForAttachmentPicker2);
+  const { t: copy, direction } = useI18n();
 
   const { session, transfer } = usePersonal();
   const [items, setItems] = useState<DraftFile[]>([]),
     [open, setOpen] = useState(false),
     [recording, setRecording] = useState(false),
     [pickerOpen, setPickerOpen] = useState(false),
-    [pickerOffset, setPickerOffset] = useState(6),
+    [pickerPage, setPickerPage] = useState<'attachments' | 'media' | 'tools'>('attachments'),
+    [pickerRoom, setPickerRoom] = useState<HTMLElement | null>(null),
     [text, setText] = useState(''),
     [busy, setBusy] = useState(false),
     [phase, setPhase] = useState<'upload' | 'sending'>('upload'),
     [error, setError] = useState('');
   const file = useRef<HTMLInputElement>(null),
+    gallery = useRef<HTMLInputElement>(null),
     camera = useRef<HTMLInputElement>(null),
     trigger = useRef<HTMLButtonElement>(null),
     voiceTrigger = useRef<HTMLElement | null>(null),
@@ -306,28 +310,17 @@ export function AttachmentPicker({
     alive = useRef(true),
     running = useRef(false),
     previews = useRef(new Set<string>());
-  useEffect(() => {
-    if (!pickerOpen) return;
-    const button = trigger.current;
-    const composer = button?.closest('[data-ui="composer"]');
-    if (!button || !composer) return;
-    // The trigger is on the second composer row. Anchor the menu above the
-    // whole draft, including when the draft grows or the keyboard resizes it.
-    const measure = () =>
-      setPickerOffset(
-        Math.max(6, button.getBoundingClientRect().top - composer.getBoundingClientRect().top + 6),
-      );
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(composer);
-    window.addEventListener('resize', measure);
-    window.visualViewport?.addEventListener('resize', measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', measure);
-      window.visualViewport?.removeEventListener('resize', measure);
-    };
-  }, [pickerOpen]);
+  function changePicker(next: boolean) {
+    if (next) {
+      setPickerRoom(trigger.current?.closest<HTMLElement>('[data-message-room]') ?? null);
+      setPickerPage('attachments');
+    }
+    setPickerOpen(next);
+  }
+  function chooseFile(input: RefObject<HTMLInputElement | null>) {
+    input.current?.click();
+    setPickerOpen(false);
+  }
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -494,8 +487,8 @@ export function AttachmentPicker({
   }
   return (
     <>
-      <Menu.Root dir="rtl" open={pickerOpen} onOpenChange={setPickerOpen}>
-        <Menu.Trigger asChild>
+      <Sheet.Root open={pickerOpen} onOpenChange={changePicker}>
+        <Sheet.Trigger asChild>
           <button
             type="button"
             ref={trigger}
@@ -506,69 +499,143 @@ export function AttachmentPicker({
             <Plus size={23} />
             {items.length > 0 && <b>{new Intl.NumberFormat('fa-IR').format(items.length)}</b>}
           </button>
-        </Menu.Trigger>
-        <Menu.Portal>
-          <div>
-            {pickerOpen && (
-              <div
-                className={t.menuBackdrop}
-                aria-hidden
-                onPointerDown={() => setPickerOpen(false)}
-              />
-            )}
-            <Menu.Content
-              className={uiClass(`dropdown ${t.theme} ${t.menu} ${s.attachMenu}`)}
-              side="top"
-              align="start"
-              alignOffset={10}
-              sideOffset={pickerOffset}
-            >
-              {items.length > 0 && (
-                <Menu.Item onSelect={() => setOpen(true)}>
-                  <Paperclip size={19} />
-                  {uiText.text_00cd0fea581c}
-                  <ChevronLeft size={16} />
-                </Menu.Item>
-              )}
-              {[
-                ['poll-new', uiText.v4Text.newPoll, BarChart3],
-                ['quiz-new', uiText.v4Text.quiz, BarChart3],
-                ['checklist-new', uiText.v4Text.newChecklist, ListChecks],
-              ].map(([section, title, Icon]) => {
-                const Glyph = Icon as typeof BarChart3;
-                return (
-                  <Menu.Item asChild key={String(section)} disabled={!toolsEnabled || busy}>
-                    <Link href={`/personal/messages/${conversationId}/${section}`}>
-                      <Glyph size={20} />
-                      {String(title)}
-                    </Link>
-                  </Menu.Item>
-                );
-              })}
-              <Menu.Item disabled={disabled || busy} onSelect={() => file.current?.click()}>
-                <Paperclip size={16} />
-                {uiText.text_9974dd3a9f4a}
-              </Menu.Item>
-              <Menu.Item disabled={disabled || busy} onSelect={() => camera.current?.click()}>
-                <Camera size={16} />
-                {uiText.text_4cab0b40565e}
-              </Menu.Item>
-              {!!caption.trim() && (
-                <Menu.Item
-                  disabled={disabled || busy}
-                  onSelect={() => {
-                    voiceTrigger.current = trigger.current;
-                    setRecording(true);
-                  }}
+        </Sheet.Trigger>
+        <Sheet.Portal container={pickerRoom}>
+          <Sheet.Overlay className={s.attachmentScrim} />
+          <Sheet.Content
+            dir={direction}
+            className={s.attachmentSheet}
+            aria-describedby={undefined}
+            data-attachment-sheet
+            onEscapeKeyDown={(event) => {
+              if (pickerPage !== 'attachments') {
+                event.preventDefault();
+                setPickerPage('attachments');
+              }
+            }}
+          >
+            <header>
+              {pickerPage === 'attachments' ? (
+                <Sheet.Close asChild>
+                  <button type="button" aria-label={copy('common.close')}>
+                    <X size={20} />
+                  </button>
+                </Sheet.Close>
+              ) : (
+                <button
+                  type="button"
+                  aria-label={copy('common.back')}
+                  onClick={() => setPickerPage('attachments')}
                 >
-                  <Mic size={16} />
-                  {uiText.v6Ui.voiceRecord}
-                </Menu.Item>
+                  <ChevronRight size={20} />
+                </button>
               )}
-            </Menu.Content>
-          </div>
-        </Menu.Portal>
-      </Menu.Root>
+              <Sheet.Title>
+                {copy(
+                  pickerPage === 'attachments'
+                    ? 'messages.pickAttachment'
+                    : pickerPage === 'media'
+                      ? 'messages.pickMedia'
+                      : 'messages.interactiveMessage',
+                )}
+              </Sheet.Title>
+            </header>
+            <div className={s.attachmentChoices}>
+              {pickerPage === 'attachments' && (
+                <>
+                  {items.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPickerOpen(false);
+                        setOpen(true);
+                      }}
+                    >
+                      <Paperclip size={20} />
+                      {uiText.text_00cd0fea581c}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={disabled || busy}
+                    onClick={() => setPickerPage('media')}
+                  >
+                    <ImageIcon size={20} />
+                    {copy('messages.pickMedia')}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={disabled || busy}
+                    onClick={() => chooseFile(file)}
+                  >
+                    <FileText size={20} />
+                    {uiText.text_9974dd3a9f4a}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={disabled || busy}
+                    onClick={() => {
+                      voiceTrigger.current = trigger.current;
+                      setPickerOpen(false);
+                      setRecording(true);
+                    }}
+                  >
+                    <Mic size={20} />
+                    {uiText.v6Ui.voiceRecord}
+                  </button>
+                  <Link
+                    href={
+                      '/personal/contacts?' +
+                      new URLSearchParams({ from: '/personal/messages/' + conversationId })
+                    }
+                    onClick={() => setPickerOpen(false)}
+                  >
+                    <ContactRound size={20} />
+                    {copy('messages.contactCard')}
+                  </Link>
+                  <button
+                    type="button"
+                    disabled={!toolsEnabled || busy}
+                    onClick={() => setPickerPage('tools')}
+                  >
+                    <ListChecks size={20} />
+                    {copy('messages.interactiveMessage')}
+                  </button>
+                </>
+              )}
+              {pickerPage === 'media' && (
+                <>
+                  <button type="button" onClick={() => chooseFile(gallery)}>
+                    <ImageIcon size={20} />
+                    {copy('messages.deviceGallery')}
+                  </button>
+                  <button type="button" onClick={() => chooseFile(camera)}>
+                    <Camera size={20} />
+                    {uiText.text_4cab0b40565e}
+                  </button>
+                </>
+              )}
+              {pickerPage === 'tools' &&
+                (
+                  [
+                    ['poll-new', uiText.v4Text.newPoll, BarChart3],
+                    ['quiz-new', uiText.v4Text.quiz, BarChart3],
+                    ['checklist-new', uiText.v4Text.newChecklist, ListChecks],
+                  ] as const
+                ).map(([section, title, Glyph]) => (
+                  <Link
+                    key={section}
+                    href={`/personal/messages/${conversationId}/${section}`}
+                    onClick={() => setPickerOpen(false)}
+                  >
+                    <Glyph size={20} />
+                    {title}
+                  </Link>
+                ))}
+            </div>
+          </Sheet.Content>
+        </Sheet.Portal>
+      </Sheet.Root>
       {children?.(() => {
         voiceTrigger.current =
           document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -591,6 +658,15 @@ export function AttachmentPicker({
         aria-label={uiText.text_02cc50e960a7}
         onChange={(event) => choose(event.currentTarget)}
       />
+      <NativeInput
+        ref={gallery}
+        type="file"
+        accept="image/*,video/*"
+        multiple
+        hidden
+        aria-label={copy('messages.deviceGallery')}
+        onChange={(event) => choose(event.currentTarget)}
+      />
       <Dialog
         open={open}
         onOpenChange={(next) => {
@@ -601,12 +677,21 @@ export function AttachmentPicker({
         <DialogContent
           className={uiClass(`${t.theme}`)}
           title={uiText.text_4314e718c6d3}
+          variant="workspace-page"
+          scenario={error ? 'MSG-10' : undefined}
+          portalContainer={pickerRoom}
           description={uiText.text_43428a0f7e51}
+          descriptionHidden
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             trigger.current?.focus();
           }}
         >
+          <PageLead
+            title={error ? copy('messages.attachmentIssue') : uiText.text_4314e718c6d3}
+            description={uiText.text_43428a0f7e51}
+            variant="form"
+          />
           <form
             className={uiClass(s.sendSheet)}
             onSubmit={(event) => {
@@ -681,7 +766,7 @@ export function AttachmentPicker({
                 {error}
               </p>
             )}
-            <div className={uiClass(s.sheetActions)}>
+            <div data-dialog-actions className={uiClass(s.sheetActions)}>
               {busy && phase === 'upload' ? (
                 <Button type="button" variant="outline" onClick={() => abort.current?.abort()}>
                   {uiText.text_a72404308ae9}

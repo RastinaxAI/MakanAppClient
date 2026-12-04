@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { v5Parent } from '../../src/content/fa';
+import { schoolSections } from './test';
 export function parentChildButton(page: Page, id: string) {
   const row = page.getByTestId('child-' + id);
   return row.and(page.getByRole('button')).or(row.getByRole('button')).first();
@@ -8,10 +9,8 @@ export function parentChildButton(page: Page, id: string) {
 export async function openParentChildren(page: Page) {
   const list = page.locator('[data-parent-children]');
   if (await list.isVisible()) return;
-  await page
-    .getByRole('navigation', { name: 'دسترسی سریع', exact: true })
-    .getByRole('link', { name: v5Parent.children, exact: true })
-    .click();
+  const sections = await schoolSections(page, '/personal/education?view=children');
+  await sections.getByRole('link', { name: v5Parent.children, exact: true }).click();
   await list.waitFor({ state: 'visible' });
 }
 

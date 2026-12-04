@@ -77,6 +77,33 @@ export function assessmentRoute({ state, url, body, auth, req, send }) {
     row.rowVersion = String(Number(row.rowVersion) + 1);
   };
   if (
+    req.method === 'PATCH' &&
+    p === `/api/v1/academic/assignments/${ids.assignment}/submission-policy`
+  ) {
+    const row = a.assignment;
+    if (!authorized() || !author || row?.status !== 'Published') return deny();
+    if (
+      row.assignmentRowVersion !== body.expectedAssignmentRowVersion ||
+      row.versionRowVersion !== body.expectedVersionRowVersion
+    )
+      return send({ code: 'CONCURRENCY_CONFLICT' }, 412);
+    const due = Date.parse(body.dueAtUtc);
+    const previous = Date.parse(row.dueAtUtc);
+    if (
+      typeof body.allowLateSubmission !== 'boolean' ||
+      !Number.isFinite(due) ||
+      (due !== previous && (due <= previous || due <= Date.now()))
+    )
+      return send({ code: 'ASSIGNMENT_DUE_DATE_INVALID' }, 400);
+    if (due !== previous || row.allowLateSubmission !== body.allowLateSubmission) {
+      row.dueAtUtc = body.dueAtUtc;
+      row.allowLateSubmission = body.allowLateSubmission;
+      row.assignmentRowVersion = String(Number(row.assignmentRowVersion) + 1);
+      row.versionRowVersion = String(Number(row.versionRowVersion) + 1);
+    }
+    return send(row);
+  }
+  if (
     a.assignment &&
     (p === `/api/v1/academic/assignments/${ids.assignment}` ||
       p === `/api/v1/academic/assignments/${ids.assignment}/publish`)

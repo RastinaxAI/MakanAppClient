@@ -2,14 +2,14 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useId } from 'react';
 import { UsersRound, LoaderCircle, Check } from '@/components/ui/icons';
 import type { components } from '@/generated/api/schema';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import s from './child-selector.module.css';
-import { V4List, V4Note, V4Row } from '@/components/v4/page';
+import { DataList, DataNote, DataRow } from '@/components/ui/data-list';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForChildSelector = {
   text_14130edb2ced: defaultInterfaceCopy.text_14130edb2ced,
@@ -67,9 +67,9 @@ export function ChildSelector({
         {loading ? (
           <LoadingSkeleton variant="cards" />
         ) : children.length ? (
-          <V4List>
+          <DataList>
             {children.map((child) => (
-              <V4Row
+              <DataRow
                 key={child.learnerOrganizationPersonId}
                 testId={'child-' + child.learnerOrganizationPersonId}
                 title={child.displayName}
@@ -95,7 +95,7 @@ export function ChildSelector({
                 }
               />
             ))}
-          </V4List>
+          </DataList>
         ) : (
           !error && (
             <EmptyState
@@ -105,7 +105,7 @@ export function ChildSelector({
             />
           )
         )}
-        <V4Note>{uiText.v5Parent.childScopePolicy}</V4Note>
+        <DataNote>{uiText.v5Parent.childScopePolicy}</DataNote>
         {!!error && <ErrorState error={error} onRetry={onRetry} />}
       </section>
     );

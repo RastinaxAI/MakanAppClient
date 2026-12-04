@@ -6,7 +6,7 @@ import {
   Textarea as NativeTextarea,
 } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import appearance from './formation.module.css';
 import { useState, type ReactNode } from 'react';
@@ -16,7 +16,7 @@ import { Button, buttonClass } from '@/components/ui/button';
 import { PageLead } from '@/components/ui/page-lead';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { ErrorState, LoadingSkeleton, EmptyState } from '@/components/ui/states';
-import { usePersonalApi } from '@/features/personal/provider';
+import { usePersonal, usePersonalApi } from '@/features/personal/provider';
 import { Field, Pager } from '@/features/personal/school/shared';
 import { date } from '@/lib/formatting';
 import { useClassCommand } from './use-class-command';
@@ -29,8 +29,7 @@ import {
   type S,
 } from './api-model';
 import { StaticConnectedFrame, useClassViewState } from './frame';
-import { usePersonal } from '@/features/personal/provider';
-import { V4List, V4Row, V4Note } from '@/components/v4/page';
+import { DataList, DataRow, DataNote } from '@/components/ui/data-list';
 import {
   CheckCircle2,
   Clock3,
@@ -50,6 +49,41 @@ const interfaceCopyForFormationProgress3 = { v5Product: defaultInterfaceCopy.v5P
 const interfaceCopyForFormationProgress4 = { integration80c: defaultInterfaceCopy.integration80c };
 const interfaceCopyForRequestEdit5 = { integration80c: defaultInterfaceCopy.integration80c };
 
+function MyJoinRequests() {
+  const { t: copy } = useI18n();
+  const { session } = usePersonal();
+  const [page, setPage] = useState(1);
+  const query = usePersonalApi<S['PersonalClassPageOfPersonalClassJoinDto']>(
+    '/api/v1/personal-classes/join-requests?page=' + page + '&pageSize=30',
+    { scope: 'account' },
+  );
+  const classes = usePersonalApi<S['PersonalClassPageOfPersonalClassDto']>(
+    '/api/v1/personal-classes/page?page=1&pageSize=30',
+    {
+      scope: 'account',
+      enabled: !!query.data?.items.some((row) => row.userId === session.user.id),
+    },
+  );
+  if (query.isPending) return <LoadingSkeleton />;
+  if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+  const matches = query.data.items.filter((row) => row.userId === session.user.id);
+  if (!matches.length && query.data.totalCount <= 30) return null;
+  return (
+    <section className={uiClass('stack')} data-account-class-join-requests>
+      <h3>{copy('client.followJoin')}</h3>
+      {matches.map((row) => (
+        <Link className={uiClass('card')} key={row.id} href={base + '/join/' + row.personalClassId}>
+          <strong>
+            {classes.data?.items.find((c) => c.id === row.personalClassId)?.title ||
+              copy('sectionNav.openClass')}
+          </strong>{' '}
+          · {stateLabel(row.status)} · {date(row.createdAtUtc, true)}
+        </Link>
+      ))}
+      <Pager page={page} total={query.data.totalCount} onChange={setPage} />
+    </section>
+  );
+}
 export function FormationList({ embedded = false }: { embedded?: boolean } = {}) {
   const { integration80c: t } = useInterfaceCopy(interfaceCopyForFormationList);
 
@@ -82,6 +116,7 @@ export function FormationList({ embedded = false }: { embedded?: boolean } = {})
   );
   const content = (
     <>
+      <MyJoinRequests />
       <Field label={t.status}>
         <NativeSelect
           value={status}
@@ -225,30 +260,30 @@ export function FormationDetail({ id, editing }: { id: string; editing?: boolean
           )}
           {!editing && ['Submitted', 'UnderReview'].includes(q.data.status) && (
             <>
-              <V4Note>
+              <DataNote>
                 <strong>{stateLabel(q.data.status)}</strong>
                 <p>{copy('extra.requestReviewHint')}</p>
-              </V4Note>
-              <V4List variant="separated">
-                <V4Row
+              </DataNote>
+              <DataList variant="separated">
+                <DataRow
                   title={copy('extra.requestStepSubmitted')}
                   description={copy('extra.requestStepComplete')}
                   icon={<CheckCircle2 size={24} />}
                   showChevron={false}
                 />
-                <V4Row
+                <DataRow
                   title={copy('extra.requestStepReview')}
                   description={stateLabel(q.data.status)}
                   icon={<Clock3 size={24} />}
                   showChevron={false}
                 />
-                <V4Row
+                <DataRow
                   title={copy('extra.requestStepSetup')}
                   description={copy('extra.requestWaitingApproval')}
                   icon={<Users size={24} />}
                   showChevron={false}
                 />
-              </V4List>
+              </DataList>
             </>
           )}
           <div className={uiClass('card')}>
@@ -463,28 +498,28 @@ function FormationProgress({
           </li>
         ))}
       </ol>
-      <V4Note>{copy.formationTracking}</V4Note>
+      <DataNote>{copy.formationTracking}</DataNote>
       {!!classError && <ErrorState error={classError} onRetry={retryClass} />}
       {validClass && (
-        <V4List>
-          <V4Row
+        <DataList>
+          <DataRow
             title={t.members}
             icon={<Users />}
             href={`${base}/classes/${classroom.id}/members`}
           />
-          <V4Row
+          <DataRow
             title={t.spaces}
             icon={<MessagesSquare />}
             href={`${base}/classes/${classroom.id}/setup`}
           />
           {classroom.capabilities?.canManageSpaces && (
-            <V4Row
+            <DataRow
               title={copy.trackPreparation}
               icon={<Megaphone />}
               href={`${base}/classes/${classroom.id}/setup`}
             />
           )}
-        </V4List>
+        </DataList>
       )}
       <Button variant="outline" onClick={refresh}>
         {t.refresh}

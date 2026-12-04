@@ -464,7 +464,7 @@ function GradeQuestion({
                 type="number"
                 min={0}
                 max={question.maximumScore}
-                step="any"
+                step="0.01"
                 value={d.values.score}
                 onChange={(ev) => d.set('score', ev.target.value)}
               />

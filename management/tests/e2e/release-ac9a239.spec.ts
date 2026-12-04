@@ -29,7 +29,7 @@ async function login(page: Page) {
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
   await page.getByLabel('کد ورود', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
-  await expect(page.locator('h1')).toHaveText('نمای کلی');
+  await expect(page.locator('h1')).toHaveText('مدیریت پلتفرم ماکان');
 }
 async function open(page: Page) {
   await page.goto('/admin/moderation/' + id);
@@ -297,7 +297,7 @@ test('age and commercial records do not become gates, while review and resource 
   await page.goto('/admin/users/' + id + '?tab=commercial');
   await expect(page.getByText(/اشتراک، پلن و سهمیه تجاری شرط استفاده/)).toBeVisible();
   await expect(page.getByText(/سهمیه‌ها و هشدارهای این بخش فقط اطلاعات مدیریتی‌اند/)).toBeVisible();
-  await page.goto('/admin/organizations/00000000-0000-4000-8000-000000000002');
+  await page.goto('/admin/organizations/00000000-0000-4000-8000-000000000002?tab=overview');
   await expect(page.getByText('اعتبار اشتراک', { exact: true })).toHaveCount(0);
   await expect(
     page.getByText(/اشتراک و سهمیه در این انتشار شرط آماده‌بودن قابلیت‌های عادی نیستند/),

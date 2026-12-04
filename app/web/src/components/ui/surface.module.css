@@ -69,9 +69,9 @@
   align-items: center;
   width: 100%;
   min-width: 0;
-  min-height: 88px;
+  min-height: 68px;
   gap: 12px;
-  padding: 16px 20px;
+  padding: 10px 12px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -96,7 +96,7 @@
   flex: 1 1 0%;
   flex-direction: column;
   min-inline-size: 0;
-  gap: 4px;
+  gap: 2px;
   align-items: stretch;
   text-align: start;
   overflow-wrap: anywhere;
@@ -158,4 +158,23 @@
   border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--section-shadow);
+}
+
+.row[data-density='compact'] {
+  min-height: 52px;
+  padding: 12px;
+}
+.row[data-density='compact'] strong {
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: 25px;
+  font-weight: 400;
+}
+.list-connected {
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+}
+.list-connected > .row {
+  border-radius: 0;
 }

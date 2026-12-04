@@ -724,3 +724,40 @@
   align-items: stretch;
   padding: 6px 16px 0;
 }
+
+.subscription {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 12px 0;
+  padding: 12px 16px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  overflow-wrap: anywhere;
+}
+.subscription h3 {
+  font-size: var(--label-font-size);
+}
+.subscription p,
+.subscription small {
+  color: var(--muted);
+}
+.subscription details {
+  flex-basis: 100%;
+  border-block-start: 1px solid var(--line);
+}
+.subscription summary,
+.subscription details a {
+  display: list-item;
+  min-block-size: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+}
+.subscription details a {
+  display: block;
+  color: var(--action);
+}

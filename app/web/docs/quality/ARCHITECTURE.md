@@ -5,7 +5,7 @@ App Router و استک فعلی حفظ شدند؛ framework و ابزار تست
 | لایه | مسئولیت |
 | --- | --- |
 | `src/app` | route/layout و ورودی BFF؛ feature محل رفتار محصول است |
-| `src/config/navigation.ts` | چهار مقصد، نقش، مسیرهای فرایند و اعتبار catch-all |
+| `src/config/navigation.ts` | پنج مقصد، نقش، مسیرهای فرایند و اعتبار catch-all |
 | `src/features/auth` | OTP، فرم و خطای ورود |
 | `personal/provider.tsx` | نشست، QueryClient، generation/context guard و تغییر workspace |
 | `personal/shell.*` | پوستهٔ سه‌اندازه‌ای و انتخاب زمینه |
@@ -43,3 +43,14 @@ draft متنی با user/context/attempt در sessionStorage ذخیره و در 
 ## تولید و نگهداشت
 
 lockfile منبع نصب است؛ generated:check خروجی را بدون نوشتن تأیید می‌کند. رنگ‌های مشترک prototype و محصول از tokens.json ساخته می‌شوند. همهٔ۱۳۰صفحه در SCREEN_COVERAGE وضعیت جدا دارند. ابزارهای تاریخی سرور/گزارش به source غیرقابل اجرا منتقل شده‌اند تا شواهد تاریخ‌دار را بازنویسی نکنند. CSS دینامیک بدون اثبات نگه داشته شد؛ pruning بخشی از CI نیست و audit/backup نگه می‌دارد. چرخهٔ معمول: contract/model → adapter/BFF → fixture → UI → تست رفتاری → نگاشت و مستندات.
+
+## مالک‌های فعال پس از بازطراحی کلاینت ۲۰۲۶-۱۲-۰۲
+
+- `components/layout/product-page.*`: هدر، نوع صفحه، ناحیهٔ قابل پیمایش، footer و slotهای صفحه؛ اجزای عمومی به دامنه fetch نمی‌زنند.
+- `components/ui/data-list.tsx` و `foundations.module.css`: کنترل‌های native، لیست و هندسهٔ مشترک؛ پوشهٔ runtime موازی v4/v5 وجود ندارد.
+- `features/personal/workspace-panel.*`: فهرست زمینه با مجوز و دادهٔ همان حساب/آموزشگاه؛ در لایهٔ feature قرار دارد.
+- `features/personal/workspace-snapshot.ts`: hook خواندن و queryKey مشترک؛ `workspaces.tsx` رابط انتخاب است و در shell بارگذاری تنبل دارد.
+- `features/personal/school/dashboard-frame.*`، `assistant/workspace.*` و `profile.*`: مالکان واقعی رابط دامنه؛ پوشهٔ reference اجرایی جمع شد.
+- `design/tokens.json` و `content/locales`: تنها منبع توکن و متن ثابت جدید؛ CSS و صادرات فارسی از ابزار موجود تولید می‌شوند.
+
+کلیدهای draft، query scope، لغو درخواست، BFF و قرارداد سرور در همین مهاجرت حفظ شده‌اند. مرز۲برنامه مستقل است. جابه‌جایی فایل به معنی بازنویسی business logic یا تکمیل پوشش تمام سناریوها نیست؛ status هر سناریو در گزارش اجرای جاری ثبت است.

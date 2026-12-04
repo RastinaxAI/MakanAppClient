@@ -1,6 +1,6 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw } from '@/components/ui/icons';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { ListView } from '@/components/ui/list-view';
@@ -112,6 +112,7 @@ export function AuditPage() {
       <ListView
         endpoint="/api/admin/v1/audit-logs"
         title="گزارش رویدادها"
+        primaryActionLabel="نمایش جزئیات رخداد"
         columns={[
           { key: 'occurredAtUtc', title: 'زمان' },
           { key: 'action', title: 'اقدام' },
@@ -132,12 +133,9 @@ export function MessagingPage() {
         title="اطلاعات پیام‌رسان"
         description="فهرست مجاز گفتگوها برای بررسی وضعیت؛ محتوای گفتگوهای خصوصی در این صفحه نمایش داده نمی‌شود."
       />
-      <p className="notice">
-        مشاهده این فهرست، مجوز ورود به گفتگو یا مدیریت اعضای گروه و کانال رسمی نیست. رسمی‌بودن گفتگو
-        از روی نام یا سازنده آن تعیین نمی‌شود.
-      </p>
       <ListView
         title="فراداده گفتگوها"
+        primaryActionLabel="بازبینی وضعیت"
         endpoint="/api/admin/v1/messaging/conversations"
         statusEnum="ConversationStatus"
         columns={[
@@ -152,6 +150,13 @@ export function MessagingPage() {
           { key: 'createdAtUtc', title: 'تاریخ ایجاد' },
         ]}
       />
+      <details className="operational-details staff-module-tools">
+        <summary>دربارهٔ دسترسی به فضاها</summary>{' '}
+        <p className="notice">
+          مشاهده این فهرست، مجوز ورود به گفتگو یا مدیریت اعضای گروه و کانال رسمی نیست. رسمی‌بودن
+          گفتگو از روی نام یا سازنده آن تعیین نمی‌شود.
+        </p>
+      </details>
     </>
   );
 }

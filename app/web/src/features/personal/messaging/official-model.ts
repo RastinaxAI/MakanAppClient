@@ -2,6 +2,13 @@ import type { components } from '@/generated/api/schema';
 type S = components['schemas'];
 export type OfficialPair = S['OfficialSpacesPairResult'];
 export type OfficialMetadata = NonNullable<S['OfficialSpaceMetadata']>;
+export function matchesSchool(pair: OfficialPair, organizationId: string | null) {
+  return (
+    pair.organizationId === organizationId &&
+    pair.sourceKind === 'Organization' &&
+    pair.sourceId === organizationId
+  );
+}
 export function officialMetadataMatches(summary: S['ConversationSummaryResult']) {
   const m = summary.official;
   return (

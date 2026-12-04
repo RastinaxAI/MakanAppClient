@@ -486,6 +486,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/academic/assignments/{assignmentId}/submission-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * تمدید مهلت یا تغییر پذیرش پاسخ دیرهنگام تکلیف منتشرشده
+         * @description فقط dueAtUtc و allowLateSubmission تغییر می‌کنند. مهلت فقط به UTC آینده تمدید می‌شود؛ کوتاه‌کردن ممنوع است. برای تغییر Late به‌تنهایی همان مهلت قبلی، حتی گذشته، فرستاده می‌شود. عنوان، محتوا، MaxScore، تلاش‌های موجود و رسیدهای تاریخی ثابت می‌مانند. Manager سازمان یا Teacher دارای Assignment جاری همان کلاس مجاز است؛ در PersonalClass اختیار صریح و جاری AuthorAssignments لازم است. هر دو rowversion از GET تکلیف لازم‌اند. نسخهٔ stale، شامل Retry پس از تغییر موفق، مطابق قرارداد موجود 412 CONCURRENCY_CONFLICT است؛ ابتدا GET مجدد، سپس تصمیم آگاهانهٔ کاربر. درخواست یکسان با نسخه‌های جاری تغییر یا Audit اضافه نمی‌سازد. تغییر واقعی و Audit در یک تراکنش ثبت می‌شوند.
+         */
+        patch: operations["patch_api_v1_academic_assignments_by_assignmentId_submission_policy"];
+        trace?: never;
+    };
     "/api/v1/ai/assistant-context": {
         parameters: {
             query?: never;
@@ -3440,6 +3460,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/files/{fileId}/messaging-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * وضعیت خصوصی بررسی رسانه برای مالک فایل
+         * @description NotRequested یعنی هنوز درخواست Send بررسی را آغاز نکرده است؛ PendingReview یعنی پرونده واقعی وجود دارد؛ Approved فقط تصمیم محتوای همان Hash است، نه مجوز منبع؛ Rejected مانع ارسال است. اولین Send مجاز با فایل Ready، Case یکتا می‌سازد. Approval خودکار پیام ارسال نمی‌کند. گیرنده و outsider از این مسیر، وضعیت خصوصی مالک را نمی‌خوانند. از فایل پیام، Source دانش ساخته نمی‌شود.
+         */
+        get: operations["get_api_v1_files_by_fileId_messaging_review"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files": {
         parameters: {
             query?: never;
@@ -4313,6 +4353,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description جست‌وجوی محدود حساب‌های مجاز در username، نام نمایشی و نام/نام خانوادگی پروفایل؛ @ آغازین، فاصله‌های ورودی، نیم‌فاصله و ی/ک عربی normalize می‌شوند. Block، حساب فعال و پروفایل کامل لازم‌اند؛ شماره تلفن وارد نتایج عمومی نمی‌شود. */
         get: operations["get_api_v1_people_search"];
         put?: never;
         post?: never;
@@ -4331,6 +4372,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description دقیقاً یکی از username یا شماره کامل؛ @ آغازین username پذیرفته می‌شود. Phone discovery و visibility مستقل‌اند؛ پاسخ عدم کشف، مجوز دور زدن Privacy نیست. */
         post: operations["post_api_v1_people_resolve"];
         delete?: never;
         options?: never;
@@ -7769,46 +7811,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/files/{fileId}/messaging-review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * وضعیت خصوصی بررسی رسانه برای مالک فایل
-         * @description NotRequested یعنی هنوز درخواست Send بررسی را آغاز نکرده است؛ PendingReview یعنی پرونده واقعی وجود دارد؛ Approved فقط تصمیم محتوای همان Hash است، نه مجوز منبع؛ Rejected مانع ارسال است. اولین Send مجاز با فایل Ready، Case یکتا می‌سازد. Approval خودکار پیام ارسال نمی‌کند. گیرنده و outsider از این مسیر، وضعیت خصوصی مالک را نمی‌خوانند. از فایل پیام، Source دانش ساخته نمی‌شود.
-         */
-        get: operations["get_api_v1_files_by_fileId_messaging_review"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/academic/assignments/{assignmentId}/submission-policy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * تمدید مهلت یا تغییر پذیرش پاسخ دیرهنگام تکلیف منتشرشده
-         * @description فقط dueAtUtc و allowLateSubmission تغییر می‌کنند. مهلت فقط به UTC آینده تمدید می‌شود؛ کوتاه‌کردن ممنوع است. برای تغییر Late به‌تنهایی همان مهلت قبلی، حتی گذشته، فرستاده می‌شود. عنوان، محتوا، MaxScore، تلاش‌های موجود و رسیدهای تاریخی ثابت می‌مانند. Manager سازمان یا Teacher دارای Assignment جاری همان کلاس مجاز است؛ در PersonalClass اختیار صریح و جاری AuthorAssignments لازم است. هر دو rowversion از GET تکلیف لازم‌اند. نسخهٔ stale، شامل Retry پس از تغییر موفق، مطابق قرارداد موجود 412 CONCURRENCY_CONFLICT است؛ ابتدا GET مجدد، سپس تصمیم آگاهانهٔ کاربر. درخواست یکسان با نسخه‌های جاری تغییر یا Audit اضافه نمی‌سازد. تغییر واقعی و Audit در یک تراکنش ثبت می‌شوند.
-         */
-        patch: operations["patch_api_v1_academic_assignments_by_assignmentId_submission_policy"];
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -7907,6 +7909,11 @@ export interface components {
         };
         /** @enum {string} */
         AcademicClassKind: "OrganizationClass" | "PersonalClass";
+        /**
+         * @default OrganizationClass
+         * @enum {string}
+         */
+        AcademicClassKind2: "OrganizationClass" | "PersonalClass";
         AcademicClassRefDto: {
             kind: components["schemas"]["AcademicClassKind"];
             /** Format: uuid */
@@ -8135,7 +8142,7 @@ export interface components {
             prompt: string;
             /**
              * Format: double
-             * @description حداکثر دو رقم اعشار؛ سقف واقعی نمرهٔ ارزیابی از AssignmentVersion یا QuestionVersion تثبیت‌شده گرفته می‌شود، نه مقدار جهانی ۲۰.
+             * @description وزن سؤال بین ۰٫۰۱ و MaxScore همان نسخه؛ مجموع وزن‌ها فقط هنگام Publish باید دقیقاً با MaxScore برابر باشد.
              */
             score: number;
             /** @description سؤال ObjectiveSingleChoice حداقل دو گزینه، دقیقاً یک پاسخ صحیح، ترتیب یکتا و متن‌های غیرتکراری لازم دارد؛ سؤال Descriptive گزینه ندارد. سقف تعداد حدسی تعریف نشده است. */
@@ -8953,6 +8960,8 @@ export interface components {
             quotas: components["schemas"]["CommercialQuotaDto"][];
             /** Format: date-time */
             observedAtUtc: string;
+            /** @description false یعنی Subscription/Entitlement/Quota تجاری Gate قابلیت‌های عادی نیستند؛ State و سوابق مالی واقعی باقی‌اند. این مقدار مجوز منبع، عضویت، Privacy یا Safety ایجاد نمی‌کند. */
+            enforcementEnabled?: boolean;
             version?: string | null;
             migrationStatus?: components["schemas"]["CommercialMigrationStatus"];
             /** Format: uuid */
@@ -8974,8 +8983,6 @@ export interface components {
             renewalPlanVersionId?: string | null;
             /** Format: double */
             renewalPriceToman?: number | null;
-            /** @description false یعنی Subscription/Entitlement/Quota تجاری Gate قابلیت‌های عادی نیستند؛ State و سوابق مالی واقعی باقی‌اند. این مقدار مجوز منبع، عضویت، Privacy یا Safety ایجاد نمی‌کند. */
-            enforcementEnabled?: boolean;
         };
         CommercialValidationDto: {
             /** Format: uuid */
@@ -9255,6 +9262,13 @@ export interface components {
         };
         /** @enum {string} */
         ConversationJoinRequestStatus: "Pending" | "Approved" | "Rejected" | "Cancelled" | "Expired";
+        /** @enum {string} */
+        ConversationListFilter: "All" | "Direct" | "Group" | "Channel" | "Unread" | "Archived" | "Saved";
+        /**
+         * @default All
+         * @enum {string}
+         */
+        ConversationListFilter2: "All" | "Direct" | "Group" | "Channel" | "Unread" | "Archived" | "Saved";
         /** @enum {string} */
         ConversationManagementPolicy: "None" | "UserManaged" | "SystemManagedAcademic";
         ConversationMediaItemResult: {
@@ -9713,7 +9727,7 @@ export interface components {
             maxAttempts: number;
             /**
              * Format: double
-             * @description حداکثر دو رقم اعشار؛ سقف واقعی نمرهٔ ارزیابی از AssignmentVersion یا QuestionVersion تثبیت‌شده گرفته می‌شود، نه مقدار جهانی ۲۰.
+             * @description سقف نسخه جدید آزمون بین ۱ و ۱۰۰ با حداکثر دو رقم اعشار؛ داده تاریخی بدون بازنویسی حفظ می‌شود.
              */
             maxScore: number;
             randomizationPolicy: components["schemas"]["ExamRandomizationPolicy"];
@@ -11150,13 +11164,13 @@ export interface components {
             quotas: components["schemas"]["CommerceQuotaDto"][];
             /** Format: date-time */
             dataAsOfUtc: string;
+            /** @description false یعنی Subscription/Entitlement/Quota تجاری Gate قابلیت‌های عادی نیستند؛ State و سوابق مالی واقعی باقی‌اند. این مقدار مجوز منبع، عضویت، Privacy یا Safety ایجاد نمی‌کند. */
+            enforcementEnabled?: boolean;
             commercialControlEnabled?: boolean;
             hasVerifiedCommercialContract?: boolean;
             migrationStatus?: components["schemas"]["CommercialMigrationStatus"];
             /** Format: date-time */
             commercialEnforcementFromUtc?: string | null;
-            /** @description false یعنی Subscription/Entitlement/Quota تجاری Gate قابلیت‌های عادی نیستند؛ State و سوابق مالی واقعی باقی‌اند. این مقدار مجوز منبع، عضویت، Privacy یا Safety ایجاد نمی‌کند. */
-            enforcementEnabled?: boolean;
         };
         ManagerDashboardDto: {
             /** Format: date-time */
@@ -11240,6 +11254,28 @@ export interface components {
              */
             assignedStaffUserId: string | null;
         };
+        /** @enum {string} */
+        MediaReviewState: "NotRequested" | "PendingReview" | "Approved" | "Rejected";
+        MediaReviewStatusResult: {
+            /** Format: uuid */
+            fileAssetId: string;
+            state: components["schemas"]["MediaReviewState"];
+            attachmentAllowed: boolean;
+            /** Format: uuid */
+            reviewReference: string | null;
+            /** Format: date-time */
+            reviewedAtUtc: string | null;
+        };
+        MediaReviewStatusResult2: {
+            /** Format: uuid */
+            fileAssetId: string;
+            state: components["schemas"]["MediaReviewState"];
+            attachmentAllowed: boolean;
+            /** Format: uuid */
+            reviewReference: string | null;
+            /** Format: date-time */
+            reviewedAtUtc: string | null;
+        } | null;
         MemberRestrictionPageResult: {
             items: components["schemas"]["MemberRestrictionResult"][];
             hasMore: boolean;
@@ -15067,6 +15103,8 @@ export interface components {
             currentScore: number | null;
             evaluationStatus: components["schemas"]["NullableOfEvaluationRevisionStatus"];
             isReleased: boolean;
+            /** Format: date-time */
+            releasedAtUtc?: string | null;
         };
         TeacherAssignmentResult: {
             /** Format: uuid */
@@ -15158,6 +15196,8 @@ export interface components {
             currentScore: number | null;
             gradeStatus: components["schemas"]["NullableOfExamGradeRevisionStatus"];
             isReleased: boolean;
+            /** Format: date-time */
+            releasedAtUtc?: string | null;
         };
         TeacherLearnerOverviewDto: {
             /** Format: date-time */
@@ -15225,6 +15265,24 @@ export interface components {
             expectedVersionRowVersion: string;
             /** @default null */
             attachmentFileIds: string[] | null;
+        };
+        UpdateAssignmentSubmissionPolicyCommand: {
+            /**
+             * Format: date-time
+             * @description UTC با پسوند Z و پس از زمان جاری سرور؛ deadline هنگام ساخت/ویرایش دوباره بررسی می‌شود.
+             */
+            dueAtUtc: string;
+            allowLateSubmission: boolean;
+            /**
+             * Format: byte
+             * @description Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.
+             */
+            expectedAssignmentRowVersion: string;
+            /**
+             * Format: byte
+             * @description Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.
+             */
+            expectedVersionRowVersion: string;
         };
         UpdateClassLessonCommand: {
             title: string;
@@ -15294,7 +15352,7 @@ export interface components {
             maxAttempts: number;
             /**
              * Format: double
-             * @description حداکثر دو رقم اعشار؛ سقف واقعی نمرهٔ ارزیابی از AssignmentVersion یا QuestionVersion تثبیت‌شده گرفته می‌شود، نه مقدار جهانی ۲۰.
+             * @description سقف نسخه جدید آزمون بین ۱ و ۱۰۰ با حداکثر دو رقم اعشار؛ داده تاریخی بدون بازنویسی حفظ می‌شود.
              */
             maxScore: number;
             randomizationPolicy: components["schemas"]["ExamRandomizationPolicy"];
@@ -15312,7 +15370,7 @@ export interface components {
             prompt: string;
             /**
              * Format: double
-             * @description حداکثر دو رقم اعشار؛ سقف واقعی نمرهٔ ارزیابی از AssignmentVersion یا QuestionVersion تثبیت‌شده گرفته می‌شود، نه مقدار جهانی ۲۰.
+             * @description وزن سؤال بین ۰٫۰۱ و MaxScore همان نسخه؛ مجموع وزن‌ها فقط هنگام Publish باید دقیقاً با MaxScore برابر باشد.
              */
             score: number;
             /** @description سؤال ObjectiveSingleChoice حداقل دو گزینه، دقیقاً یک پاسخ صحیح، ترتیب یکتا و متن‌های غیرتکراری لازم دارد؛ سؤال Descriptive گزینه ندارد. سقف تعداد حدسی تعریف نشده است. */
@@ -15520,46 +15578,6 @@ export interface components {
         };
         /** @enum {string} */
         WorkspaceType: "Personal" | "Organization";
-        /** @enum {string} */
-        MediaReviewState: "NotRequested" | "PendingReview" | "Approved" | "Rejected";
-        MediaReviewStatusResult: {
-            /** Format: uuid */
-            fileAssetId: string;
-            state: components["schemas"]["MediaReviewState"];
-            attachmentAllowed: boolean;
-            /** Format: uuid */
-            reviewReference: string | null;
-            /** Format: date-time */
-            reviewedAtUtc: string | null;
-        };
-        MediaReviewStatusResult2: {
-            /** Format: uuid */
-            fileAssetId: string;
-            state: components["schemas"]["MediaReviewState"];
-            attachmentAllowed: boolean;
-            /** Format: uuid */
-            reviewReference: string | null;
-            /** Format: date-time */
-            reviewedAtUtc: string | null;
-        } | null;
-        UpdateAssignmentSubmissionPolicyCommand: {
-            /**
-             * Format: date-time
-             * @description UTC با پسوند Z و پس از زمان جاری سرور؛ deadline هنگام ساخت/ویرایش دوباره بررسی می‌شود.
-             */
-            dueAtUtc: string;
-            allowLateSubmission: boolean;
-            /**
-             * Format: byte
-             * @description Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.
-             */
-            expectedAssignmentRowVersion: string;
-            /**
-             * Format: byte
-             * @description Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.
-             */
-            expectedVersionRowVersion: string;
-        };
     };
     responses: never;
     parameters: never;
@@ -17961,6 +17979,154 @@ export interface operations {
                 };
             };
             /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    patch_api_v1_academic_assignments_by_assignmentId_submission_policy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: date-time
+                     * @description UTC صریح؛ زمان آینده برای تمدید، یا عین مهلت فعلی برای تغییر Late.
+                     */
+                    dueAtUtc: string;
+                    /** @description اجباری؛ حذف فیلد با false یکسان نیست. */
+                    allowLateSubmission: boolean;
+                    /** @description نسخهٔ Base64 هشت‌بایتی aggregate از آخرین GET. */
+                    expectedAssignmentRowVersion: string;
+                    /** @description نسخهٔ Base64 هشت‌بایتی AssignmentVersion از همان GET. */
+                    expectedVersionRowVersion: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["AssignmentResult"];
+                    "application/json": components["schemas"]["AssignmentResult"];
+                    "text/json": components["schemas"]["AssignmentResult"];
+                };
+            };
+            /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description CONCURRENCY_CONFLICT؛ حداقل یکی از دو rowversion معتبر و جاری نیست. وضعیت تازه را بخوانید؛ Retry کور انجام نشود. */
             412: {
                 headers: {
                     [name: string]: unknown;
@@ -24767,7 +24933,7 @@ export interface operations {
     get_api_v1_conversations_account: {
         parameters: {
             query?: {
-                Filter?: "All" | "Direct" | "Group" | "Channel" | "Unread" | "Archived" | "Saved";
+                Filter?: components["schemas"]["ConversationListFilter"];
                 Search?: string;
                 Limit?: number;
                 Cursor?: string;
@@ -25143,7 +25309,7 @@ export interface operations {
     get_api_v1_conversations: {
         parameters: {
             query?: {
-                filter?: "All" | "Direct" | "Group" | "Channel" | "Unread" | "Archived" | "Saved";
+                filter?: components["schemas"]["ConversationListFilter2"];
                 page?: number;
                 pageSize?: number;
                 q?: string;
@@ -25396,12 +25562,12 @@ export interface operations {
                         recipientDownloadGranted?: false;
                         /** @enum {boolean} */
                         retryable?: false;
+                        /** @description در پاسخ رسانه، بررسی دستی واقعی و قابل پیگیری وجود دارد؛ برای سایر رخدادها این فیلد ارسال نمی‌شود. */
+                        mediaReviewAvailable?: boolean;
                         /** @enum {string} */
                         requiredAction?: "KEEP_DRAFT_NO_AUTO_RETRY" | "WAIT_FOR_MEDIA_REVIEW" | "MEDIA_REJECTED_KEEP_DRAFT";
                         correlationId?: string;
                         traceId?: string;
-                        /** @description در پاسخ رسانه، بررسی دستی واقعی و قابل پیگیری وجود دارد؛ برای سایر رخدادها این فیلد ارسال نمی‌شود. */
-                        mediaReviewAvailable?: boolean;
                     } & components["schemas"]["MakanProblemDetails"];
                 };
             };
@@ -28218,7 +28384,7 @@ export interface operations {
                 classId?: string;
                 reviewStatus?: string;
                 isLate?: boolean;
-                classKind?: "OrganizationClass" | "PersonalClass";
+                classKind?: components["schemas"]["AcademicClassKind2"];
                 page?: number;
                 pageSize?: number;
             };
@@ -33878,6 +34044,48 @@ export interface operations {
             };
             /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+        };
+    };
+    get_api_v1_files_by_fileId_messaging_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["MediaReviewStatusResult"];
+                    "application/json": components["schemas"]["MediaReviewStatusResult"];
+                    "text/json": components["schemas"]["MediaReviewStatusResult"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
+                };
+            };
+            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -53549,196 +53757,6 @@ export interface operations {
                 };
             };
             /** @description PAYMENT_PROVIDER_UNAVAILABLE */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
-                };
-            };
-        };
-    };
-    get_api_v1_files_by_fileId_messaging_review: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                fileId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/plain": components["schemas"]["MediaReviewStatusResult"];
-                    "application/json": components["schemas"]["MediaReviewStatusResult"];
-                    "text/json": components["schemas"]["MediaReviewStatusResult"];
-                };
-            };
-            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
-                };
-            };
-            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
-                };
-            };
-        };
-    };
-    patch_api_v1_academic_assignments_by_assignmentId_submission_policy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                assignmentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /**
-                     * Format: date-time
-                     * @description UTC صریح؛ زمان آینده برای تمدید، یا عین مهلت فعلی برای تغییر Late.
-                     */
-                    dueAtUtc: string;
-                    /** @description اجباری؛ حذف فیلد با false یکسان نیست. */
-                    allowLateSubmission: boolean;
-                    /** @description نسخهٔ Base64 هشت‌بایتی aggregate از آخرین GET. */
-                    expectedAssignmentRowVersion: string;
-                    /** @description نسخهٔ Base64 هشت‌بایتی AssignmentVersion از همان GET. */
-                    expectedVersionRowVersion: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/plain": components["schemas"]["AssignmentResult"];
-                    "application/json": components["schemas"]["AssignmentResult"];
-                    "text/json": components["schemas"]["AssignmentResult"];
-                };
-            };
-            /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
-                };
-            };
-            /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
-                };
-            };
-            /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
-                };
-            };
-            /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
-                };
-            };
-            /** @description خطای پایدار ProblemDetails؛ code و correlationId برای تصمیم کلاینت و پیگیری. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
-                };
-            };
-            /** @description CONCURRENCY_CONFLICT؛ حداقل یکی از دو rowversion معتبر و جاری نیست. وضعیت تازه را بخوانید؛ Retry کور انجام نشود. */
-            412: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
-                };
-            };
-            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
-                };
-            };
-            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
-                };
-            };
-            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
-                };
-            };
-            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
-                };
-            };
-            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["MakanProblemDetails"];
-                };
-            };
-            /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
             503: {
                 headers: {
                     [name: string]: unknown;

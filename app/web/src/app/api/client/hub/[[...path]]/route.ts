@@ -90,6 +90,7 @@ async function handler(request: Request, { params }: { params: Promise<{ path?: 
           'Content-Type': 'text/plain;charset=UTF-8',
         },
         body: payload,
+        credentials: 'omit',
         cache: 'no-store',
         redirect: 'error',
         signal: AbortSignal.any([

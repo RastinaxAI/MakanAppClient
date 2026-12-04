@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Copy, Check } from 'lucide-react';
+import { Copy, Check } from '@/components/ui/icons';
 import { date, number } from '@/lib/formatting';
 import { isRecord } from '@/lib/api/errors';
 import { label, StatusBadge, EmptyState } from './states';

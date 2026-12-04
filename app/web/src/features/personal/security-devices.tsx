@@ -1,11 +1,11 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import { NotificationLink } from '@/components/navigation/notification-link';
 import { Card } from '@/components/ui/card';
-import { V4Note } from '@/components/v4/page';
+import { DataNote } from '@/components/ui/data-list';
 import { Button } from '@/components/ui/button';
 
 import { ConfirmAction } from '@/components/ui/confirm-action';
@@ -74,7 +74,7 @@ export function SecurityDevices({ id }: { id?: string }) {
     return true;
   }
   return (
-    <V5Scene
+    <ProductPage
       id="MK-48"
       title={id ? uiText.text_bcdc391af4f9 : uiText.liveFigmaAccount.devices}
       subtitle={uiText.v6Ui.personalIdentity}
@@ -184,7 +184,7 @@ export function SecurityDevices({ id }: { id?: string }) {
           </div>
         </>
       )}
-    </V5Scene>
+    </ProductPage>
   );
 }
 
@@ -252,7 +252,7 @@ function SessionOverview({
           onConfirm={revokeOthers}
         />
       )}
-      <V4Note>{uiText.liveFigmaAccount.sessionContactsHint}</V4Note>
+      <DataNote>{uiText.liveFigmaAccount.sessionContactsHint}</DataNote>
     </>
   );
 }

@@ -40,11 +40,10 @@ test('V11 source selection and draft survive opening a real source route and bro
 });
 
 for (const theme of ['light', 'dark'])
-  for (const [width, height, inputY, actionY] of [
-    // Native AUTH01 screenshots refreshed from the same node IDs on2026-11-29.
-    [390, 844, 376, 610],
-    [834, 1112, 528, 736],
-    [1440, 1000, 472, 680],
+  for (const [width, height] of [
+    [390, 844],
+    [820, 1024],
+    [1440, 960],
   ])
     test(`V1 AUTH01/02 live-frame geometry, native six-digit OTP and return: ${width} ${theme}`, async ({
       page,
@@ -56,37 +55,33 @@ for (const theme of ['light', 'dark'])
       await page.evaluate(() => document.fonts.ready);
       const phone = page.getByRole('textbox', { name: 'شماره همراه', exact: true });
       await expect(phone).toBeVisible();
-      // AUTH01: no phone stroke;+98 is16/30/600 (533:1007 on mobile).
-      await expect(page.locator('[data-ui="phone-field"]')).toHaveCSS('border-top-width', '0px');
-      await expect(page.locator('[data-ui="phone-field"] > span').first()).toHaveCSS(
-        'font-weight',
-        '600',
-      );
-      await page.evaluate(() => document.fonts.ready);
-      const mark = (await page.locator('[data-auth-mark]').boundingBox())!;
-      nearReference(mark.width, 72);
-      nearReference(mark.height, 72);
-      const field = (await page.locator('[data-ui="phone-field"]').boundingBox())!;
-      nearReference(field.width, width < 600 ? width - 80 : 352);
-      nearReference(field.height, 60);
-      nearReference(field.y, inputY, 'AUTH01 phone y');
+      // AUT-02, nodes 6:103, 6:85 and 6:67. The prefix stays separate from the national number.
+      const phoneField = page.locator('[data-ui="phone-field"]');
+      await expect(phoneField).toHaveCSS('border-top-width', '1px');
+      await expect(phoneField.locator('span').first()).toHaveText('+98');
+      const field = (await phoneField.boundingBox())!;
+      nearReference(field.width, Math.min(width - 32, 456));
+      nearReference(field.height, 48);
+      nearReference(field.y, 238);
       const action = page.getByRole('button', { name: 'دریافت کد تأیید', exact: true });
       const button = (await action.boundingBox())!;
-      nearReference(button.width, width < 600 ? width - 80 : 220);
-      nearReference(button.y, actionY);
-      nearReference(button.x + button.width / 2, field.x + field.width / 2);
+      nearReference(button.width, field.width);
+      nearReference(button.y, height - 66);
+      nearReference(button.x + button.width / 2, width / 2);
       await phone.fill('۰۹۱۲۰۰۰۰۱۰۱');
       await action.click();
       const code = page.getByRole('textbox', { name: 'کد شش‌رقمی', exact: true });
       await expect(code).toBeVisible();
       await expect(code).toHaveCSS('text-align', 'center');
-      nearReference((await code.boundingBox())!.height, 60);
+      nearReference((await code.boundingBox())!.height, 57);
       await expect(code).toHaveAttribute('maxlength', '6');
       const codeButton = (await page
-        .getByRole('button', { name: 'تأیید و ورود', exact: true })
+        .getByRole('button', { name: 'تأیید و ادامه', exact: true })
         .boundingBox())!;
       nearReference(codeButton.x + codeButton.width / 2, width / 2);
       await page.getByRole('button', { name: /^کد نرسیده؟/ }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.keyboard.press('Escape');
       await page.getByRole('button', { name: 'ویرایش شماره', exact: true }).click();
       await expect(phone).toHaveValue('9120000101');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

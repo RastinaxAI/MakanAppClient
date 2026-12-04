@@ -5,7 +5,7 @@ const check = process.argv.includes('--check');
 const tokens = JSON.parse(await fs.readFile('design/tokens.json', 'utf8'));
 const current = JSON.parse(await fs.readFile('design/figma-frames.json', 'utf8'));
 const product = JSON.parse(await fs.readFile('design/v7-reference.json', 'utf8'));
-if (tokens.version !== current.version || current.fileKey !== '02q4lJNVyHOCJGSjjT8rJI')
+if (tokens.version !== current.version || current.fileKey !== 'QZj8BRcu2q5Z5RodsZPyXg')
   throw Error('Active design frame registry and tokens differ');
 if (product.scenes.length !== 209 || new Set(product.scenes.map((s) => s.id)).size !== 209)
   throw Error('Invalid historical scene inventory');

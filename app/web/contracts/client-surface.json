@@ -179,6 +179,7 @@
   "GET /api/v1/workspaces/me",
   "GET /api/v1/workspaces/snapshot",
   "PATCH /api/v1/academic/assignments/{assignmentId}",
+  "PATCH /api/v1/academic/assignments/{assignmentId}/submission-policy",
   "PATCH /api/v1/academic/classes/{classId}",
   "PATCH /api/v1/academic/exam-attempts/{attemptId}/grading/questions/{attemptQuestionId}",
   "PATCH /api/v1/academic/exams/{examId}",

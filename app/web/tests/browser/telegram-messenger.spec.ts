@@ -88,18 +88,25 @@ for (const theme of ['light', 'dark']) {
         });
       await page.keyboard.press('Escape');
       await page.getByRole('button', { name: 'افزودن پیوست', exact: true }).click();
-      await expect(page.getByRole('menuitem')).toHaveText([
+      const sheet = page.getByRole('dialog', { name: 'انتخاب پیوست', exact: true });
+      await expect(sheet.locator('header + div > :is(button,a)')).toHaveText([
+        'عکس یا ویدیو',
+        'فایل از دستگاه',
+        'ضبط پیام صوتی',
+        'کارت مخاطب',
+        'چک‌لیست یا نظرسنجی',
+      ]);
+      await sheet.getByRole('button', { name: 'چک‌لیست یا نظرسنجی' }).click();
+      await expect(page.locator('[data-attachment-sheet] a')).toHaveText([
         'نظرسنجی تازه',
         'پرسش کوتاه',
         'چک‌لیست تازه',
-        'فایل از دستگاه',
-        'دوربین',
-        'ضبط پیام صوتی',
       ]);
+      await page.keyboard.press('Escape');
       if (theme === 'light' && width === 390)
         await captureExactState(page, ['MK-236'], '', {
           prepareViewport: async (view) => {
-            if (!(await view.getByRole('menu').isVisible()))
+            if (!(await view.locator('[data-attachment-sheet]').isVisible()))
               await view.getByRole('button', { name: 'افزودن پیوست', exact: true }).click();
           },
         });
@@ -133,7 +140,7 @@ test('chat survives live resizing and attachment failure retains both file and c
   }
   await page.getByRole('button', { name: 'افزودن پیوست' }).click();
   const picker = page.waitForEvent('filechooser');
-  await page.getByRole('menuitem', { name: 'فایل از دستگاه', exact: true }).click();
+  await page.getByRole('button', { name: 'فایل از دستگاه', exact: true }).click();
   await (
     await picker
   ).setFiles({
@@ -149,7 +156,7 @@ test('chat survives live resizing and attachment failure retains both file and c
     await dialog
       .getByRole('button', { name: 'ارسال ۱ پیوست', exact: true })
       .evaluate((el) => getComputedStyle(el).backgroundColor),
-  ).toBe('rgb(0, 108, 224)');
+  ).toBe('rgb(24, 92, 177)'); // Current QZj8BRcu2q5Z5RodsZPyXg action token, #185CB1.
   await request.post(fixture + '/__test__/fault', {
     data: { path: '/api/v1/files', method: 'POST', status: 503 },
   });
@@ -277,7 +284,7 @@ test('photo video and file reach the other fixture account and download with ide
     await page.goto('/personal/messages/' + ids.chat);
     await page.getByRole('button', { name: 'افزودن پیوست' }).click();
     const picker = page.waitForEvent('filechooser');
-    await page.getByRole('menuitem', { name: 'فایل از دستگاه', exact: true }).click();
+    await page.getByRole('button', { name: 'فایل از دستگاه', exact: true }).click();
     await (
       await picker
     ).setFiles([

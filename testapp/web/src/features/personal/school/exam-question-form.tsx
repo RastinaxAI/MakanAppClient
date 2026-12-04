@@ -22,6 +22,7 @@ import { usePersonal } from '../provider';
 import { WorkflowDraftConflict, useWorkflowDraft } from './workflow';
 import { useSchoolAction, base } from './shared';
 import { ExamQuestionRemove } from './exam-question-remove';
+import { validQuestionWeight } from './evaluation-model';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForExamQuestionForm = {
   fileTypeList: defaultInterfaceCopy.fileTypeList,
@@ -127,8 +128,7 @@ export function ExamQuestionForm({
     types = mimeDraft(v.contentTypes);
   const descriptive = v.type === 'Descriptive';
   const validType = descriptive || v.type === 'ObjectiveSingleChoice';
-  const validScore =
-    /^\d+(?:\.\d{1,2})?$/.test(v.score) && Number.isFinite(Number(v.score)) && Number(v.score) >= 0;
+  const validScore = validQuestionWeight(v.score, exam.maxScore);
   const validOrder =
     positiveInt32(v.order) &&
     !exam.questions.some((q) => q.id !== question?.id && q.order === Number(v.order));
@@ -309,6 +309,7 @@ export function ExamQuestionForm({
             required
             decimal
             value={v.score}
+            aria-invalid={!!v.score && !validScore}
             onValueChange={(value) => draft.set('score', value)}
           />
         </DataField>

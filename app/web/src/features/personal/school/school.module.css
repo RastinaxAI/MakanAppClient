@@ -21,6 +21,18 @@
   min-width: 0;
   margin: auto;
 }
+.portal:not(:has([data-v5-scene], [data-exam-room])) {
+  --portal-gutter: 16px;
+  width: 100%;
+  max-width: calc(var(--section-body-width, 920px) + 2 * var(--portal-gutter));
+  padding: 29px var(--portal-gutter);
+  margin-inline: auto;
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .portal:not(:has([data-v5-scene], [data-exam-room])) {
+    --portal-gutter: 24px;
+  }
+}
 .portal:has(> [data-exam-room]) {
   display: flex;
   flex: 1;
@@ -30,6 +42,25 @@
   width: 100%;
   margin: 0;
   max-width: none;
+}
+.membershipEmpty {
+  align-self: center;
+  width: min(100%, 456px);
+  margin: clamp(40px, 16dvh, 170px) auto 24px;
+  display: grid;
+  gap: 20px;
+}
+.membershipNotice {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.workshopArt {
+  display: block;
+  width: 100%;
+  height: clamp(130px, 16vw, 220px);
+  object-fit: cover;
+  border-radius: 12px;
 }
 .context {
   display: flex;
@@ -91,6 +122,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
+}
+.heading [data-page-lead] {
+  width: 100%;
 }
 .back {
   display: inline-flex;

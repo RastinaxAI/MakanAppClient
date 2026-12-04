@@ -2,10 +2,10 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Select as NativeSelect } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import { PageBack, ContextBackLink } from '@/components/navigation/page-back';
 import { ViewTabs } from '@/components/ui/tabs';
 import { useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -38,12 +38,12 @@ import { NotificationLink } from '@/components/navigation/notification-link';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { V4List, V4Row } from '@/components/v4/page';
+import { DataList, DataRow } from '@/components/ui/data-list';
 import {
   SceneMenuClose,
   useSceneMenuTools,
   useSceneContextSummary,
-} from '@/components/v5/form-actions';
+} from '@/components/layout/page-slots';
 import { useViewState } from '@/components/hooks/use-view-state';
 import { contextSignature } from '@/lib/client-surface';
 import { ConfirmAction } from '@/components/ui/confirm-action';
@@ -375,7 +375,7 @@ function ResolvedConversationPage({
   return (
     <MessagingSurface full>
       <ConversationEditorAction.Provider value={setEditorAction}>
-        <V5Scene
+        <ProductPage
           id={scene}
           headerTools={
             section === 'media' || (!isManagedConversation(summary.type) && section === 'info') ? (
@@ -488,7 +488,7 @@ function ResolvedConversationPage({
           ) : (
             <ErrorState error={new ApiError(404)} />
           )}
-        </V5Scene>
+        </ProductPage>
       </ConversationEditorAction.Provider>
     </MessagingSurface>
   );
@@ -505,8 +505,8 @@ function DirectInfo({ summary }: { summary: S['ConversationSummaryResult'] }) {
   const blockTrigger = useRef<HTMLElement | null>(null);
   return (
     <>
-      <V4List>
-        <V4Row
+      <DataList>
+        <DataRow
           title={uiText.text_563cba00d087}
           ariaLabel={uiText.text_563cba00d087}
           description={uiText.liveFigmaMessaging.libraryHint}
@@ -516,7 +516,7 @@ function DirectInfo({ summary }: { summary: S['ConversationSummaryResult'] }) {
         <MuteAction
           summary={summary}
           renderTrigger={(activate, busy) => (
-            <V4Row
+            <DataRow
               title={summary.isMuted ? uiText.text_db8eb8579dae : uiText.text_16be3d3db4fc}
               description={uiText.liveFigmaMessaging.muteHint}
               icon={<BellOff />}
@@ -525,7 +525,7 @@ function DirectInfo({ summary }: { summary: S['ConversationSummaryResult'] }) {
             />
           )}
         />
-        <V4Row
+        <DataRow
           title={uiText.liveFigmaMessaging.addWithPhone}
           description={uiText.liveFigmaMessaging.personalContact}
           icon={<UserPlus />}
@@ -535,7 +535,7 @@ function DirectInfo({ summary }: { summary: S['ConversationSummaryResult'] }) {
           }
         />
         {summary.type === 'Direct' && summary.otherParticipant && (
-          <V4Row
+          <DataRow
             title={uiText.liveFigmaMessaging.blockReport}
             description={uiText.liveFigmaMessaging.blockReportHint}
             icon={<FigmaIcon name="shield-check" size={19} monochrome />}
@@ -545,7 +545,7 @@ function DirectInfo({ summary }: { summary: S['ConversationSummaryResult'] }) {
             }}
           />
         )}
-      </V4List>
+      </DataList>
       {block && summary.otherParticipant && (
         <BlockReportDialog
           summary={summary}
@@ -603,7 +603,7 @@ function ConversationEditOptions({ value }: { value: S['ManagedConversationResul
   const photoTitle = channel ? uiText.v5Product.channelPhoto : uiText.v5Product.groupPhoto;
   const photoAction = useMemo(
     () => (
-      <V4Row
+      <DataRow
         title={photoTitle}
         description={uiText.v5Product.conversationPhotoDescription}
         icon={<ImageIcon />}
@@ -628,7 +628,7 @@ function ConversationEditOptions({ value }: { value: S['ManagedConversationResul
     <>
       {conversationCapability(value, 'canEditInfo') && (
         <div ref={photoTrigger}>
-          <V4List>{photoAction}</V4List>
+          <DataList>{photoAction}</DataList>
         </div>
       )}
       {!inMenu && tools}
@@ -987,10 +987,10 @@ function ConversationMembers({ id, value }: { id: string; value: S['ManagedConve
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : (
         <>
-          <V4List>
+          <DataList>
             {visible.length ? (
               visible.map((m) => (
-                <V4Row
+                <DataRow
                   key={m.participantId}
                   title={m.user.displayName}
                   description={
@@ -1030,7 +1030,7 @@ function ConversationMembers({ id, value }: { id: string; value: S['ManagedConve
             ) : (
               <EmptyState title={uiText.text_2c34dd61a34f} />
             )}
-          </V4List>
+          </DataList>
           {(page > 1 || q.data.hasMore) && (
             <div className={uiClass(c.actions)}>
               <Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>

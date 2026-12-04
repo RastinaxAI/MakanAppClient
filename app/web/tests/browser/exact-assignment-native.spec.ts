@@ -352,3 +352,68 @@ for (const role of ['Student', 'Parent'] as const)
       ).toHaveLength(0);
     },
   );
+
+test('f7d0466 changes late admission on a published assignment without altering its deadline or content', async ({
+  request,
+  context,
+  page,
+}) => {
+  await request.post(fixture + '/__test__/assignment-draft');
+  const session = await login(context, 'Teacher');
+  const headers = { Origin: origin, 'X-Makan-Context': session.revision };
+  const api = '/api/client/backend/api/v1/academic/assignments/' + ids.assignment;
+  const draft = await (await context.request.get(api, { headers })).json();
+  const { title, description, maxScore, maxAttempts } = draft;
+  const dueAtUtc = '2024-01-05T05:34:27.125Z';
+  const edit = await context.request.patch(api, {
+    headers,
+    data: {
+      title,
+      description,
+      maxScore,
+      maxAttempts,
+      dueAtUtc,
+      allowLateSubmission: false,
+      expectedAssignmentRowVersion: draft.assignmentRowVersion,
+      expectedVersionRowVersion: draft.versionRowVersion,
+    },
+  });
+  expect(edit.ok()).toBe(true);
+  const changed = await edit.json();
+  const published = await context.request.post(api + '/publish', {
+    headers,
+    data: {
+      expectedAssignmentRowVersion: changed.assignmentRowVersion,
+      expectedVersionRowVersion: changed.versionRowVersion,
+    },
+  });
+  expect(published.ok()).toBe(true);
+  const before = await (await context.request.get(api, { headers })).json();
+  const route = '/personal/education/assignments/' + ids.assignment;
+  await page.goto(route);
+  await page.getByRole('link', { name: 'تنظیم مهلت تحویل و پاسخ دیرهنگام' }).click();
+  await page.getByRole('checkbox').check();
+  await page.locator('form button[type=submit]:visible').click();
+  const pending = page.waitForResponse(
+    (r) => r.url().endsWith('/submission-policy') && r.request().method() === 'PATCH',
+  );
+  await page.locator('form button[type=submit]:visible').click();
+  const response = await pending;
+  expect(response.status()).toBe(200);
+  expect(response.request().postDataJSON()).toEqual({
+    dueAtUtc,
+    allowLateSubmission: true,
+    expectedAssignmentRowVersion: before.assignmentRowVersion,
+    expectedVersionRowVersion: before.versionRowVersion,
+  });
+  await expect(page).toHaveURL(new RegExp(route + '$'));
+  expect(await response.json()).toMatchObject({
+    title,
+    description,
+    maxScore,
+    maxAttempts,
+    dueAtUtc,
+    status: 'Published',
+    versionId: before.versionId,
+  });
+});

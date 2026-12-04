@@ -1,9 +1,9 @@
 'use client';
 import { Input as NativeInput, Textarea as NativeTextarea } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
-import { V4Field } from '@/components/v4/page';
+import { DataField } from '@/components/ui/data-list';
 import type { ReactNode, Ref } from 'react';
 
 /** The same bound fields serve an editable draft and its read-only publication review. */
@@ -32,7 +32,7 @@ export function LessonFields({
 }) {
   return (
     <fieldset className={uiClass('v5-native-fields')} disabled={disabled}>
-      <V4Field label={titleLabel}>
+      <DataField label={titleLabel}>
         <NativeInput
           ref={titleRef}
           required={!!onTitleChange}
@@ -40,8 +40,8 @@ export function LessonFields({
           value={title}
           onChange={(event) => onTitleChange?.(event.target.value)}
         />
-      </V4Field>
-      <V4Field label={bodyLabel}>
+      </DataField>
+      <DataField label={bodyLabel}>
         <NativeTextarea
           rows={3}
           required={bodyRequired && !!onBodyChange}
@@ -49,7 +49,7 @@ export function LessonFields({
           value={body}
           onChange={(event) => onBodyChange?.(event.target.value)}
         />
-      </V4Field>
+      </DataField>
       {children}
     </fieldset>
   );

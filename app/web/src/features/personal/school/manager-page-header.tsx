@@ -1,4 +1,4 @@
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 import type { ReactNode } from 'react';
 import s from './manager-workspace.module.css';
 import { PageHeading } from '@/components/navigation/page-heading';

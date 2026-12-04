@@ -60,7 +60,11 @@ npm test
 
 نگاشت مجوزها از `contracts/platform-permissions.json` می‌آید. نقش مالک مجوز اضافی عملیات یا دسترسی به محتوای خصوصی ایجاد نمی‌کند.
 
-گزارش جاری تطبیق با راهنمای پنل `f8178a4` و قرارداد خطا در [INTEGRATION-f8178a4.md](INTEGRATION-f8178a4.md) است. خطای بدون پاسخ HTTP در ApiError.status مقدار null دارد؛ Retry-After صفر معتبر است. allowEmpty برای بدنه خالی فقط با قرارداد عملیات و allowAccepted فقط برای مرحله OTP انتخاب می‌شوند. سیاست انتشار در `src/lib/current-release.ts` بررسی دستی رسانه، metadata بودن سن و غیرفعال‌بودن subscription/quota enforcement را مشخص می‌کند. MediaApproved/MediaRejected روی actions به هر دو permission رسیدگی و enforce نیاز دارند؛ نگاشت پایه اقدام عادی تغییر نکرده است. قابلیت‌های Deferred و MFA منتشرنشده با permission یا وجود مدل باز نمی‌شوند.
+گزارش جاری تطبیق با راهنمای Production `69cdbf6` و Swagger زنده در [INTEGRATION-69cdbf6.md](INTEGRATION-69cdbf6.md) است. نشانی آزموده‌شده همان HTTP معرفی‌شده است؛ عنوان Production در سند، اثبات HTTPS یا نسخهٔ مستقر سرور نیست.
+
+گزارش تطبیق قبلی با راهنمای پنل `f7d0466` در [INTEGRATION-f7d0466.md](INTEGRATION-f7d0466.md) حفظ شده است. نسخهٔ `f7d0466` مسیر مدیریتی تازه ندارد؛ مرز خواندن آموزشی و مجوزهای مستقل پابرجاست.
+
+گزارش قبلی تطبیق با راهنمای پنل `f8178a4` و قرارداد خطا در [INTEGRATION-f8178a4.md](INTEGRATION-f8178a4.md) است. خطای بدون پاسخ HTTP در ApiError.status مقدار null دارد؛ Retry-After صفر معتبر است. allowEmpty برای بدنه خالی فقط با قرارداد عملیات و allowAccepted فقط برای مرحله OTP انتخاب می‌شوند. سیاست انتشار در `src/lib/current-release.ts` بررسی دستی رسانه، metadata بودن سن و غیرفعال‌بودن subscription/quota enforcement را مشخص می‌کند. MediaApproved/MediaRejected روی actions به هر دو permission رسیدگی و enforce نیاز دارند؛ نگاشت پایه اقدام عادی تغییر نکرده است. قابلیت‌های Deferred و MFA منتشرنشده با permission یا وجود مدل باز نمی‌شوند.
 
 ```powershell
 npx playwright test tests/e2e/release-f8178a4.spec.ts tests/e2e/release-ac9a239.spec.ts tests/e2e/release-6741767.spec.ts tests/e2e/release-484e448.spec.ts tests/e2e/release-e5bd3ea.spec.ts tests/e2e/release-6f8edf8.spec.ts tests/e2e/official-spaces-boundary.spec.ts

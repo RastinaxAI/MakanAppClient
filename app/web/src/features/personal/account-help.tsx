@@ -9,7 +9,8 @@ import {
   CircleHelp,
   Trash2,
 } from '@/components/ui/icons';
-import { V4Page, V4Hero, V4List, V4Row, V4Note } from '@/components/v4/page';
+import { ProductPage } from '@/components/layout/product-page';
+import { DataHero, DataList, DataRow, DataNote } from '@/components/ui/data-list';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { InstallPanel } from '@/features/pwa/install';
 import { usePersonalApi } from './provider';
@@ -32,7 +33,7 @@ import {
   validLoginOtp,
 } from '@/lib/auth-identifiers';
 import { clientValidator } from '@/lib/api/client-contract';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 import dynamic from 'next/dynamic';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForPhoneChange = {
@@ -124,7 +125,7 @@ function PhoneChange() {
     }
   }
   return (
-    <V4Page
+    <ProductPage
       id="MK-440"
       title={t.phoneChange}
       back="/personal/settings"
@@ -249,12 +250,12 @@ function PhoneChange() {
               </div>
             </>
           )}
-          <V4Note tone="warning">{uiText.v101Ui.phoneTransferPolicy}</V4Note>
+          <DataNote tone="warning">{uiText.v101Ui.phoneTransferPolicy}</DataNote>
           {pending && <p className={uiClass('policy')}>{uiText.v101Ui.phoneChangeHint}</p>}
         </form>
       )}
       {command.feedback}
-    </V4Page>
+    </ProductPage>
   );
 }
 function AccountHelpContent({ section }: { section: Exclude<AccountHelpSection, 'messaging'> }) {
@@ -278,52 +279,52 @@ function AccountHelpContent({ section }: { section: Exclude<AccountHelpSection, 
   };
   const proposal = ['phone', 'delete-account', 'support'].includes(section);
   return (
-    <V4Page id={ids[section]} title={titles[section]} back="/personal/settings">
+    <ProductPage id={ids[section]} title={titles[section]} back="/personal/settings">
       {proposal ? (
         <>
-          <V4Note>{t.proposalHint}</V4Note>
-          <V4List>
-            <V4Row
+          <DataNote>{t.proposalHint}</DataNote>
+          <DataList>
+            <DataRow
               title={t.helpArticle}
               description={t.helpDescription}
               icon={<BookOpen />}
               href="/personal/settings/help"
             />
-          </V4List>
+          </DataList>
         </>
       ) : section === 'communication' ? (
         <CommunicationStatus />
       ) : section === 'install' ? (
         <>
-          <V4Hero title={t.install}>{t.helpDescription}</V4Hero>
+          <DataHero title={t.install}>{t.helpDescription}</DataHero>
           <InstallPanel />
         </>
       ) : (
         <>
-          <V4Hero title={t.helpIntro}>{t.helpBody}</V4Hero>
-          <V4List>
-            <V4Row
+          <DataHero title={t.helpIntro}>{t.helpBody}</DataHero>
+          <DataList>
+            <DataRow
               title={t.communication}
               icon={<ShieldCheck />}
               href="/personal/settings/communication"
             />
-            <V4Row title={t.install} icon={<Smartphone />} href="/personal/settings/install" />
-            <V4Row title={t.phoneChange} icon={<Phone />} href="/personal/settings/phone" />
-            <V4Row
+            <DataRow title={t.install} icon={<Smartphone />} href="/personal/settings/install" />
+            <DataRow title={t.phoneChange} icon={<Phone />} href="/personal/settings/phone" />
+            <DataRow
               title={t.supportTicket}
               icon={<CircleHelp />}
               href="/personal/settings/support"
             />
-            <V4Row
+            <DataRow
               title={t.deleteAccount}
               icon={<Trash2 />}
               href="/personal/settings/delete-account"
             />
-          </V4List>
-          <V4Hero title={t.helpPrivacy}>{t.helpPrivacyBody}</V4Hero>
+          </DataList>
+          <DataHero title={t.helpPrivacy}>{t.helpPrivacyBody}</DataHero>
         </>
       )}
-    </V4Page>
+    </ProductPage>
   );
 }
 function MessengerSettings() {
@@ -332,7 +333,7 @@ function MessengerSettings() {
 
   const text = uiText.liveFigmaMessaging;
   return (
-    <V4Page
+    <ProductPage
       id="UPD71-MSG-SETTINGS"
       contentGap={16}
       title={text.settings}
@@ -342,33 +343,33 @@ function MessengerSettings() {
       headerTools={<NotificationLink />}
     >
       <SceneLead scene="MSG06" />
-      <V4List variant="separated">
-        <V4Row
+      <DataList variant="separated">
+        <DataRow
           title={uiText.v71Ui.folders}
           description={text.foldersHint}
           icon={<FigmaIcon name="system-folder" size={24} monochrome tone="brand" />}
           href="/personal/messages/folders"
         />
-        <V4Row
+        <DataRow
           title={text.notificationSettings}
           description={text.notificationHint}
           icon={<FigmaIcon name="bell" size={22} monochrome tone="brand" />}
           href="/personal/settings/notifications/Messages"
         />
-        <V4Row
+        <DataRow
           title={text.privacySettings}
           description={text.privacyHint}
           icon={<FigmaIcon name="profile-shield" size={24} />}
           href="/personal/settings/privacy"
         />
-        <V4Row
+        <DataRow
           title={copy('messages.archive')}
           description={text.archiveHint}
           icon={<FigmaIcon name="system-folder" size={24} monochrome tone="brand" />}
           href="/personal/messages?filter=Archived&list=1"
         />
-      </V4List>
-    </V4Page>
+      </DataList>
+    </ProductPage>
   );
 }
 
@@ -383,19 +384,19 @@ function CommunicationStatus() {
   ) : data.isError ? (
     <ErrorState error={data.error} onRetry={() => void data.refetch()} />
   ) : (
-    <V4List>
-      <V4Row
+    <DataList>
+      <DataRow
         title={uiText.text_c97a6f291fe6}
         description={ageCategoryLabels[data.data.effectiveAgeCategory]}
       />
-      <V4Row
+      <DataRow
         title={uiText.text_f56cfcd67f9c}
         description={ageVerificationLabels[data.data.verificationStatus]}
       />
-      <V4Row
+      <DataRow
         title={uiText.text_96b3a0fde540}
         description={messagingNextLabels[data.data.nextAction]}
       />
-    </V4List>
+    </DataList>
   );
 }

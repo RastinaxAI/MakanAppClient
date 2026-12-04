@@ -138,6 +138,8 @@ for (const [width, height] of [
         lower = await compose.boundingBox();
       expect(upper!.width).toBe(52);
       expect(lower!.height).toBe(52);
+      const pane = (await list.boundingBox())!;
+      expect(Math.abs(upper!.x - pane.x - 16)).toBeLessThan(2);
       expect(lower!.x).toBe(upper!.x);
       expect(lower!.y - upper!.y - upper!.height).toBe(8);
       const scroll = list.locator('[data-inbox-scroll]');

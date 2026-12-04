@@ -9,7 +9,8 @@ import { NotificationLink } from '@/components/navigation/notification-link';
 import { Button } from '@/components/ui/button';
 import { JalaliDateInput } from '@/components/ui/jalali-date-input';
 import { ErrorState } from '@/components/ui/states';
-import { V4Page, V4Field } from '@/components/v4/page';
+import { ProductPage } from '@/components/layout/product-page';
+import { DataField } from '@/components/ui/data-list';
 import { useUnsavedChanges } from '@/components/hooks/use-unsaved-changes';
 import { usePersonal } from './provider';
 import { ProfilePhotoEditor } from './profile-photo';
@@ -51,7 +52,7 @@ export function PersonalProfileEdit() {
   );
   useUnsavedChanges(dirty);
   return (
-    <V4Page
+    <ProductPage
       id="MK-335"
       title={uiText.text_7f941e8233a2}
       subtitle={uiText.v6Ui.personalIdentity}
@@ -95,25 +96,25 @@ export function PersonalProfileEdit() {
               { key: 'lastName', label: uiText.text_3fe7ba4a2131, autoComplete: 'family-name' },
             ] as const
           ).map((field) => (
-            <V4Field key={field.key} label={field.label}>
+            <DataField key={field.key} label={field.label}>
               <NativeInput
                 disabled={busy || photoBusy}
                 autoComplete={field.autoComplete}
                 value={values[field.key]}
                 onChange={(e) => setValues((v) => ({ ...v, [field.key]: e.target.value }))}
               />
-            </V4Field>
+            </DataField>
           ))}
         </FieldGroup>
-        <V4Field label={uiText.text_5903c1c121cb}>
+        <DataField label={uiText.text_5903c1c121cb}>
           <NativeInput
             disabled={busy || photoBusy}
             autoComplete="nickname"
             value={values.displayName}
             onChange={(event) => setValues((old) => ({ ...old, displayName: event.target.value }))}
           />
-        </V4Field>
-        <V4Field label={uiText.text_173fec6019a6}>
+        </DataField>
+        <DataField label={uiText.text_173fec6019a6}>
           <NativeInput
             disabled={busy || photoBusy}
             dir="ltr"
@@ -123,8 +124,8 @@ export function PersonalProfileEdit() {
             value={values.username}
             onChange={(e) => setValues((v) => ({ ...v, username: e.target.value }))}
           />
-        </V4Field>
-        <V4Field
+        </DataField>
+        <DataField
           label={uiText.text_7bc42d578dfb}
           hint={
             uiText.text_9329e1335db1 +
@@ -137,17 +138,17 @@ export function PersonalProfileEdit() {
             disabled={busy || photoBusy}
             onValueChange={(dateOfBirth) => setValues((v) => ({ ...v, dateOfBirth }))}
           />
-        </V4Field>
-        <V4Field label={uiText.v101Ui.bio} hint={uiText.v101Ui.bioHint}>
+        </DataField>
+        <DataField label={uiText.v101Ui.bio} hint={uiText.v101Ui.bioHint}>
           <Textarea
             maxLength={500}
             disabled={busy || photoBusy}
             value={values.bio}
             onChange={(event) => setValues((old) => ({ ...old, bio: event.target.value }))}
           />
-        </V4Field>
+        </DataField>
         {!!error && <ErrorState error={error} />}
       </form>
-    </V4Page>
+    </ProductPage>
   );
 }

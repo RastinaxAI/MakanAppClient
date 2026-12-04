@@ -1,12 +1,12 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { FigmaIcon } from '@/components/ui/figma-icon';
+import { School, Layers, Sparkles, MessagesSquare, UserRound } from '@/components/ui/icons';
 import { activeNavigation, navigation } from '@/config/navigation';
 
 import s from './app-navigation.module.css';
@@ -16,11 +16,11 @@ import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForAppNavigation = { text_049e4c61b067: defaultInterfaceCopy.text_049e4c61b067 };
 
 const icons = {
-  education: 'school',
-  extracurricular: 'users-round',
-  assistant: 'sparkles',
-  messages: 'message-circle',
-  profile: 'circle-user-round',
+  education: School,
+  extracurricular: Layers,
+  assistant: Sparkles,
+  messages: MessagesSquare,
+  profile: UserRound,
 } as const;
 
 /** One set of destinations, glyphs and selected states for every application surface. */
@@ -87,7 +87,7 @@ export function AppNavigation({
                     ? 'nav.messages'
                     : 'nav.profile',
           );
-          const icon = icons[item.icon];
+          const NavigationIcon = icons[item.icon];
           const href = item.href;
           return (
             <Link
@@ -128,12 +128,7 @@ export function AppNavigation({
               data-navigation-target={href}
             >
               <span className={uiClass(s.glyph)} aria-hidden="true">
-                <FigmaIcon
-                  name={icon}
-                  size={presentation === 'dock' ? 22 : tokens.layout.navIcon}
-                  navigationState={current === item.href ? 'selected' : 'muted'}
-                  appearance="flat"
-                />
+                <NavigationIcon size={tokens.layout.navIcon} aria-hidden="true" />
               </span>
               <span className={uiClass(s.label)}>{label}</span>
             </Link>

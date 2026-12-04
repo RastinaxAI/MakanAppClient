@@ -25,7 +25,7 @@ async function login(page: Page) {
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
   await page.getByLabel('کد ورود', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
-  await expect(page.locator('h1')).toHaveText('نمای کلی');
+  await expect(page.locator('h1')).toHaveText('مدیریت پلتفرم ماکان');
 }
 async function headers(page: Page) {
   const state = await (await page.request.get('/api/session')).json();
@@ -125,7 +125,8 @@ test('formation review also accepts a zero retry delay without losing the operat
 }) => {
   await login(page);
   await page.goto('/admin/personal-class-requests/' + id);
-  await page.getByRole('button', { name: 'ثبت تصمیم بررسی', exact: true }).click();
+  await page.getByLabel('توضیح', { exact: true }).fill('دلیل اولیه بررسی کلاس');
+  await page.getByRole('button', { name: 'بازبینی تصمیم', exact: true }).click();
   const d = page.getByRole('dialog');
   await d.getByLabel('دلیل این اقدام', { exact: true }).fill('بررسی درخواست تشکیل کلاس');
   await control({
