@@ -6,19 +6,24 @@ import fcntl
 import hashlib
 import io
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import re
+import shlex
 import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 from datetime import datetime, timezone
 
 
 MARKER = b"\n__MAKANAPP_UPGRADE_ARCHIVE_V1__\n"
 MANIFEST = "makan-upgrade.json"
+DEFAULT_LOCK_WAIT = 300
+LOCK_FD_ENV = "MAKAN_DEPLOY_LOCK_FD"
 CLIENTS = ("app/web", "testapp/web")
 PANELS = ("management", "testmanagement")
 SOURCE_TREES = tuple(folder + "/src" for folder in CLIENTS + PANELS) + (
@@ -237,7 +242,7 @@ def destination_checks(target, files):
                 break
             if path.is_symlink():
                 raise ValueError("Existing symlink blocks safe installation: " + str(path))
-        if destination.exists() and name in files and not destination.is_file():
+        if destination.exists() and name not in (".deployment", ".deployment/source-backups") and not destination.is_file():
             raise ValueError("Expected an existing regular file: " + str(destination))
     for tree in SOURCE_TREES + (".deployment", ".deployment/source-backups"):
         if (target / tree).exists() and not (target / tree).is_dir():
@@ -285,7 +290,24 @@ def replace_sources(target, stage, backup, files):
         raise
 
 
-def install_bundle(bundle, checksum, target):
+def acquire_lock(lock, deadline, busy_message):
+    announced = False
+    while True:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return
+        except BlockingIOError:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                inspect = shlex.join(["fuser", "-v", lock.name])
+                raise ValueError(f"{busy_message} Inspect it on the server with {inspect}") from None
+            if not announced:
+                print(f"[MakanApp] {busy_message} Waiting up to {math.ceil(remaining)}s.", flush=True)
+                announced = True
+            time.sleep(min(1, remaining))
+
+
+def install_bundle(bundle, checksum, target, wait_for_lock=DEFAULT_LOCK_WAIT):
     manifest, files = read_bundle(bundle, checksum)
     target = target.resolve()
     env_file = Path(os.environ.get("MAKAN_ENV_FILE", str(target / ".env.production"))).resolve()
@@ -294,11 +316,9 @@ def install_bundle(bundle, checksum, target):
     destination_checks(target, files)
     work = target / ".deployment"
     work.mkdir(mode=0o700, exist_ok=True)
-    with (work / "upgrade.lock").open("a") as upgrade_lock:
-        try:
-            fcntl.flock(upgrade_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise ValueError("Another upgrade is running. Wait for it to finish.") from None
+    deadline = time.monotonic() + wait_for_lock
+    with (work / "upgrade.lock").open("a") as upgrade_lock, (work / "deploy.lock").open("a") as deployment_lock:
+        acquire_lock(upgrade_lock, deadline, "Another upgrade is running.")
         with tempfile.TemporaryDirectory(prefix="upgrade-stage-", dir=work) as temporary:
             stage = Path(temporary)
             for name, body in files.items():
@@ -307,23 +327,27 @@ def install_bundle(bundle, checksum, target):
                 path.write_bytes(body)
                 path.chmod(manifest["files"][name]["mode"])
             subprocess.run([sys.executable, str(stage / "deployment/config.py"), "validate", "--env-file", str(env_file)], check=True)
-            with (work / "deploy.lock").open("a") as deployment_lock:
-                try:
-                    fcntl.flock(deployment_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                except BlockingIOError:
-                    raise ValueError("A deployment/backup is running. Wait before applying the upgrade.") from None
-                destination_checks(target, files)
-                stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-                backup_root = work / "source-backups"
-                backup_root.mkdir(mode=0o700, exist_ok=True)
-                backup = Path(tempfile.mkdtemp(prefix=stamp + "-", dir=backup_root))
-                print(f"\n[MakanApp] Applying revision {manifest['commit']}; previous sources: {backup}", flush=True)
-                (backup / "new-release.json").write_text(json.dumps(manifest, indent=2) + "\n")
-                replace_sources(target, stage, backup, files)
-        # deploy.sh acquires its own deployment lock; keep the separate upgrade lock.
+            acquire_lock(deployment_lock, deadline, "Another deployment/backup/operator command is running.")
+            destination_checks(target, files)
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+            backup_root = work / "source-backups"
+            backup_root.mkdir(mode=0o700, exist_ok=True)
+            backup = Path(tempfile.mkdtemp(prefix=stamp + "-", dir=backup_root))
+            print(f"\n[MakanApp] Applying revision {manifest['commit']}; previous sources: {backup}", flush=True)
+            (backup / "new-release.json").write_text(json.dumps(manifest, indent=2) + "\n")
+            replace_sources(target, stage, backup, files)
         environment = dict(os.environ, MAKAN_ENV_FILE=str(env_file))
         environment.pop("MAKAN_SKIP_BUILD", None)
-        result = subprocess.run(["bash", str(target / "deploy.sh"), "update"], cwd=target, env=environment)
+        environment.pop(LOCK_FD_ENV, None)
+        pass_fds = ()
+        if LOCK_FD_ENV.encode() in files["deploy.sh"]:
+            pass_fds = (deployment_lock.fileno(),)
+            environment[LOCK_FD_ENV] = str(pass_fds[0])
+        else:
+            # Older launchers take their own lock after the source replacement.
+            fcntl.flock(deployment_lock, fcntl.LOCK_UN)
+        result = subprocess.run(["bash", str(target / "deploy.sh"), "update"],
+                                cwd=target, env=environment, pass_fds=pass_fds)
         if result.returncode:
             print("\nUpgrade stopped. Credentials, data and previous sources are retained. Review the error, then run this same upgrade file again.", file=sys.stderr)
         return result.returncode
@@ -339,13 +363,20 @@ def main():
     install.add_argument("bundle", type=Path)
     install.add_argument("--sha256", required=True)
     install.add_argument("--directory", type=Path, default=Path("/opt/makanapp"))
+    install.add_argument("--wait-for-lock", type=int, default=DEFAULT_LOCK_WAIT, metavar="SECONDS",
+                         help=f"Maximum wait for a busy deployment or upgrade (default {DEFAULT_LOCK_WAIT}s)")
     args = parser.parse_args()
     try:
         if args.command == "package":
             root = args.root.resolve()
             make_package(root, (args.output or root / "release/makanapp-upgrade.sh").resolve())
             return 0
-        return install_bundle(args.bundle, args.sha256, args.directory)
+        if args.wait_for_lock < 0:
+            parser.error("--wait-for-lock must be zero or a positive number of seconds")
+        return install_bundle(args.bundle, args.sha256, args.directory, args.wait_for_lock)
+    except KeyboardInterrupt:
+        print("\n[MakanApp] Upgrade interrupted.", file=sys.stderr)
+        return 130
     except (ValueError, OSError, tarfile.TarError, KeyError, subprocess.CalledProcessError) as error:
         print("\nERROR: " + str(error), file=sys.stderr)
         return 1

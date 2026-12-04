@@ -26,6 +26,26 @@ ssh -t root@89.46.217.168 'bash /root/makanapp-upgrade.sh'
 
 آپدیت، کامل‌بودن فایل و تنظیمات موجود را بررسی می‌کند، سورس قبلی را در `.deployment/source-backups/` نگه می‌دارد و سورس جدید را جایگزین می‌کند؛ فایل‌های قدیمی شاخه‌های سورس نیز باقی نمی‌مانند. سپس `deploy.sh update` را برای ساخت Docker، پشتیبان‌گیری داده‌های لندینگ قبل از migration، راه‌اندازی و بررسی HTTPS اجرا می‌کند. فایل محیط، کلیدها، نشست‌ها، رسانه‌ها و volumeهای موجود حفظ می‌شوند. بسته شامل رمزها، `node_modules`، تست‌های کامپوننت Cypress و کش‌های توسعه نیست. هر چهار کلاینت از همان image مشخص و ثابت Node 24.21.0 لندینگ استفاده می‌کنند؛ لایهٔ پایه و کش دانلود npm بین ساخت‌ها مشترک است.
 
+### وقتی آپدیت یا بکاپ دیگری در حال اجراست
+
+بستهٔ جدید تا ۵ دقیقه برای آزادشدن قفل صبر می‌کند و سپس ارتقا را خودکار ادامه می‌دهد. برای مهلت بیشتر، فایل جدید را در سرور با `bash /root/makanapp-upgrade.sh --wait-for-lock 600` اجرا کن.
+
+اگر بستهٔ قبلی روی سرور بارگذاری شده و پیام قفل می‌دهد، می‌توانی همان فایل را پس از آزادشدن قفل اجرا کنی. در ترمینال کامپیوترت بزن.
+
+```bash
+ssh -t root@89.46.217.168 'cd /opt/makanapp &&
+  flock --verbose -w 300 .deployment/upgrade.lock true &&
+  flock --verbose -w 300 .deployment/deploy.lock true &&
+  bash /root/makanapp-upgrade.sh'
+```
+
+اگر مهلت انتظار تمام شد، در ترمینال سرور فرایندهایی را که فایل‌های قفل را باز کرده‌اند بررسی کن. فایل‌های قفل باید در جای خود بمانند تا اجرای هم‌زمان مهار شود. [راهنمای flock](https://manpages.debian.org/bookworm/util-linux/flock.1.en.html) · [راهنمای fuser](https://manpages.debian.org/bookworm/psmisc/fuser.1.en.html)
+
+```bash
+cd /opt/makanapp
+fuser -v .deployment/deploy.lock .deployment/upgrade.lock
+```
+
 ## ۳. آماده‌کردن ورود پیامکی لندینگ
 
 بعد از پیام `Deployment verified`، در ترمینال کامپیوتر خودت بزن:

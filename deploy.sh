@@ -331,8 +331,16 @@ COMPOSE=("${DOCKER[@]}" compose --parallel 1 --project-directory "$ROOT" \
 case "$COMMAND" in
   up|install|init|backup|clean|down|admin|sms|sms-otp|landing-login)
     mkdir -p -- "$ROOT/.deployment"
-    exec 9>"$ROOT/.deployment/deploy.lock"
-    flock -n 9 || die 'Another deployment/backup/operator command is already running.' ;;
+    lock_file="$ROOT/.deployment/deploy.lock"
+    if [[ -v MAKAN_DEPLOY_LOCK_FD ]]; then
+      lock_fd="$MAKAN_DEPLOY_LOCK_FD"
+      [[ "$UPDATE_ONLY" == 1 && "$lock_fd" =~ ^[0-9]+$ && "/proc/$$/fd/$lock_fd" -ef "$lock_file" ]] ||
+        die 'Invalid deployment lock inherited from the upgrade installer.'
+      unset MAKAN_DEPLOY_LOCK_FD
+    else
+      exec {lock_fd}>>"$lock_file"
+    fi
+    flock -n "$lock_fd" || die 'Another deployment/backup/operator command is already running.' ;;
 esac
 trap cleanup EXIT
 trap 'exit 130' INT

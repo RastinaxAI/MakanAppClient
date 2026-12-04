@@ -52,6 +52,7 @@ set -euo pipefail
 [[ "$1" == update ]]
 [[ ! -v MAKAN_SKIP_BUILD ]]
 [[ -f "$MAKAN_ENV_FILE" ]]
+flock -n .deployment/deploy.lock true
 printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
 """)
         self.target.mkdir()
@@ -74,11 +75,11 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
         self.payload = self.bundle.read_bytes().partition(upgrade.MARKER)[2]
         self.checksum = hashlib.sha256(self.payload).hexdigest()
 
-    def install(self, extra_environment=None):
+    def install(self, extra_environment=None, args=()):
         environment = {key: value for key, value in os.environ.items() if key != "MAKAN_ENV_FILE"}
         environment["MAKAN_SKIP_BUILD"] = "1"
         environment.update(extra_environment or {})
-        return subprocess.run(["bash", str(self.bundle), "--directory", str(self.target)],
+        return subprocess.run(["bash", str(self.bundle), "--directory", str(self.target), *args],
                               env=environment, capture_output=True, text=True, timeout=30)
 
     def mutated_archive(self, extra=None, tamper=False, symlink=False, crossed_route=False, crossed_panel=None):
@@ -291,10 +292,65 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
         work.mkdir()
         with (work / "deploy.lock").open("w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            result = self.install()
+            result = self.install(args=("--wait-for-lock", "0"))
         self.assertNotEqual(0, result.returncode)
-        self.assertIn("deployment/backup is running", result.stderr)
+        self.assertIn("deployment/backup/operator command is running", result.stderr)
+        self.assertIn("fuser -v " + str(work / "deploy.lock"), result.stderr)
         self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
+        self.assertFalse((work / "source-backups").exists())
+
+    def test_waiting_upgrade_proceeds_when_the_current_deployment_releases_its_lock(self):
+        work = self.target / ".deployment"
+        work.mkdir()
+        command = ["bash", str(self.bundle), "--directory", str(self.target), "--wait-for-lock", "6"]
+        with (work / "deploy.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  text=True) as process:
+                try:
+                    for line in process.stdout:
+                        if "Waiting up to" in line:
+                            break
+                    else:
+                        self.fail("The installer did not wait for the deployment lock")
+                    self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
+                    self.assertFalse((work / "source-backups").exists())
+                finally:
+                    fcntl.flock(lock, fcntl.LOCK_UN)
+                _, error = process.communicate(timeout=10)
+                self.assertEqual(0, process.returncode, error)
+        self.assertTrue((self.target / "upgrade-invoked.txt").is_file())
+        self.assertEqual(self.credentials, self.env_file.read_bytes())
+
+    def test_real_launcher_uses_the_installer_lock_through_docker_preflight(self):
+        for name in ("deploy.sh", "deployment/jobs.sh"):
+            shutil.copy2(ROOT / name, self.source / name)
+        with redirect_stdout(io.StringIO()):
+            upgrade.make_package(self.source, self.bundle)
+        binary = self.folder / "engine"
+        binary.mkdir()
+        docker = binary / "docker"
+        docker.write_text("""#!/bin/bash
+if [[ "$1" == --host ]]; then shift 2; fi
+if flock -n .deployment/deploy.lock true; then
+    echo 'Upgrade lost the deployment lock' >&2
+    exit 90
+fi
+case "$1" in
+    info) exit 0 ;;
+    compose) echo 2.24.0 ;;
+    version) echo 1.43 ;;
+    *) exit 90 ;;
+esac
+""")
+        docker.chmod(0o700)
+        result = self.install({"PATH": str(binary) + os.pathsep + os.environ["PATH"]})
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Docker Engine 25+", result.stderr)
+        self.assertNotIn("Upgrade lost the deployment lock", result.stderr)
+        self.assertEqual(self.credentials, self.env_file.read_bytes())
+        with (self.target / ".deployment/deploy.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
     def test_copy_failure_restores_previous_sources_before_deployment(self):
         stage, backup = self.folder / "stage", self.folder / "backup"
