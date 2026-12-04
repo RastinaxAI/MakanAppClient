@@ -14,14 +14,15 @@ for (const theme of ['light', 'dark']) {
       const list = page.locator(`[data-student-activities="${kind}"]`);
       const rail = list.getByRole('group', { name: fa.school.activityFilter, exact: true });
       await expect(rail).toBeVisible();
-      const icon = list.locator('[data-icon-name="file-text"]').first();
-      await expect(icon).toBeVisible();
-      await expect(icon).toHaveCSS(
+      // ORG-09 and ORG-13 rows use the activity initial from each real record.
+      const avatar = list.locator('article [aria-hidden=true]').first();
+      await expect(avatar).toBeVisible();
+      await expect(avatar).toHaveCSS(
         'color',
-        theme === 'light' ? 'rgb(0, 102, 212)' : 'rgb(135, 190, 255)',
+        theme === 'light' ? 'rgb(24, 92, 177)' : 'rgb(154, 200, 255)',
       );
-      expect((await icon.boundingBox())!.width).toBe(24);
-      expect((await icon.boundingBox())!.height).toBe(24);
+      expect((await avatar.boundingBox())!.width).toBe(40);
+      expect((await avatar.boundingBox())!.height).toBe(40);
       const selected = rail.getByRole('button', { name: fa.school.activityCompleted, exact: true });
       await selected.click();
       for (const [width, height] of [

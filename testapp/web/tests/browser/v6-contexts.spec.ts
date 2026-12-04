@@ -106,6 +106,7 @@ test('school changes in another tab keep private contact and conversation drafts
   await contacts.getByLabel(t.contactPhone, { exact: true }).fill('09120000101');
   const extra = await context.newPage();
   await extra.goto('/personal/extracurricular');
+  await extra.locator('[data-scoped-search-trigger="extra"]:visible').click();
   const search = extra.locator('[data-ui="search"] input');
   await search.fill('کارگاه');
   const school = await context.newPage();
@@ -142,7 +143,7 @@ test('a response from the previous account cannot restore its private form in th
   await login(context, 'Teacher');
   await page.goto('/personal/messages/' + ids.chat);
   await page.getByRole('textbox', { name: 'متن پیام', exact: true }).fill('متن خصوصی حساب اول');
-  await login(context, 'Student');
+  const account = await login(context, 'Student');
   await page.evaluate(() => {
     const c = new BroadcastChannel('makan-client-session');
     c.postMessage('changed');
@@ -157,7 +158,9 @@ test('a response from the previous account cannot restore its private form in th
     c.close();
   });
   await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toHaveValue('');
-  await expect(peer.getByRole('heading', { name: 'سارا احمدی', exact: true })).toBeVisible();
+  const currentProfile = peer.locator('[data-profile-summary]');
+  await expect(currentProfile).toBeVisible();
+  await expect(currentProfile).toContainText(account.user.displayName);
 });
 
 test('a delayed old-cookie session 401 rechecks the current login and cannot expire the newly authenticated account', async ({

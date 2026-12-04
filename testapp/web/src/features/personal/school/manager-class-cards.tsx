@@ -1,13 +1,13 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useContext, type ReactNode } from 'react';
-import { ProductContext } from '@/components/v5/scene';
+import { ProductContext } from '@/components/layout/product-page';
 import Link from 'next/link';
 import { BookOpen, Users, CalendarDays, ChevronLeft } from '@/components/ui/icons';
 import { EmptyState, label } from '@/components/ui/states';
-import { V4Hero, V4List, V4Row, V4Note } from '@/components/v4/page';
+import { DataHero, DataList, DataRow, DataNote } from '@/components/ui/data-list';
 import type { components } from '@/generated/api/schema';
 import { number } from '@/lib/formatting';
 import { base } from './shared';
@@ -152,7 +152,7 @@ export function ManagerClassCards({
           </div>
         </>
       )}
-      <V4Note>{t.classListHint}</V4Note>
+      <DataNote>{t.classListHint}</DataNote>
     </div>
   );
 }
@@ -164,7 +164,7 @@ function SelectedClassDetails({ item }: { item: ClassItem }) {
   const summary = useClassRosterSummary(item);
   return (
     <>
-      <V4Hero title={t.selectedClass}>{item.title}</V4Hero>
+      <DataHero title={t.selectedClass}>{item.title}</DataHero>
       <dl
         className={uiClass(s.details)}
         data-class-summary={item.id}
@@ -189,20 +189,20 @@ function SelectedClassDetails({ item }: { item: ClassItem }) {
           </dd>
         </div>
       </dl>
-      <V4List>
-        <V4Row
+      <DataList>
+        <DataRow
           title={t.classMembers}
           description={uiText.text_01772a20d830}
           icon={<Users />}
           href={url(item.id)}
         />
-        <V4Row
+        <DataRow
           title={t.sessions}
           description={uiText.text_3c19c6f1ae0d}
           icon={<CalendarDays />}
           href={url(item.id) + '?tab=sessions'}
         />
-      </V4List>
+      </DataList>
     </>
   );
 }
@@ -345,9 +345,9 @@ export function V4ClassList({
   if (!items.length) return <EmptyState title={t.noClass} />;
   return (
     <div className={uiClass(s.page + ' ' + s.learnerList)} data-v4-view={id}>
-      <V4List>
+      <DataList>
         {items.map((item) => (
-          <V4Row
+          <DataRow
             key={item.id}
             title={item.title}
             description={
@@ -370,7 +370,7 @@ export function V4ClassList({
             }
           />
         ))}
-      </V4List>
+      </DataList>
     </div>
   );
 }

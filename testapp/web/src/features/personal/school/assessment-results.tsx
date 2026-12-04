@@ -1,6 +1,7 @@
 'use client';
+import { PageLead } from '@/components/ui/page-lead';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useAcademicScope } from './academic-scope';
 import Link from 'next/link';
@@ -254,25 +255,32 @@ function ResultCard({
   const uiText = useInterfaceCopy(interfaceCopyForResultCard5);
 
   return (
-    <section className={uiClass(e.panel)}>
-      <Status>{uiText.text_e4f1cf0d1e04}</Status>
-      <h2>{uiText.text_4be8404a5b20}</h2>
-      <div className={uiClass(e.score)}>
-        <strong>{score === null ? uiText.text_f07a81a06253 : score.toLocaleString('fa-IR')}</strong>
-        <span>
-          {maximum === null
-            ? uiText.text_de1696e646ee
-            : uiText.text_928bdfd562d1 + maximum.toLocaleString('fa-IR')}
-        </span>
-      </div>
-      <h3>{uiText.text_6310111c0383}</h3>
-      <p className={uiClass(e.answer)} dir="auto">
-        {feedback || uiText.text_a592243bf557}
-      </p>
-      <p className={uiClass(s.hint)}>
-        {date(released, true)}
-        {revision !== null ? uiText.format_838449e97408(revision.toLocaleString('fa-IR')) : ''}
-      </p>
-    </section>
+    <>
+      <PageLead
+        variant="form"
+        title={uiText.text_4be8404a5b20}
+        description={uiText.text_e4f1cf0d1e04}
+      />
+      <section className={uiClass(e.panel)}>
+        <div className={uiClass(e.score)}>
+          <strong>
+            {score === null ? uiText.text_f07a81a06253 : score.toLocaleString('fa-IR')}
+          </strong>
+          <span>
+            {maximum === null
+              ? uiText.text_de1696e646ee
+              : uiText.text_928bdfd562d1 + maximum.toLocaleString('fa-IR')}
+          </span>
+        </div>
+        <h3>{uiText.text_6310111c0383}</h3>
+        <p className={uiClass(e.answer)} dir="auto">
+          {feedback || uiText.text_a592243bf557}
+        </p>
+        <p className={uiClass(s.hint)}>
+          {date(released, true)}
+          {revision !== null ? uiText.format_838449e97408(revision.toLocaleString('fa-IR')) : ''}
+        </p>
+      </section>
+    </>
   );
 }

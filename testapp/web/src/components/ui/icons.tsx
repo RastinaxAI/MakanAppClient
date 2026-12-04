@@ -1,6 +1,8 @@
 // Single outline family; pure, static exports preserve route-level tree shaking.
 import { createProductIcon } from './icon';
 import {
+  LayoutGrid as LayoutGridGlyph,
+  Menu as MenuGlyph,
   AlertCircle as AlertCircleGlyph,
   Archive as ArchiveGlyph,
   ArrowLeft as ArrowLeftGlyph,
@@ -14,6 +16,8 @@ import {
   Bell as BellGlyph,
   BellOff as BellOffGlyph,
   BookOpen as BookOpenGlyph,
+  Bot as BotGlyph,
+  Calculator as CalculatorGlyph,
   Bookmark as BookmarkGlyph,
   Building2 as Building2Glyph,
   CalendarCheck as CalendarCheckGlyph,
@@ -29,6 +33,7 @@ import {
   ChevronLeft as ChevronLeftGlyph,
   ChevronRight as ChevronRightGlyph,
   CircleHelp as CircleHelpGlyph,
+  CirclePlus as CirclePlusGlyph,
   CircleUserRound as CircleUserRoundGlyph,
   ClipboardCheck as ClipboardCheckGlyph,
   ClipboardList as ClipboardListGlyph,
@@ -36,6 +41,7 @@ import {
   Clock3 as Clock3Glyph,
   ContactRound as ContactRoundGlyph,
   Copy as CopyGlyph,
+  CreditCard as CreditCardGlyph,
   Download as DownloadGlyph,
   Ellipsis as EllipsisGlyph,
   Eraser as EraserGlyph,
@@ -69,6 +75,7 @@ import {
   Inbox as InboxGlyph,
   Info as InfoGlyph,
   Laptop as LaptopGlyph,
+  Layers as LayersGlyph,
   Library as LibraryGlyph,
   LibraryBig as LibraryBigGlyph,
   Link as LinkGlyph,
@@ -87,6 +94,7 @@ import {
   MessagesSquare as MessagesSquareGlyph,
   Mic as MicGlyph,
   MonitorSmartphone as MonitorSmartphoneGlyph,
+  Moon as MoonGlyph,
   MoreHorizontal as MoreHorizontalGlyph,
   NotebookPen as NotebookPenGlyph,
   Palette as PaletteGlyph,
@@ -108,7 +116,9 @@ import {
   RotateCcw as RotateCcwGlyph,
   Save as SaveGlyph,
   School as SchoolGlyph,
+  Shapes as ShapesGlyph,
   Search as SearchGlyph,
+  SendHorizontal as SendHorizontalGlyph,
   SearchX as SearchXGlyph,
   Settings as SettingsGlyph,
   Settings2 as Settings2Glyph,
@@ -121,6 +131,7 @@ import {
   Sparkles as SparklesGlyph,
   SquarePen as SquarePenGlyph,
   Star as StarGlyph,
+  Sun as SunGlyph,
   TableProperties as TablePropertiesGlyph,
   Trash2 as Trash2Glyph,
   Type as TypeGlyph,
@@ -141,6 +152,8 @@ import {
 } from 'lucide-react';
 export type { LucideIcon, LucideProps } from 'lucide-react';
 
+export const LayoutGrid = /* @__PURE__ */ createProductIcon(LayoutGridGlyph);
+export const Menu = /* @__PURE__ */ createProductIcon(MenuGlyph);
 export const AlertCircle = /* @__PURE__ */ createProductIcon(AlertCircleGlyph);
 export const Archive = /* @__PURE__ */ createProductIcon(ArchiveGlyph);
 export const ArrowLeft = /* @__PURE__ */ createProductIcon(ArrowLeftGlyph);
@@ -154,6 +167,8 @@ export const BarChart3 = /* @__PURE__ */ createProductIcon(BarChart3Glyph);
 export const Bell = /* @__PURE__ */ createProductIcon(BellGlyph);
 export const BellOff = /* @__PURE__ */ createProductIcon(BellOffGlyph);
 export const BookOpen = /* @__PURE__ */ createProductIcon(BookOpenGlyph);
+export const Bot = /* @__PURE__ */ createProductIcon(BotGlyph);
+export const Calculator = /* @__PURE__ */ createProductIcon(CalculatorGlyph);
 export const Bookmark = /* @__PURE__ */ createProductIcon(BookmarkGlyph);
 export const Building2 = /* @__PURE__ */ createProductIcon(Building2Glyph);
 export const CalendarCheck = /* @__PURE__ */ createProductIcon(CalendarCheckGlyph);
@@ -169,6 +184,7 @@ export const ChevronDown = /* @__PURE__ */ createProductIcon(ChevronDownGlyph);
 export const ChevronLeft = /* @__PURE__ */ createProductIcon(ChevronLeftGlyph);
 export const ChevronRight = /* @__PURE__ */ createProductIcon(ChevronRightGlyph);
 export const CircleHelp = /* @__PURE__ */ createProductIcon(CircleHelpGlyph);
+export const CirclePlus = /* @__PURE__ */ createProductIcon(CirclePlusGlyph);
 export const CircleUserRound = /* @__PURE__ */ createProductIcon(CircleUserRoundGlyph);
 export const ClipboardCheck = /* @__PURE__ */ createProductIcon(ClipboardCheckGlyph);
 export const ClipboardList = /* @__PURE__ */ createProductIcon(ClipboardListGlyph);
@@ -176,6 +192,7 @@ export const Clock = /* @__PURE__ */ createProductIcon(ClockGlyph);
 export const Clock3 = /* @__PURE__ */ createProductIcon(Clock3Glyph);
 export const ContactRound = /* @__PURE__ */ createProductIcon(ContactRoundGlyph);
 export const Copy = /* @__PURE__ */ createProductIcon(CopyGlyph);
+export const CreditCard = /* @__PURE__ */ createProductIcon(CreditCardGlyph);
 export const Download = /* @__PURE__ */ createProductIcon(DownloadGlyph, 'download');
 export const Ellipsis = /* @__PURE__ */ createProductIcon(EllipsisGlyph);
 export const Eraser = /* @__PURE__ */ createProductIcon(EraserGlyph);
@@ -209,6 +226,7 @@ export const Images = /* @__PURE__ */ createProductIcon(ImagesGlyph);
 export const Inbox = /* @__PURE__ */ createProductIcon(InboxGlyph);
 export const Info = /* @__PURE__ */ createProductIcon(InfoGlyph);
 export const Laptop = /* @__PURE__ */ createProductIcon(LaptopGlyph);
+export const Layers = /* @__PURE__ */ createProductIcon(LayersGlyph);
 export const Library = /* @__PURE__ */ createProductIcon(LibraryGlyph);
 export const LibraryBig = /* @__PURE__ */ createProductIcon(LibraryBigGlyph);
 export const Link = /* @__PURE__ */ createProductIcon(LinkGlyph);
@@ -227,6 +245,7 @@ export const MessageSquare = /* @__PURE__ */ createProductIcon(MessageSquareGlyp
 export const MessagesSquare = /* @__PURE__ */ createProductIcon(MessagesSquareGlyph);
 export const Mic = /* @__PURE__ */ createProductIcon(MicGlyph);
 export const MonitorSmartphone = /* @__PURE__ */ createProductIcon(MonitorSmartphoneGlyph);
+export const Moon = /* @__PURE__ */ createProductIcon(MoonGlyph);
 export const MoreHorizontal = /* @__PURE__ */ createProductIcon(MoreHorizontalGlyph);
 export const NotebookPen = /* @__PURE__ */ createProductIcon(NotebookPenGlyph);
 export const Palette = /* @__PURE__ */ createProductIcon(PaletteGlyph);
@@ -248,6 +267,8 @@ export const Reply = /* @__PURE__ */ createProductIcon(ReplyGlyph);
 export const RotateCcw = /* @__PURE__ */ createProductIcon(RotateCcwGlyph);
 export const Save = /* @__PURE__ */ createProductIcon(SaveGlyph);
 export const School = /* @__PURE__ */ createProductIcon(SchoolGlyph);
+export const Shapes = /* @__PURE__ */ createProductIcon(ShapesGlyph);
+export const SendHorizontal = /* @__PURE__ */ createProductIcon(SendHorizontalGlyph);
 export const Search = /* @__PURE__ */ createProductIcon(SearchGlyph, 'search');
 export const SearchX = /* @__PURE__ */ createProductIcon(SearchXGlyph);
 export const Settings = /* @__PURE__ */ createProductIcon(SettingsGlyph);
@@ -261,6 +282,7 @@ export const Smile = /* @__PURE__ */ createProductIcon(SmileGlyph);
 export const Sparkles = /* @__PURE__ */ createProductIcon(SparklesGlyph);
 export const SquarePen = /* @__PURE__ */ createProductIcon(SquarePenGlyph);
 export const Star = /* @__PURE__ */ createProductIcon(StarGlyph);
+export const Sun = /* @__PURE__ */ createProductIcon(SunGlyph);
 export const TableProperties = /* @__PURE__ */ createProductIcon(TablePropertiesGlyph);
 export const Trash2 = /* @__PURE__ */ createProductIcon(Trash2Glyph);
 export const Type = /* @__PURE__ */ createProductIcon(TypeGlyph);

@@ -17,7 +17,15 @@ export function SectionTabs({
         <Link
           key={t.key}
           className={`tab ${current === t.key ? 'active' : ''}`}
-          href={path + '?tab=' + t.key}
+          href={(() => {
+            const next = new URLSearchParams();
+            ['from', 'returnFocus', 'returnScroll', 'organizationId'].forEach((key) => {
+              const value = params.get(key);
+              if (value) next.set(key, value);
+            });
+            next.set('tab', t.key);
+            return path + '?' + next;
+          })()}
           aria-current={current === t.key ? 'page' : undefined}
         >
           {t.label}

@@ -2,7 +2,7 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import { Button } from '@/components/ui/button';
@@ -12,10 +12,11 @@ import { ApiError } from '@/lib/api/errors';
 import { useQuery } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { useI18n } from '@/content/i18n';
+import { useDialogFormAction } from '@/components/ui/dialog';
 import { ScopedSearchPanel } from '@/components/ui/scoped-search';
-import { ProductContext } from '@/components/v5/scene';
+import { ProductContext } from '@/components/layout/product-page';
 import { BookOpen, ClipboardList, FileQuestion, Search } from '@/components/ui/icons';
 import { usePersonal } from '../provider';
 import { Card, Field, SchoolHeading } from './shared';
@@ -166,6 +167,21 @@ export function SchoolSearchResults({
   const q = useSchoolSearch(debounce ? settled : query);
   const rows = q.data ? filterSchoolSearch(q.data.items, query, type in labels ? type : 'all') : [];
   const { t: copy, locale } = useI18n();
+  const classHref =
+    debounce && query.length >= 2 && settled === query && q.isSuccess && !q.data.parent
+      ? rows.find((row) => row.type === 'classes')?.href
+      : undefined;
+  const classLabel = copy('client.viewClass');
+  const classAction = useMemo(
+    () =>
+      classHref ? (
+        <Button asChild>
+          <Link href={classHref}>{classLabel}</Link>
+        </Button>
+      ) : null,
+    [classHref, classLabel],
+  );
+  useDialogFormAction(classAction, !!classHref);
   return (
     <>
       {query.length < 2 ? (

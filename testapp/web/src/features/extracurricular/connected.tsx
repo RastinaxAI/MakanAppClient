@@ -2,12 +2,15 @@
 import { useInterfaceCopy, useI18n } from '@/content/i18n';
 import { Input as NativeInput, Textarea as NativeTextarea } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { ActivityRow } from '@/components/ui/activity-row';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { UsersRound, Link2 } from '@/components/ui/icons';
+import dynamic from 'next/dynamic';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useAutosizeTextarea } from '@/components/hooks/use-autosize-textarea';
+import { Bot, UsersRound, Link2, Plus } from '@/components/ui/icons';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import type { components } from '@/generated/api/schema';
 import { usePersonal, usePersonalApi } from '@/features/personal/provider';
@@ -21,24 +24,40 @@ import { useClassViewState } from './frame';
 import { Field, Pager } from '@/features/personal/school/shared';
 import { ConnectionNotice } from '@/components/ui/connection-notice';
 
-import { FormationList, FormationDetail } from './formation';
-import { ClassOverview, ClassInvitationList, ClassManagement } from './class-management';
-import { IndependentLearning } from './learning';
 import { useClassCommand } from './use-class-command';
 import { requestInput, validRequest, requestApi } from './api-model';
 
+import { PageLead } from '@/components/ui/page-lead';
 import { StaticConnectedFrame, useFrameActions, FrameNotice } from './frame';
 import { emptyClassDraft, validateClassDraft, type ClassDraft } from './model';
-import { V5Scene } from '@/components/v5/scene';
-import { V4Field, V4Note, V4List, V4Row } from '@/components/v4/page';
+import { ProductPage } from '@/components/layout/product-page';
+import { DataField, DataNote, DataList, DataRow } from '@/components/ui/data-list';
 import wizard from './formation-wizard.module.css';
 import appearance from './connected.module.css';
 import { ViewTabs } from '@/components/ui/tabs';
-import { SceneLead } from '@/components/ui/page-lead';
 import { useSearchParams } from 'next/navigation';
 import { ScopedSearchPanel, ScopedSearchAction } from '@/components/ui/scoped-search';
-import { NotificationLink } from '@/components/navigation/notification-link';
 import * as defaultInterfaceCopy from '@/content/fa';
+// Domain pages load when their route/tab is opened, rather than with the class list.
+const FormationList = dynamic(() => import('./formation').then((m) => m.FormationList), {
+  loading: () => <LoadingSkeleton />,
+});
+const FormationDetail = dynamic(() => import('./formation').then((m) => m.FormationDetail), {
+  loading: () => <LoadingSkeleton />,
+});
+const ClassOverview = dynamic(() => import('./class-management').then((m) => m.ClassOverview), {
+  loading: () => <LoadingSkeleton />,
+});
+const ClassInvitationList = dynamic(
+  () => import('./class-management').then((m) => m.ClassInvitationList),
+  { loading: () => <LoadingSkeleton /> },
+);
+const ClassManagement = dynamic(() => import('./class-management').then((m) => m.ClassManagement), {
+  loading: () => <LoadingSkeleton />,
+});
+const IndependentLearning = dynamic(() => import('./learning').then((m) => m.IndependentLearning), {
+  loading: () => <LoadingSkeleton />,
+});
 const interfaceCopyForExtracurricularHome = {
   navigation_extracurricular: defaultInterfaceCopy.navigation_extracurricular,
   text_00d537cc94bc: defaultInterfaceCopy.text_00d537cc94bc,
@@ -155,6 +174,7 @@ export function ExtracurricularHome() {
     );
   const items = (query.data?.items ?? []).filter(
     (value) =>
+      (params.get('filter') !== 'archived' || value.archived) &&
       value.title.includes(search.trim()) &&
       (filter === uiText.text_15270886eadd ||
         (filter === uiText.text_512b7d535f79
@@ -162,9 +182,61 @@ export function ExtracurricularHome() {
           : value.managerUserId !== session.user.id)),
   );
   const id = query.data?.items.length ? 'MK-11' : 'MK-10';
+  const archived = tab === 'classes' && params.get('filter') === 'archived';
+  if (archived) {
+    const archivedClasses = (query.data?.items ?? []).filter((c) => c.archived);
+    return (
+      <StaticConnectedFrame
+        id="EXC15"
+        title={copy('sectionNav.archived')}
+        back={base}
+        kind="list"
+        actions={
+          <Button asChild>
+            <Link href={base}>{copy('sectionNav.backExtra')}</Link>
+          </Button>
+        }
+      >
+        <PageLead
+          variant="form"
+          title={copy('sectionNav.archived')}
+          description={copy('sectionNav.archivedHint')}
+        />
+        {query.isPending ? (
+          <LoadingSkeleton />
+        ) : query.isError ? (
+          <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+        ) : (
+          <>
+            {archivedClasses.length ? (
+              <div>
+                {archivedClasses.map((c) => (
+                  <ActivityRow
+                    key={c.id}
+                    title={c.title}
+                    meta={copy('sectionNav.archive')}
+                    href={`${base}/classes/${c.id}`}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p>{copy('sectionNav.noArchived')}</p>
+            )}
+            {query.data && (page > 1 || query.data.totalCount > query.data.pageSize) && (
+              <Pager
+                page={page}
+                size={query.data.pageSize}
+                total={query.data.totalCount}
+                onChange={setPage}
+              />
+            )}
+          </>
+        )}
+      </StaticConnectedFrame>
+    );
+  }
   const body = (
     <>
-      <SceneLead scene="EXT01" />
       <ScopedSearchPanel
         scope="extra"
         title={copy('scopedSearch.extraTitle')}
@@ -172,7 +244,35 @@ export function ExtracurricularHome() {
         value={search}
         onChange={setSearch}
         maxLength={200}
+        classHref={query.isSuccess && items[0] ? base + '/classes/' + items[0].id : undefined}
       >
+        {!!query.data?.items.length && (
+          <div
+            className={appearance.filters}
+            data-ui="filters"
+            role="group"
+            aria-label={uiText.text_80c38e90f3ff}
+          >
+            {[uiText.text_15270886eadd, uiText.text_512b7d535f79, uiText.text_740e6f513649].map(
+              (name) => (
+                <button
+                  key={name}
+                  className={filter === name ? appearance.activeFilter : undefined}
+                  aria-pressed={filter === name}
+                  onClick={() => setFilter(name)}
+                >
+                  {copy(
+                    name === uiText.text_15270886eadd
+                      ? 'extra.filters.all'
+                      : name === uiText.text_512b7d535f79
+                        ? 'extra.filters.managed'
+                        : 'extra.filters.joined',
+                  )}
+                </button>
+              ),
+            )}
+          </div>
+        )}
         {query.isPending ? (
           <LoadingSkeleton />
         ) : query.isError ? (
@@ -183,11 +283,15 @@ export function ExtracurricularHome() {
               {copy('scopedSearch.results', { count: items.length.toLocaleString('fa-IR') })}
             </p>
             {items.length ? (
-              <V4List variant="separated">
+              <DataList variant="separated">
                 {items.map((value) => (
-                  <V4Row key={value.id} href={`${base}/classes/${value.id}`} title={value.title} />
+                  <DataRow
+                    key={value.id}
+                    href={`${base}/classes/${value.id}`}
+                    title={value.title}
+                  />
                 ))}
-              </V4List>
+              </DataList>
             ) : (
               <p>{copy('scopedSearch.noResults')}</p>
             )}
@@ -205,43 +309,12 @@ export function ExtracurricularHome() {
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : (
         <>
-          <div className={appearance.searchZone}>
-            <div className={appearance.searchRequest}>
-              <Link
-                className={uiClass(buttonClass('button button-primary'), appearance.requestAction)}
-                href={`${base}/requests/new?step=details`}
-              >
-                {copy('extra.request')}
-              </Link>
-            </div>
-            {!!query.data?.items.length && (
-              <div
-                className={appearance.filters}
-                data-ui="filters"
-                role="group"
-                aria-label={uiText.text_80c38e90f3ff}
-              >
-                {[uiText.text_15270886eadd, uiText.text_512b7d535f79, uiText.text_740e6f513649].map(
-                  (name) => (
-                    <button
-                      key={name}
-                      className={filter === name ? appearance.activeFilter : undefined}
-                      aria-pressed={filter === name}
-                      onClick={() => setFilter(name)}
-                    >
-                      {copy(
-                        name === uiText.text_15270886eadd
-                          ? 'extra.filters.all'
-                          : name === uiText.text_512b7d535f79
-                            ? 'extra.filters.managed'
-                            : 'extra.filters.joined',
-                      )}
-                    </button>
-                  ),
-                )}
-              </div>
-            )}
-          </div>
+          <PageLead
+            className={appearance.lead}
+            title={copy('client.independentClasses')}
+            description={copy('client.independentHint')}
+          />
+          <h2 className={appearance.sectionTitle}>{uiText.text_7c61d113156b}</h2>
           {!items.length ? (
             <div className={uiClass('empty')}>
               <div className={uiClass('empty-mark')}>
@@ -269,20 +342,27 @@ export function ExtracurricularHome() {
               {items.map((value) => (
                 <div key={value.id}>
                   <div className={appearance.classCard}>
-                    <div className={appearance.classMeta}>
-                      <FigmaIcon name="course-book" size={28} />
-                      <span className={appearance.membershipBadge}>
-                        {value.managerUserId === session.user.id
-                          ? uiText.text_d047c7316e02
-                          : uiText.text_740e6f513649}
+                    <div className={appearance.classIdentity}>
+                      <span className={appearance.classSymbol} aria-hidden="true">
+                        <Bot size={24} />
                       </span>
+                      <div>
+                        <Link
+                          className={appearance.classTitle}
+                          href={`${base}/classes/${value.id}`}
+                        >
+                          <h3>{value.title}</h3>
+                        </Link>
+                        <span className={appearance.classRole}>
+                          {value.managerUserId === session.user.id
+                            ? uiText.text_d047c7316e02
+                            : uiText.text_740e6f513649}
+                        </span>
+                      </div>
                       {value.archived && (
                         <span className={uiClass('badge neutral')}>{uiText.text_9defd77e1a5d}</span>
                       )}
                     </div>
-                    <Link className={appearance.classTitle} href={`${base}/classes/${value.id}`}>
-                      <h3>{value.title}</h3>
-                    </Link>
                     <p>
                       {copy(
                         value.managerUserId === session.user.id
@@ -292,12 +372,12 @@ export function ExtracurricularHome() {
                     </p>
                     <Link
                       className={uiClass(
-                        buttonClass('button button-secondary'),
+                        buttonClass('button button-outline'),
                         appearance.classEnter,
                       )}
                       href={`${base}/classes/${value.id}`}
                     >
-                      {copy('extra.enter')}
+                      {copy('client.viewClass')}
                     </Link>
                   </div>
                 </div>
@@ -307,9 +387,18 @@ export function ExtracurricularHome() {
           {query.data && items.length > 0 && (query.data.totalCount > 30 || page > 1) && (
             <Pager page={page} total={query.data.totalCount} onChange={setPage} />
           )}
+          <Link className={appearance.requestCard} href={`${base}/requests/new?step=details`}>
+            <span className={appearance.classSymbol} aria-hidden="true">
+              <Plus size={24} />
+            </span>
+            <div>
+              <h2>{copy('client.classRequestTitle')}</h2>
+              <p>{copy('client.classRequestHint')}</p>
+            </div>
+          </Link>
           {
-            <V4List variant="separated" className={appearance.homeLinks}>
-              <V4Row
+            <DataList variant="separated" className={appearance.homeLinks}>
+              <DataRow
                 href={`${base}?tab=requests`}
                 title={uiText.text_7c552fd97407}
                 description={draft.title ? uiText.text_d8fc6a9ac464 : uiText.text_f025323df559}
@@ -320,7 +409,7 @@ export function ExtracurricularHome() {
                   ) : undefined
                 }
               />
-              <V4Row
+              <DataRow
                 href={`${base}?tab=invitations`}
                 title={uiText.text_ae57af37bd8e}
                 description={
@@ -341,7 +430,7 @@ export function ExtracurricularHome() {
                   ) : undefined
                 }
               />
-            </V4List>
+            </DataList>
           }
           {!query.data?.items.length && (
             <section className={uiClass('card flex')}>
@@ -362,11 +451,16 @@ export function ExtracurricularHome() {
     <StaticConnectedFrame
       id={id}
       primary
+      classHome={tab === 'classes'}
+      leading={tab === 'classes' ? <ScopedSearchAction scope="extra" /> : undefined}
       headerTools={
         tab === 'classes' ? (
           <>
-            <ScopedSearchAction scope="extra" />
-            <NotificationLink />
+            <Button variant="ghost" size="icon" asChild>
+              <Link href={`${base}/requests/new?step=details`} aria-label={copy('extra.request')}>
+                <Plus size={22} />
+              </Link>
+            </Button>
           </>
         ) : undefined
       }
@@ -393,7 +487,7 @@ export function ExtracurricularHome() {
         id={`extra-panel-${tab}`}
         aria-label={tab === 'classes' ? uiText.navigation_extracurricular : undefined}
         aria-labelledby={tab === 'classes' ? undefined : `extra-tab-${tab}`}
-        className={appearance.body}
+        className={uiClass(appearance.body, tab === 'classes' && appearance.classHome)}
       >
         {tab === 'requests' ? (
           <FormationList embedded />
@@ -407,11 +501,17 @@ export function ExtracurricularHome() {
   );
 }
 export function ClassRequestWizard({ step = 'details' }: { step?: string }) {
+  const { t, locale } = useI18n();
+  const capacityHelpId = useId();
   const uiText = useInterfaceCopy(interfaceCopyForClassRequestWizard1);
   const { integration80c: integrationCopy } = useInterfaceCopy(interfaceCopyForClassRequestWizard2);
 
   const frame = useFrameActions(),
     { draft, setDraft, loaded, storageIssue } = useClassDraft();
+  const subjectElement = useRef<HTMLTextAreaElement | null>(null);
+  const descriptionElement = useRef<HTMLTextAreaElement | null>(null);
+  const subjectRef = useAutosizeTextarea(subjectElement, draft.subject);
+  const descriptionRef = useAutosizeTextarea(descriptionElement, draft.description);
   const command = useClassCommand('formation-create');
   const submission = useClassCommand('formation-submit');
   const { call, session } = usePersonal();
@@ -437,6 +537,13 @@ export function ClassRequestWizard({ step = 'details' }: { step?: string }) {
   const review = step === 'review';
   const management = step === 'management';
   const currentStep = review ? 2 : management ? 1 : 0;
+  const pageTitle = t(
+    review
+      ? 'client.classReviewTitle'
+      : management
+        ? 'client.classManagerTitle'
+        : 'client.classRequestTitle',
+  );
   function change<K extends keyof ClassDraft>(key: K, value: ClassDraft[K]) {
     setDraft((old) => ({ ...old, [key]: value }));
     setErrors((old) => ({ ...old, [key]: '' }));
@@ -513,11 +620,11 @@ export function ClassRequestWizard({ step = 'details' }: { step?: string }) {
     );
   return (
     <>
-      <V5Scene
+      <ProductPage
         id={review ? 'MK-16' : management ? 'MK-15' : 'MK-13'}
         headerTools={<></>}
         desktopActionPlacement="footer"
-        title={review ? copy.requestReview : v9.classRequest}
+        title={pageTitle}
         subtitle={copy.requestActiveAccounts}
         back={
           review
@@ -527,7 +634,9 @@ export function ClassRequestWizard({ step = 'details' }: { step?: string }) {
               : base + '/requests'
         }
         deep
-        kind={review ? 'article' : 'form'}
+        kind="form"
+        contentClassName={wizard.content}
+        actionsVariant="canvas"
         context={
           review ? undefined : (
             <>
@@ -545,7 +654,9 @@ export function ClassRequestWizard({ step = 'details' }: { step?: string }) {
               disabled={busy || (review && !draft.acceptedRules)}
               aria-busy={busy}
             >
-              {review ? copy.requestSubmitReview : copy.requestNext}
+              {review
+                ? copy.requestSubmitReview
+                : t(management ? 'client.classReviewNext' : 'client.classManagerNext')}
             </Button>
             {review && (
               <Button
@@ -564,37 +675,46 @@ export function ClassRequestWizard({ step = 'details' }: { step?: string }) {
           submit(event.currentTarget);
         }}
       >
-        {!management && !review && <SceneLead scene="EXT02" />}
-        <ol className={wizard.steps} aria-label={v9.classRequest}>
-          {copy.formationSteps.map((label, index) => (
-            <li
-              key={label}
-              aria-current={currentStep === index ? 'step' : undefined}
-              className={
-                currentStep > index
-                  ? wizard.done
-                  : currentStep === index
-                    ? wizard.current
-                    : undefined
-              }
-            >
-              <span className={wizard.dot} aria-hidden="true">
-                {currentStep > index ? '✓' : (index + 1).toLocaleString('fa-IR')}
-              </span>
-              <b>{label}</b>
-            </li>
-          ))}
-        </ol>
-        {createdId && <V4Note>{copy.requestReconcileDraft}</V4Note>}
+        <PageLead
+          variant="form"
+          title={pageTitle}
+          description={t('client.classRequestStep', {
+            step: (currentStep + 1).toLocaleString(locale),
+            total: (3).toLocaleString(locale),
+            label: review
+              ? draft.title
+              : t(management ? 'client.classManagerStep' : 'client.classDetailsStep'),
+          })}
+        />
+        {!review && (
+          <ol className={wizard.steps} aria-label={v9.classRequest}>
+            {copy.formationSteps.map((label, index) => (
+              <li
+                key={label}
+                aria-current={currentStep === index ? 'step' : undefined}
+                className={
+                  currentStep > index
+                    ? wizard.done
+                    : currentStep === index
+                      ? wizard.current
+                      : undefined
+                }
+              >
+                <b>{label}</b>
+              </li>
+            ))}
+          </ol>
+        )}
+        {createdId && <DataNote>{copy.requestReconcileDraft}</DataNote>}
         {!review ? (
           <>
-            <V4Note>{copy.requestSubmissionPolicy}</V4Note>
             <section>
               <div className={wizard.formGrid}>
                 {!management && (
                   <>
-                    <V4Field
+                    <DataField
                       label={copy.requestClassTitle}
+                      hintPlacement="label"
                       hint={
                         <span className={wizard.counter}>
                           {draft.title.length.toLocaleString('fa-IR')}
@@ -611,23 +731,10 @@ export function ClassRequestWizard({ step = 'details' }: { step?: string }) {
                         disabled={busy || !!createdId}
                         onChange={(e) => change('title', e.target.value)}
                       />
-                    </V4Field>
-                    <V4Field
-                      label={uiText.text_3a6f00dc84e1}
-                      hint={copy.requestCapacityHint}
-                      error={errors.capacity}
-                    >
-                      <NativeInput
-                        name="capacity"
-                        inputMode="numeric"
-                        value={draft.capacity}
-                        disabled={busy || !!createdId}
-                        aria-required="true"
-                        onChange={(e) => change('capacity', e.target.value)}
-                      />
-                    </V4Field>
-                    <V4Field
+                    </DataField>
+                    <DataField
                       label={v9.requestPurpose}
+                      hintPlacement="label"
                       hint={
                         <span className={wizard.counter}>
                           {draft.subject.length.toLocaleString('fa-IR')}
@@ -637,8 +744,10 @@ export function ClassRequestWizard({ step = 'details' }: { step?: string }) {
                       error={errors.subject}
                     >
                       <NativeTextarea
+                        ref={subjectRef}
+                        className={wizard.longField}
                         name="subject"
-                        rows={3}
+                        rows={1}
                         value={draft.subject}
                         maxLength={2000}
                         disabled={busy || !!createdId}
@@ -646,9 +755,21 @@ export function ClassRequestWizard({ step = 'details' }: { step?: string }) {
                         placeholder={v9.requestPurposeHint}
                         onChange={(e) => change('subject', e.target.value)}
                       />
-                    </V4Field>
-                    <V4Field
+                    </DataField>
+                    <DataField label={uiText.text_3a6f00dc84e1} error={errors.capacity}>
+                      <NativeInput
+                        name="capacity"
+                        inputMode="numeric"
+                        value={draft.capacity}
+                        disabled={busy || !!createdId}
+                        aria-required="true"
+                        aria-describedby={capacityHelpId}
+                        onChange={(e) => change('capacity', e.target.value)}
+                      />
+                    </DataField>
+                    <DataField
                       label={v9.requestDescription}
+                      hintPlacement="label"
                       hint={
                         <span className={wizard.counter}>
                           {draft.description.length.toLocaleString('fa-IR')}
@@ -658,21 +779,23 @@ export function ClassRequestWizard({ step = 'details' }: { step?: string }) {
                       error={errors.description}
                     >
                       <NativeTextarea
+                        ref={descriptionRef}
+                        className={wizard.longField}
                         name="description"
-                        rows={3}
+                        rows={1}
                         value={draft.description}
                         maxLength={4000}
                         disabled={busy || !!createdId}
                         onChange={(e) => change('description', e.target.value)}
                       />
-                    </V4Field>
+                    </DataField>
                   </>
                 )}
                 {management && (
                   <>
-                    <V4Field label={v9.requestManager} hint={v9.requestManagerHint}>
+                    <DataField label={v9.requestManager}>
                       <NativeInput value={frame.name} readOnly />
-                    </V4Field>
+                    </DataField>
                     <fieldset className={wizard.choiceGroup}>
                       <legend>{v9.requestTeacher}</legend>
                       <label className={uiClass('v4-check')}>
@@ -703,24 +826,28 @@ export function ClassRequestWizard({ step = 'details' }: { step?: string }) {
                 )}
               </div>
             </section>
-            <p className={wizard.policy}>
-              {management ? copy.requestTeacherPolicy : copy.requestManagerPolicy}
-            </p>
+            <details className={wizard.help}>
+              <summary>{t('client.classRequestHelp')}</summary>
+              <p>{copy.requestSubmissionPolicy}</p>
+              <p>{management ? v9.requestManagerHint : copy.requestManagerPolicy}</p>
+              <p>{copy.requestTeacherPolicy}</p>
+              {!management && <p id={capacityHelpId}>{copy.requestCapacityHint}</p>}
+            </details>
           </>
         ) : (
           <>
-            <section className={uiClass('card ' + wizard.review)}>
-              <h2>{draft.title}</h2>
-              <dl className={uiClass('v5-summary')}>
+            <section className={wizard.review}>
+              <dl className={wizard.reviewDetails}>
                 {[
-                  [v9.requestPurpose, draft.subject],
-                  ...(draft.description ? [[v9.requestDescription, draft.description]] : []),
-                  [uiText.text_3a6f00dc84e1, draft.capacity + uiText.text_56bfaedd15bf],
+                  [copy.requestClassTitle, draft.title],
                   [copy.requestManager, frame.name],
                   [
                     copy.requestTeacher,
                     draft.teacherUserId ? uiText.text_b7a54e700d6f : copy.requestWithoutTeacher,
                   ],
+                  [uiText.text_3a6f00dc84e1, draft.capacity + uiText.text_56bfaedd15bf],
+                  [v9.requestPurpose, draft.subject],
+                  ...(draft.description ? [[v9.requestDescription, draft.description]] : []),
                 ].map(([label, value]) => (
                   <div key={label}>
                     <dt>{label}</dt>
@@ -728,9 +855,11 @@ export function ClassRequestWizard({ step = 'details' }: { step?: string }) {
                   </div>
                 ))}
               </dl>
-              <Link className={uiClass('text-action')} href={`${base}/requests/new?step=details`}>
-                {uiText.text_7701570756c1}
-              </Link>
+              <DataRow
+                title={uiText.text_7701570756c1}
+                description={t('client.classEditHint')}
+                href={`${base}/requests/new?step=details`}
+              />
             </section>
             <label className={uiClass('v4-check')}>
               <NativeInput
@@ -757,7 +886,7 @@ export function ClassRequestWizard({ step = 'details' }: { step?: string }) {
             {storageIssue}
           </p>
         )}
-      </V5Scene>
+      </ProductPage>
       <FrameNotice message={frame.notice} close={() => frame.setNotice('')} />
       <Dialog open={teacherOpen} onOpenChange={setTeacherOpen}>
         <DialogContent title={integrationCopy.chooseTeacher}>

@@ -103,6 +103,8 @@ test('source-focused chat pins server-authorized versions, uses no unsupported R
   await expect(page.locator('[data-assistant-source-list]')).toBeAttached();
   await request.post(fixture + '/__test__/source-ai-ready', { data: { sourceId } });
   await page.reload();
+  const sources = page.locator('[data-source-toggle]:visible');
+  if ((await sources.getAttribute('aria-expanded')) !== 'true') await sources.click();
   await page.getByRole('checkbox', { name: /^منبع شخصی آزمایشی، sample.pdf$/ }).check();
   await question(page).fill('پرسش فقط از منبع انتخابی');
   await send(page).click();
@@ -242,18 +244,18 @@ test('changing assistant context preserves the draft and never mixes separate ca
       .getByRole('button', { name: v101Ui.assistantContext, exact: true })
       .click();
     const dialog = page.getByRole('dialog');
-    const select = dialog.getByRole('combobox');
-    const target =
-      value ??
-      (await select
-        .locator('option')
-        .evaluateAll((nodes) =>
-          nodes.map((n) => (n as HTMLOptionElement).value).find((v) => v.endsWith(':Student')),
-        ));
-    expect(target).toBeTruthy();
-    await select.selectOption(target!);
-    await dialog.getByRole('button', { name: v101Ui.save, exact: true }).click();
-    await page.keyboard.press('Escape');
+    const group = dialog.getByRole('group', { name: v101Ui.assistantContext, exact: true });
+    const target = group
+      .locator(value === 'personal' ? 'input[value="personal"]' : 'input[value$=":Student"]')
+      .first();
+    await target.check();
+    const saved = page.waitForResponse(
+      (reply) =>
+        reply.request().method() === 'PUT' && reply.url().endsWith('/api/v1/ai/assistant-context'),
+    );
+    await dialog.getByRole('button', { name: 'اعمال زمینه', exact: true }).click();
+    expect((await saved).ok()).toBe(true);
+    if (await dialog.isVisible()) await page.keyboard.press('Escape');
   }
   await select();
   await expect(page.locator('[data-assistant-result]')).toHaveCount(0);

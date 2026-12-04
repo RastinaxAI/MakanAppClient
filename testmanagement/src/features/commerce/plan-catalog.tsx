@@ -4,6 +4,7 @@ export function PlanCatalog() {
   return (
     <ListView
       title="کاتالوگ پلن‌ها"
+      primaryActionLabel="بازبینی نسخه"
       endpoint="/api/admin/v1/commerce/plans"
       columns={[
         {

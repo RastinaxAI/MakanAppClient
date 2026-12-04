@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { Search, X } from '@/components/ui/icons';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 import * as uiText from '@/content/fa';
 import s from './field.module.css';
 
@@ -55,15 +55,16 @@ export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
 export function OtpField({
   className,
   digits = 6,
+  displayValue,
   ...props
-}: ComponentProps<'input'> & { digits?: number }) {
+}: ComponentProps<'input'> & { digits?: number; displayValue?: string }) {
   const value = String(props.value ?? '');
   return (
     <span className={s.otpField} dir="ltr" data-ui="otp-field">
       <span className={s.otpCells} aria-hidden="true">
         {Array.from({ length: digits }, (_, index) => (
           <span key={index} data-active={index === value.length || undefined}>
-            {value[index] ?? '–'}
+            {(displayValue ?? value)[index] ?? '–'}
           </span>
         ))}
       </span>

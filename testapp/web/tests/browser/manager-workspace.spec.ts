@@ -52,7 +52,12 @@ test('Manager has a dedicated workspace and reports; other roles cannot enter ma
   await request.post(fixture + '/__test__/manager-case');
   await login(context, 'Manager');
   await page.goto(base);
-  await expect(page.getByRole('heading', { name: 'مدیریت آموزشگاه', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'آموزشگاه نمونهٔ کیفیت', level: 1 }),
+  ).toBeVisible();
+  await expect(page.locator('[data-school-role-overview] [data-page-lead]')).toContainText(
+    'مدیر آموزشگاه',
+  );
   await schoolSections(page);
   await page.keyboard.press('Escape');
   await page.goto(base + '/classes');
@@ -112,9 +117,7 @@ test('Manager has a dedicated workspace and reports; other roles cannot enter ma
       const p = await other.newPage();
       await p.goto(base + '/reports');
       if (role === 'Parent')
-        await expect(p.getByRole('main').getByRole('alert')).toContainText(
-          'این بخش برای تو باز نیست',
-        );
+        await expect(p.locator('[data-parent-children], [data-v5-scene="MK-118"]')).toBeVisible();
       else
         await expect(
           p.getByRole('heading', {

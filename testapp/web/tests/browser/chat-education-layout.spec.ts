@@ -115,7 +115,7 @@ test('V1 dark inbox keeps readable previews, six filters and an accessible float
   expect(contrast.badge).toBeGreaterThanOrEqual(4.5);
   const filters = inbox.getByRole('navigation', { name: 'نوع گفتگوها', exact: true });
   expect(await filters.evaluate((el) => parseFloat(getComputedStyle(el).borderRadius))).toBe(0);
-  await expect(filters.getByRole('button', { name: 'مستقیم', exact: true })).toHaveAttribute(
+  await expect(filters.getByRole('button', { name: 'شخصی', exact: true })).toHaveAttribute(
     'aria-pressed',
     'false',
   );
@@ -162,7 +162,7 @@ test('V1 dark inbox keeps readable previews, six filters and an accessible float
   await inbox.getByRole('textbox', { name: 'جستجوی گفتگو', exact: true }).press('Enter');
   await expect(page).toHaveURL(/q=/);
   await page.goto('/personal/messages');
-  await page.getByRole('button', { name: 'گروه‌ها', exact: true }).click();
+  await page.getByRole('button', { name: 'گروه', exact: true }).click();
   await expect(page).toHaveURL(/filter=Group/);
 });
 

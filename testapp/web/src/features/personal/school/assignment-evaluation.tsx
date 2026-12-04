@@ -1,4 +1,5 @@
 'use client';
+import { PageLead } from '@/components/ui/page-lead';
 import { useInterfaceCopy } from '@/content/i18n';
 import {
   Select as NativeSelect,
@@ -6,7 +7,7 @@ import {
   Textarea as NativeTextarea,
 } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useAcademicScope } from './academic-scope';
 import { useEffect, useRef, useState } from 'react';
@@ -241,18 +242,25 @@ function EvaluationState({
   const value = row.reviewStatus === 'AwaitingEvaluation' ? undefined : q.data;
   if (value && value.submissionAttemptId !== id) return <ErrorState error={new ApiError(502)} />;
   return (
-    <div className={uiClass(e.layout)}>
-      <SubmissionRead value={submission} />
-      {review ? (
-        <EvaluationReview
-          id={id}
-          value={value}
-          onRefresh={() => q.refetch({ throwOnError: true })}
-        />
-      ) : (
-        <EvaluationForm key={id} id={id} submission={submission} value={value} />
-      )}
-    </div>
+    <>
+      <PageLead
+        variant="form"
+        title={submission.assignmentTitle}
+        description={submission.studentDisplayName}
+      />
+      <div className={uiClass(e.layout)}>
+        {review ? (
+          <EvaluationReview
+            id={id}
+            value={value}
+            onRefresh={() => q.refetch({ throwOnError: true })}
+          />
+        ) : (
+          <EvaluationForm key={id} id={id} submission={submission} value={value} />
+        )}
+        <SubmissionRead value={submission} />
+      </div>
+    </>
   );
 }
 function SubmissionRead({ value }: { value: S['SubmissionForEvaluationResult'] }) {
@@ -260,7 +268,6 @@ function SubmissionRead({ value }: { value: S['SubmissionForEvaluationResult'] }
 
   return (
     <section className={uiClass(e.panel)}>
-      <h2>{value.assignmentTitle}</h2>
       <div className={uiClass(e.meta)}>
         <span>{value.studentDisplayName}</span>
         <span>

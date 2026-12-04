@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
@@ -38,11 +38,13 @@ export function OrderPayment({
   organization,
   paymentPlanId,
   returnedAttemptId,
+  recoveryOnly = false,
 }: {
   orderId: string;
   organization: boolean;
   paymentPlanId?: string;
   returnedAttemptId?: string;
+  recoveryOnly?: boolean;
 }) {
   const { paymentCopy: t } = useInterfaceCopy(interfaceCopyForOrderPayment);
 
@@ -101,6 +103,7 @@ export function OrderPayment({
   );
   const paymentAvailable = paymentPlanId === order.planVersionId;
   const canStart =
+    !recoveryOnly &&
     order.status === 'PendingPayment' &&
     !unresolved &&
     !waiting &&
@@ -163,7 +166,7 @@ export function OrderPayment({
           </dd>
         </div>
       </dl>
-      {order.status === 'PendingPayment' && !unresolved && (
+      {!recoveryOnly && order.status === 'PendingPayment' && !unresolved && (
         <>
           {!paymentAvailable && !pending && <p role="status">{t.quoteRequired}</p>}
           {pending && <p role="status">{t.uncertain}</p>}

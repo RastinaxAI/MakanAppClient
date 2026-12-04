@@ -1,6 +1,6 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import { useRouter } from 'next/navigation';
@@ -8,10 +8,10 @@ import { useState, type ReactNode } from 'react';
 import { usePersonal } from '@/features/personal/provider';
 import { Button, buttonClass } from '@/components/ui/button';
 import Link from 'next/link';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import s from './connected.module.css';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { SceneFooterPortal } from '@/components/v5/form-actions';
+import { SceneFooterPortal } from '@/components/layout/page-slots';
 import { useViewState } from '@/components/hooks/use-view-state';
 import { contextSignature } from '@/lib/client-surface';
 import * as defaultInterfaceCopy from '@/content/fa';
@@ -84,7 +84,9 @@ export function StaticConnectedFrame({
   kind,
   mobileFooter,
   headerTools,
+  leading,
   primary = false,
+  classHome = false,
 }: {
   id: string;
   back?: string;
@@ -97,12 +99,14 @@ export function StaticConnectedFrame({
   kind?: 'form' | 'list' | 'article' | 'dashboard' | 'status';
   mobileFooter?: ReactNode;
   headerTools?: ReactNode;
+  leading?: ReactNode;
   primary?: boolean;
+  classHome?: boolean;
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForStaticConnectedFrame1);
 
   return (
-    <V5Scene
+    <ProductPage
       id={id}
       title={title ?? uiText.navigation_extracurricular}
       back={back}
@@ -110,8 +114,11 @@ export function StaticConnectedFrame({
       contextTitle={contextTitle}
       kind={kind}
       footerSlot={!!mobileFooter}
+      contentWidth={classHome ? 706 : undefined}
+      contentClassName={classHome ? s.homeContent : undefined}
       actions={actions}
       headerTools={headerTools}
+      leading={leading}
       suppressDefaultMenu={primary && !menu}
       menu={
         menu ?? (
@@ -129,7 +136,7 @@ export function StaticConnectedFrame({
         )
       }
     >
-      <div className={uiClass('app-body ' + s.body)}>{children}</div>
+      <div className={uiClass('app-body', s.body)}>{children}</div>
       {menu && headerTools && (
         <div className={uiClass('stack')} data-page-actions>
           {menu}
@@ -140,6 +147,6 @@ export function StaticConnectedFrame({
           <div className={s.mobileFooter}>{mobileFooter}</div>
         </SceneFooterPortal>
       )}
-    </V5Scene>
+    </ProductPage>
   );
 }

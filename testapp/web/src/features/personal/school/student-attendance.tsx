@@ -1,13 +1,13 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { CalendarCheck, CalendarDays } from '@/components/ui/icons';
 import { useMemo, type ReactNode } from 'react';
 import { Select } from '@/components/ui/input';
 import type { components } from '@/generated/api/schema';
-import { V5Scene } from '@/components/v5/scene';
-import { V4List, V4Row } from '@/components/v4/page';
+import { ProductPage } from '@/components/layout/product-page';
+import { DataList, DataRow } from '@/components/ui/data-list';
 import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import { useViewState } from '@/components/hooks/use-view-state';
 
@@ -77,7 +77,7 @@ export function StudentAttendanceHistory({ menu }: { menu: ReactNode }) {
   if (!permitted) return <ErrorState error={new ApiError(403)} />;
   const summary = q.data?.summary;
   return (
-    <V5Scene id="MK-130" title={v5Sessions.myAttendance} back={base + '/reports'} menu={menu}>
+    <ProductPage id="MK-130" title={v5Sessions.myAttendance} back={base + '/reports'} menu={menu}>
       <div className={styles.filters} data-attendance-filters>
         <label>
           {v7.reportPeriod}
@@ -152,9 +152,9 @@ export function StudentAttendanceHistory({ menu }: { menu: ReactNode }) {
             </p>
           )}
           {q.data.items.length ? (
-            <V4List>
+            <DataList>
               {q.data.items.map((row) => (
-                <V4Row
+                <DataRow
                   key={row.sessionId}
                   title={t.sessionContext(
                     new Intl.DateTimeFormat('fa-IR', {
@@ -177,7 +177,7 @@ export function StudentAttendanceHistory({ menu }: { menu: ReactNode }) {
                   href={`${base}/sessions/${row.sessionId}`}
                 />
               ))}
-            </V4List>
+            </DataList>
           ) : (
             <EmptyState title={t.noHistory} />
           )}
@@ -191,6 +191,6 @@ export function StudentAttendanceHistory({ menu }: { menu: ReactNode }) {
           )}
         </>
       )}
-    </V5Scene>
+    </ProductPage>
   );
 }

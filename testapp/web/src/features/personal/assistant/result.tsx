@@ -1,6 +1,7 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { assistantAnswerText } from './model';
+import { uiClass } from '@/components/ui/classes';
 import Link from 'next/link';
 
 import { clientValidator } from '@/lib/api/client-contract';
@@ -237,16 +238,7 @@ export function AssistantResult({
   const unique = [
     ...new Map(citations.map((c) => [c.sourceId + ':' + c.version + ':' + c.chunkId, c])).values(),
   ];
-  const answerText = ['summary', 'academicSummary', 'explanation', 'answer']
-    .flatMap((key) => {
-      const item = value[key];
-      return typeof item === 'string'
-        ? [item]
-        : isRecord(item) && typeof item.text === 'string'
-          ? [item.text]
-          : [];
-    })
-    .join('\n\n');
+  const answerText = assistantAnswerText(value);
   return (
     <section
       className={uiClass(conversation ? 'bubble v5-native-form' : 'v5-native-form')}

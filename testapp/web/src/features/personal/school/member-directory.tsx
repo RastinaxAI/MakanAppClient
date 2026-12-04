@@ -1,8 +1,9 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { PageLead } from '@/components/ui/page-lead';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 
@@ -59,6 +60,7 @@ const roles = [
 ] as const;
 export function MemberDirectory({ initialRole = '' }: { initialRole?: string }) {
   const uiText = useInterfaceCopy(interfaceCopyForMemberDirectory);
+  const { t: copy } = useI18n();
   const { vnext: t } = useInterfaceCopy(interfaceCopyForMemberDirectory1);
 
   const [editing, setEditing] = useState<components['schemas']['SchoolMemberResult']>();
@@ -75,6 +77,11 @@ export function MemberDirectory({ initialRole = '' }: { initialRole?: string }) 
   );
   return (
     <div className={uiClass(s.page)}>
+      <PageLead
+        variant="form"
+        title={copy('sectionNav.people')}
+        description={uiText.text_a144dcd7df31}
+      />
       <DirectoryHeader />
       <section className={uiClass(s.panel)} aria-label={uiText.text_894f57ecc265}>
         <div className={uiClass(s.roles)} role="group" aria-label={uiText.text_40fbc1ab0d10}>

@@ -1,8 +1,10 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { ActivityRow } from '@/components/ui/activity-row';
+import { PageLead } from '@/components/ui/page-lead';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import { Button } from '@/components/ui/button';
@@ -18,7 +20,7 @@ import { contextSignature } from '@/lib/client-surface';
 import { number } from '@/lib/formatting';
 import { ApiError } from '@/lib/api/errors';
 import { localCalendarDay, schoolDayRange } from './calendar-model';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import { ClassRoster, SchoolSearch } from './directory';
 import { MemberDirectory } from './member-directory';
 import { ManagerClassCards, ManagerClassContext, V4ClassList } from './manager-class-cards';
@@ -80,6 +82,7 @@ const interfaceCopyForGuardianRow3 = {
 type S = components['schemas'];
 export function Classes({ manage }: { manage: boolean }) {
   const uiText = useInterfaceCopy(interfaceCopyForClasses);
+  const { t: copy } = useI18n();
 
   const { session } = usePersonal();
   const teacher = !manage && session.context.activeRole === 'Teacher';
@@ -124,7 +127,7 @@ export function Classes({ manage }: { manage: boolean }) {
     q.isError && q.data && q.error instanceof ApiError && q.error.status >= 500;
   if (manage)
     return (
-      <V5Scene
+      <ProductPage
         id="MK-455"
         title={uiText.v5Product.manageClasses}
         back={base}
@@ -171,50 +174,72 @@ export function Classes({ manage }: { manage: boolean }) {
             />
           </>
         )}
-      </V5Scene>
+      </ProductPage>
     );
-  if (!teacher && q.isPending)
+  if (!teacher)
     return (
-      <V5Scene
-        id="MK-419"
-        title={uiText.text_dd3d2b04ab97}
+      <ProductPage
+        id={q.isPending ? 'MK-419' : 'MK-86'}
+        title={copy('sectionNav.classes')}
         back={base}
-        onMore={() => window.dispatchEvent(new Event('makan:education-sections'))}
-        moreLabel={uiText.text_589d5004f227}
+        contentWidth={560}
+        actionsVariant="canvas"
+        desktopActionPlacement="footer"
+        actions={
+          <Button asChild>
+            <Link href={base + '/schedule'}>{copy('sectionNav.weekly')}</Link>
+          </Button>
+        }
+        menu={
+          <div className={uiClass('stack')}>
+            <button
+              type="button"
+              className={uiClass('chip')}
+              aria-pressed={activeOnly}
+              onClick={() => setActiveOnly(!activeOnly)}
+            >
+              {activeOnly ? label('Active') : uiText.v5Product.classStatusFilter}
+            </button>
+            <Link href={base + '/invitations'}>{copy('sectionNav.invites')}</Link>
+          </div>
+        }
       >
+        <PageLead
+          title={copy('sectionNav.classes')}
+          description={uiText.text_3fce236a7ccd}
+          variant="form"
+        />
         <SchoolSearch
           variant="bar"
           label={uiText.text_3fce236a7ccd}
           initialValue={search}
           onSearch={setSearch}
         />
-        <LoadingSkeleton variant="cards" />
-      </V5Scene>
-    );
-  if (q.isSuccess && q.data.length === 0)
-    return (
-      <V5Scene
-        id="MK-422"
-        title={uiText.text_f8b9003a2e77}
-        back={base}
-        onMore={() => window.dispatchEvent(new Event('makan:education-sections'))}
-        moreLabel={uiText.text_589d5004f227}
-      >
-        <EmptyState
-          variant="v5"
-          icon={<School />}
-          title={uiText.text_da4ec17decdd}
-          description={uiText.text_844f0342e624}
-        />
-        <Button asChild variant="outline">
-          <Link href={base + '/invitations'}>{uiText.text_b70ec4ed1525}</Link>
-        </Button>
-      </V5Scene>
+        {q.isPending ? (
+          <LoadingSkeleton />
+        ) : q.isError ? (
+          <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+        ) : items.length ? (
+          <div>
+            {items.map((c) => (
+              <ActivityRow
+                key={c.id}
+                title={c.title}
+                description={[c.courseTitle, c.academicPeriodTitle].filter(Boolean).join(' · ')}
+                meta={label(c.status)}
+                href={base + '/classes/' + c.id}
+              />
+            ))}
+          </div>
+        ) : (
+          <EmptyState variant="v5" title={uiText.text_7c61d113156b} />
+        )}
+      </ProductPage>
     );
   return (
-    <V5Scene
-      id={teacher ? 'MK-87' : 'MK-86'}
-      title={teacher ? uiText.v5Product.teachingClasses : uiText.text_7c61d113156b}
+    <ProductPage
+      id="MK-87"
+      title={uiText.v5Product.teachingClasses}
       summary={items.slice(0, 3).map((item) => ({
         label: item.title,
         value: [item.courseTitle, item.academicPeriodTitle, label(item.status)]
@@ -225,96 +250,57 @@ export function Classes({ manage }: { manage: boolean }) {
       onMore={() => window.dispatchEvent(new Event('makan:education-sections'))}
       moreLabel={uiText.text_589d5004f227}
     >
-      {teacher ? (
-        <>
-          <nav
-            className={uiClass(contentStyle.kinds)}
-            aria-label={uiText.v5Product.teachingDestinations}
-          >
-            <Link href={base + '/classes'} aria-current="page">
-              {uiText.text_e7b1ccd0bda3}
-            </Link>
-            <Link href={base + '/content'}>{uiText.text_f4044f423956}</Link>
-          </nav>
-          <div
-            className={uiClass('stats')}
-            data-teacher-statistics
-            aria-busy={teacherStats.isPending || sessions.isPending}
-          >
-            {[
-              [q.isSuccess ? q.data.length : undefined, uiText.text_e7b1ccd0bda3],
-              [
-                teacherStats.isSuccess &&
-                teacherStats.data.organizationId === session.context.organizationId
-                  ? teacherStats.data.assignmentGradingQueue.awaitingEvaluationCount
-                  : undefined,
-                uiText.v5Product.teacherNewAnswers,
-              ],
-              [
-                sessions.isSuccess &&
-                q.isSuccess &&
-                sessions.data.every(
-                  (item) => item.organizationId === session.context.organizationId,
-                )
-                  ? sessions.data.filter(
-                      (item) =>
-                        item.status !== 'Cancelled' &&
-                        q.data.some((classroom) => classroom.id === item.classId),
-                    ).length
-                  : undefined,
-                uiText.v5Product.teacherTodaySessions,
-              ],
-            ].map(([count, title]) => (
-              <div className={uiClass('stat')} key={title}>
-                <b
-                  aria-label={count === undefined ? uiText.v5Product.summaryUnavailable : undefined}
-                >
-                  {count === undefined ? '—' : number(Number(count))}
-                </b>
-                <span>{title}</span>
-              </div>
-            ))}
+      <nav
+        className={uiClass(contentStyle.kinds)}
+        aria-label={uiText.v5Product.teachingDestinations}
+      >
+        <Link href={base + '/classes'} aria-current="page">
+          {uiText.text_e7b1ccd0bda3}
+        </Link>
+        <Link href={base + '/content'}>{uiText.text_f4044f423956}</Link>
+      </nav>
+      <div
+        className={uiClass('stats')}
+        data-teacher-statistics
+        aria-busy={teacherStats.isPending || sessions.isPending}
+      >
+        {[
+          [q.isSuccess ? q.data.length : undefined, uiText.text_e7b1ccd0bda3],
+          [
+            teacherStats.isSuccess &&
+            teacherStats.data.organizationId === session.context.organizationId
+              ? teacherStats.data.assignmentGradingQueue.awaitingEvaluationCount
+              : undefined,
+            uiText.v5Product.teacherNewAnswers,
+          ],
+          [
+            sessions.isSuccess &&
+            q.isSuccess &&
+            sessions.data.every((item) => item.organizationId === session.context.organizationId)
+              ? sessions.data.filter(
+                  (item) =>
+                    item.status !== 'Cancelled' &&
+                    q.data.some((classroom) => classroom.id === item.classId),
+                ).length
+              : undefined,
+            uiText.v5Product.teacherTodaySessions,
+          ],
+        ].map(([count, title]) => (
+          <div className={uiClass('stat')} key={title}>
+            <b aria-label={count === undefined ? uiText.v5Product.summaryUnavailable : undefined}>
+              {count === undefined ? '—' : number(Number(count))}
+            </b>
+            <span>{title}</span>
           </div>
-        </>
-      ) : (
-        <>
-          <SchoolSearch
-            variant="bar"
-            label={uiText.text_3fce236a7ccd}
-            initialValue={search}
-            onSearch={setSearch}
-          />
-          <div
-            className={uiClass('chips')}
-            role="group"
-            aria-label={uiText.v5Product.classStatusFilter}
-          >
-            <button
-              type="button"
-              className={uiClass('chip ' + (activeOnly ? 'on' : ''))}
-              aria-pressed={activeOnly}
-              onClick={() => setActiveOnly(true)}
-            >
-              {uiText.text_a3fa2a3ffcb9}
-            </button>
-            <button
-              type="button"
-              className={uiClass('chip ' + (!activeOnly ? 'on' : ''))}
-              aria-pressed={!activeOnly}
-              onClick={() => setActiveOnly(false)}
-            >
-              {uiText.vnext.all}
-            </button>
-          </div>
-        </>
-      )}
+        ))}
+      </div>
       {q.isPending ? (
         <LoadingSkeleton variant="cards" />
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : items.length ? (
         <V4ClassList
-          id={teacher ? 'MK-87' : 'MK-86'}
+          id="MK-87"
           items={items}
           learners={
             teacher &&
@@ -344,7 +330,7 @@ export function Classes({ manage }: { manage: boolean }) {
           )}
         </>
       )}
-    </V5Scene>
+    </ProductPage>
   );
 }
 export { People } from './person-records';

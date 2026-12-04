@@ -5,23 +5,34 @@ import { useI18n } from '@/content/i18n';
 import { Dialog, DialogContent } from './dialog';
 import { SearchField } from './input';
 import { Button } from './button';
-import { FigmaIcon } from './figma-icon';
+import { PageLead } from './page-lead';
+import Link from 'next/link';
 import { X, Search } from './icons';
 import s from './scoped-search.module.css';
 
-export function ScopedSearchAction({ scope }: { scope: 'school' | 'extra' }) {
+export function ScopedSearchAction({
+  scope,
+  variant = 'icon',
+  label,
+}: {
+  variant?: 'icon' | 'field';
+  label?: string;
+  scope: 'school' | 'extra';
+}) {
   const { t } = useI18n();
   return (
     <Button
-      size="icon"
-      variant="secondary"
+      size={variant === 'field' ? 'default' : 'icon'}
+      variant="ghost"
+      className={variant === 'field' ? s.panelTrigger : undefined}
       aria-label={t(scope === 'school' ? 'scopedSearch.schoolTitle' : 'scopedSearch.extraTitle')}
       data-scoped-search-trigger={scope}
       onClick={() =>
         window.dispatchEvent(new CustomEvent('makan:scoped-search', { detail: { scope } }))
       }
     >
-      <Search size={22} strokeWidth={1.7} className={s.actionGlyph} aria-hidden="true" />
+      <Search size={variant === 'field' ? 20 : 22} strokeWidth={1.7} aria-hidden="true" />
+      {variant === 'field' && label}
     </Button>
   );
 }
@@ -35,6 +46,7 @@ export function ScopedSearchPanel({
   onChange,
   children,
   maxLength = 100,
+  classHref,
 }: {
   scope: 'school' | 'extra';
   title: string;
@@ -43,6 +55,7 @@ export function ScopedSearchPanel({
   onChange: (value: string) => void;
   children?: ReactNode;
   maxLength?: number;
+  classHref?: string;
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -84,8 +97,15 @@ export function ScopedSearchPanel({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           title={title}
-          variant="search"
-          closeIcon={<FigmaIcon name="close" size={22} tone="ink" monochrome />}
+          variant="workspace-page"
+          scenario="STA-10"
+          footer={
+            value.trim() && classHref ? (
+              <Button asChild>
+                <Link href={classHref}>{t('client.viewClass')}</Link>
+              </Button>
+            ) : undefined
+          }
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             field.current?.focus({ preventScroll: true });
@@ -105,6 +125,7 @@ export function ScopedSearchPanel({
             }
           }}
         >
+          <PageLead title={title} description={context} variant="form" />
           <SearchField
             variant="scoped"
             iconPosition="end"
@@ -122,7 +143,6 @@ export function ScopedSearchPanel({
             showEmptyClear={false}
           />
           <p className={s.guidance}>{t('scopedSearch.guidance')}</p>
-          <p className={s.context}>{context}</p>
           {!!value.trim() && (
             <div className={s.results} data-scoped-search-results={scope}>
               {children}

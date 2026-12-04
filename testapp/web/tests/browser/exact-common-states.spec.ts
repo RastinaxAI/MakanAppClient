@@ -227,12 +227,12 @@ test('expiry confirmation preserves the safe destination through Escape and an i
   await page.getByRole('button', { name: text.auth_requestCode, exact: true }).click();
   const code = page.getByLabel(text.auth_codeLabel, { exact: true });
   await code.fill('000000');
-  await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
+  await page.getByRole('button', { name: 'تأیید و ادامه', exact: true }).click();
   await expect(page).toHaveURL(/\/enter$/);
   await expect(code).toHaveValue('000000');
   expect(await page.evaluate(() => sessionStorage.getItem('makan:auth:return-to'))).toBe(target);
   await code.fill('123456');
-  await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
+  await page.getByRole('button', { name: 'تأیید و ادامه', exact: true }).click();
   await expect(page).toHaveURL(origin + target);
   expect(await page.evaluate(() => sessionStorage.getItem('makan:auth:return-to'))).toBeNull();
 });

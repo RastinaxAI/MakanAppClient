@@ -1,6 +1,6 @@
 /* Only public offline assets are cached. Authenticated pages and APIs are network-only. */
 importScripts('/ui-copy.js');
-const CACHE = 'makan-client-public-v1-mim-1';
+const CACHE = 'makan-client-public-v1-client-20261202';
 const isLegacyCache = (key) =>
   (key.startsWith('makan-client-public-') && key !== CACHE) ||
   /^makan-[a-f0-9]{12}$/.test(key) ||

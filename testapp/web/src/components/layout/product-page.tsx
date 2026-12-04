@@ -1,6 +1,7 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { SectionMenuTrigger } from '@/components/navigation/section-menu-trigger';
+import { uiClass } from '@/components/ui/classes';
 
 import { buttonClass } from '@/components/ui/button';
 
@@ -21,11 +22,10 @@ import { isPrimaryNavigationPage } from '@/config/navigation';
 import { currentLayouts, currentDeepViews } from '@/design/v5-layouts';
 import { useScrollMemory } from '@/components/navigation/scroll-memory';
 import { ContextBackLink } from '@/components/navigation/page-back';
-import { Bell, ChevronRight, MoreHorizontal, PanelRight } from '@/components/ui/icons';
+import { Bell, School, ChevronRight, MoreHorizontal, PanelRight } from '@/components/ui/icons';
 import frameStyles from './frame.module.css';
-import sceneStyles from './scene.module.css';
+import sceneStyles from './product-page.module.css';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { Avatar } from '@/components/ui/avatar';
 import {
   SceneFormAction,
   SceneContextSummary,
@@ -35,9 +35,9 @@ import {
   SceneFooter,
   type SceneHeading,
   type SceneSummary,
-} from './form-actions';
+} from './page-slots';
 import * as defaultInterfaceCopy from '@/content/fa';
-const interfaceCopyForV5Scene = {
+const interfaceCopyForProductPage = {
   brand_name: defaultInterfaceCopy.brand_name,
   common_back: defaultInterfaceCopy.common_back,
   navigation_profile: defaultInterfaceCopy.navigation_profile,
@@ -53,7 +53,7 @@ export const ProductContext = createContext<{ title: string; role: string; memor
   title: '',
   role: '',
 });
-export function V5Scene({
+export function ProductPage({
   id,
   title,
   subtitle,
@@ -78,6 +78,7 @@ export function V5Scene({
   moreButtonRef,
   restricted = false,
   headerTools,
+  leading,
   headerClassName,
   header,
   contextual = false,
@@ -85,6 +86,8 @@ export function V5Scene({
   desktopActionPlacement = 'footer',
   contentWidth,
   contentGap = 20,
+  contentClassName,
+  actionsVariant = 'surface',
   suppressDefaultMenu = false,
   scrollHeaderOnCompactHeight = false,
 }: {
@@ -112,6 +115,7 @@ export function V5Scene({
   moreButtonRef?: Ref<HTMLButtonElement>;
   restricted?: boolean;
   headerTools?: ReactNode;
+  leading?: ReactNode;
   headerClassName?: string;
   /** A workspace may own a specialized header without changing other page shells. */
   header?: ReactNode;
@@ -120,12 +124,14 @@ export function V5Scene({
   desktopActionPlacement?: 'header' | 'footer';
   contentWidth?: number;
   contentGap?: 16 | 20 | 24;
+  contentClassName?: string;
+  actionsVariant?: 'surface' | 'canvas';
   /** Keep a plain header while still exposing registered, working page commands. */
   suppressDefaultMenu?: boolean;
   /** Let a dense workspace share the existing short-height page scroller. */
   scrollHeaderOnCompactHeight?: boolean;
 }) {
-  const uiText = useInterfaceCopy(interfaceCopyForV5Scene);
+  const uiText = useInterfaceCopy(interfaceCopyForProductPage);
 
   const pathname = usePathname();
   const personalPage = pathname.startsWith('/personal');
@@ -198,9 +204,6 @@ export function V5Scene({
   ) : (
     navigationMenu
   );
-  // Root pages used the decorative avatar to open their existing workspace picker.
-  // Keep that operation in the web title; Back continues to follow owned history.
-  const contextSwitch = personalPage && !showBack && !!onBack && !workspaceHeading?.href;
   const headingContent = (
     <>
       <h1
@@ -208,37 +211,10 @@ export function V5Scene({
         tabIndex={-1}
         className={personalPage ? frameStyles.webHeaderTitle : undefined}
       >
-        {contextSwitch ? (
-          <>
-            <button
-              type="button"
-              className={uiClass(sceneStyles.headingSwitch, frameStyles.webOnly)}
-              onClick={onBack}
-              aria-label={[heading, headingSubtitle || place.role, uiText.text_e357d20c5ae7]
-                .filter(Boolean)
-                .join(' ')}
-            >
-              <span>{heading}</span>
-              {(headingSubtitle || place.role) && (
-                <span className={frameStyles.webHeaderContext} data-web-header-context>
-                  {headingSubtitle || place.role}
-                </span>
-              )}
-            </button>
-            <span className={frameStyles.mobileOnly}>{heading}</span>
-          </>
-        ) : (
-          heading
-        )}
+        {heading}
       </h1>
       {(headingSubtitle || place.role) && (
-        <p
-          className={uiClass(
-            personalPage && frameStyles.webHeaderContext,
-            contextSwitch && frameStyles.mobileOnly,
-          )}
-          data-web-header-context
-        >
+        <p className={frameStyles.webHeaderContext} data-web-header-context>
           {headingSubtitle || place.role}
         </p>
       )}
@@ -253,7 +229,8 @@ export function V5Scene({
             data-web-page-header={personalPage ? 'page' : undefined}
             role="banner"
           >
-            {(showBack || personalPage) &&
+            <SectionMenuTrigger />
+            {showBack &&
               (onBack && showBack ? (
                 <button
                   type="button"
@@ -283,20 +260,19 @@ export function V5Scene({
                   <ChevronRight />
                 </ContextBackLink>
               ))}
-            {!showBack && onBack && (
+            {!showBack && leading}
+            {!showBack && !leading && onBack && (
               <button
                 type="button"
                 className={uiClass('rx-icon-button', personalPage && frameStyles.mobileOnly)}
                 onClick={onBack}
                 aria-label={uiText.text_e357d20c5ae7}
               >
-                <Avatar name={uiText.brand_name} size={40} decorative />
+                <School size={22} aria-hidden="true" />
               </button>
             )}
-            {!showBack && !onBack && (
-              <span className={personalPage ? frameStyles.mobileOnly : undefined}>
-                <Avatar name={uiText.brand_name} size={40} decorative />
-              </span>
+            {!showBack && !leading && !onBack && (
+              <span className={sceneStyles.leadingSpace} aria-hidden="true" />
             )}
             <div className={uiClass('grow', personalPage && frameStyles.webHeaderCopy)}>
               <div className={uiClass('rx-crumb')}>
@@ -314,41 +290,43 @@ export function V5Scene({
                 headingContent
               )}
             </div>
-            {sceneActions && <div className={uiClass('head-action')}>{sceneActions}</div>}
-            {showContext && (
-              <button
-                type="button"
-                className={uiClass('rx-icon-button', sceneStyles.contextToggle)}
-                aria-label={uiText.v5Product.context}
-                onClick={() => setContextOpen(true)}
-              >
-                <PanelRight />
-              </button>
-            )}
-            {tools}
-            {!tools && (!suppressDefaultMenu || menuTools) && (pageMenu || onMore) && (
-              <button
-                ref={moreButtonRef}
-                type="button"
-                className={uiClass('rx-icon-button')}
-                aria-label={menuTools ? uiText.v4_more : moreLabel || uiText.v4_more}
-                onClick={() => (pageMenu ? setOpen(true) : onMore?.())}
-              >
-                <MoreHorizontal />
-              </button>
-            )}
-            {personalPage && !tools && (
-              <Link
-                href="/personal/notifications"
-                className={frameStyles.webOnly}
-                aria-label={uiText.text_9f2a436a61f3}
-              >
-                <Bell size={22} />
-              </Link>
-            )}
+            <div className={sceneStyles.headerTools}>
+              {sceneActions && <div className={uiClass('head-action')}>{sceneActions}</div>}
+              {showContext && (
+                <button
+                  type="button"
+                  className={uiClass('rx-icon-button', sceneStyles.contextToggle)}
+                  aria-label={uiText.v5Product.context}
+                  onClick={() => setContextOpen(true)}
+                >
+                  <PanelRight />
+                </button>
+              )}
+              {tools}
+              {!tools && (!suppressDefaultMenu || menuTools) && (pageMenu || onMore) && (
+                <button
+                  ref={moreButtonRef}
+                  type="button"
+                  className={uiClass('rx-icon-button')}
+                  aria-label={menuTools ? uiText.v4_more : moreLabel || uiText.v4_more}
+                  onClick={() => (pageMenu ? setOpen(true) : onMore?.())}
+                >
+                  <MoreHorizontal />
+                </button>
+              )}
+              {personalPage && !tools && (
+                <Link
+                  href="/personal/notifications"
+                  className={frameStyles.webOnly}
+                  aria-label={uiText.text_9f2a436a61f3}
+                >
+                  <Bell size={22} />
+                </Link>
+              )}
+            </div>
           </header>
         )}
-        <div className={uiClass('rx-content')} ref={scroll}>
+        <div className={uiClass('rx-content', contentClassName)} ref={scroll}>
           <div className={uiClass('rx-workspace')} data-with-context={showContext || undefined}>
             <div className={uiClass('rx-body-grid')}>
               {children}
@@ -395,8 +373,11 @@ export function V5Scene({
                         layout,
                     )}
                     data-v5-scene={id}
+                    data-actions-variant={actionsVariant}
                     data-v5-compact-scroll={scrollHeaderOnCompactHeight || undefined}
-                    data-desktop-action-placement={desktopActionPlacement}
+                    data-desktop-action-placement={
+                      sceneKind === 'form' ? 'footer' : desktopActionPlacement
+                    }
                     data-overlay-active={overlayActive || undefined}
                     data-back-within-page={backWithinPage || undefined}
                     data-school-form={schoolForm || undefined}
@@ -424,8 +405,11 @@ export function V5Scene({
                         layout,
                     )}
                     data-v5-scene={id}
+                    data-actions-variant={actionsVariant}
                     data-v5-compact-scroll={scrollHeaderOnCompactHeight || undefined}
-                    data-desktop-action-placement={desktopActionPlacement}
+                    data-desktop-action-placement={
+                      sceneKind === 'form' ? 'footer' : desktopActionPlacement
+                    }
                     data-overlay-active={overlayActive || undefined}
                     data-back-within-page={backWithinPage || undefined}
                     data-v5-deep={deep || undefined}

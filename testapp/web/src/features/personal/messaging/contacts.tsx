@@ -1,14 +1,16 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, SearchField } from '@/components/ui/input';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 import * as uiText from '@/content/fa';
 import d from './directory.module.css';
 import t from './messaging-theme.module.css';
 import { Button } from '@/components/ui/button';
-import { V5Scene } from '@/components/v5/scene';
-import { SceneLead } from '@/components/ui/page-lead';
+import { ConfirmAction } from '@/components/ui/confirm-action';
+import { ProductPage } from '@/components/layout/product-page';
+import { RecipientWorkspace } from './recipient-workspace';
 import { NewConversationActions } from './recipient-actions';
+import { PageLead } from '@/components/ui/page-lead';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
@@ -99,6 +101,9 @@ export function ContactsPage({
     router = useRouter(),
     cache = useQueryClient();
   const params = useSearchParams();
+  const fromInbox = !!safeAuthReturnPath(params.get('from'))?.match(
+    /^\/personal\/messages(?:[?#]|$)/,
+  );
   const personId = params.get('person') ?? '';
   const validPersonId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(personId);
   const person = usePersonalApi<Person>('/api/v1/people/' + encodeURIComponent(personId), {
@@ -118,8 +123,22 @@ export function ContactsPage({
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>(),
     [notice, setNotice] = useState('');
-  const [detail, setDetail] = useState<ContactRow | null>(null),
-    [sync, setSync] = useState(params.get('view') === 'sync');
+  const [detail, setDetail] = useState<ContactRow | null>(null);
+  const sync = params.get('view') === 'sync';
+  function openSync() {
+    const url = new URL(window.location.href);
+    url.searchParams.set('view', 'sync');
+    window.history.pushState({ makanDeviceContacts: true }, '', url);
+  }
+  function closeSync() {
+    if (window.history.state?.makanDeviceContacts) {
+      window.history.back();
+      return;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.delete('view');
+    window.history.replaceState(null, '', url);
+  }
   const lock = useRef(false);
   const status = usePersonalApi<components['schemas']['MessagingStatusResult']>(
     '/api/v1/me/messaging-status',
@@ -167,7 +186,12 @@ export function ContactsPage({
             (key) => typeof key === 'string' && key.startsWith('/api/v1/conversations'),
           ),
       });
-      router.push('/personal/messages/' + result.conversationId);
+      router.push(
+        '/personal/messages/' +
+          result.conversationId +
+          '?' +
+          new URLSearchParams({ from: '/personal/contacts' + (params.size ? '?' + params : '') }),
+      );
     } catch (e) {
       setError(e);
     } finally {
@@ -210,11 +234,13 @@ export function ContactsPage({
   const data = tab === 'contacts' ? contacts : people;
   const rows: ContactRow[] | undefined =
     tab === 'contacts'
-      ? contacts.data?.items.map((contact) => ({
-          profile: contact.profile,
-          name: contact.savedName || contact.profile.displayName,
-          contact,
-        }))
+      ? contacts.data?.items
+          .map((contact) => ({
+            profile: contact.profile,
+            name: contact.savedName || contact.profile.displayName,
+            contact,
+          }))
+          .sort((a, b) => a.name.localeCompare(b.name, 'fa-IR'))
       : people.data?.items.map((profile) => ({ profile, name: profile.displayName }));
   const contents = (
     <>
@@ -273,6 +299,8 @@ export function ContactsPage({
                           '&from=' +
                           encodeURIComponent('/personal/messages?' + params),
                       );
+                    else if (fromInbox && row.profile.canStartDirect && canCreateDirect)
+                      void start(row.profile);
                     else setDetail(row);
                     setError(undefined);
                   }}
@@ -339,9 +367,9 @@ export function ContactsPage({
         }
       : null);
   const startView = !!personId && !!params.get('from')?.startsWith('/personal/messages');
-  if (!embedded && (selected || personId))
-    return (
-      <V5Scene
+  const contactDetail =
+    !embedded && (selected || personId) ? (
+      <ProductPage
         id={startView ? 'MSG-03' : 'CON-08'}
         title={startView ? text.startConversation : (selected?.name ?? text.contactInformation)}
         subtitle={text.personalIdentity}
@@ -454,15 +482,15 @@ export function ContactsPage({
         ) : (
           <LoadingSkeleton />
         )}
-      </V5Scene>
-    );
+      </ProductPage>
+    ) : undefined;
   if (embedded)
     return (
       <div className={d.directoryContent} data-main-people-results>
         {contents}
       </div>
     );
-  if (tab === 'add')
+  if (tab === 'add' && !contactDetail)
     return (
       <ContactPhoneForm
         onBack={() => changeTab('contacts')}
@@ -479,73 +507,76 @@ export function ContactsPage({
       />
     );
   return (
-    <V5Scene
-      id="CON-01"
-      title={uiText.text_759044ca1d2d}
-      subtitle={text.personalIdentity}
-      back="/personal/messages"
-      kind="list"
-      deep
-      headerTools={
-        <Button asChild variant="ghost" size="icon">
-          <Link href="/personal/notifications" aria-label={uiText.text_9f2a436a61f3}>
-            <Bell size={21} />
-          </Link>
-        </Button>
-      }
-    >
-      <div className={d.directoryContent} data-contacts-directory>
-        <SceneLead scene="MSG04" />
-        <form
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setQuery(draft.trim());
-            setPage(1);
-          }}
-        >
-          <SearchField
-            showEmptyClear
-            aria-label={uiText.text_2c54ecc60e86}
-            placeholder={text.contactSearch}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onClear={() => {
-              setDraft('');
-              setQuery('');
+    <RecipientWorkspace detail={contactDetail}>
+      <ProductPage
+        id="CON-01"
+        contentClassName={d.pickerContent}
+        title={uiText.text_759044ca1d2d}
+        subtitle={text.personalIdentity}
+        back={safeAuthReturnPath(params.get('from')) ?? '/personal/messages?list=1'}
+        kind="list"
+        deep
+        headerTools={
+          <Button asChild variant="ghost" size="icon">
+            <Link href="/personal/notifications" aria-label={uiText.text_9f2a436a61f3}>
+              <Bell size={21} />
+            </Link>
+          </Button>
+        }
+      >
+        <div className={d.directoryContent} data-contacts-directory>
+          <form
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setQuery(draft.trim());
               setPage(1);
             }}
-            action={
-              <button
-                className={d.searchAction}
-                type="submit"
-                aria-label={uiText.text_2a93eb7f06ce}
-              >
-                <Search size={22} />
-              </button>
-            }
-          />
-        </form>
-        <NewConversationActions from="/personal/contacts" onAddContact={() => changeTab('add')} />
-        {contents}
-        <button type="button" className={d.syncContact} onClick={() => setSync(true)}>
-          <span className={d.syncIcon}>
-            <RefreshCw size={22} />
-          </span>
-          <span>
-            <strong>{uiText.deviceContacts.title}</strong>
-            <small>{uiText.deviceContacts.hint}</small>
-          </span>
-          <ChevronLeft size={18} />
-        </button>
-        {sync && (
-          <DeviceContactsDialog
-            onClose={() => setSync(false)}
-            onAddManually={() => changeTab('add')}
-          />
-        )}
-      </div>
-    </V5Scene>
+          >
+            <SearchField
+              showEmptyClear
+              aria-label={uiText.text_2c54ecc60e86}
+              placeholder={text.contactSearch}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onClear={() => {
+                setDraft('');
+                setQuery('');
+                setPage(1);
+              }}
+              action={
+                <button
+                  className={d.searchAction}
+                  type="submit"
+                  aria-label={uiText.text_2a93eb7f06ce}
+                >
+                  <Search size={22} />
+                </button>
+              }
+            />
+          </form>
+          <NewConversationActions from="/personal/contacts" onAddContact={() => changeTab('add')} />
+          {contents}
+          <button type="button" className={d.syncContact} onClick={openSync}>
+            <span className={d.syncIcon}>
+              <RefreshCw size={22} />
+            </span>
+            <span>
+              <strong>{uiText.deviceContacts.title}</strong>
+              <small>{uiText.deviceContacts.hint}</small>
+            </span>
+            <ChevronLeft size={18} />
+          </button>
+          {sync && (
+            <DeviceContactsDialog
+              overview
+              onClose={closeSync}
+              onAddManually={() => changeTab('add')}
+            />
+          )}
+        </div>
+      </ProductPage>
+    </RecipientWorkspace>
   );
 }
 function ContactActions({
@@ -558,6 +589,7 @@ function ContactActions({
   triggerLabel?: string;
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForContactActions1);
+  const { t: copy } = useI18n();
 
   const { call } = usePersonal();
   const cache = useQueryClient();
@@ -600,8 +632,16 @@ function ContactActions({
       <DialogContent
         className={uiClass(`${t.theme}`)}
         title={uiText.text_dae770ce3334}
+        variant="workspace-page"
+        scenario="CON-09"
         description={contact.savedName || contact.profile.displayName}
+        descriptionHidden
       >
+        <PageLead
+          title={copy('messages.editContactName')}
+          description={contact.savedName || contact.profile.displayName}
+          variant="form"
+        />
         <form
           onSubmit={async (event) => {
             event.preventDefault();
@@ -642,9 +682,11 @@ function ContactActions({
             />
             <span>{uiText.text_c4749ec2c895}</span>
           </label>
-          <Button type="submit" disabled={busy}>
-            {busy ? uiText.text_b5ef00b1806f : uiText.text_b7d4e6239152}
-          </Button>
+          <div data-dialog-actions className={d.saveContact}>
+            <Button type="submit" disabled={busy}>
+              {busy ? uiText.text_b5ef00b1806f : uiText.text_b7d4e6239152}
+            </Button>
+          </div>
         </form>
         <p className={uiClass(s.muted)}>{uiText.text_d5499ef00124}</p>
         {!!error && <ErrorState error={error} />}
@@ -661,26 +703,30 @@ function ContactActions({
           </Button>
         )}
         <div className={uiClass(s.actions)}>
-          <Button
-            variant="outline"
+          <ConfirmAction
+            variant="confirmation-card"
+            scenario="CON-10"
+            title={copy('messages.removeContactTitle', {
+              name: contact.savedName || contact.profile.displayName,
+            })}
+            description={copy('messages.removeContactHint')}
+            trigger={uiText.text_539f52498828}
+            triggerControl={
+              <Button type="button" variant="outline">
+                <Trash2 size={17} />
+                {uiText.text_539f52498828}
+              </Button>
+            }
+            confirm={copy('messages.removeContact')}
+            cancelLabel={copy('messages.keepContact')}
             disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              setError(undefined);
-              try {
-                await call('/api/v1/contacts/' + contact.contactUserId, { method: 'DELETE' });
-                setOpen(false);
-                onChanged();
-              } catch (e) {
-                setError(e);
-              } finally {
-                setBusy(false);
-              }
+            onConfirm={async () => {
+              await call('/api/v1/contacts/' + contact.contactUserId, { method: 'DELETE' });
+              setOpen(false);
+              onChanged();
+              return true;
             }}
-          >
-            <Trash2 size={17} />
-            {uiText.text_539f52498828}
-          </Button>
+          />
           <Button
             variant="destructive"
             disabled={busy}

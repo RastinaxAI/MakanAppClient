@@ -2,12 +2,12 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useRouter, useSearchParams } from 'next/navigation';
 
-import { V5Scene } from '@/components/v5/scene';
-import { V4List, V4Row } from '@/components/v4/page';
+import { ProductPage } from '@/components/layout/product-page';
+import { DataList, DataRow } from '@/components/ui/data-list';
 import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import { useViewState } from '@/components/hooks/use-view-state';
 import { ApiError } from '@/lib/api/errors';
@@ -135,7 +135,7 @@ function AuthorizedContent() {
         : undefined;
   const Icon = kind === 'Lesson' ? BookOpen : kind === 'Assignment' ? ClipboardList : FileQuestion;
   return (
-    <V5Scene
+    <ProductPage
       id="MK-169"
       title={text.v5Product.teacherContent}
       summary={
@@ -209,10 +209,10 @@ function AuthorizedContent() {
       ) : (
         <>
           <div data-teacher-work-list>
-            <V4List>
+            <DataList>
               {records?.length ? (
                 records.map((item) => (
-                  <V4Row
+                  <DataRow
                     key={item.key}
                     title={item.title}
                     description={label(item.state)}
@@ -224,7 +224,7 @@ function AuthorizedContent() {
               ) : (
                 <EmptyState title={text.vnext.empty} />
               )}
-            </V4List>
+            </DataList>
           </div>
           {paging && (page > 1 || paging.totalCount > paging.pageSize) && (
             <Pager
@@ -236,6 +236,6 @@ function AuthorizedContent() {
           )}
         </>
       )}
-    </V5Scene>
+    </ProductPage>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import Link from 'next/link';
@@ -11,7 +11,7 @@ import { ApiError } from '@/lib/api/errors';
 import { usePersonal, usePersonalApi } from '../provider';
 import { readableOfficialEndpoint, type OfficialPair } from '../messaging/official-model';
 import s from './official-spaces.module.css';
-import { V4List, V4Row } from '@/components/v4/page';
+import { DataList, DataRow } from '@/components/ui/data-list';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForOfficialSpaces = {
   text_12bdeb2febff: defaultInterfaceCopy.text_12bdeb2febff,
@@ -72,13 +72,13 @@ export function OfficialSpaces({
   if (presentation === 'rows')
     return (
       <section aria-label={title}>
-        <V4List variant="separated">
+        <DataList variant="separated">
           {(['Group', 'Channel'] as const).map((purpose) => {
             const endpoint = purpose === 'Group' ? pair.group : pair.channel;
             const readable = readableOfficialEndpoint(pair, purpose);
             const Icon = purpose === 'Group' ? MessageCircle : Megaphone;
             return (
-              <V4Row
+              <DataRow
                 key={purpose}
                 title={purpose === 'Group' ? uiText.text_50eee55c9937 : uiText.text_872445576c9b}
                 description={
@@ -100,7 +100,7 @@ export function OfficialSpaces({
               />
             );
           })}
-        </V4List>
+        </DataList>
       </section>
     );
   return (

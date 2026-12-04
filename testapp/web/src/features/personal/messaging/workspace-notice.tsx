@@ -1,6 +1,6 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -11,7 +11,7 @@ import type { components } from '@/generated/api/schema';
 import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import { usePersonal } from '../provider';
-import { useWorkspaceSnapshot } from '../workspaces';
+import { useWorkspaceSnapshot } from '../workspace-snapshot';
 import { conversationWorkspaceChoices, conversationWorkspaceDestination } from './workspace-model';
 import s from './workspace-notice.module.css';
 import * as defaultInterfaceCopy from '@/content/fa';

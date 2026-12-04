@@ -1,4 +1,4 @@
-import { PersonalProfile } from '@/features/personal/pages';
+import { ProfileDetails } from '@/features/personal/profile-details';
 export default function Page() {
-  return <PersonalProfile />;
+  return <ProfileDetails />;
 }

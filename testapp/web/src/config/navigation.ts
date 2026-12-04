@@ -168,6 +168,8 @@ export function isSchoolPath(section: readonly string[]) {
   if (section.length === 1)
     return [
       'overview',
+      'official-spaces',
+      'settings',
       'invitations',
       'search',
       'classes',

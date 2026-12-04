@@ -1,4 +1,6 @@
 'use client';
+import { ActivityRow } from '@/components/ui/activity-row';
+import { useSearchParams } from 'next/navigation';
 import { useInterfaceCopy, useI18n } from '@/content/i18n';
 
 import { useId, useState } from 'react';
@@ -17,14 +19,20 @@ import {
 import { base, safeMeetingUrl } from './shared';
 import s from './dashboard-layout.module.css';
 import { FigmaIcon } from '@/components/ui/figma-icon';
-import { V4List, V4Row } from '@/components/v4/page';
+import { DataList, DataRow } from '@/components/ui/data-list';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForDayTimeline = { schoolDashboard: defaultInterfaceCopy.schoolDashboard };
 
 type Session = components['schemas']['SessionResult'];
 
-export function ClassNextSession({ classId }: { classId: string }) {
-  const { t } = useI18n();
+export function ClassNextSession({
+  classId,
+  compact = false,
+}: {
+  classId: string;
+  compact?: boolean;
+}) {
+  const { t, locale } = useI18n();
   const { session } = usePersonal();
   const now = new Date();
   const range = schoolWeekRange(currentSchoolWeek(now));
@@ -44,6 +52,20 @@ export function ClassNextSession({ classId }: { classId: string }) {
         Date.parse(item.endUtc) >= now.getTime(),
     )
     .sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc))[0];
+  if (compact && query.isSuccess && !invalid)
+    return (
+      <ActivityRow
+        title={next?.title ?? t('school.classSessions')}
+        description={
+          next
+            ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(
+                new Date(next.startUtc),
+              )
+            : t('school.noNextMeeting')
+        }
+        href={next ? `${base}/sessions/${next.id}` : `${base}/classes/${classId}?tab=sessions`}
+      />
+    );
   return (
     <section className={s.timeline} data-class-next-session>
       <h3>{t('school.nextMeeting')}</h3>
@@ -54,8 +76,8 @@ export function ClassNextSession({ classId }: { classId: string }) {
       ) : invalid ? (
         <ErrorState error={new ApiError(502, { code: 'CONTRACT_MISMATCH' })} />
       ) : next ? (
-        <V4List variant="separated">
-          <V4Row
+        <DataList variant="separated">
+          <DataRow
             title={next.title}
             description={new Intl.DateTimeFormat('fa-IR', {
               dateStyle: 'medium',
@@ -64,7 +86,7 @@ export function ClassNextSession({ classId }: { classId: string }) {
             icon={<FigmaIcon name="book-open" size={24} monochrome />}
             href={`${base}/sessions/${next.id}`}
           />
-        </V4List>
+        </DataList>
       ) : (
         <p className={s.timelineSubtitle}>{t('school.noNextMeeting')}</p>
       )}
@@ -116,6 +138,9 @@ function DayTimeline({
   const invalid = query.data?.some(
     (item) => item.organizationId !== session.context.organizationId,
   );
+  const attendance =
+    useSearchParams().get('view') === 'attendance' &&
+    ['Teacher', 'Manager'].includes(session.context.activeRole ?? '');
   const items = [...new Map((query.data ?? []).map((item) => [item.id, item])).values()]
     .filter((item) => item.status !== 'Cancelled' && localCalendarDay(item.startUtc) === selected)
     .sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc));
@@ -170,7 +195,7 @@ function DayTimeline({
               href={
                 session.context.activeRole === 'Parent'
                   ? `${base}/classes/${item.classId}`
-                  : `${base}/sessions/${item.id}`
+                  : `${base}/sessions/${item.id}${attendance ? '?view=attendance' : ''}`
               }
               data-session-id={item.id}
             >

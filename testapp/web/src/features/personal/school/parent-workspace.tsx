@@ -1,6 +1,7 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { PageLead } from '@/components/ui/page-lead';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
+import { uiClass } from '@/components/ui/classes';
 import { SegmentedNavigation } from '@/components/ui/tabs';
 import { ScopedSearchAction } from '@/components/ui/scoped-search';
 
@@ -12,9 +13,9 @@ import * as uiText from '@/content/fa';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
-import { V4List, V4Row } from '@/components/v4/page';
-import { V5Scene } from '@/components/v5/scene';
-import { useSceneContextSummary } from '@/components/v5/form-actions';
+import { DataList, DataRow } from '@/components/ui/data-list';
+import { ProductPage } from '@/components/layout/product-page';
+import { useSceneContextSummary } from '@/components/layout/page-slots';
 import type { components } from '@/generated/api/schema';
 import { date, number } from '@/lib/formatting';
 import { usePersonal, usePersonalApi } from '../provider';
@@ -45,6 +46,7 @@ const root = '/personal/education';
 export function ParentWorkspace({ reports }: { reports?: 'assignments' | 'exams' }) {
   const uiText = useInterfaceCopy(interfaceCopyForParentWorkspace);
 
+  const { t: copy } = useI18n();
   const { session } = usePersonal(),
     selection = useAuthorizedChildren();
   const params = useSearchParams(),
@@ -76,13 +78,13 @@ export function ParentWorkspace({ reports }: { reports?: 'assignments' | 'exams'
       ? t.results + ' ' + name
       : program
         ? t.program + ' ' + name
-        : uiText.schoolDashboard.parentHeader;
+        : selection.active?.organizationName || uiText.schoolDashboard.parentHeader;
   function dismissRelation() {
     dismissed.current = relationKey;
     setChangedOpen(false);
   }
   return (
-    <V5Scene
+    <ProductPage
       id={id}
       title={title}
       kind="list"
@@ -111,6 +113,13 @@ export function ParentWorkspace({ reports }: { reports?: 'assignments' | 'exams'
             : []
           : undefined
       }
+      actions={
+        childrenView && selection.active && !selection.busy ? (
+          <Button asChild>
+            <Link href={root}>{copy('sectionNav.viewChild')}</Link>
+          </Button>
+        ) : undefined
+      }
       back={dashboard ? '/personal' : root}
       deep={!!reports || program || params.get('view') === 'children'}
       onBack={
@@ -134,7 +143,20 @@ export function ParentWorkspace({ reports }: { reports?: 'assignments' | 'exams'
         </>
       }
     >
-      {!dashboard && <SchoolQuickActions />}
+      {childrenView ? (
+        <PageLead
+          variant="form"
+          title={copy('sectionNav.selectChild')}
+          description={[
+            t.parentRole,
+            selection.active?.organizationName || selection.scoped[0]?.organizationName,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        />
+      ) : (
+        !dashboard && <SchoolQuickActions />
+      )}
       {childrenView ? (
         <ChildSelector
           variant="list"
@@ -195,7 +217,7 @@ export function ParentWorkspace({ reports }: { reports?: 'assignments' | 'exams'
           <p>{t.changedRelationPolicy}</p>
         </DialogContent>
       </Dialog>
-    </V5Scene>
+    </ProductPage>
   );
 }
 function hasReleasedResult(item: Report) {
@@ -262,9 +284,9 @@ function ParentResults({
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : (
         <>
-          <V4List>
+          <DataList>
             {q.data.items.map((item) => (
-              <V4Row
+              <DataRow
                 key={identity(item)}
                 title={item.title}
                 description={description(item)}
@@ -277,7 +299,7 @@ function ParentResults({
                 }
               />
             ))}
-          </V4List>
+          </DataList>
           {!q.data.items.length && <EmptyState variant="v5" title={uiText.text_248322604318} />}
           {(page > 1 || q.data.totalCount > q.data.pageSize) && (
             <Pager page={page} total={q.data.totalCount} onChange={setPage} />

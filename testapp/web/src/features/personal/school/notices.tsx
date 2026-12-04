@@ -3,8 +3,8 @@ import { useInterfaceCopy } from '@/content/i18n';
 import Link from 'next/link';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Megaphone, ShieldCheck, Plus, Paperclip } from '@/components/ui/icons';
-import { V5Scene } from '@/components/v5/scene';
-import { useSceneFormAction } from '@/components/v5/form-actions';
+import { ProductPage } from '@/components/layout/product-page';
+import { useSceneFormAction } from '@/components/layout/page-slots';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea, SearchField } from '@/components/ui/input';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -16,7 +16,11 @@ import { date } from '@/lib/formatting';
 
 import type { components } from '@/generated/api/schema';
 import { usePersonal, usePersonalApi } from '../provider';
-import { readableOfficialEndpoint, type OfficialPair } from '../messaging/official-model';
+import {
+  matchesSchool,
+  readableOfficialEndpoint,
+  type OfficialPair,
+} from '../messaging/official-model';
 import { personalMessageQueue, type QueuedMessage } from '../messaging/outbox';
 import { base, Field } from './shared';
 import s from './notices.module.css';
@@ -26,13 +30,6 @@ const interfaceCopyForNoticeChannel1 = { v7Ui: defaultInterfaceCopy.v7Ui };
 const interfaceCopyForNoticeForm2 = { v7Ui: defaultInterfaceCopy.v7Ui };
 
 type S = components['schemas'];
-function matchesSchool(pair: OfficialPair, organizationId: string | null) {
-  return (
-    pair.organizationId === organizationId &&
-    pair.sourceKind === 'Organization' &&
-    pair.sourceId === organizationId
-  );
-}
 function canPublish(pair: OfficialPair) {
   return (
     readableOfficialEndpoint(pair, 'Channel') &&
@@ -51,7 +48,7 @@ export function SchoolNotices({ compose = false }: { compose?: boolean }) {
   const pair = q.data;
   const bound = !!pair && matchesSchool(pair, session.context.organizationId);
   return (
-    <V5Scene
+    <ProductPage
       id={compose ? 'ORG-39' : 'ORG-37'}
       title={compose ? t.publishNotice : t.schoolNoticesTitle}
       back={compose ? base + '/notices' : base}
@@ -76,7 +73,7 @@ export function SchoolNotices({ compose = false }: { compose?: boolean }) {
           compose={compose}
         />
       )}
-    </V5Scene>
+    </ProductPage>
   );
 }
 function NoticeChannel({ pair, compose }: { pair: OfficialPair; compose: boolean }) {

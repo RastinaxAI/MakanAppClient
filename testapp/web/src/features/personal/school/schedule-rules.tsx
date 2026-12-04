@@ -2,7 +2,7 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Select as NativeSelect } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useEffect, useId, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -13,7 +13,14 @@ import { ErrorState } from '@/components/ui/states';
 import { JalaliDateInput } from '@/components/ui/jalali-date-input';
 import { TimeInput, TimeZoneInput } from '@/components/ui/time-input';
 import { timeInputLabel, timeZoneLabel } from '@/lib/time-input';
-import { V4CheckLine, V4Field, V4Hero, V4List, V4Row, V4Note } from '@/components/v4/page';
+import {
+  DataCheckLine,
+  DataField,
+  DataHero,
+  DataList,
+  DataRow,
+  DataNote,
+} from '@/components/ui/data-list';
 import type { components } from '@/generated/api/schema';
 import { date, number, latinDigits } from '@/lib/formatting';
 import { usePersonal } from '../provider';
@@ -158,17 +165,17 @@ export function ScheduleRules({ classId }: { classId: string }) {
     >
       {showingReceipt && receipt ? (
         <>
-          <V4Hero title={t.lastRule}>{receipt.sessionTitle}</V4Hero>
-          <V4List>
-            <V4Row
+          <DataHero title={t.lastRule}>{receipt.sessionTitle}</DataHero>
+          <DataList>
+            <DataRow
               title={t.generatedSessions}
               description={number(receipt.generatedSessionCount)}
             />
-            <V4Row
+            <DataRow
               title={t.range}
               description={date(receipt.effectiveFrom) + ' · ' + date(receipt.effectiveUntil)}
             />
-          </V4List>
+          </DataList>
           {a.feedback}
           <div className={uiClass('v4-inline-actions')}>
             <Button onClick={edit}>{t.editRule}</Button>
@@ -212,15 +219,15 @@ export function ScheduleRules({ classId }: { classId: string }) {
         >
           {range ? (
             <>
-              <V4Field label={t.startDate} summaryValue={v.from ? date(v.from) : ''}>
+              <DataField label={t.startDate} summaryValue={v.from ? date(v.from) : ''}>
                 <JalaliDateInput
                   required
                   disabled={a.busy}
                   value={v.from}
                   onValueChange={(value) => draft.set('from', value)}
                 />
-              </V4Field>
-              <V4Field label={t.endDate} summaryValue={v.until ? date(v.until) : ''}>
+              </DataField>
+              <DataField label={t.endDate} summaryValue={v.until ? date(v.until) : ''}>
                 <JalaliDateInput
                   required
                   disabled={a.busy}
@@ -228,8 +235,8 @@ export function ScheduleRules({ classId }: { classId: string }) {
                   value={v.until}
                   onValueChange={(value) => draft.set('until', value)}
                 />
-              </V4Field>
-              <V4Field label={labels.link} summaryValue={v.link || labels.inPerson}>
+              </DataField>
+              <DataField label={labels.link} summaryValue={v.link || labels.inPerson}>
                 <NativeInput
                   type="url"
                   dir="auto"
@@ -238,9 +245,9 @@ export function ScheduleRules({ classId }: { classId: string }) {
                   disabled={a.busy}
                   onChange={(event) => draft.set('link', event.target.value)}
                 />
-              </V4Field>
-              <V4Note>{labels.zoneNote}</V4Note>
-              <V4CheckLine
+              </DataField>
+              <DataNote>{labels.zoneNote}</DataNote>
+              <DataCheckLine
                 required
                 label={labels.reviewed}
                 checked={reviewed}
@@ -250,7 +257,7 @@ export function ScheduleRules({ classId }: { classId: string }) {
             </>
           ) : (
             <>
-              <V4Field label={labels.day}>
+              <DataField label={labels.day}>
                 <NativeSelect
                   value={v.day}
                   disabled={a.busy}
@@ -262,16 +269,16 @@ export function ScheduleRules({ classId }: { classId: string }) {
                     </option>
                   ))}
                 </NativeSelect>
-              </V4Field>
-              <V4Field label={labels.time} summaryValue={timeInputLabel(v.time)}>
+              </DataField>
+              <DataField label={labels.time} summaryValue={timeInputLabel(v.time)}>
                 <TimeInput
                   required
                   disabled={a.busy}
                   value={v.time}
                   onValueChange={(value) => draft.set('time', value)}
                 />
-              </V4Field>
-              <V4Field
+              </DataField>
+              <DataField
                 label={labels.duration}
                 summaryValue={
                   v.duration ? number(Number(v.duration)) + ' ' + labels.durationUnit : ''
@@ -287,23 +294,23 @@ export function ScheduleRules({ classId }: { classId: string }) {
                     draft.set('duration', latinDigits(event.target.value).replace(/\D/g, ''))
                   }
                 />
-              </V4Field>
-              <V4Field label={labels.zone} summaryValue={timeZoneLabel(v.zone)}>
+              </DataField>
+              <DataField label={labels.zone} summaryValue={timeZoneLabel(v.zone)}>
                 <TimeZoneInput
                   required
                   disabled={a.busy}
                   value={v.zone}
                   onValueChange={(value) => draft.set('zone', value)}
                 />
-              </V4Field>
-              <V4Field label={labels.title}>
+              </DataField>
+              <DataField label={labels.title}>
                 <NativeInput
                   required
                   disabled={a.busy}
                   value={v.title}
                   onChange={(event) => draft.set('title', event.target.value)}
                 />
-              </V4Field>
+              </DataField>
             </>
           )}
           {invalid && (
@@ -338,7 +345,7 @@ export function ScheduleRules({ classId }: { classId: string }) {
               void save(change.command, change);
             }}
           >
-            <V4Field label={labels.apply} error={invalid ? labels.applyInvalid : undefined}>
+            <DataField label={labels.apply} error={invalid ? labels.applyInvalid : undefined}>
               <JalaliDateInput
                 required
                 disabled={a.busy}
@@ -347,7 +354,7 @@ export function ScheduleRules({ classId }: { classId: string }) {
                 value={v.apply}
                 onValueChange={(value) => draft.set('apply', value)}
               />
-            </V4Field>
+            </DataField>
             <dl className={uiClass('v5-dialog-summary')}>
               <div className={uiClass('kv')}>
                 <dt>{labels.beforeTime}</dt>

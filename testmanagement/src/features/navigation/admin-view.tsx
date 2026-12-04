@@ -2,8 +2,12 @@
 import dynamic from 'next/dynamic';
 import { LoadingSkeleton } from '@/components/ui/states';
 
-const SchoolApplicationsPage = dynamic(
-  () => import('@/features/school-applications/pages').then((m) => m.SchoolApplicationsPage),
+const RequestsPage = dynamic(
+  () => import('@/features/requests/pages').then((m) => m.RequestsPage),
+  { loading: () => <LoadingSkeleton /> },
+);
+const PaymentProviderPage = dynamic(
+  () => import('@/features/commerce/payment-provider').then((m) => m.PaymentProviderPage),
   { loading: () => <LoadingSkeleton /> },
 );
 const SchoolApplicationDetail = dynamic(
@@ -115,40 +119,44 @@ export function AdminView({ section, id }: { section: string; id?: string }) {
   if (id) {
     switch (section) {
       case 'school-applications':
-        return <SchoolApplicationDetail id={id} />;
+        return <SchoolApplicationDetail key={id} id={id} />;
       case 'support':
-        return <SupportTicketDetail id={id} />;
+        return <SupportTicketDetail key={id} id={id} />;
       case 'privacy':
-        return <PrivacyRequestDetail id={id} />;
+        return <PrivacyRequestDetail key={id} id={id} />;
       case 'personal-class-requests':
-        return <PersonalClassRequestDetail id={id} />;
+        return <PersonalClassRequestDetail key={id} id={id} />;
       case 'personal-classes':
-        return <PersonalClassDetail id={id} />;
+        return <PersonalClassDetail key={id} id={id} />;
       case 'library':
-        return <LibraryDetail id={id} />;
+        return <LibraryDetail key={id} id={id} />;
       case 'organizations':
-        return <OrganizationDetail id={id} />;
+        return <OrganizationDetail key={id} id={id} />;
       case 'users':
-        return <UserDetail id={id} />;
+        return <UserDetail key={id} id={id} />;
       case 'education':
-        return <ClassDetail id={id} />;
+        return <ClassDetail key={id} id={id} />;
       case 'commerce':
-        return <PlanDetail id={id} />;
+        return <PlanDetail key={id} id={id} />;
       case 'finance':
-        return <OrderDetail id={id} />;
+        return <OrderDetail key={id} id={id} />;
       case 'moderation':
-        return <ModerationDetail id={id} />;
+        return <ModerationDetail key={id} id={id} />;
     }
   }
   switch (section) {
+    case 'requests':
     case 'school-applications':
-      return <SchoolApplicationsPage />;
+      return <RequestsPage />;
+    case 'personal-class-requests':
+      return <RequestsPage initialKind="personal" />;
+    case 'payment-provider':
+      return <PaymentProviderPage />;
     case 'support':
       return <SupportTicketsPage />;
     case 'privacy':
       return <PrivacyRequestsPage />;
     case 'personal-classes':
-    case 'personal-class-requests':
       return <PersonalClassesPage />;
     case 'library':
       return <LibraryPage />;

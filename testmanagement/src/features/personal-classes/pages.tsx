@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { Panel, DataView, IdCopy } from '@/components/ui/data-view';
 import { ListView } from '@/components/ui/list-view';
 import { SectionTabs } from '@/components/ui/section-tabs';
-import { LoadingSkeleton, ErrorState, StatusBadge } from '@/components/ui/states';
+import { LoadingSkeleton, ErrorState, StatusBadge, label } from '@/components/ui/states';
 import { Button } from '@/components/ui/button';
 import { useApi } from '@/lib/api/hooks';
 import { useAccess } from '@/features/access-context/provider';
@@ -14,6 +14,8 @@ import { ApiError } from '@/lib/api/errors';
 import { validator } from '@/lib/api/contract';
 import type { components } from '@/generated/api/schema';
 import { PersonalClassAction } from './review';
+import { EntityPicker } from '@/components/ui/entity-picker';
+import { reviewDecisions } from '@/lib/personal-class-policy';
 
 const requests = '/api/admin/v1/personal-class-requests';
 const uuid = validator({ type: 'string', format: 'uuid' });
@@ -91,40 +93,126 @@ export function PersonalClassRequestDetail({ id }: { id: string }) {
   const { can } = useAccess();
   const q = useApi<RequestDetail>(path);
   const tab = useSearchParams().get('tab') ?? 'overview';
+  const [decision, setDecision] = useState('NeedsChanges'),
+    [reason, setReason] = useState(''),
+    [manager, setManager] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
   if (!can(path)) return <ErrorState error={new ApiError(403)} />;
   if (q.isPending) return <LoadingSkeleton />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   const data = q.data;
+  const reviewing =
+    can(path + '/review', 'POST') &&
+    ['Submitted', 'UnderReview', 'NeedsChanges'].includes(data.status);
   return (
     <>
       <PageHeader
-        title={data.details.title}
-        description="بررسی درخواست تشکیل کلاس شخصی"
+        title="بررسی درخواست کلاس مستقل"
+        description={data.details.title}
         parent={{ href: '/admin/personal-classes', label: 'کلاس‌های شخصی' }}
-        action={<StatusBadge value={data.status} />}
       />
-      <IdCopy value={id} />
-      <SectionTabs
-        defaultTab="overview"
-        tabs={[
-          { key: 'overview', label: 'درخواست و پیشرفت' },
-          { key: 'history', label: 'سوابق تصمیم‌ها' },
-        ]}
-      />
-      {tab === 'history' ? (
-        <ListView
-          endpoint={path + '/history'}
-          title="سوابق تصمیم‌ها"
-          columns={[
-            { key: 'action', title: 'تصمیم' },
-            { key: 'reason', title: 'دلیل' },
-            { key: 'occurredAtUtc', title: 'زمان' },
-            { key: 'actorUserId', title: 'عامل' },
+      <div className="staff-case-form">
+        <div className="staff-case-field">
+          <label htmlFor="class-review-status">وضعیت</label>
+          <input id="class-review-status" readOnly value={label(data.status)} />
+        </div>
+        <div className="staff-case-field">
+          <label htmlFor="class-review-manager">مدیر نهایی</label>
+          {reviewing && can('/api/admin/v1/users') ? (
+            <EntityPicker
+              id="class-review-manager"
+              kind="user"
+              title="مدیر نهایی"
+              value={manager}
+              onChange={(choice) => setManager(choice?.value ?? null)}
+              nullable
+            />
+          ) : (
+            <input
+              id="class-review-manager"
+              dir="ltr"
+              value={reviewing ? (manager ?? '') : (data.finalManagerUserId ?? '')}
+              readOnly={!reviewing}
+              placeholder={reviewing ? 'شناسهٔ مدیر نهایی (اختیاری)' : 'مدیر نهایی گزارش نشده است'}
+              onChange={(e) => setManager(e.target.value || null)}
+            />
+          )}
+        </div>
+        <div className="staff-case-field">
+          <label htmlFor="class-review-decision">تصمیم</label>
+          <select
+            id="class-review-decision"
+            disabled={!reviewing}
+            value={decision}
+            onChange={(e) => setDecision(e.target.value)}
+          >
+            {reviewDecisions.map((value) => (
+              <option key={value} value={value}>
+                {label(value)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="staff-case-field">
+          <label htmlFor="class-review-reason">توضیح</label>
+          <textarea
+            id="class-review-reason"
+            rows={1}
+            maxLength={500}
+            disabled={!reviewing}
+            placeholder="دلیل تصمیم را بنویسید"
+            value={reviewing ? reason : (data.decisionReason ?? '')}
+            onChange={(e) => setReason(e.target.value)}
+          />
+        </div>
+      </div>
+      {data.status === 'Approved' && (
+        <div className="staff-case-summary" role="status">
+          <p>
+            درخواست تأیید شده است. وضعیت آماده‌سازی کلاس:{' '}
+            <StatusBadge value={data.progress?.classState ?? 'Unknown'} />
+          </p>
+          {data.createdClassId && (
+            <Link className="text-link" href={'/admin/personal-classes/' + data.createdClassId}>
+              پرونده کلاس و مجوزهای آموزشی
+            </Link>
+          )}
+        </div>
+      )}
+      <details
+        className="operational-details"
+        open={expanded || tab === 'history'}
+        onToggle={(e) => setExpanded(e.currentTarget.open)}
+      >
+        <summary>جزئیات درخواست و سوابق تصمیم‌ها</summary>
+        <IdCopy value={id} />
+        {can('/api/admin/v1/audit-logs') && (
+          <p>
+            <Link className="text-link" href={'/admin/audit?targetId=' + id}>
+              رخدادهای حسابرسی همین پرونده
+            </Link>
+          </p>
+        )}
+        <SectionTabs
+          defaultTab="overview"
+          tabs={[
+            { key: 'overview', label: 'درخواست و پیشرفت' },
+            { key: 'history', label: 'سوابق تصمیم‌ها' },
           ]}
         />
-      ) : (
-        <>
-          <div className="detail-grid">
+        {tab === 'history' ? (
+          <ListView
+            endpoint={path + '/history'}
+            title="سوابق تصمیم‌ها"
+            columns={[
+              { key: 'action', title: 'تصمیم' },
+              { key: 'reason', title: 'دلیل' },
+              { key: 'occurredAtUtc', title: 'زمان' },
+              { key: 'actorUserId', title: 'عامل' },
+            ]}
+          />
+        ) : (
+          <>
             <Panel title="جزئیات درخواست">
               <DataView value={data.details} />
             </Panel>
@@ -141,33 +229,28 @@ export function PersonalClassRequestDetail({ id }: { id: string }) {
                   'finalManagerUserId',
                 ]}
               />
-              {can(path + '/review', 'POST') && (
-                <div className="mt-4">
-                  <PersonalClassAction request={data} />
-                </div>
-              )}
             </Panel>
             <Panel title="پیشرفت آماده‌سازی">
               <DataView value={data.progress} />
-              {data.status === 'Approved' && (
-                <p className="notice">
-                  درخواست تأیید شده است. آماده‌بودن کلاس، پذیرش مدیر و وضعیت گروه و کانال را جداگانه
-                  بررسی کنید.
-                </p>
-              )}
-              {data.createdClassId && (
-                <Button asChild variant="outline">
-                  <Link href={'/admin/personal-classes/' + data.createdClassId}>
-                    پرونده کلاس و مجوزهای آموزشی
-                  </Link>
-                </Button>
-              )}
             </Panel>
-          </div>
-          <p className="notice">
-            مدیر و معلم پیشنهادی، به‌تنهایی پذیرش یا اختیار آموزشی ایجاد نمی‌کنند.
-          </p>
-        </>
+            <p className="notice">
+              مدیر و معلم پیشنهادی، به‌تنهایی پذیرش یا اختیار آموزشی ایجاد نمی‌کنند.
+            </p>
+          </>
+        )}
+      </details>
+      {reviewing ? (
+        <div className="staff-primary-action">
+          <PersonalClassAction
+            request={data}
+            primary
+            triggerLabel="بازبینی تصمیم"
+            onSuccess={() => setReason('')}
+            draft={{ decision, reason, manager: decision === 'Approved' ? manager : null }}
+          />
+        </div>
+      ) : (
+        <p className="field-help">ثبت تصمیم در وضعیت فعلی یا با اختیار این حساب مجاز نیست.</p>
       )}
     </>
   );

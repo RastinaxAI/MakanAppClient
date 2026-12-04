@@ -21,18 +21,34 @@ const answer = '[data-assistant-result]';
 function openAssistantContext() {
   cy.get('[data-assistant-workspace-root]')
     .should(($root) => {
-      // ResizeObserver commits after cy.viewport; wait for the V1 layout contract,
-      // then choose the actual drawer trigger instead of a stale previous width.
-      const desktop = $root[0].ownerDocument.defaultView!.innerWidth >= 1100;
-      const tabletOrDesktop = $root[0].ownerDocument.defaultView!.innerWidth >= 820;
-      const required = (desktop ? 296 : 252) + 16 + 320;
-      const inline = tabletOrDesktop && $root[0].getBoundingClientRect().width >= required;
-      expect($root.is('[data-inline-context]'), 'settled responsive context mode').to.eq(inline);
+      const viewport = $root[0].ownerDocument.defaultView!.innerWidth;
+      const panelWidth = viewport >= 1100 ? 344 : 260;
+      const fits = viewport >= 768 && $root[0].getBoundingClientRect().width >= panelWidth + 320;
+      expect($root.is('[data-inline-context]'), 'context layout after resize').to.equal(fits);
     })
     .then(($root) => {
       if (!$root.is('[data-inline-context]')) button('نمایش تاریخچه و منابع').click();
     });
-  cy.get('[data-assistant-context-panel]').should('be.visible');
+  cy.get('[data-assistant-context-panel]:visible').should('be.visible');
+}
+
+function showAssistantSources() {
+  cy.get('[data-assistant-context-panel]:visible [data-source-toggle]').then(($toggle) => {
+    if ($toggle.attr('aria-expanded') !== 'true') cy.wrap($toggle).click();
+  });
+  cy.get('[data-assistant-source-list]:visible').should('be.visible');
+}
+
+function openPreparedPrompts() {
+  openAssistantContext();
+  showAssistantSources();
+  cy.get('[data-assistant-context-panel]:visible').contains('button', 'پرامپت‌های آماده').click();
+  cy.get('[data-assistant-prompts]').should('be.visible');
+}
+
+function returnToAssistantChat() {
+  cy.get('[data-web-page-header=assistant]').within(() => button('بازگشت').click());
+  cy.get(question).should('be.visible');
 }
 function closeAssistantContext() {
   cy.get('body').then(($body) => {
@@ -41,11 +57,8 @@ function closeAssistantContext() {
   });
 }
 function assistantPanels() {
-  openAssistantContext();
-  closeAssistantContext();
-  button('پرامپت‌های آماده').click();
-  cy.get('[data-assistant-prompts]').should('be.visible');
-  button('بازگشت به چت').click();
+  openPreparedPrompts();
+  returnToAssistantChat();
 }
 
 beforeEach(() => {
@@ -68,17 +81,19 @@ for (const [width, height] of [
         cy.get('#phone-number')
           .type('۰۹۱۲۰۰۰۰۱۰۱', { delay: 0 })
           .should('have.value', '9120000101');
-        cy.get('#phone-number').should('have.css', 'text-align', 'left');
+        cy.get('#phone-number')
+          .should('have.attr', 'dir', 'ltr')
+          .and('have.css', 'text-align', 'end');
         button('دریافت کد تأیید').click();
         cy.get('#otp-code').should('be.visible').and('be.focused');
         cy.get('#otp-code').type('000000', { delay: 0 });
-        button('تأیید و ورود').click();
+        button('تأیید و ادامه').click();
         cy.get('[role="alert"]').should('be.visible');
         cy.get('#otp-code').clear().type('۱۲۳۴۵۶', { delay: 0 }).should('have.value', '123456');
         cy.get('#otp-code').should('have.css', 'text-align', 'center');
         noOverflow();
         cy.screenshot('login-otp-' + theme + '-' + width, { capture: 'viewport' });
-        button('تأیید و ورود').click();
+        button('تأیید و ادامه').click();
         cy.location('pathname').should('eq', '/personal/workspaces');
         cy.request({ url: '/api/client/session', log: false })
           .its('body.user.id')
@@ -99,17 +114,17 @@ for (const [width, height] of [
         visit('/personal/messages?filter=Direct&list=1', theme);
         cy.get('[data-chat-list]').contains('مریم رضایی').should('be.visible');
         noOverflow();
-        inViewport('[data-composer-trigger]', 44);
+        inViewport('[data-panel-action="compose"]', 44);
         cy.get('[data-app-navigation]:visible a').should('have.length', 5);
         button('بیشترِ فهرست پیام‌ها').click();
-        cy.get('[data-design-scenario="UPD71-MSG-INBOX-MORE"] a[href*="search=1"]')
-          .should('be.visible')
-          .parent()
-          .children('a,button')
-          .should('have.length', 5);
+        cy.get('[data-design-scenario="UPD71-MSG-INBOX-MORE"]').within(() => {
+          cy.get('a[href*="search=1"]').should('be.visible');
+          cy.get('a[href*="/messages/invitations"]').should('be.visible');
+          cy.get('a[href*="/messages/folders"]').should('be.visible');
+        });
         cy.get('body').type('{esc}');
         button('بیشترِ فهرست پیام‌ها').should('be.focused');
-        cy.get('[data-composer-trigger]').click();
+        cy.get('[data-panel-action="compose"]').click();
         cy.contains('h1', 'پیام جدید').should('be.visible');
         cy.get('a[aria-label="بازگشت"]:visible').click();
         cy.location('search').should('eq', '?filter=Direct&list=1');
@@ -135,14 +150,14 @@ for (const [width, height] of [
         visit('/personal/assistant?view=chat', theme);
         cy.get(question).type('سؤال موبایل فارسی Latin 2026', { delay: 0 });
         openAssistantContext();
-        cy.get('[data-assistant-source-list]').should('be.visible');
+        showAssistantSources();
         closeAssistantContext();
         cy.get('[role="dialog"]').should('not.exist');
-        button('پرامپت‌های آماده').click();
+        openPreparedPrompts();
         cy.get('[data-assistant-prompts] button').should('have.length', 6);
         noOverflow();
         cy.screenshot('assistant-outputs-' + theme + '-' + width, { capture: 'viewport' });
-        button('بازگشت به چت').click();
+        returnToAssistantChat();
         cy.get(question).should('have.value', 'سؤال موبایل فارسی Latin 2026');
         cy.get('[data-app-navigation]:visible').should('be.visible');
         choosePayer('Organization');
@@ -211,6 +226,7 @@ describe('Mobile recovery and resizing', () => {
     login();
     visit('/personal/assistant?view=chat', 'dark');
     openAssistantContext();
+    showAssistantSources();
     cy.get('[data-assistant-source-list] input[type="checkbox"]').first().check();
     closeAssistantContext();
     choosePayer('Individual');
@@ -330,7 +346,9 @@ describe('Mobile recovery and resizing', () => {
     );
     cy.get('[data-inbox-header] a[aria-label="بازگشت"]').click();
     cy.location('search').should('eq', '?filter=Direct&list=1');
-    cy.contains('button[aria-pressed]', 'مستقیم').should('have.attr', 'aria-pressed', 'true');
+    cy.contains('button[aria-pressed]', 'شخصی').should('have.attr', 'aria-pressed', 'true');
+    button('جستجوی گفتگو').should('have.attr', 'aria-expanded', 'false');
+    button('جستجوی گفتگو').click();
     cy.get('[data-chat-list] input[aria-label="جستجوی گفتگو"]')
       .should('have.length', 1)
       .and('have.value', '');
@@ -344,7 +362,7 @@ describe('Mobile recovery and resizing', () => {
     visit('/personal/messages/' + chatId, 'dark');
     cy.get(composer).type('توضیح فایل حفظ شود', { delay: 0 });
     button('افزودن پیوست').click();
-    cy.contains('[role="menuitem"]', 'فایل از دستگاه').click();
+    cy.contains('[data-attachment-sheet] button', 'فایل از دستگاه').click();
     cy.get('input[type="file"]')
       .first()
       .selectFile('tests/fixtures/media-test-file.txt', { force: true });
@@ -375,7 +393,7 @@ for (const theme of ['light', 'dark'] as Theme[]) {
     cy.get('html').should('have.css', '--text-scale', '2');
     for (const width of [320, 390, 430]) {
       cy.viewport(width, 420);
-      inViewport('[data-composer-trigger]', 44);
+      inViewport('[data-panel-action="compose"]', 44);
       noOverflow();
       cy.get('[data-app-navigation]:visible a').should(($links) => {
         expect($links).to.have.length(5);
@@ -399,7 +417,7 @@ for (const theme of ['light', 'dark'] as Theme[]) {
     cy.get(composer).should('have.css', 'font-size', '32px');
     visit('/personal/assistant?view=chat', theme, true);
     cy.get(question)
-      .should('have.css', 'font-size', '32px')
+      .should('have.css', 'font-size', '26px')
       .scrollIntoView()
       .type('پیش‌نویس خوانا و قابل دسترس', { delay: 0 });
     noOverflow();
@@ -440,7 +458,7 @@ it('tablet and desktop retain their layout while mobile chat and assistant draft
     [1440, 1000],
   ]) {
     cy.viewport(width, height);
-    inViewport('[data-composer-trigger]', 44);
+    inViewport('[data-panel-action="compose"]', 44);
     noOverflow();
   }
   visit('/personal/messages/' + chatId, 'dark');

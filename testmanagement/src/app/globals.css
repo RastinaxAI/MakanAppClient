@@ -4,6 +4,7 @@
 @import './design/components.css';
 @import './design/login.css';
 @import './design/responsive.css';
+@import './design/admin.css';
 @source not '../generated';
 @theme inline {
   --font-sans: var(--font-vazirmatn), Vazirmatn, sans-serif;

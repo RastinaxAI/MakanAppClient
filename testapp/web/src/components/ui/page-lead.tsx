@@ -19,17 +19,21 @@ export function PageLead({
   icon,
   align = 'start',
   descriptionVariant = 'caption',
+  variant = 'default',
+  className,
 }: {
   title: string;
   description?: ReactNode;
   icon?: ReactNode;
   align?: 'start' | 'center';
   descriptionVariant?: 'caption' | 'body';
+  variant?: 'default' | 'form';
+  className?: string;
 }) {
   return (
     <section
       data-page-lead
-      className={`${s.lead} ${align === 'center' ? s.center : ''} ${descriptionVariant === 'body' ? s.body : ''}`}
+      className={`${s.lead} ${align === 'center' ? s.center : ''} ${descriptionVariant === 'body' ? s.body : ''} ${variant === 'form' ? s.form : ''} ${className ?? ''}`}
     >
       {icon && <span className={s.icon}>{icon}</span>}
       <h2>{title}</h2>

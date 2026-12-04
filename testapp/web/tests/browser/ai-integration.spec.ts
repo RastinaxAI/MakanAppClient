@@ -517,12 +517,12 @@ test('V1 200 percent text preserves the header and specialist controls on narrow
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto('/personal/assistant');
   await chooseAssistantPayer(page, 'Organization');
+  const heading = page.getByRole('heading', { name: 'دستیار ماکان', level: 1, exact: true });
+  const normalSize = await heading.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   await page.evaluate(() => {
     document.documentElement.dataset.reading = 'large';
   });
-  const heading = page.getByRole('heading', { name: 'دستیار ماکان', level: 1, exact: true });
-  // V1 body/strong now use the live Vazirmatn16px role;200% is32px.
-  expect(await heading.evaluate((el) => getComputedStyle(el).fontSize)).toBe('32px');
+  await expect(heading).toHaveCSS('font-size', normalSize * 2 + 'px');
   expect((await page.getByRole('banner').boundingBox())!.height).toBeGreaterThanOrEqual(60);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const studio = await assistantTools(page);

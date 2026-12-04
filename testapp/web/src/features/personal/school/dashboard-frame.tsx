@@ -1,29 +1,28 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useContext, type ReactNode } from 'react';
-import appearance from './school.module.css';
+import appearance from './dashboard-frame.module.css';
 import { usePersonal } from '@/features/personal/provider';
-import { ProductContext, V5Scene } from '@/components/v5/scene';
+import { ProductContext, ProductPage } from '@/components/layout/product-page';
 
 import { label } from '@/components/ui/states';
 import { NotificationLink } from '@/components/navigation/notification-link';
 import { ScopedSearchAction } from '@/components/ui/scoped-search';
 import * as defaultInterfaceCopy from '@/content/fa';
-const interfaceCopyForReferenceSchoolFrame = {
+const interfaceCopyForSchoolDashboardFrame = {
   navigation_education: defaultInterfaceCopy.navigation_education,
-  serverAlignedUi: defaultInterfaceCopy.serverAlignedUi,
 };
 
-export function ReferenceSchoolFrame({
+export function SchoolDashboardFrame({
   children,
   context,
 }: {
   children?: ReactNode;
   context?: ReactNode;
 }) {
-  const uiText = useInterfaceCopy(interfaceCopyForReferenceSchoolFrame);
+  const uiText = useInterfaceCopy(interfaceCopyForSchoolDashboardFrame);
 
   const { session } = usePersonal();
   const place = useContext(ProductContext);
@@ -40,23 +39,21 @@ export function ReferenceSchoolFrame({
             ? 'MK-09'
             : 'MK-04';
   return (
-    <V5Scene
+    <ProductPage
       id={id}
       title={
-        role === 'Student'
-          ? uiText.navigation_education
-          : role === 'Teacher'
-            ? uiText.serverAlignedUi.teacherDashboard
-            : role === 'Manager'
-              ? uiText.serverAlignedUi.managerDashboard
-              : uiText.navigation_education
+        organization && role !== 'Student' && place.title
+          ? place.title
+          : uiText.navigation_education
       }
       back="/personal"
       subtitle={
         organization ? [place.title, label(role ?? '')].filter(Boolean).join(' · ') : undefined
       }
       deep={false}
-      kind="list"
+      kind="dashboard"
+      contentClassName={role === 'Student' ? appearance.studentContent : undefined}
+      headerClassName={appearance.header}
       context={context}
       headerTools={
         <>
@@ -69,6 +66,6 @@ export function ReferenceSchoolFrame({
       <div className={uiClass('v5-school ' + appearance.school)} data-mk-view={id}>
         {children}
       </div>
-    </V5Scene>
+    </ProductPage>
   );
 }

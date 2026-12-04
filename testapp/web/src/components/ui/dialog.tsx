@@ -1,6 +1,6 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useI18n } from '@/content/i18n';
 import { dismissJalaliPickerWithin } from '@/lib/jalali-picker-state';
@@ -32,6 +32,7 @@ const dialogClass = (value: string) =>
     .join(' ');
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
+export const WorkspaceDialogContainer = createContext<HTMLElement | null>(null);
 /** Feature-owned portal styling follows React context without changing other routes. */
 export const DialogStyleContext = createContext<{
   content: string;
@@ -69,6 +70,7 @@ export function DialogContent({
   footer,
   closeIcon,
   variant = 'default',
+  portalContainer,
 }: {
   title: string;
   description?: string;
@@ -81,12 +83,15 @@ export function DialogContent({
   scenario?: string;
   footer?: ReactNode;
   closeIcon?: ReactNode;
-  variant?: 'default' | 'search';
+  variant?: 'default' | 'section-menu' | 'action-card' | 'workspace-page' | 'confirmation-card';
+  portalContainer?: HTMLElement | null;
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForDialogContent);
 
   const { direction, t: copy } = useI18n();
   const featureStyle = useContext(DialogStyleContext);
+  const workspace = useContext(WorkspaceDialogContainer);
+  const host = portalContainer ?? (variant === 'workspace-page' ? workspace : undefined);
   const content = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const openedAt = useRef('');
@@ -132,20 +137,30 @@ export function DialogContent({
     return node;
   });
   return (
-    <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay
-        style={featureStyle.style}
-        className={uiClass(dialogClass('dialog-overlay'), featureStyle.overlay)}
-      />
+    <DialogPrimitive.Portal container={host}>
+      {variant !== 'workspace-page' && (
+        <DialogPrimitive.Overlay
+          style={featureStyle.style}
+          className={uiClass(
+            dialogClass('dialog-overlay'),
+            featureStyle.overlay,
+            variant === 'confirmation-card' && s.confirmationBackdrop,
+          )}
+        />
+      )}
       <DialogPrimitive.Content
         style={featureStyle.style}
         ref={content}
         dir={direction}
         data-v4-sheet
         data-design-scenario={scenario}
+        data-workspace-page={variant === 'workspace-page' || undefined}
         className={uiClass(
           dialogClass(`dialog-content ${side ? 'sheet-content' : ''} ${className}`),
-          variant === 'search' && s['search-content'],
+          variant === 'section-menu' && s.sectionSheet,
+          variant === 'action-card' && s.actionCard,
+          variant === 'confirmation-card' && s.confirmationCard,
+          variant === 'workspace-page' && s.workspacePage,
           featureStyle.content,
         )}
         onOpenAutoFocus={(event) => {
@@ -190,16 +205,20 @@ export function DialogContent({
           <div>
             <DialogPrimitive.Title>{title}</DialogPrimitive.Title>
           </div>
-          <DialogPrimitive.Close asChild>
-            <Button
-              className={s.close}
-              aria-label={copy('common.close')}
-              size="icon"
-              variant="secondary"
-            >
-              {closeIcon ?? <FigmaIcon name="close" />}
-            </Button>
-          </DialogPrimitive.Close>
+          {variant !== 'action-card' && variant !== 'confirmation-card' && (
+            <DialogPrimitive.Close asChild>
+              <Button
+                className={s.close}
+                aria-label={copy(variant === 'workspace-page' ? 'common.back' : 'common.close')}
+                size="icon"
+                variant="secondary"
+              >
+                {closeIcon ?? (
+                  <FigmaIcon name={variant === 'workspace-page' ? 'chevron-right' : 'close'} />
+                )}
+              </Button>
+            </DialogPrimitive.Close>
+          )}
         </div>
         <div className={uiClass(dialogClass('dialog-body'))}>
           <DialogPrimitive.Description

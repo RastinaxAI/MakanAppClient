@@ -2,7 +2,7 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import appearance from './report-export.module.css';
 import { useEffect, useRef, useState, type RefObject } from 'react';
@@ -13,8 +13,8 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { JalaliDateInput } from '@/components/ui/jalali-date-input';
 import { ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
-import { V4Note } from '@/components/v4/page';
-import { V5Scene } from '@/components/v5/scene';
+import { DataNote } from '@/components/ui/data-list';
+import { ProductPage } from '@/components/layout/product-page';
 import { useViewState } from '@/components/hooks/use-view-state';
 import { contextSignature } from '@/lib/client-surface';
 import { ApiError } from '@/lib/api/errors';
@@ -229,7 +229,7 @@ export function ReportExportStatus({ jobId, back }: { jobId: string; back: strin
     }
   }
   return (
-    <V5Scene
+    <ProductPage
       id={ready ? 'MK-166' : current?.status === 'Failed' ? 'MK-426' : 'MK-165'}
       title={ready ? t.ready : current?.status === 'Failed' ? t.failed : t.preparing}
       back={back}
@@ -286,7 +286,7 @@ export function ReportExportStatus({ jobId, back }: { jobId: string; back: strin
             <ErrorState error={new ApiError(503)} />
           ) : (
             !ready && (
-              <V4Note>{current.status === 'Completed' ? t.unavailable : t.keepRequest}</V4Note>
+              <DataNote>{current.status === 'Completed' ? t.unavailable : t.keepRequest}</DataNote>
             )
           )}
           {!!error && <ErrorState error={error} />}
@@ -295,6 +295,6 @@ export function ReportExportStatus({ jobId, back }: { jobId: string; back: strin
           </Button>
         </div>
       )}
-    </V5Scene>
+    </ProductPage>
   );
 }

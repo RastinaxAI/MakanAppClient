@@ -25,6 +25,7 @@ export function ModerationPage() {
       <ListView
         endpoint="/api/admin/v1/moderation/cases"
         title="پرونده‌های رسیدگی"
+        primaryActionLabel="رسیدگی به پرونده"
         statusEnum="ModerationCaseStatus"
         columns={[
           { key: 'caseId', title: 'پرونده', link: (r) => '/admin/moderation/' + r.caseId },

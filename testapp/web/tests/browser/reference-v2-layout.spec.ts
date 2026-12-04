@@ -16,12 +16,14 @@ test('V1 entry keeps phone and code in one centered form at tablet and desktop w
     await page.goto('/enter');
     const phone = page.getByLabel('شماره همراه', { exact: true });
     const box = (await page.locator('[data-ui="phone-field"]').boundingBox())!;
-    expect(box.width).toBeCloseTo(352, 1);
+    expect(box.width).toBeCloseTo(456, 1);
     expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(2);
     await phone.fill('09120000199');
     await page.getByRole('button', { name: 'دریافت کد تأیید', exact: true }).click();
     await expect(page.getByLabel('کد شش‌رقمی', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: /^کد نرسیده؟/ }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: /ویرایش شماره/ }).click();
     await expect(phone).toHaveValue('9120000199');
   }

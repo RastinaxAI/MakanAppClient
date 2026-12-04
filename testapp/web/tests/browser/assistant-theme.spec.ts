@@ -67,10 +67,12 @@ for (const [width, height] of [
             }
             return 'transparent';
           }),
-        ).toBe('rgb(14, 23, 34)');
+        ).toBe('rgb(32, 33, 34)');
       }
       if (name === 'profile')
-        await expect(page.getByRole('heading', { name: 'سارا احمدی', exact: true })).toBeVisible();
+        await expect(
+          page.locator('[data-client-profile]').getByText('سارا احمدی', { exact: true }),
+        ).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
@@ -103,7 +105,10 @@ for (const [width, height] of [
     await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toBeVisible();
     await page.screenshot({ path: `test-results/assistant-theme/chat-dark-${width}.png` });
     await page.goto('/personal/profile');
-    await page.getByRole('button', { name: v6.chooseSchool }).click();
+    await page
+      .locator('[data-client-profile]')
+      .getByRole('button', { name: v6.chooseSchool })
+      .click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect(page.getByRole('dialog').getByRole('radio')).toBeChecked();
     await page.keyboard.press('Escape');

@@ -23,7 +23,7 @@ async function login(page: Page) {
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
   await page.getByLabel('کد ورود', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
-  await expect(page.locator('h1')).toHaveText('نمای کلی');
+  await expect(page.locator('h1')).toHaveText('مدیریت پلتفرم ماکان');
 }
 async function headers(page: Page) {
   const session = await (await page.request.get('/api/session')).json();
@@ -51,7 +51,7 @@ test('IAM success immediately refreshes current permissions and removes revoked 
   await dialog.getByRole('button', { name: 'انتساب نقش', exact: true }).click();
   await expect(page.getByRole('button', { name: 'انتساب نقش', exact: true })).toHaveCount(0);
   await expect(
-    page.getByRole('heading', { name: 'نقش‌ها و دسترسی‌ها', exact: true }),
+    page.getByRole('heading', { name: 'کارکنان و اختیارات پلتفرم', exact: true }),
   ).toBeVisible();
   await expect(
     page.locator('.sidebar').getByRole('link', { name: 'کاربران', exact: true }),
@@ -125,7 +125,7 @@ test('an older permission response cannot replace the check required after a suc
       .toBe(2);
     releaseRead();
     await expect(page.getByRole('button', { name: 'انتساب نقش', exact: true })).toHaveCount(0);
-    await expect(page.locator('h1')).toHaveText('نقش‌ها و دسترسی‌ها');
+    await expect(page.locator('h1')).toHaveText('کارکنان و اختیارات پلتفرم');
   } finally {
     releaseRead();
     await page.unroute('**/api/session');
@@ -281,7 +281,7 @@ test('suspension impact and role membership confirmations remain legible on desk
   await fs.mkdir(dir, { recursive: true });
   for (const width of [1440, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/admin/organizations/' + orgId);
+    await page.goto('/admin/organizations/' + orgId + '?tab=overview');
     await expect(page.getByRole('button', { name: 'تعلیق سازمان', exact: true })).toBeEnabled();
     await page.getByRole('button', { name: 'تعلیق سازمان', exact: true }).click();
     let dialog = page.getByRole('dialog');
@@ -295,7 +295,6 @@ test('suspension impact and role membership confirmations remain legible on desk
     await page.screenshot({ path: `${dir}/suspension-${width}.png`, fullPage: true });
     await dialog.getByRole('button', { name: 'بستن', exact: true }).click();
     await page.goto('/admin/organizations/' + orgId + '?tab=members');
-    if (width < 768) await page.getByText('اطلاعات بیشتر', { exact: true }).first().click();
     await page.getByRole('button', { name: 'تغییر نقش', exact: true }).click();
     dialog = page.getByRole('dialog');
     await expect(dialog.getByRole('note', { name: 'هدف و پیامد اقدام' })).toContainText(

@@ -1,7 +1,7 @@
 'use client';
 import { Input as NativeInput } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useCallback, useLayoutEffect, useRef, type ComponentPropsWithoutRef } from 'react';
 import { latinDigits, persianDigits } from '@/lib/formatting';

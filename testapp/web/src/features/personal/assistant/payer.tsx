@@ -1,10 +1,12 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
+import { useDialogFormAction } from '@/components/ui/dialog';
+import appearance from './workspace.module.css';
 import type { components } from '@/generated/api/schema';
 import { usePersonal } from '../provider';
 import type { AiPayer, AssistantContextBinding } from './model';
@@ -14,7 +16,7 @@ import { ApiError } from '@/lib/api/errors';
 import { Button } from '@/components/ui/button';
 import { number } from '@/lib/formatting';
 import { ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
-import { useWorkspaceSnapshot } from '../workspaces';
+import { useWorkspaceSnapshot } from '../workspace-snapshot';
 import { visibleWorkspaces, canEnterWorkspace } from '../workspace-model';
 import { useResourceCommand } from '../use-resource-command';
 import * as defaultInterfaceCopy from '@/content/fa';
@@ -112,9 +114,11 @@ export function useAssistantContext(enabled: boolean) {
 export function AssistantContextPicker({
   disabled = false,
   onSelected,
+  onClose,
 }: {
   disabled?: boolean;
   onSelected?: () => void;
+  onClose: () => void;
 }) {
   const { v101Ui } = useInterfaceCopy(interfaceCopyForAssistantContextPicker);
 
@@ -141,8 +145,62 @@ export function AssistantContextPicker({
   const current =
     typeof active === 'string' ? active : active ? active.membershipId + ':' + active.role : '';
   const value = selection || current;
+  const formId = useId();
+  const { t: translate } = useI18n();
+  const submitLabel = translate('assistant.applyContext');
+  const unavailable =
+    disabled ||
+    command.busy ||
+    !value ||
+    context.isPending ||
+    spaces.isPending ||
+    context.isError ||
+    spaces.isError;
+  const action = useMemo(
+    () => (
+      <Button form={formId} type="submit" disabled={unavailable} aria-busy={command.busy}>
+        {submitLabel}
+      </Button>
+    ),
+    [formId, unavailable, command.busy, submitLabel],
+  );
+  const inDialog = useDialogFormAction(action);
+  async function applyContext(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (unavailable) return;
+    if (value === current) {
+      onClose();
+      return;
+    }
+    const row = choices.find((item) => item.membershipId + ':' + item.role === value);
+    if (value !== 'personal' && !row) return;
+    const result = await command.run<components['schemas']['AssistantContextResult']>(
+      '/api/v1/ai/assistant-context',
+      {
+        kind: value === 'personal' ? 'Personal' : 'Organization',
+        membershipId: row?.membershipId ?? null,
+        role: row?.role ?? null,
+        expectedVersion: context.data?.version ?? null,
+      },
+      {
+        method: 'PUT',
+        idempotent: true,
+        expectedStatus: 200,
+        acceptResult: (result) =>
+          value === 'personal'
+            ? result.kind === 'Personal'
+            : result.membershipId === row?.membershipId && result.role === row?.role,
+      },
+    );
+    if (result) {
+      setSelection('');
+      await context.refetch();
+      onSelected?.();
+      if (result.value.upstreamContextSupported) onClose();
+    }
+  }
   return (
-    <div className={uiClass('stack')} data-assistant-context>
+    <form id={formId} className={uiClass('stack')} data-assistant-context onSubmit={applyContext}>
       <p>{v101Ui.assistantContextHint}</p>
       {context.isPending || spaces.isPending ? (
         <LoadingSkeleton />
@@ -152,66 +210,35 @@ export function AssistantContextPicker({
         <ErrorState error={spaces.error} onRetry={() => void spaces.refetch()} />
       ) : (
         <>
-          <label className={uiClass('field')}>
-            {v101Ui.assistantContext}
-            <NativeSelect
-              value={value}
-              disabled={disabled || command.busy}
-              onChange={(e) => setSelection(e.target.value)}
-            >
-              <option value="" disabled>
-                {v101Ui.assistantContext}
-              </option>
-              <option value="personal">{v101Ui.personalAssistant}</option>
-              {choices.map((row) => (
-                <option
-                  key={row.membershipId + ':' + row.role}
-                  value={row.membershipId + ':' + row.role}
-                >
-                  {row.organizationName} · {label(row.role ?? '')}
-                </option>
-              ))}
-            </NativeSelect>
-          </label>
+          <fieldset className={appearance.contextChoices} disabled={disabled || command.busy}>
+            <legend className={uiClass('sr-only')}>{v101Ui.assistantContext}</legend>
+            {[
+              ...choices.map((row) => ({
+                id: row.membershipId + ':' + row.role,
+                title: row.organizationName + ' · ' + label(row.role ?? ''),
+              })),
+              { id: 'personal', title: v101Ui.personalAssistant },
+            ].map((choice) => (
+              <label key={choice.id}>
+                <input
+                  type="radio"
+                  name={formId}
+                  value={choice.id}
+                  checked={value === choice.id}
+                  onChange={() => setSelection(choice.id)}
+                />
+                <span>{choice.title}</span>
+              </label>
+            ))}
+          </fieldset>
           {context.data?.upstreamContextSupported === false && (
             <p role="status">{v101Ui.contextUnavailable}</p>
           )}
-          <Button
-            disabled={disabled || command.busy || !value || value === current}
-            onClick={async () => {
-              const row = choices.find((item) => item.membershipId + ':' + item.role === value);
-              if (value !== 'personal' && !row) return;
-              const result = await command.run<components['schemas']['AssistantContextResult']>(
-                '/api/v1/ai/assistant-context',
-                {
-                  kind: value === 'personal' ? 'Personal' : 'Organization',
-                  membershipId: row?.membershipId ?? null,
-                  role: row?.role ?? null,
-                  expectedVersion: context.data?.version ?? null,
-                },
-                {
-                  method: 'PUT',
-                  idempotent: true,
-                  expectedStatus: 200,
-                  acceptResult: (result) =>
-                    value === 'personal'
-                      ? result.kind === 'Personal'
-                      : result.membershipId === row?.membershipId && result.role === row?.role,
-                },
-              );
-              if (result) {
-                setSelection('');
-                await context.refetch();
-                onSelected?.();
-              }
-            }}
-          >
-            {v101Ui.save}
-          </Button>
         </>
       )}
       {command.feedback}
-    </div>
+      {!inDialog && action}
+    </form>
   );
 }
 export function AssistantPayer({
@@ -268,7 +295,7 @@ export function AssistantPayer({
   );
 }
 
-function AssistantQuotaNotice({ payer }: { payer: AiPayer }) {
+export function AssistantQuotaNotice({ payer }: { payer: AiPayer }) {
   const { aiIntegration: t, v101Ui } = useInterfaceCopy(interfaceCopyForAssistantQuotaNotice2);
 
   const { session, call } = usePersonal();

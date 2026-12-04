@@ -2,7 +2,7 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Textarea as NativeTextarea } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import {
   createContext,
@@ -29,8 +29,8 @@ import c from './conversation-pages.module.css';
 import t from './messaging-theme.module.css';
 import { conversationCapability } from './management-policy';
 import { ConversationEditorAction } from './conversation-action-slot';
-import { V4Field, V4Note } from '@/components/v4/page';
-import { useSceneContextSummary } from '@/components/v5/form-actions';
+import { DataField, DataNote } from '@/components/ui/data-list';
+import { useSceneContextSummary } from '@/components/layout/page-slots';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForConversationInfoEditor = {
   text_186123082d3d: defaultInterfaceCopy.text_186123082d3d,
@@ -236,7 +236,7 @@ export function ConversationInfoEditor({
         }}
       >
         <fieldset disabled={busy || stale} className={uiClass('v5-native-fields')}>
-          <V4Field label={nameLabel}>
+          <DataField label={nameLabel}>
             <NativeInput
               required
               value={title}
@@ -245,8 +245,8 @@ export function ConversationInfoEditor({
                 setSuccess(false);
               }}
             />
-          </V4Field>
-          <V4Field label={descriptionLabel}>
+          </DataField>
+          <DataField label={descriptionLabel}>
             <NativeTextarea
               rows={3}
               value={description}
@@ -255,14 +255,14 @@ export function ConversationInfoEditor({
                 setSuccess(false);
               }}
             />
-          </V4Field>
+          </DataField>
           {busy && <p role="status">{uiText.text_a143258455bb}</p>}
         </fieldset>
       </form>
       {children}
-      <V4Note>
+      <DataNote>
         {channel ? uiText.v5Product.channelInfoPolicy : uiText.v5Product.groupInfoPolicy}
-      </V4Note>
+      </DataNote>
       {stale && (
         <div role="alert">
           <p>{uiText.text_cb06ae591439}</p>

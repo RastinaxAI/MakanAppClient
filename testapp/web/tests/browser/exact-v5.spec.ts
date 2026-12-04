@@ -234,7 +234,7 @@ test('V10 messenger retains its draft across two panes, mobile and theme changes
     await expect(inspector).toBeHidden();
     const list = page.locator('[data-chat-list]');
     await expect(list).toBeVisible({ visible: width >= 820 });
-    if (width >= 820) expect((await list.boundingBox())!.width).toBe(width >= 1100 ? 340 : 274);
+    if (width >= 820) expect((await list.boundingBox())!.width).toBe(width >= 1100 ? 344 : 260);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
@@ -251,5 +251,6 @@ test('V10 messenger retains its draft across two panes, mobile and theme changes
   await expect(page.getByRole('menuitem', { name: 'نظرسنجی تازه', exact: true })).toHaveCount(0);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'افزودن پیوست', exact: true }).click();
-  await expect(page.getByRole('menuitem', { name: 'نظرسنجی تازه', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'چک‌لیست یا نظرسنجی' }).click();
+  await expect(page.getByRole('link', { name: 'نظرسنجی تازه', exact: true })).toBeVisible();
 });

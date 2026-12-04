@@ -1,5 +1,13 @@
 // Single outline family; pure, static exports preserve route-level tree shaking.
 import { createProductIcon } from './icon';
+export {
+  AdminFileText,
+  AdminChevronLeft,
+  AdminGrid,
+  AdminActiveGrid,
+  AdminSearch,
+  AdminArrowRight,
+} from './admin-asset-icons';
 import {
   Activity as ActivityGlyph,
   AlertCircle as AlertCircleGlyph,

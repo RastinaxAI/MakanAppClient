@@ -6,7 +6,7 @@ async function login(page: Page) {
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
   await page.getByLabel('کد ورود', { exact: true }).fill('123456');
   await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
-  await expect(page.locator('main h1')).toHaveText('نمای کلی');
+  await expect(page.locator('main h1')).toHaveText('مدیریت پلتفرم ماکان');
 }
 async function noPageOverflow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
@@ -64,27 +64,27 @@ for (const width of [320, 375, 430, 768, 1024, 1440, 1920]) {
   });
 }
 
-test('phone cards preserve all fields, and changing viewport restores a real table', async ({
+test('staff rows preserve fields and expandable details across phone and desktop', async ({
   page,
 }) => {
   await login(page);
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/admin/users');
-  await expect(page.locator('.data-card').first()).toBeVisible();
+  await expect(page.locator('.staff-record').first()).toBeVisible();
+  await expect(page.locator('.staff-record').first().locator('.staff-row-end')).toBeVisible();
   await expect(
-    page.locator('.data-card').first().getByText('وضعیت حساب', { exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.locator('.data-card').first().getByText('تاریخ ثبت‌نام', { exact: true }),
+    page.locator('.staff-record').first().getByText('تاریخ ثبت‌نام', { exact: true }),
   ).not.toBeVisible();
-  await page.locator('.data-card').first().locator('summary').click();
+  await page.locator('.staff-record').first().locator('summary').click();
   await expect(
-    page.locator('.data-card').first().getByText('تاریخ ثبت‌نام', { exact: true }),
+    page.locator('.staff-record').first().getByText('تاریخ ثبت‌نام', { exact: true }),
   ).toBeVisible();
   await expect(page.locator('table')).toHaveCount(0);
   await page.setViewportSize({ width: 1024, height: 768 });
-  await expect(page.getByRole('table')).toBeVisible();
-  await expect(page.locator('.data-card')).toHaveCount(0);
+  await expect(page.locator('.staff-record').first()).toBeVisible();
+  await expect(
+    page.locator('.staff-record').first().getByText('تاریخ ثبت‌نام', { exact: true }),
+  ).toBeVisible();
   await noPageOverflow(page);
 });
 
@@ -98,6 +98,7 @@ for (const width of [320, 768, 1024]) {
     const dialog = page.getByRole('dialog', { name: 'منوی مدیریت' });
     await expect(dialog).toBeVisible();
     expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await dialog.locator('.staff-more>summary').click();
     await dialog.getByRole('link', { name: 'کاربران', exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/users$/);
     await expect(dialog).toHaveCount(0);
@@ -117,6 +118,7 @@ test('tablet filters and narrow setup dialog retain controls without a real muta
   await dialog.getByRole('button', { name: 'بستن', exact: true }).click();
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/admin/organizations');
+  await page.getByText('راه‌اندازی و مدیریت سازمان', { exact: true }).click();
   await page.getByRole('button', { name: 'راه‌اندازی سازمان', exact: true }).click();
   dialog = page.getByRole('dialog');
   await dialog.getByLabel('نام سازمان', { exact: true }).fill('سازمان آزمایشی رابط');
@@ -126,6 +128,9 @@ test('tablet filters and narrow setup dialog retain controls without a real muta
     dialog.getByRole('button', { name: 'انتخاب مدیر اولیه', exact: true }),
   ).toBeVisible();
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-  await page.screenshot({ path: 'maintenance/generated/screenshots/responsive-setup-320.png', fullPage: false });
+  await page.screenshot({
+    path: 'maintenance/generated/screenshots/responsive-setup-320.png',
+    fullPage: false,
+  });
   await dialog.getByRole('button', { name: 'بستن', exact: true }).click();
 });

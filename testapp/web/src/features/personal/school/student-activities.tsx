@@ -1,11 +1,11 @@
 'use client';
 import { useI18n } from '@/content/i18n';
 import { useViewState } from '@/components/hooks/use-view-state';
-import { SceneLead } from '@/components/ui/page-lead';
+import { PageLead } from '@/components/ui/page-lead';
 import { ChoiceRail } from '@/components/ui/tabs';
-import { V4List, V4Row } from '@/components/v4/page';
+import { ActivityRow } from '@/components/ui/activity-row';
 import { ErrorState, EmptyState, LoadingSkeleton, label } from '@/components/ui/states';
-import { FigmaIcon } from '@/components/ui/figma-icon';
+import { ProductPage } from '@/components/layout/product-page';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { contextSignature } from '@/lib/client-surface';
@@ -79,13 +79,27 @@ export function StudentActivities({
     (!Array.isArray(query.data.items) ||
       reportRows.some((row) => classId && row.classId !== classId) ||
       items.some((item) => !item.id || !item.title));
-  return (
+  const title = t(kind === 'assignments' ? 'sectionNav.assignmentLead' : 'sectionNav.examLead');
+  const action = !invalid && visible.length > 0 && query.isSuccess && (
+    <Button asChild>
+      <Link href={`${base}/${kind}/${visible[0].id}`}>
+        {t(kind === 'assignments' ? 'school.openAssignment' : 'school.openExam')}
+      </Link>
+    </Button>
+  );
+  const content = (
     <section
       className={s.catalog}
       data-assignment-catalog={kind === 'assignments' || undefined}
       data-student-activities={kind}
     >
-      <SceneLead scene={kind === 'assignments' ? 'SCH03' : 'SCH04'} />
+      <PageLead
+        variant="form"
+        title={title}
+        description={t(
+          kind === 'assignments' ? 'sectionNav.assignmentListHint' : 'sectionNav.examListHint',
+        )}
+      />
       <ChoiceRail
         label={t('school.activityFilter')}
         align="end"
@@ -106,23 +120,18 @@ export function StudentActivities({
         <ErrorState error={new ApiError(502, { code: 'CONTRACT_MISMATCH' })} />
       ) : visible.length ? (
         <>
-          <V4List variant="separated">
+          <div>
             {visible.map((item) => (
               <article key={item.id}>
-                <V4Row
+                <ActivityRow
                   title={item.title}
                   description={item.description}
-                  icon={<FigmaIcon name="file-text" size={24} monochrome tone="brand" />}
                   href={`${base}/${kind}/${item.id}`}
                 />
               </article>
             ))}
-          </V4List>
-          <Button asChild>
-            <Link href={`${base}/${kind}/${visible[0].id}`}>
-              {t(kind === 'assignments' ? 'school.openAssignment' : 'school.openExam')}
-            </Link>
-          </Button>
+          </div>
+          {classId && action}
         </>
       ) : (
         <EmptyState />
@@ -138,5 +147,21 @@ export function StudentActivities({
         />
       )}
     </section>
+  );
+  return classId ? (
+    content
+  ) : (
+    <ProductPage
+      id={kind === 'assignments' ? 'ORG09' : 'ORG13'}
+      title={title}
+      back={base}
+      kind="list"
+      contentWidth={560}
+      actionsVariant="canvas"
+      actions={action}
+      suppressDefaultMenu
+    >
+      {content}
+    </ProductPage>
   );
 }

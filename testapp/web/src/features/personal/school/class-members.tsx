@@ -1,6 +1,6 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import Link from 'next/link';
 import { Button, buttonClass } from '@/components/ui/button';
@@ -11,7 +11,7 @@ import s from './education-layout.module.css';
 import school from './school.module.css';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
-import { useSceneFormAction } from '@/components/v5/form-actions';
+import { useSceneFormAction } from '@/components/layout/page-slots';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForClassMembersOverview = {
   text_e82efffd7b2d: defaultInterfaceCopy.text_e82efffd7b2d,

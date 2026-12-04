@@ -1,11 +1,12 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { PageLead } from '@/components/ui/page-lead';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
+import { uiClass } from '@/components/ui/classes';
 
 import Link from 'next/link';
 import { ArrowLeft, FolderSync, UserRoundPlus, UsersRound } from '@/components/ui/icons';
 import { base } from './shared';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import { InvitationsPage } from './invitations';
 import { SentInvitations } from './sent-invitations';
 import s from './manager-workspace.module.css';
@@ -22,9 +23,10 @@ const interfaceCopyForManagerInvitations = {
 
 export function ManagerInvitations() {
   const uiText = useInterfaceCopy(interfaceCopyForManagerInvitations);
+  const { t } = useI18n();
 
   return (
-    <V5Scene
+    <ProductPage
       id="MK-110"
       title={uiText.text_141ab31cbb75}
       subtitle={uiText.text_69a24d13a391}
@@ -33,6 +35,11 @@ export function ManagerInvitations() {
       moreLabel={uiText.text_589d5004f227}
       onMore={() => window.dispatchEvent(new Event('makan:education-sections'))}
     >
+      <PageLead
+        variant="form"
+        title={t('sectionNav.inviteMember')}
+        description={uiText.text_141ab31cbb75}
+      />
       <div className={uiClass(s.stack)}>
         <nav className={uiClass(s.invitationActions)} aria-label={uiText.text_e61d50d522fa}>
           <Link className={uiClass(s.primaryAction)} href={base + '/guardians/new'}>
@@ -54,6 +61,6 @@ export function ManagerInvitations() {
         <SentInvitations />
         <InvitationsPage />
       </div>
-    </V5Scene>
+    </ProductPage>
   );
 }

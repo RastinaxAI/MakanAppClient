@@ -2,7 +2,7 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Textarea as NativeTextarea, Input as NativeInput } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import { useAcademicScope } from './academic-scope';
@@ -137,56 +137,50 @@ export function StudentExam({ id }: { id: string }) {
     return <ErrorState error={new ApiError(404)} />;
   const active = started ?? current.data;
   if (active && active.examId !== id) return <ErrorState error={new ApiError(502)} />;
+  if (active)
+    return <ExamAttempt key={active.examAttemptId} attempt={active} title={q.data.exam.title} />;
   return (
     <>
-      {!active && (
-        <SchoolHeading title={q.data.exam.title} description={uiText.text_f5bf0241c376} back />
-      )}
-      {!active && (
-        <Button asChild variant="outline">
-          <Link href={`${base}/exams/${id}/history`}>{uiText.text_bdce5ddbe1d3}</Link>
+      <SchoolHeading title={q.data.exam.title} description={uiText.text_f5bf0241c376} back />
+      <Button asChild variant="outline">
+        <Link href={`${base}/exams/${id}/history`}>{uiText.text_bdce5ddbe1d3}</Link>
+      </Button>
+      <Card>
+        <p className={uiClass(s.bodyText)}>{q.data.exam.description}</p>
+        <p className={uiClass(s.hint)}>
+          {q.data.exam.rules.durationMinutes}
+          {uiText.text_af5d165eb42a}
+          {q.data.exam.rules.maxAttempts}
+          {uiText.text_2c2981408a00} {q.data.exam.rules.maxScore}
+          {uiText.text_931d9d5a6b04}
+        </p>
+        <p className={uiClass(s.hint)}>
+          {date(q.data.exam.rules.availableFromUtc, true)}
+          {uiText.text_f6d897a5e343} {date(q.data.exam.rules.availableUntilUtc, true)}
+        </p>
+        {current.isError && !isMissingActiveAttempt(current.error) && (
+          <ErrorState error={current.error} />
+        )}
+        <Button
+          disabled={
+            a.busy ||
+            !startAllowed.current ||
+            !past.isSuccess ||
+            past.data.length >= q.data.exam.rules.maxAttempts ||
+            (current.isError && !isMissingActiveAttempt(current.error))
+          }
+          onClick={async () => {
+            const result = await a.run<S['StudentExamAttemptDto']>(
+              '/api/v1/academic/exams/' + id + '/attempts/start',
+              { clientOperationId: operation },
+            );
+            if (result) setStarted(result);
+          }}
+        >
+          {uiText.text_974bdfc23e33}
         </Button>
-      )}
-      {active ? (
-        <ExamAttempt key={active.examAttemptId} attempt={active} title={q.data.exam.title} />
-      ) : (
-        <Card>
-          <p className={uiClass(s.bodyText)}>{q.data.exam.description}</p>
-          <p className={uiClass(s.hint)}>
-            {q.data.exam.rules.durationMinutes}
-            {uiText.text_af5d165eb42a}
-            {q.data.exam.rules.maxAttempts}
-            {uiText.text_2c2981408a00} {q.data.exam.rules.maxScore}
-            {uiText.text_931d9d5a6b04}
-          </p>
-          <p className={uiClass(s.hint)}>
-            {date(q.data.exam.rules.availableFromUtc, true)}
-            {uiText.text_f6d897a5e343} {date(q.data.exam.rules.availableUntilUtc, true)}
-          </p>
-          {current.isError && !isMissingActiveAttempt(current.error) && (
-            <ErrorState error={current.error} />
-          )}
-          <Button
-            disabled={
-              a.busy ||
-              !startAllowed.current ||
-              !past.isSuccess ||
-              past.data.length >= q.data.exam.rules.maxAttempts ||
-              (current.isError && !isMissingActiveAttempt(current.error))
-            }
-            onClick={async () => {
-              const result = await a.run<S['StudentExamAttemptDto']>(
-                '/api/v1/academic/exams/' + id + '/attempts/start',
-                { clientOperationId: operation },
-              );
-              if (result) setStarted(result);
-            }}
-          >
-            {uiText.text_974bdfc23e33}
-          </Button>
-          {a.feedback}
-        </Card>
-      )}
+        {a.feedback}
+      </Card>
       {past.isError && <ErrorState error={past.error} onRetry={() => void past.refetch()} />}
       {past.data
         ?.filter((item) => item.status === 'Finalized')

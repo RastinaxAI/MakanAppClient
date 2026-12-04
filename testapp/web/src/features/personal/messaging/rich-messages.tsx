@@ -6,7 +6,7 @@ import {
   Textarea as NativeTextarea,
 } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useContext, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -18,8 +18,9 @@ import { ErrorState, EmptyState, LoadingSkeleton, label } from '@/components/ui/
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { JalaliDateInput } from '@/components/ui/jalali-date-input';
-import { V4Page, V4Field, V4List, V4Row, V4SwitchRow } from '@/components/v4/page';
-import { SceneMenuClose } from '@/components/v5/form-actions';
+import { ProductPage } from '@/components/layout/product-page';
+import { DataField, DataList, DataRow, DataSwitchRow } from '@/components/ui/data-list';
+import { SceneMenuClose } from '@/components/layout/page-slots';
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
 import { date, number } from '@/lib/formatting';
@@ -206,8 +207,8 @@ function RichFormActions({
   onRemove: (index: number) => void;
 }) {
   return (
-    <V4List>
-      <V4Row
+    <DataList>
+      <DataRow
         title={addLabel}
         icon={<Plus />}
         disabled={count >= maximum}
@@ -217,7 +218,7 @@ function RichFormActions({
       />
       {count > minimum &&
         Array.from({ length: count }, (_, index) => (
-          <V4Row
+          <DataRow
             key={index}
             title={removeLabel(index)}
             icon={<X />}
@@ -226,22 +227,22 @@ function RichFormActions({
             }}
           />
         ))}
-    </V4List>
+    </DataList>
   );
 }
 
 function RichMenuAction({ title, onSelect }: { title: string; onSelect: () => void }) {
   const close = useContext(SceneMenuClose);
   return (
-    <V4List>
-      <V4Row
+    <DataList>
+      <DataRow
         title={title}
         onClick={() => {
           close?.();
           onSelect();
         }}
       />
-    </V4List>
+    </DataList>
   );
 }
 
@@ -268,7 +269,7 @@ function PollForm({ id, title, participantRole, quiz }: RichPageContext & { quiz
     setInvalid(false);
   }
   return (
-    <V4Page
+    <ProductPage
       id={quiz ? 'MK-245' : 'MK-242'}
       title={quiz ? t.quiz : t.newPoll}
       subtitle={participantRole ? uiText.v5Product.conversationMemberRoles[participantRole] : title}
@@ -297,16 +298,16 @@ function PollForm({ id, title, participantRole, quiz }: RichPageContext & { quiz
           }
         }}
       >
-        <V4Field label={t.question}>
+        <DataField label={t.question}>
           <NativeInput
             required
             maxLength={1000}
             value={v.question}
             onChange={(e) => update('question', e.target.value)}
           />
-        </V4Field>
+        </DataField>
         {quiz ? (
-          <V4Field
+          <DataField
             label={t.options}
             summaryValue={v.options.some((option) => option) ? v.options.join(' / ') : ''}
           >
@@ -321,10 +322,10 @@ function PollForm({ id, title, participantRole, quiz }: RichPageContext & { quiz
               }
               onClick={() => setOptionsOpen(true)}
             />
-          </V4Field>
+          </DataField>
         ) : (
           v.options.map((option, i) => (
-            <V4Field key={i} label={t.option + ' ' + number(i + 1)}>
+            <DataField key={i} label={t.option + ' ' + number(i + 1)}>
               <NativeInput
                 required
                 maxLength={300}
@@ -336,28 +337,28 @@ function PollForm({ id, title, participantRole, quiz }: RichPageContext & { quiz
                   )
                 }
               />
-            </V4Field>
+            </DataField>
           ))
         )}
         {!quiz && (
-          <V4List>
-            <V4SwitchRow
+          <DataList>
+            <DataSwitchRow
               title={t.multiple}
               description={t.multipleHint}
               checked={v.multiple}
               onCheckedChange={(checked) => update('multiple', checked)}
             />
-            <V4SwitchRow
+            <DataSwitchRow
               title={t.anonymous}
               description={t.anonymousHint}
               checked={v.anonymous}
               onCheckedChange={(checked) => update('anonymous', checked)}
             />
-          </V4List>
+          </DataList>
         )}
         {quiz && (
           <>
-            <V4Field label={t.correctOption}>
+            <DataField label={t.correctOption}>
               <NativeSelect
                 value={v.correct}
                 onChange={(e) => update('correct', Number(e.target.value))}
@@ -368,13 +369,13 @@ function PollForm({ id, title, participantRole, quiz }: RichPageContext & { quiz
                   </option>
                 ))}
               </NativeSelect>
-            </V4Field>
-            <V4Field label={t.explanation}>
+            </DataField>
+            <DataField label={t.explanation}>
               <NativeTextarea
                 value={v.explanation}
                 onChange={(e) => update('explanation', e.target.value)}
               />
-            </V4Field>
+            </DataField>
           </>
         )}
         <div className={uiClass('stack')}>
@@ -393,14 +394,14 @@ function PollForm({ id, title, participantRole, quiz }: RichPageContext & { quiz
             }
           />
           {quiz && (
-            <V4List>
-              <V4SwitchRow
+            <DataList>
+              <DataSwitchRow
                 title={t.anonymous}
                 description={t.anonymousHint}
                 checked={v.anonymous}
                 onCheckedChange={(checked) => update('anonymous', checked)}
               />
-            </V4List>
+            </DataList>
           )}
         </div>
         {invalid && (
@@ -415,7 +416,7 @@ function PollForm({ id, title, participantRole, quiz }: RichPageContext & { quiz
           <DialogContent title={t.options}>
             {v.options.map((option, index) => (
               <div className={uiClass(s.option)} key={index}>
-                <V4Field label={t.option + ' ' + number(index + 1)}>
+                <DataField label={t.option + ' ' + number(index + 1)}>
                   <NativeInput
                     maxLength={300}
                     value={option}
@@ -426,7 +427,7 @@ function PollForm({ id, title, participantRole, quiz }: RichPageContext & { quiz
                       )
                     }
                   />
-                </V4Field>
+                </DataField>
                 {v.options.length > 2 && (
                   <Button
                     type="button"
@@ -463,7 +464,7 @@ function PollForm({ id, title, participantRole, quiz }: RichPageContext & { quiz
           </DialogContent>
         </Dialog>
       )}
-    </V4Page>
+    </ProductPage>
   );
 }
 function ChecklistForm({ id, title, participantRole }: RichPageContext) {
@@ -487,7 +488,7 @@ function ChecklistForm({ id, title, participantRole }: RichPageContext) {
     setInvalid(false);
   }
   return (
-    <V4Page
+    <ProductPage
       id="MK-248"
       title={t.newChecklist}
       subtitle={participantRole ? uiText.v5Product.conversationMemberRoles[participantRole] : title}
@@ -525,17 +526,17 @@ function ChecklistForm({ id, title, participantRole }: RichPageContext) {
           }
         }}
       >
-        <V4Field label={t.title}>
+        <DataField label={t.title}>
           <NativeInput
             required
             maxLength={300}
             value={v.title}
             onChange={(e) => update({ ...v, title: e.target.value })}
           />
-        </V4Field>
+        </DataField>
         {v.items.map((item, i) => (
           <div className={uiClass(s.option)} key={i}>
-            <V4Field label={t.item + ' ' + number(i + 1)}>
+            <DataField label={t.item + ' ' + number(i + 1)}>
               <NativeInput
                 required
                 maxLength={1000}
@@ -547,10 +548,10 @@ function ChecklistForm({ id, title, participantRole }: RichPageContext) {
                   })
                 }
               />
-            </V4Field>
+            </DataField>
           </div>
         ))}
-        <V4Field label={t.mode}>
+        <DataField label={t.mode}>
           <NativeSelect
             value={v.mode}
             onChange={(e) =>
@@ -560,7 +561,7 @@ function ChecklistForm({ id, title, participantRole }: RichPageContext) {
             <option value="Collaborative">{t.collaborative}</option>
             <option value="Personal">{t.personal}</option>
           </NativeSelect>
-        </V4Field>
+        </DataField>
         <RichFormActions
           addLabel={t.addItem}
           removeLabel={(index) => t.remove + ' ' + t.item + ' ' + number(index + 1)}
@@ -579,7 +580,7 @@ function ChecklistForm({ id, title, participantRole }: RichPageContext) {
         )}
         {command.feedback}
       </form>
-    </V4Page>
+    </ProductPage>
   );
 }
 
@@ -611,7 +612,7 @@ function ScheduledMessages({ id, title, participantRole }: RichPageContext) {
     } catch {}
   }, [draft.ready, id, params, session.user.id, session.context.sessionId, draft]);
   return (
-    <V4Page
+    <ProductPage
       id={creating ? 'MK-251' : 'MK-252'}
       title={creating ? t.schedule : t.scheduled}
       subtitle={participantRole ? uiText.v5Product.conversationMemberRoles[participantRole] : title}
@@ -651,21 +652,21 @@ function ScheduledMessages({ id, title, participantRole }: RichPageContext) {
             }
           }}
         >
-          <V4Field label={t.text}>
+          <DataField label={t.text}>
             <NativeTextarea
               required
               value={v.text}
               onChange={(e) => draft.set({ ...v, text: e.target.value })}
             />
-          </V4Field>
-          <V4Field label={t.scheduleAt} hint={t.localTime}>
+          </DataField>
+          <DataField label={t.scheduleAt} hint={t.localTime}>
             <JalaliDateInput
               withTime
               value={v.at}
               onValueChange={(at) => draft.set({ ...v, at })}
               required
             />
-          </V4Field>
+          </DataField>
           <div className={uiClass('card')}>
             <div className={uiClass('kv')}>
               <span className={uiClass('key')}>{uiText.text_4172b29c8925}</span>
@@ -688,9 +689,9 @@ function ScheduledMessages({ id, title, participantRole }: RichPageContext) {
         <ErrorState error={data.error} onRetry={() => void data.refetch()} />
       ) : data.data.items.length ? (
         <>
-          <V4List>
+          <DataList>
             {data.data.items.map((item) => (
-              <V4Row
+              <DataRow
                 key={item.id}
                 title={item.content.text || t.schedule}
                 icon={<Clock />}
@@ -730,7 +731,7 @@ function ScheduledMessages({ id, title, participantRole }: RichPageContext) {
                 }
               />
             ))}
-          </V4List>
+          </DataList>
           {(page > 1 || data.data.hasMore) && (
             <div className={uiClass('v4-inline-actions')}>
               <Button
@@ -757,7 +758,7 @@ function ScheduledMessages({ id, title, participantRole }: RichPageContext) {
       )}
       {!creating && <p className={uiClass('policy')}>{uiText.text_2637675e9b26}</p>}
       {command.feedback}
-    </V4Page>
+    </ProductPage>
   );
 }
 
@@ -976,11 +977,11 @@ function ChecklistCard({
               if (result) setEditing(false);
             }}
           >
-            <V4Field label={t.title}>
+            <DataField label={t.title}>
               <NativeInput required value={title} onChange={(e) => setTitle(e.target.value)} />
-            </V4Field>
+            </DataField>
             {items.map((item, i) => (
-              <V4Field label={t.item + ' ' + number(i + 1)} key={item.itemId}>
+              <DataField label={t.item + ' ' + number(i + 1)} key={item.itemId}>
                 <NativeInput
                   required
                   value={item.text}
@@ -988,7 +989,7 @@ function ChecklistCard({
                     setItems(items.map((x, n) => (i === n ? { ...x, text: e.target.value } : x)))
                   }
                 />
-              </V4Field>
+              </DataField>
             ))}
             <div className={uiClass('confirm-actions')}>
               <Button

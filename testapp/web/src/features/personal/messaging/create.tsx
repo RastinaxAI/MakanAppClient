@@ -6,14 +6,14 @@ import {
   Textarea as NativeTextarea,
 } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { ContactRound, Users, Megaphone, ArrowLeft, UserPlus, Search } from '@/components/ui/icons';
 import { readCreationDraft, creationWasRejected } from './creation-draft';
 import { startPersonalConversation, groupContactsByInitial } from './directory';
 import { ProfileAvatar } from '../profile-photo';
-import { V5Scene } from '@/components/v5/scene';
-import { V4Field, V4List, V4Note, V4Row } from '@/components/v4/page';
+import { ProductPage } from '@/components/layout/product-page';
+import { DataField, DataList, DataNote, DataRow } from '@/components/ui/data-list';
 import { PageLead } from '@/components/ui/page-lead';
 import d from './directory.module.css';
 import { Button } from '@/components/ui/button';
@@ -35,7 +35,7 @@ const ContactPhoneForm = dynamic(() =>
 const DeviceContactsDialog = dynamic(() => import('./device-contacts'));
 import { useRouter, useSearchParams } from 'next/navigation';
 import { NotificationLink } from '@/components/navigation/notification-link';
-import { SceneLead } from '@/components/ui/page-lead';
+import { RecipientWorkspace } from './recipient-workspace';
 import { NewConversationActions } from './recipient-actions';
 import { useEffect, useRef, useState } from 'react';
 import s from '../personal.module.css';
@@ -252,7 +252,7 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
     }
   }
   return (
-    <V5Scene
+    <ProductPage
       key={members ? 'members' : 'information'}
       id={members ? (group ? 'MK-189' : 'MK-192') : group ? 'MK-188' : 'MK-191'}
       title={
@@ -293,7 +293,7 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
                 </Button>
               </>
             )}
-            <V4Field label={uiText.text_d30d3aa840fa}>
+            <DataField label={uiText.text_d30d3aa840fa}>
               <NativeSelect
                 value={history}
                 disabled={busy || !!frozen}
@@ -303,7 +303,7 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
                 <option value="FullHistory">{uiText.text_079e2f4cd4d2}</option>
                 <option value="FromJoin">{uiText.text_c693180e811e}</option>
               </NativeSelect>
-            </V4Field>
+            </DataField>
           </>
         ) : undefined
       }
@@ -359,15 +359,15 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
                   description={uiText.liveFigmaConversation.groupLeadHint}
                 />
               )}
-              <V4Field label={group ? uiText.text_0e1567f71aa6 : uiText.text_e282736ca3cc}>
+              <DataField label={group ? uiText.text_0e1567f71aa6 : uiText.text_e282736ca3cc}>
                 <NativeInput
                   required
                   value={title}
                   disabled={busy || !!frozen}
                   onChange={(e) => setTitle(e.target.value)}
                 />
-              </V4Field>
-              <V4Field
+              </DataField>
+              <DataField
                 label={
                   group
                     ? uiText.liveFigmaConversation.groupDescription
@@ -380,13 +380,13 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
                   disabled={busy || !!frozen}
                   onChange={(e) => setDescription(e.target.value)}
                 />
-              </V4Field>
+              </DataField>
               {!group && (
-                <V4Field label={uiText.v5Product.creationContext}>
+                <DataField label={uiText.v5Product.creationContext}>
                   <NativeInput readOnly value={uiText.v5Product.personalContext} />
-                </V4Field>
+                </DataField>
               )}
-              <V4Field
+              <DataField
                 label={
                   group ? uiText.liveFigmaConversation.groupPrivacy : uiText.v5Product.visibility
                 }
@@ -403,8 +403,8 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
                   <option value="Private">{uiText.text_e205d3a7a33e}</option>
                   <option value="Public">{uiText.text_526e310df41f}</option>
                 </NativeSelect>
-              </V4Field>
-              {group && <V4Note>{uiText.liveFigmaConversation.groupCreationHint}</V4Note>}
+              </DataField>
+              {group && <DataNote>{uiText.liveFigmaConversation.groupCreationHint}</DataNote>}
               {privateOnly && <p className={uiClass(s.muted)}>{uiText.text_20acc600bc80}</p>}
             </fieldset>
           )}
@@ -553,7 +553,7 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
                     ))}
                 </div>
               )}
-              {group && <V4Note>{uiText.liveFigmaConversation.groupInviteHint}</V4Note>}
+              {group && <DataNote>{uiText.liveFigmaConversation.groupInviteHint}</DataNote>}
               {(page > 1 || contacts.data?.hasMore) && (
                 <div className={uiClass(s.actions)}>
                   <Button
@@ -587,7 +587,7 @@ function CreateConversation({ kind }: { kind: 'groups' | 'channels' }) {
           {frozen && <p className={uiClass(s.muted)}>{uiText.text_ca7549e86e0e}</p>}
         </>
       )}
-    </V5Scene>
+    </ProductPage>
   );
 }
 
@@ -616,6 +616,7 @@ function NewMessage() {
       );
     },
   );
+  const searchInput = useRef<HTMLInputElement>(null);
   const { draft, query, page } = picker;
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>();
@@ -675,149 +676,155 @@ function NewMessage() {
       />
     );
   return (
-    <V5Scene
-      id="MSG-03"
-      title={uiText.v71Ui.newMessage}
-      subtitle={uiText.liveFigmaConversation.accountContacts}
-      back={returnPath}
-      kind="list"
-      deep
-      headerTools={<NotificationLink />}
-    >
-      <section className={d.recipientPicker} data-recipient-picker>
-        <SceneLead scene="MSG03" />
-        <form
-          className={d.recipientSearch}
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setPicker((previous) => ({ ...previous, query: previous.draft.trim(), page: 1 }));
-          }}
-        >
-          <SearchField
-            aria-label={uiText.v71Ui.searchContacts}
-            placeholder={uiText.v71Ui.searchContacts}
-            value={draft}
-            maxLength={100}
-            onChange={(event) =>
-              setPicker((previous) => ({ ...previous, draft: event.target.value }))
-            }
-            onClear={() => setPicker({ draft: '', query: '', page: 1 })}
-            action={
-              <Button
-                type="submit"
-                variant="ghost"
-                size="icon"
-                aria-label={uiText.text_3fb47eb71ac7}
-              >
-                <Search size={20} aria-hidden="true" />
-              </Button>
-            }
-          />
-        </form>
-        <div className={d.composeWorkspace}>
-          {!query && !draft && (
-            <aside className={d.composeTools} aria-label={uiText.v71Ui.newMessage}>
-              <NewConversationActions from={returnPath} />
-            </aside>
-          )}
-          <div className={d.composeContacts}>
-            <div className={d.contactHeading}>
-              <h2 className={d.letter}>{uiText.v71Ui.contacts}</h2>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setDeviceContactsOpen(true)}
-              >
-                <ContactRound size={18} />
-                {uiText.deviceContacts.title}
-              </Button>
-            </div>
-            {!!error && <ErrorState error={error} />}
-            {status.isError ? (
-              <ErrorState error={status.error} onRetry={() => void status.refetch()} />
-            ) : status.data && !canStart ? (
-              <p role="status">{messagingNextLabels[status.data.nextAction]}</p>
-            ) : null}
-            {contacts.isPending ? (
-              <LoadingSkeleton />
-            ) : contacts.isError ? (
-              <ErrorState error={contacts.error} onRetry={() => void contacts.refetch()} />
-            ) : !rows?.length ? (
-              <>
-                <EmptyState title={uiText.text_c8acf4fa9c84} />
-                <Button variant="outline" asChild>
-                  <Link href={pickerUrl + '&view=add'}>
-                    <UserPlus size={20} />
-                    {uiText.v71Ui.newContact}
-                  </Link>
+    <RecipientWorkspace>
+      <ProductPage
+        id="MSG-03"
+        contentClassName={d.pickerContent}
+        title={uiText.v71Ui.newMessage}
+        subtitle={uiText.liveFigmaConversation.accountContacts}
+        back={returnPath}
+        kind="list"
+        deep
+        headerTools={<NotificationLink />}
+      >
+        <section className={d.recipientPicker} data-recipient-picker>
+          <form
+            className={d.recipientSearch}
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setPicker((previous) => ({ ...previous, query: previous.draft.trim(), page: 1 }));
+            }}
+          >
+            <SearchField
+              ref={searchInput}
+              aria-label={uiText.v71Ui.searchContacts}
+              placeholder={uiText.v71Ui.searchContacts}
+              value={draft}
+              maxLength={100}
+              onChange={(event) =>
+                setPicker((previous) => ({ ...previous, draft: event.target.value }))
+              }
+              onClear={() => setPicker({ draft: '', query: '', page: 1 })}
+              action={
+                <Button
+                  type="submit"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={uiText.text_3fb47eb71ac7}
+                >
+                  <Search size={20} aria-hidden="true" />
                 </Button>
-              </>
-            ) : (
-              <div className={d.contactGroups}>
-                {groupContactsByInitial(rows).map((group) => (
-                  <section className={d.contactGroup} key={group.letter}>
-                    <h3 className={d.contactLetter}>
-                      <bdi>{group.letter}</bdi>
-                    </h3>
-                    <V4List>
-                      {group.contacts.map((row) => (
-                        <V4Row
-                          key={row.profile.userId}
-                          title={row.name}
-                          description={<bdi dir="ltr">@{row.profile.username}</bdi>}
-                          copyAlignment="identity"
-                          iconClassName={d.recipientAvatar}
-                          icon={
-                            <ProfileAvatar
-                              name={row.name}
-                              photo={row.profile.profilePhoto}
-                              className={d.recipientAvatar}
-                            />
-                          }
-                          disabled={busy || !canStart || !row.profile.canStartDirect}
-                          onClick={() => void start(row.profile)}
-                        />
-                      ))}
-                    </V4List>
-                  </section>
-                ))}
-              </div>
+              }
+            />
+          </form>
+          <div className={d.composeWorkspace}>
+            {!query && !draft && (
+              <aside className={d.composeTools} aria-label={uiText.v71Ui.newMessage}>
+                <NewConversationActions
+                  from={returnPath}
+                  onNewDirect={() => searchInput.current?.focus()}
+                />
+              </aside>
             )}
-            <div className={d.recipientPaging}>
-              {page > 1 && (
+            <div className={d.composeContacts}>
+              <div className={d.contactHeading}>
+                <h2 className={d.letter}>{uiText.v71Ui.contacts}</h2>
                 <Button
+                  type="button"
                   variant="ghost"
-                  disabled={contacts.isFetching}
-                  onClick={() =>
-                    setPicker((previous) => ({ ...previous, page: previous.page - 1 }))
-                  }
+                  size="sm"
+                  onClick={() => setDeviceContactsOpen(true)}
                 >
-                  {uiText.text_88e65319d694}
+                  <ContactRound size={18} />
+                  {uiText.deviceContacts.title}
                 </Button>
+              </div>
+              {!!error && <ErrorState error={error} />}
+              {status.isError ? (
+                <ErrorState error={status.error} onRetry={() => void status.refetch()} />
+              ) : status.data && !canStart ? (
+                <p role="status">{messagingNextLabels[status.data.nextAction]}</p>
+              ) : null}
+              {contacts.isPending ? (
+                <LoadingSkeleton />
+              ) : contacts.isError ? (
+                <ErrorState error={contacts.error} onRetry={() => void contacts.refetch()} />
+              ) : !rows?.length ? (
+                <>
+                  <EmptyState title={uiText.text_c8acf4fa9c84} />
+                  <Button variant="outline" asChild>
+                    <Link href={pickerUrl + '&view=add'}>
+                      <UserPlus size={20} />
+                      {uiText.v71Ui.newContact}
+                    </Link>
+                  </Button>
+                </>
+              ) : (
+                <div className={d.contactGroups}>
+                  {groupContactsByInitial(rows).map((group) => (
+                    <section className={d.contactGroup} key={group.letter}>
+                      <h3 className={d.contactLetter}>
+                        <bdi>{group.letter}</bdi>
+                      </h3>
+                      <DataList>
+                        {group.contacts.map((row) => (
+                          <DataRow
+                            key={row.profile.userId}
+                            title={row.name}
+                            description={<bdi dir="ltr">@{row.profile.username}</bdi>}
+                            copyAlignment="identity"
+                            iconClassName={d.recipientAvatar}
+                            icon={
+                              <ProfileAvatar
+                                name={row.name}
+                                photo={row.profile.profilePhoto}
+                                className={d.recipientAvatar}
+                              />
+                            }
+                            disabled={busy || !canStart || !row.profile.canStartDirect}
+                            onClick={() => void start(row.profile)}
+                          />
+                        ))}
+                      </DataList>
+                    </section>
+                  ))}
+                </div>
               )}
-              {contacts.data?.hasMore && (
-                <Button
-                  variant="ghost"
-                  disabled={contacts.isFetching}
-                  onClick={() =>
-                    setPicker((previous) => ({ ...previous, page: previous.page + 1 }))
-                  }
-                >
-                  {uiText.text_12e9b2eceeab}
-                </Button>
-              )}
+              <div className={d.recipientPaging}>
+                {page > 1 && (
+                  <Button
+                    variant="ghost"
+                    disabled={contacts.isFetching}
+                    onClick={() =>
+                      setPicker((previous) => ({ ...previous, page: previous.page - 1 }))
+                    }
+                  >
+                    {uiText.text_88e65319d694}
+                  </Button>
+                )}
+                {contacts.data?.hasMore && (
+                  <Button
+                    variant="ghost"
+                    disabled={contacts.isFetching}
+                    onClick={() =>
+                      setPicker((previous) => ({ ...previous, page: previous.page + 1 }))
+                    }
+                  >
+                    {uiText.text_12e9b2eceeab}
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-        {deviceContactsOpen && (
-          <DeviceContactsDialog
-            onClose={() => setDeviceContactsOpen(false)}
-            onAddManually={() => router.push(pickerUrl + '&view=add')}
-          />
-        )}
-      </section>
-    </V5Scene>
+          {deviceContactsOpen && (
+            <DeviceContactsDialog
+              onClose={() => setDeviceContactsOpen(false)}
+              onAddManually={() => router.push(pickerUrl + '&view=add')}
+            />
+          )}
+        </section>
+      </ProductPage>
+    </RecipientWorkspace>
   );
 }

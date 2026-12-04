@@ -1,313 +1,149 @@
-/* Persistent application shell. Feature panes own their content and scrolling. */
+/* The application owns the rail; features own their scroll regions and state. */
 .shell {
-  /* Keep workspace margins inside the viewport; no collapsed body scrollbar. */
   display: flow-root;
   height: 100%;
   min-height: 0;
-  --personal-nav: 232px;
-  --personal-header: var(--header-height);
+  --personal-nav: 88px;
+  --client-context-width: 344px;
+  --personal-header: 60px;
   --personal-bottom: 0px;
-  --shell-gutter: var(--shell-gutter-desktop);
-  --shell-gap: var(--shell-gap-desktop);
+  --shell-gutter: 0px;
+  --shell-gap: 0px;
   background: var(--bg);
   color: var(--text);
 }
 .sidebar {
   position: fixed;
-  inset-block: var(--shell-gutter);
-  inset-inline-start: var(--shell-gutter);
+  inset-block: 0;
+  inset-inline-start: 0;
   width: var(--personal-nav);
-  padding: 16px 12px;
-  background: var(--surface);
-  border: 0;
-  border-radius: var(--radius-shell);
   display: flex;
   flex-direction: column;
   gap: 12px;
+  background: var(--rail);
+  border-inline-end: 1px solid var(--line);
   z-index: 20;
   overflow-y: auto;
+  scrollbar-width: thin;
 }
 .brandRow {
   display: flex;
-  height: 64px;
   align-items: center;
+  justify-content: center;
   flex: none;
-  justify-content: space-between;
-  min-width: 0;
+  min-height: 70px;
+  margin-inline: 12px;
+  border-bottom: 1px solid var(--line);
 }
 .brand {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0;
-  margin: 0;
-  flex: 1;
   min-height: 44px;
-  min-width: 44px;
-  justify-content: space-between;
-  margin-inline-end: 12px;
-  border: 0;
-  background: none;
   color: var(--text);
-  font-size: calc(24px * var(--text-scale, 1));
-  font-weight: 700;
-  text-align: start;
 }
 .brand > span:last-child {
-  flex: 1;
-  text-align: center;
+  display: none;
 }
-@media (min-width: 1100px) {
-  .brandRow {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: var(--surface);
-  }
-  .brandRow .brand {
-    margin-inline: 0;
-  }
-  .shell[data-main-collapsed] {
-    --personal-nav: 76px;
-  }
-  .shell[data-main-collapsed] .brand {
-    display: none;
-  }
-  .shell[data-main-collapsed] .brandRow {
-    justify-content: center;
-  }
-  .shell[data-main-collapsed] .account {
-    justify-content: center;
-  }
-  .shell[data-main-collapsed] .account .accountLabel {
-    display: none;
-  }
-  .sidebar {
-    transition: width var(--motion-normal) var(--motion-ease);
-  }
-  .workspace {
-    transition: margin-inline-start var(--motion-normal) var(--motion-ease);
-  }
+.brandRow > button {
+  background: transparent;
 }
-@media (prefers-reduced-motion: reduce) {
-  .sidebar,
-  .workspace {
-    transition: none;
-  }
+.contextPane {
+  display: none;
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: var(--personal-nav);
+  width: var(--client-context-width);
+  z-index: 10;
+}
+.workspace {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  margin-inline-start: var(--personal-nav);
+  gap: 0;
 }
 .contentScope {
   display: contents;
 }
-.shell[data-area='education'] {
-  --body-font-size: var(--comfortable-font-size);
-}
-.workspaceSwitch {
-  margin: 0 2px 15px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  font: inherit;
-  background: var(--surface);
-  display: none;
-  align-items: center;
-  gap: 8px;
-  text-align: start;
-  min-height: 0;
-}
-.workspaceSwitch > span {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.workspaceSwitch strong {
-  display: block;
-  font-size: calc(13px * var(--text-scale, 1));
-}
-.workspaceSwitch small {
-  display: block;
-  font-size: calc(11px * var(--text-scale, 1));
-  color: var(--muted);
-  margin: 0;
-}
-.sidebarBottom {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.sidebarBottom .account {
-  width: 100%;
-}
-.sidebarSetting {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  min-height: 48px;
-  padding: 10px 12px;
-  font-size: calc(14px * var(--text-scale, 1));
-  border-radius: 12px;
-}
-.sidebarSetting:hover {
-  background: var(--soft);
-}
-.account {
-  padding: 12px 8px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 56px;
-  color: var(--muted);
-  background: var(--soft);
-  border-radius: var(--radius-button);
-  font-size: calc(var(--type-label-size) * var(--text-scale, 1));
-  line-height: calc(var(--type-label-line-height) * var(--text-scale, 1));
-  font-weight: var(--type-label-weight);
-}
-.account > span {
-  min-width: 0;
-}
-.account strong {
-  display: block;
-  font-size: calc(12px * var(--text-scale, 1));
-  overflow-wrap: anywhere;
-}
-.account small {
-  display: block;
-  font-size: calc(11px * var(--text-scale, 1));
-  color: var(--muted);
-}
-.avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--soft);
-  color: var(--primary);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  flex: none;
-}
-.workspace {
-  height: calc(100% - 2 * var(--shell-gutter));
-  display: flex;
-  flex-direction: column;
-  margin-block: var(--shell-gutter);
-  margin-inline-start: calc(var(--personal-nav) + var(--shell-gutter) + var(--shell-gap));
-  margin-inline-end: var(--shell-gutter);
-  min-width: 0;
-  border: 0;
-  border-radius: 0;
-  gap: 20px;
-}
 .header {
+  position: relative;
   flex: none;
   display: flex;
   align-items: center;
-  z-index: 15;
+  min-height: 60px;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
-.context,
-.headerEnd :global(.button) {
+.context {
   display: grid;
   place-items: center;
+  flex: none;
   min-width: 44px;
   min-height: 44px;
   padding: 0;
-  border: 0;
-  color: var(--text);
-}
-.context svg {
-  width: 23px;
-  height: 23px;
+  background: transparent;
+  color: var(--muted);
 }
 .headerTitle {
   flex: 1;
   min-width: 0;
+  text-align: center;
 }
 .pageTitle {
   margin: 0;
   overflow-wrap: anywhere;
 }
 .headerSubtitle {
-  color: var(--muted);
-  margin: 0;
-  display: block;
+  display: none;
 }
 .titleSwitch {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: 44px;
-  min-width: 44px;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
 }
 .headerEnd {
+  margin-inline-start: auto;
   display: flex;
-  gap: 12px;
-  align-items: center;
   flex: none;
+  align-items: center;
+  gap: 0;
 }
 .headerEnd .pageAction :global(.button) {
-  display: inline-flex;
-  padding: 10px 18px;
-  min-height: 48px;
-  background: var(--primary-button);
-  color: var(--on-primary);
-  border-radius: 12px;
-}
-@media (max-width: 767px) {
-  .header {
-    min-height: var(--personal-header);
-    gap: 12px;
-    padding: 0;
-    background: transparent;
-    border: 0;
-  }
-  .context {
-    background: none;
-  }
-  .pageTitle {
-    font-size: calc(18px * var(--text-scale, 1));
-    line-height: 1.65;
-    font-weight: 720;
-  }
-  .headerSubtitle {
-    font-size: calc(12px * var(--text-scale, 1));
-    line-height: 1.7;
-  }
-}
-.pageAction svg {
-  width: 18px;
-  height: 18px;
+  min-height: 44px;
+  padding: 10px 16px;
 }
 .main {
   flex: 1;
   min-height: 0;
   min-width: 0;
   width: 100%;
-  padding: 0;
-  max-width: none;
-  margin-inline: auto;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
 .mobileNav {
   display: none;
+  flex: none;
+  z-index: 25;
 }
 .shell .messageMain,
 .shell .assistantMain {
   display: flex;
   padding: 0;
-  max-width: none;
   overflow: visible;
+  max-width: none;
 }
 .messagingPageMain {
   padding: 0;
@@ -324,16 +160,12 @@
 .shell:has([data-v5-scene]) .main,
 .shell:has([data-exam-room]) .main {
   padding: 0;
-  max-width: none;
   display: flex;
+  max-width: none;
   overflow: visible;
 }
-.main :has(> [data-v5-scene]) {
+.main :has(> [data-v5-scene]):not([data-recipient-pane], [data-recipient-detail]) {
   display: contents;
-}
-.shell:not([data-keep-navigation]):has([data-v5-deep]) .mobileNav,
-.shell:has([data-exam-room]) .mobileNav {
-  display: none;
 }
 .spaceList {
   display: flex;
@@ -344,12 +176,12 @@
   display: flex;
   gap: 12px;
   align-items: center;
-  padding: 16px;
   min-height: 64px;
-  text-align: start;
-  border: 1px solid var(--border);
+  padding: 16px;
+  border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
+  text-align: start;
 }
 .spaceList > button > span {
   flex: 1;
@@ -359,47 +191,49 @@
   font-size: calc(12px * var(--text-scale, 1));
   color: var(--muted);
 }
+.shell :global(.v5-shell-actions) {
+  display: none;
+  flex: none;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 1100px) {
+  .shell:not([data-main-collapsed]) {
+    --personal-nav: 232px;
+  }
+  .shell[data-main-collapsed] .brand {
+    display: none;
+  }
+  .shell:not([data-main-collapsed]) .brandRow {
+    justify-content: space-between;
+  }
+  .shell:not([data-main-collapsed]) .brand > span:last-child {
+    display: block;
+  }
+}
 @media (min-width: 600px) and (max-width: 1099px) {
   .shell {
-    --personal-nav: 76px;
-    --shell-gutter: var(--shell-gutter-tablet);
-    --shell-gap: var(--shell-gap-tablet);
+    --personal-nav: 72px;
+    --client-context-width: 260px;
   }
-  .sidebar {
-    padding: 16px 12px;
-    gap: 12px;
+}
+@media (min-width: 768px) {
+  .contextPane {
+    display: block;
   }
-  .brandRow {
-    justify-content: center;
+  .shell[data-context-panel] .workspace {
+    margin-inline-start: calc(var(--personal-nav) + var(--client-context-width));
   }
-  .brand {
-    padding: 0;
-    margin: 0;
-    align-self: center;
-    justify-content: center;
-    min-height: 44px;
-    flex: none;
-  }
-  .brand > :global(span):not(:global(.brand-mark)),
-  .workspaceSwitch,
-  .sidebarSetting span {
+  .shell[data-context-panel]:has([data-design-scenario='STA-10']) .contextPane {
     display: none;
   }
-  .account {
-    display: flex;
-    justify-content: center;
-    padding: 8px 6px;
+  .shell[data-context-panel]:has([data-design-scenario='STA-10']) .workspace {
+    margin-inline-start: var(--personal-nav);
   }
-  .account .accountLabel {
-    display: none;
-  }
-  .sidebarSetting {
-    justify-content: center;
-    padding: 12px;
-  }
-  .main {
-    padding: 0;
-  }
+}
+@media (max-width: 767px) {
   .headerEnd .pageAction {
     display: none;
   }
@@ -407,113 +241,36 @@
 @media (max-width: 599px) {
   .shell {
     --personal-nav: 0px;
-    --shell-gutter: 12px;
-    --shell-gap: 0px;
-    --personal-bottom: 0px;
   }
   .sidebar {
     display: none;
-    padding: 18px 8px;
-    gap: 24px;
   }
   .workspace {
-    height: calc(100% - 20px);
-    margin-block: 8px 12px;
-    margin-inline: 12px;
-    gap: 12px;
-    border: 0;
-    border-radius: 0;
-  }
-  .header {
-    padding: 0;
-    gap: 12px;
-    /* Content starts 20px below the header; the dock keeps the separate 12px gap. */
-    margin-block-end: 8px;
-  }
-  .pageTitle {
-    font-size: calc(18px * var(--text-scale, 1));
-    font-weight: 720;
-    line-height: 1.65;
-  }
-  .headerSubtitle {
-    font-size: calc(11px * var(--text-scale, 1));
-  }
-  .headerEnd {
-    gap: 4px;
-  }
-  .pageAction {
-    display: none;
-  }
-  .main {
-    padding: 0;
-  }
-  .shell .messageMain,
-  .shell .assistantMain {
-    padding: 0 0 var(--personal-bottom);
+    margin: 0;
   }
   .mobileNav {
     display: block;
-    flex: none;
-    position: relative;
-    z-index: 25;
-    height: auto;
   }
   :global([data-keyboard-open]) .shell:has([data-ui='composer']:focus-within) .mobileNav {
     display: none;
   }
-  .shell[data-focused],
-  .shell:has([data-v5-deep]) {
-    --personal-bottom: 0px;
-  }
-  .shell:has([data-v5-scene]) .main {
-    padding-bottom: var(--personal-bottom);
-  }
-  .messagingPageMain {
-    padding: 0 0 var(--personal-bottom);
-  }
-}
-@media (max-width: 359px) {
-  .header {
-    gap: 12px;
-    padding: 0;
-  }
-  .main {
-    padding: 0;
-  }
-}
-.shell :global(.v5-shell-actions) {
-  display: none;
-  flex: 0 0 auto;
-  min-height: 0;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  gap: 9px;
-  padding: 16px 22px;
-}
-/* Keep navigation mounted, but give an open compact chat its full viewport. */
-@media (max-width: 1099px) {
-  .shell[data-chat-open] {
-    --personal-nav: 0px;
-    --shell-gap: 0px;
-    --personal-bottom: 0px;
-  }
-  .shell[data-chat-open] .sidebar,
-  .shell[data-chat-open] .mobileNav {
+  .shell[data-section-dock='false'] .mobileNav,
+  .shell:not([data-section-dock]):not([data-keep-navigation]):has([data-v5-deep]) .mobileNav,
+  .shell:has([data-exam-room], [data-workspace-page]) .mobileNav {
     display: none;
   }
 }
-.shell:has([data-v5-scene]) :global(.v5-shell-actions) {
-  display: none;
-}
 @media (max-width: 1099px) {
+  .shell[data-chat-open] .mobileNav {
+    display: none;
+  }
   .shell :global(.v5-shell-actions) {
     display: flex;
-    margin-bottom: var(--personal-bottom);
   }
   .shell :global(.v5-shell-actions) :global(.button) {
     flex: 1;
   }
-  .shell:has(> .workspace > :global(.v5-shell-actions)) .main {
-    padding-bottom: 24px;
+  .shell:has([data-v5-scene]) :global(.v5-shell-actions) {
+    display: none;
   }
 }

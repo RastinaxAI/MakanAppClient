@@ -1,95 +1,68 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import {
-  Activity,
-  ArrowUpLeft,
-  BookOpen,
-  Building2,
-  ChevronDown,
-  ChevronLeft,
-  Flag,
-  GraduationCap,
-  LayoutDashboard,
-  Layers3,
-  LogOut,
-  Menu,
-  MessagesSquare,
-  Moon,
-  ScrollText,
-  ShieldCheck,
-  Sun,
-  UserRound,
-  Users,
-  Wallet,
-  FileCheck2,
-  LifeBuoy,
-  UserRoundX,
-} from '@/components/ui/icons';
 import Link from '@/components/ui/app-link';
-import { BrandMark } from '@/components/ui/brand';
+import {
+  AdminFileText,
+  AdminChevronLeft,
+  AdminGrid,
+  AdminActiveGrid,
+  AdminArrowRight,
+  Moon,
+  Sun,
+  LogOut,
+  UserRound,
+  BookOpen,
+} from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { useAccess } from '@/features/access-context/provider';
 import { NotificationBell } from '@/features/pwa/notifications';
 import { canOpenSection } from '@/lib/permissions';
+import { adminScreen, extendedAdminTitles } from '@/lib/admin-screens';
 import { GlobalSearch } from './global-search';
-import type { LucideIcon } from '@/components/ui/icons';
+import { useListReturn } from './return-to-list';
 
-const groups: { label: string; items: [string, string, LucideIcon, string][] }[] = [
-  { label: 'میز کار', items: [['', 'نمای کلی', LayoutDashboard, '']] },
-  {
-    label: 'مدیریت',
-    items: [
-      ['organizations', 'سازمان‌ها', Building2, '/api/admin/v1/organizations'],
-      ['school-applications', 'تأسیس آموزشگاه', FileCheck2, '/api/admin/v1/school-applications'],
-      ['users', 'کاربران', Users, '/api/admin/v1/users'],
-      ['education', 'آموزش', GraduationCap, '/api/admin/v1/education/classes'],
-      ['personal-classes', 'کلاس‌های شخصی', GraduationCap, '/api/admin/v1/personal-class-requests'],
-      ['library', 'منابع کتابخانه', BookOpen, '/api/admin/v1/library/sources'],
-    ],
-  },
-  {
-    label: 'تجاری',
-    items: [
-      ['commerce', 'پلن‌ها و اشتراک‌ها', Layers3, '/api/admin/v1/commerce/plans'],
-      ['finance', 'مالی', Wallet, '/api/admin/v1/finance/orders'],
-    ],
-  },
-  {
-    label: 'نظارت و کنترل',
-    items: [
-      ['support', 'پشتیبانی', LifeBuoy, '/api/admin/v1/support/tickets'],
-      ['privacy', 'درخواست‌های حذف حساب', UserRoundX, '/api/admin/v1/privacy/deletion-requests'],
-      ['moderation', 'رسیدگی به گزارش‌ها', Flag, '/api/admin/v1/moderation/cases'],
-      ['messaging', 'اطلاعات پیام‌رسان', MessagesSquare, '/api/admin/v1/messaging/conversations'],
-      ['roles', 'نقش‌ها و دسترسی‌ها', ShieldCheck, '/api/admin/v1/roles'],
-      ['operations', 'عملیات سامانه', Activity, '/api/admin/v1/operations/health'],
-      ['audit', 'رویدادهای مدیریتی', ScrollText, '/api/admin/v1/audit-logs'],
-    ],
-  },
-  { label: 'حساب من', items: [['account', 'حساب و امنیت', UserRound, '']] },
-];
+const primary = [
+  ['requests', 'صف درخواست‌ها', '/api/admin/v1/school-applications'],
+  ['organizations', 'آموزشگاه‌ها و کلاس‌ها', '/api/admin/v1/organizations'],
+  ['messaging', 'سلامت فضاهای رسمی', '/api/admin/v1/messaging/conversations'],
+  ['finance', 'عملیات پرداخت', '/api/admin/v1/finance/orders'],
+  ['audit', 'حسابرسی', '/api/admin/v1/audit-logs'],
+  ['support', 'تیکت‌ها', '/api/admin/v1/support/tickets'],
+] as const;
+const additional = [
+  ['personal-classes', 'کلاس‌های شخصی', '/api/admin/v1/personal-class-requests'],
+  ['commerce', 'محصولات و پلن‌ها', '/api/admin/v1/commerce/plans'],
+  ['payment-provider', 'ارائه‌دهندهٔ پرداخت', '/api/admin/v1/finance/orders'],
+  ['moderation', 'رسیدگی به گزارش تخلف', '/api/admin/v1/moderation/cases'],
+  ['roles', 'کارکنان و اختیارات', '/api/admin/v1/roles'],
+  ['users', 'کاربران', '/api/admin/v1/users'],
+  ['education', 'آموزش', '/api/admin/v1/education/classes'],
+  ['library', 'کتابخانه مرکزی', '/api/admin/v1/library/sources'],
+  ['privacy', 'درخواست‌های حذف حساب', '/api/admin/v1/privacy/deletion-requests'],
+  ['operations', 'عملیات سامانه', '/api/admin/v1/operations/health'],
+] as const;
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const { session, can, logout } = useAccess();
-  const pathname = usePathname();
-  const [mobile, setMobile] = useState(false);
-  const [dark, setDark] = useState(false);
-  const [offline, setOffline] = useState(false);
-  const mobileTrigger = useRef<HTMLButtonElement>(null);
+  const path = usePathname();
+  const [menu, setMenu] = useState(false),
+    [account, setAccount] = useState(false),
+    [dark, setDark] = useState(false),
+    [offline, setOffline] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const screen = adminScreen(path);
+  const parts = path.split('/');
+  const back = useListReturn(parts.length > 3 ? '/admin/' + parts[2] : '/admin');
   const active = (slug: string) =>
-    (slug === 'personal-classes' && pathname.startsWith('/admin/personal-class-requests')) ||
-    pathname === '/admin' + (slug ? '/' + slug : '') ||
-    (!!slug && pathname.startsWith('/admin/' + slug + '/'));
-  const visibleGroups = groups
-    .map((g) => ({
-      ...g,
-      items: g.items.filter(([slug, , , permission]) => canOpenSection(slug, permission, can)),
-    }))
-    .filter((g) => g.items.length);
-  const current = groups.flatMap((g) => [...g.items]).find(([slug]) => active(slug));
+    path === '/admin/' + slug ||
+    path.startsWith('/admin/' + slug + '/') ||
+    (slug === 'requests' && ['school-applications', 'personal-class-requests'].includes(parts[2]));
+  useEffect(() => {
+    setMenu(false);
+    setAccount(false);
+  }, [path]);
   useEffect(() => {
     try {
       const enabled = localStorage.getItem('makan-theme') === 'dark';
@@ -105,191 +78,149 @@ export function Shell({ children }: { children: React.ReactNode }) {
       window.removeEventListener('offline', update);
     };
   }, []);
-  useEffect(() => {
-    setMobile(false);
-  }, [pathname]);
-  const navigation = (
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.dataset.theme = next ? 'dark' : 'light';
+    try {
+      localStorage.setItem('makan-theme', next ? 'dark' : 'light');
+    } catch {}
+  }
+  const allowed = (item: readonly [string, string, string]) =>
+    canOpenSection(item[0], item[2], can);
+  const row = ([slug, title]: readonly [string, string, string]) => (
+    <Link
+      key={slug}
+      href={'/admin/' + slug}
+      className={'staff-nav-row nav-item' + (active(slug) ? ' active' : '')}
+      aria-current={active(slug) ? 'page' : undefined}
+      onClick={() => setMenu(false)}
+    >
+      <AdminFileText size={24} />
+      <span>{title}</span>
+      <AdminChevronLeft size={24} />
+    </Link>
+  );
+  const navigation = (sheet = false) => (
     <>
-      <Link href="/admin" className="brand" onClick={() => setMobile(false)}>
-        <BrandMark />
-        <span>
-          ماکان<small>مدیریت پلتفرم</small>
-        </span>
-      </Link>
-      <nav aria-label="ناوبری اصلی" className="nav-list">
-        {visibleGroups.map((group) => (
-          <div className="nav-group" key={group.label}>
-            <div className="sidebar-label">{group.label}</div>
-            {group.items.map(([slug, title, Icon]) => (
-              <Link
-                key={slug}
-                href={'/admin' + (slug ? '/' + slug : '')}
-                onClick={() => setMobile(false)}
-                className={'nav-item' + (active(slug) ? ' active' : '')}
-                aria-current={active(slug) ? 'page' : undefined}
-              >
-                <Icon size={19} strokeWidth={1.7} />
-                <span>{title}</span>
-                {active(slug) && <span className="nav-active-dot" />}
-              </Link>
-            ))}
-          </div>
-        ))}
-      </nav>
-      <a
-        href="/guides/makan-owner-guide.pdf"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="sidebar-help"
+      <div className="staff-nav-heading">
+        <strong>مدیریت مستقل پلتفرم</strong>
+        {!sheet && <GlobalSearch />}
+      </div>
+      <button
+        className="staff-identity"
+        onClick={() => {
+          setMenu(false);
+          setAccount(true);
+        }}
+        aria-label="حساب کارکنان و تنظیمات"
       >
-        <BookOpen size={20} />
-        <span>
-          <strong>راهنمای کار با پنل</strong>
-          <small>قدم‌به‌قدم همراه شما</small>
+        <span className="staff-context-icon">
+          <AdminActiveGrid size={24} />
         </span>
-        <ArrowUpLeft size={17} />
-      </a>
+        <strong>مدیریت مستقل پلتفرم</strong>
+      </button>
+      <nav className="staff-navigation nav-list" aria-label="ناوبری اصلی">
+        {primary.filter(allowed).map(row)}
+        {additional.some(allowed) && (
+          <details
+            className="staff-more"
+            open={additional.some((item) => active(item[0])) || !primary.some(allowed) || undefined}
+          >
+            <summary>سایر بخش‌های مدیریت</summary>
+            {additional.filter(allowed).map(row)}
+          </details>
+        )}
+      </nav>
     </>
   );
   return (
-    <div className="app-shell">
+    <div className="app-shell staff-shell" data-admin-screen={screen?.id ?? 'ADM-extended'}>
       <a className="skip-link" href="#main-content">
         رفتن به محتوای اصلی
       </a>
-      <aside className="sidebar">{navigation}</aside>
-      <Dialog open={mobile} onOpenChange={setMobile}>
-        {mobile && (
+      <aside className="sidebar staff-sidebar">{navigation()}</aside>
+      <Dialog open={menu} onOpenChange={setMenu}>
+        {menu && (
           <DialogContent
             title="منوی مدیریت"
-            description="بخش موردنظر را انتخاب کنید."
             side
-            className="navigation-sheet"
-            onCloseAutoFocus={(event) => {
-              event.preventDefault();
-              mobileTrigger.current?.focus();
+            className="staff-navigation-sheet"
+            onCloseAutoFocus={(e) => {
+              e.preventDefault();
+              trigger.current?.focus();
             }}
           >
-            <div className="mobile-nav">{navigation}</div>
+            {navigation(true)}
           </DialogContent>
         )}
       </Dialog>
-      <div className="workspace">
+      <Dialog open={account} onOpenChange={setAccount}>
+        {account && (
+          <DialogContent
+            title="حساب کارکنان"
+            description={session.user.displayName || 'کارمند پلتفرم'}
+          >
+            <div className="staff-account-actions">
+              <NotificationBell />
+              <Button asChild variant="outline">
+                <Link href="/admin/account">
+                  <UserRound size={20} />
+                  حساب و امنیت
+                </Link>
+              </Button>
+              <Button variant="outline" onClick={toggleTheme}>
+                {dark ? <Sun size={20} /> : <Moon size={20} />}حالت {dark ? 'روشن' : 'تیره'}
+              </Button>
+              <Button asChild variant="outline">
+                <a href="/guides/makan-owner-guide.pdf" target="_blank" rel="noopener noreferrer">
+                  <BookOpen size={20} />
+                  راهنمای کار با پنل
+                </a>
+              </Button>
+              <Button variant="destructive" onClick={() => void logout()}>
+                <LogOut size={20} />
+                خروج از حساب
+              </Button>
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
+      <div className="workspace staff-workspace">
+        <header className="topbar staff-toolbar">
+          <Link
+            href={back}
+            className="staff-toolbar-action"
+            aria-label={parts.length > 3 ? 'بازگشت به فهرست' : 'داشبورد مدیریت'}
+          >
+            <AdminArrowRight size={22} />
+          </Link>
+          <strong>{screen?.title ?? extendedAdminTitles[parts[2]] ?? 'مدیریت پلتفرم ماکان'}</strong>
+          <Button
+            ref={trigger}
+            className="staff-toolbar-action"
+            size="icon"
+            variant="ghost"
+            aria-label="باز کردن منو"
+            onClick={() => setMenu(true)}
+          >
+            <AdminGrid size={22} />
+          </Button>
+        </header>
         {offline && (
           <div className="offline-banner" role="status">
             ارتباط شبکه قطع است؛ اطلاعات ممکن است به‌روز نباشد.
           </div>
         )}
-        <header className="topbar">
-          <div className="topbar-start">
-            <Button
-              ref={mobileTrigger}
-              className="mobile-menu"
-              size="icon"
-              variant="ghost"
-              aria-label="باز کردن منو"
-              onClick={() => setMobile(true)}
-            >
-              <Menu size={22} />
-            </Button>
-            <div className="topbar-location">
-              <span>پنل مدیریت</span>
-              <ChevronLeft size={14} />
-              <strong>{current?.[1] ?? 'جزئیات'}</strong>
-            </div>
-          </div>
-          <div className="topbar-end">
-            <GlobalSearch />
-            <span className="topbar-divider" />
-            <NotificationBell />
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label={dark ? 'فعال کردن حالت روشن' : 'فعال کردن حالت تیره'}
-              onClick={() => {
-                const next = !dark;
-                setDark(next);
-                document.documentElement.dataset.theme = next ? 'dark' : 'light';
-                try {
-                  localStorage.setItem('makan-theme', next ? 'dark' : 'light');
-                } catch {}
-              }}
-            >
-              {dark ? <Sun size={19} /> : <Moon size={19} />}
-            </Button>
-            <DropdownMenu.Root dir="rtl">
-              <DropdownMenu.Trigger asChild>
-                <button className="account-trigger">
-                  <span className="avatar">{(session.user.displayName || 'م').slice(0, 1)}</span>
-                  <span className="account-name">
-                    {session.user.displayName || 'مالک پلتفرم'}
-                    <small>مالک پلتفرم</small>
-                  </span>
-                  <ChevronDown size={14} />
-                </button>
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Portal>
-                <DropdownMenu.Content className="dropdown" align="end" sideOffset={10}>
-                  <DropdownMenu.Item asChild>
-                    <Link href="/admin/account">
-                      <UserRound size={17} />
-                      حساب و امنیت
-                    </Link>
-                  </DropdownMenu.Item>
-                  <DropdownMenu.Item asChild>
-                    <a
-                      href="/guides/makan-owner-guide.pdf"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <BookOpen size={17} />
-                      راهنمای کار با پنل
-                    </a>
-                  </DropdownMenu.Item>
-                  <DropdownMenu.Separator />
-                  <DropdownMenu.Item className="text-danger" onSelect={() => void logout()}>
-                    <LogOut size={17} />
-                    خروج از حساب
-                  </DropdownMenu.Item>
-                </DropdownMenu.Content>
-              </DropdownMenu.Portal>
-            </DropdownMenu.Root>
-          </div>
-        </header>
-        <main id="main-content" className="main-content">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className={'main-content staff-main' + (parts[3] ? ' staff-main-detail' : '')}
+        >
           {children}
+          <div id="staff-page-actions" className="staff-page-actions" />
         </main>
-        <footer className="app-footer">
-          <span>
-            ماکان<span className="footer-dot">·</span>فضای مدیریت پلتفرم
-          </span>
-          <span>زمان‌ها به وقت تهران</span>
-        </footer>
       </div>
-      <nav className="mobile-bottom-nav" aria-label="دسترسی سریع موبایل">
-        {(
-          [
-            ['', 'خانه', LayoutDashboard, ''],
-            ['organizations', 'سازمان‌ها', Building2, '/api/admin/v1/organizations'],
-            ['users', 'کاربران', Users, '/api/admin/v1/users'],
-          ] as const
-        )
-          .filter(([slug, , , permission]) => canOpenSection(slug, permission, can))
-          .map(([slug, title, Icon]) => (
-            <Link
-              key={slug}
-              href={'/admin' + (slug ? '/' + slug : '')}
-              className={active(slug) ? 'active' : ''}
-              aria-current={active(slug) ? 'page' : undefined}
-            >
-              <Icon size={21} />
-              <span>{title}</span>
-            </Link>
-          ))}
-        <button onClick={() => setMobile(true)} aria-label="بخش‌های بیشتر">
-          <Menu size={21} />
-          <span>بیشتر</span>
-        </button>
-      </nav>
     </div>
   );
 }

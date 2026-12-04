@@ -1,106 +1,114 @@
+.content {
+  --scene-content-padding: 29px 16px;
+}
 .steps {
-  display: flex;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   width: 100%;
-  grid-column: 1/-1;
+  height: 4px;
+  padding: 0;
   margin: 0;
-  padding: 6px 0;
   list-style: none;
+  border-radius: 8px;
+  background: var(--soft);
 }
 .steps li {
-  flex: 1;
+  position: relative;
   min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 8px;
-  color: var(--muted);
-  font-size: calc(12px * var(--text-scale, 1));
-  padding: 8px 0;
+  border-radius: 8px;
 }
-.steps .dot {
-  width: 32px;
-  height: 32px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--surface);
-  font-size: calc(10px * var(--text-scale, 1));
-}
-.steps .current {
-  color: var(--accent-text);
-}
-.steps .done .dot,
-.steps .current .dot {
-  color: var(--on-action);
+.steps .current,
+.steps .done {
   background: var(--action);
-  border-color: var(--action);
+}
+.steps b {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .formGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
-  margin-top: 0;
+  gap: 17px;
   align-items: start;
+  min-width: 0;
 }
 .formGrid > * {
   min-width: 0;
 }
-.formGrid > :has(textarea) {
-  grid-column: 1/-1;
+.longField {
+  --field-textarea-min-height: 48px;
+  max-height: 240px;
 }
-.policy {
-  margin: 0;
+.counter {
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: calc(21px * var(--text-scale, 1));
+  text-align: end;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.policy,
+.help {
   color: var(--muted);
   font-size: calc(13px * var(--text-scale, 1));
-  line-height: 1.95;
+  line-height: calc(21px * var(--text-scale, 1));
+}
+.help summary {
+  display: list-item;
+  padding-block: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.help p + p {
+  margin-block-start: 8px;
 }
 .choiceGroup {
   display: grid;
   gap: 8px;
   min-width: 0;
   margin: 0;
-  padding: 13px;
+  padding: 0;
+  border: 0;
+}
+.choiceGroup legend {
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: calc(21px * var(--text-scale, 1));
+}
+.choiceGroup label {
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
 }
-.choiceGroup legend {
-  padding: 0 4px;
-  font-size: calc(14px * var(--text-scale, 1));
-  font-weight: 650;
-}
-.counter {
-  display: block;
-  color: var(--muted);
-  font-size: calc(12px * var(--text-scale, 1));
-  line-height: 1.8;
-  text-align: end;
-  direction: ltr;
-}
 .review {
   display: grid;
-  gap: 12px;
+  gap: 0;
+  margin-top: 19px;
 }
-@container content (min-width: 680px) {
-  .formGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.reviewDetails {
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
 }
-@media (max-width: 767px) {
-  .steps li {
-    gap: 6px;
-    font-size: calc(11px * var(--text-scale, 1));
-  }
-  .steps .dot {
-    width: 29px;
-    height: 29px;
-  }
+.reviewDetails > div {
+  display: grid;
+  gap: 3px;
+  min-height: 58px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
 }
-@media (max-width: 767px) {
-  :global(html[data-reading='large']) .steps {
-    flex-direction: column;
-  }
+.reviewDetails dt {
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: calc(18px * var(--text-scale, 1));
+  color: var(--muted);
+}
+.reviewDetails dd {
+  margin: 0;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: calc(21px * var(--text-scale, 1));
 }

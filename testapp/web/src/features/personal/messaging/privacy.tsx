@@ -2,21 +2,21 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Select } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
-import { ReferenceFrame } from '@/features/reference/frame';
-import { V5Scene } from '@/components/v5/scene';
+import { AccountPage } from '@/components/layout/account-page';
+import { ProductPage } from '@/components/layout/product-page';
 import { NotificationLink } from '@/components/navigation/notification-link';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { V4List, V4Note, V4Row } from '@/components/v4/page';
+import { DataList, DataNote, DataRow } from '@/components/ui/data-list';
 import {
   SceneMenuClose,
   useSceneFormAction,
   useSceneContextSummary,
-} from '@/components/v5/form-actions';
+} from '@/components/layout/page-slots';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
 import {
@@ -81,7 +81,7 @@ export function MessagingPrivacyPage() {
 
   const privacy = usePersonalApi<Privacy>('/api/v1/messaging/privacy');
   return (
-    <V5Scene
+    <ProductPage
       id="MK-341"
       title={t.title}
       subtitle={uiText.v6Ui.personalIdentity}
@@ -102,7 +102,7 @@ export function MessagingPrivacyPage() {
           }}
         />
       )}
-    </V5Scene>
+    </ProductPage>
   );
 }
 function PrivacyForm({
@@ -204,26 +204,26 @@ function PrivacyForm({
         >
           {uiText.text_aae95f355460}
         </Button>
-        <V4List>
-          <V4Row
+        <DataList>
+          <DataRow
             title={uiText.text_3393e0c3cb74}
             description={uiText.text_a636c65f53a1}
             icon={<Ban />}
             href="/personal/settings/blocked"
           />
-          <V4Row
+          <DataRow
             title={uiText.text_49475717c2c3}
             description={uiText.text_9972b94c18ef}
             icon={<ShieldCheck />}
             href="/personal/profile/details"
           />
-          <V4Row
+          <DataRow
             title={uiText.text_a62bc2f40f0c}
             description={uiText.text_0dfe1563bdb0}
             icon={<Users />}
             href="/personal/education/guardians"
           />
-        </V4List>
+        </DataList>
       </div>
     ),
     [busy, values, dirty, reload, closeMenu],
@@ -312,26 +312,26 @@ function PrivacyForm({
         <Card>
           <h3>{uiText.liveFigmaAccount.connections}</h3>
           <div className={f.connections}>
-            <V4List>
-              <V4Row
+            <DataList>
+              <DataRow
                 title={uiText.text_3393e0c3cb74}
                 description={uiText.text_a636c65f53a1}
                 icon={<Ban />}
                 href="/personal/settings/blocked"
               />
-              <V4Row
+              <DataRow
                 title={uiText.liveFigmaAccount.messageRequests}
                 description={uiText.liveFigmaAccount.messageRequestsHint}
                 icon={<Inbox />}
                 href="/personal/messages/invitations"
               />
-            </V4List>
+            </DataList>
           </div>
         </Card>
-        <V4Note>{uiText.liveFigmaAccount.discoveryHint}</V4Note>
+        <DataNote>{uiText.liveFigmaAccount.discoveryHint}</DataNote>
         <details className={f.advanced}>
           <summary>{uiText.liveFigmaAccount.morePrivacy}</summary>
-          <V4List>
+          <DataList>
             {rows
               .filter(
                 ({ keys }) =>
@@ -340,7 +340,7 @@ function PrivacyForm({
                   keys[0] === 'lastSeenAudience',
               )
               .map(({ title, value, Icon, keys }) => (
-                <V4Row
+                <DataRow
                   key={keys[0]}
                   title={title}
                   description={value}
@@ -354,7 +354,7 @@ function PrivacyForm({
                   }}
                 />
               ))}
-          </V4List>
+          </DataList>
           {tools}
         </details>
         {!baseline.isExplicit && dirty && (
@@ -439,9 +439,9 @@ function PrivacyForm({
 }
 export function BlockedAccountsPage() {
   return (
-    <ReferenceFrame id="MK-343" title={t.blockedTitle} back="/personal/settings/privacy">
+    <AccountPage id="MK-343" title={t.blockedTitle} back="/personal/settings/privacy">
       <BlockedPeople />
-    </ReferenceFrame>
+    </AccountPage>
   );
 }
 function BlockedPeople() {
@@ -525,9 +525,9 @@ function BlockedPeople() {
           description={!blocked.data.length ? uiText.text_92d06ba85662 : undefined}
         />
       ) : (
-        <V4List>
+        <DataList>
           {visible.map((item) => (
-            <V4Row
+            <DataRow
               key={item.blockId}
               title={item.user.displayName}
               description={uiText.text_616dd96097f5}
@@ -544,7 +544,7 @@ function BlockedPeople() {
               onClick={() => setSelected(item.user.userId)}
             />
           ))}
-        </V4List>
+        </DataList>
       )}
       {!lifted && action}
       {!!error && <ErrorState error={error} />}

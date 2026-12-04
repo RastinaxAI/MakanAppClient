@@ -1,4 +1,4 @@
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 import * as uiText from '@/content/fa';
 import type { CSSProperties } from 'react';
 import s from './brand.module.css';
@@ -11,7 +11,7 @@ export function BrandMark({
   letter?: string;
   appearance?: 'asset' | 'glyph';
 }) {
-  if (appearance === 'glyph' || (letter && letter !== uiText.coreCopy.auth.mark))
+  if (letter && letter !== uiText.coreCopy.auth.mark)
     return (
       <span
         className={uiClass('brand-mark', s['brand-mark'], s.letter)}
@@ -31,7 +31,8 @@ export function BrandMark({
   return (
     <img
       className={uiClass('brand-mark ' + s['brand-mark'])}
-      src="/brand/makan-logo-v2.webp"
+      src="/brand/makan-mark.svg"
+      data-brand-appearance={appearance}
       width={size}
       height={size}
       style={{ '--brand-mark-size': `${size}px` } as CSSProperties}

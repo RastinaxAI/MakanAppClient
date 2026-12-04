@@ -2,7 +2,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { test, expect, login, fixture, ids, settleLayout } from './test';
 import type { Page } from '@playwright/test';
 
-const labels = ['همه', 'نخوانده', 'رسمی', 'مستقیم', 'گروه‌ها', 'کانال‌ها'];
+// QZj8BRcu2q5Z5RodsZPyXg: four native types first; preserved unread/official follow.
+const labels = ['همه', 'شخصی', 'گروه', 'کانال', 'نخوانده', 'رسمی'];
 const rail = (page: Page) => page.locator('[data-conversation-folders]:visible');
 const preset = (page: Page, name: string) => rail(page).getByRole('button', { name, exact: true });
 
@@ -135,6 +136,7 @@ test('one RTL rail is shared by list and room in both themes, without the old re
           overflow: getComputedStyle(el).overflowX,
           gap: getComputedStyle(el).gap,
           top: el.parentElement!.getBoundingClientRect().height,
+          width: el.getBoundingClientRect().width,
           buttons: [...el.querySelectorAll('button')].map((b) => {
             const r = b.getBoundingClientRect();
             const text = document.createRange();
@@ -146,29 +148,28 @@ test('one RTL rail is shared by list and room in both themes, without the old re
               height: r.height,
               weight: getComputedStyle(b).fontWeight,
               labelWidth: text.getBoundingClientRect().width,
-              paintedHeight:
-                r.height -
-                parseFloat(getComputedStyle(b, '::before').top) -
-                parseFloat(getComputedStyle(b, '::before').bottom),
+              underlineHeight: parseFloat(getComputedStyle(b, '::before').height),
+              underlineColor: getComputedStyle(b, '::before').backgroundColor,
             };
           }),
         }));
         expect(geometry.scrollbar).toBe('none');
         expect(geometry.overflow).toBe('auto');
-        expect(geometry.gap).toBe('8px');
-        // Native frame: 56px search + 12px gap + 40px painted strip; its hit targets remain 44px.
-        expect(geometry.top).toBeCloseTo(108, 0);
+        expect(geometry.gap).toBe('0px');
+        // Current native frame has one 44px underlined rail. Search opens from the header.
+        expect(geometry.top).toBeCloseTo(44, 0);
         expect(new Set(geometry.buttons.map((b) => b.y)).size).toBe(1);
-        // Latest RTL reference: All starts at the right; labels hug their
-        // content with 16px inline padding and at least a 44px touch target.
+        // Four primary types each occupy a quarter of the rail; retained filters scroll.
         expect(geometry.direction).toBe('rtl');
         expect(geometry.buttons[0].x).toBeGreaterThan(geometry.buttons[1].x);
-        expect(geometry.buttons[0].weight).toBe('500');
-        expect(geometry.buttons[1].weight).toBe('500');
+        expect(geometry.buttons[0].weight).toBe('600');
+        expect(geometry.buttons[1].weight).toBe('400');
+        expect(geometry.buttons[0].underlineColor).not.toBe('rgba(0, 0, 0, 0)');
+        expect(geometry.buttons[1].underlineColor).toBe('rgba(0, 0, 0, 0)');
         for (const b of geometry.buttons) {
           expect(b.height).toBeCloseTo(44, 0);
-          expect(b.paintedHeight).toBeCloseTo(40, 0);
-          expect(b.width).toBeCloseTo(Math.max(44, b.labelWidth + 32), 0);
+          expect(b.underlineHeight).toBeCloseTo(3, 0);
+          expect(b.width).toBeCloseTo(Math.max(geometry.width / 4, b.labelWidth + 24), 0);
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,
@@ -221,12 +222,14 @@ test('combined origin/type and search retain the current URL and traverse the se
   await page.goto(
     '/personal/messages?filter=Group&view=official&list=1&from=%2Fpersonal%2Fmessages%2Ffolders',
   );
-  await expect(preset(page, 'گروه‌ها')).toHaveAttribute('aria-pressed', 'true');
+  await expect(preset(page, 'گروه')).toHaveAttribute('aria-pressed', 'true');
   await expect(preset(page, 'رسمی')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByText('گفتگوی رسمی 31', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'گفتگوهای بیشتر', exact: true }).click();
   await expect(page.getByText('گفتگوی رسمی 31', { exact: true })).toBeVisible();
   const search = page.getByRole('textbox', { name: 'جستجوی گفتگو', exact: true });
+  if (!(await search.isVisible()))
+    await page.getByRole('button', { name: 'جستجوی گفتگو', exact: true }).click();
   await search.fill('گفتگوی رسمی');
   await search.press('Enter');
   await expect(page).toHaveURL((url) => url.searchParams.get('q') === 'گفتگوی رسمی');
@@ -244,8 +247,8 @@ test('combined origin/type and search retain the current URL and traverse the se
     data: { path: '/api/v1/conversations/account', delay: 1200 },
   });
   await preset(page, 'نخوانده').click();
-  await preset(page, 'مستقیم').click();
-  await expect(preset(page, 'مستقیم')).toHaveAttribute('aria-pressed', 'true');
+  await preset(page, 'شخصی').click();
+  await expect(preset(page, 'شخصی')).toHaveAttribute('aria-pressed', 'true');
   await page.waitForTimeout(1400);
   expect(new URL(page.url()).searchParams.get('filter')).toBe('Direct');
   await expect(preset(page, 'نخوانده')).toHaveAttribute('aria-pressed', 'false');
@@ -307,12 +310,12 @@ test('a filtered-out inline conversation retains its history, reply and draft', 
   await expect(input).toHaveValue('پیش‌نویس ثابت هنگام تغییر معیارها');
   await expect(history).toHaveText(text!);
   await expect(page.getByRole('button', { name: 'لغو پاسخ', exact: true })).toBeVisible();
-  await preset(page, 'گروه‌ها').click();
+  await preset(page, 'گروه').click();
   await expect(input).toHaveValue('پیش‌نویس ثابت هنگام تغییر معیارها');
   await preset(page, 'همه').click();
   await expect(input).toHaveValue('پیش‌نویس ثابت هنگام تغییر معیارها');
   const before = await history.evaluate((el) => el.scrollTop);
-  await rail(page).getByRole('button', { name: 'کانال‌ها', exact: true }).focus();
+  await rail(page).getByRole('button', { name: 'کانال', exact: true }).focus();
   expect(await history.evaluate((el) => el.scrollTop)).toBe(before);
 });
 

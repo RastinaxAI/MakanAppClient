@@ -7,7 +7,8 @@ import {
   SearchField,
 } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { ActivityRow } from '@/components/ui/activity-row';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import {
@@ -31,7 +32,7 @@ import { ErrorState, LoadingSkeleton, EmptyState } from '@/components/ui/states'
 import { usePersonal, usePersonalApi } from '@/features/personal/provider';
 import { resolvePersonInput } from '@/features/personal/messaging/directory';
 import { Field, Pager } from '@/features/personal/school/shared';
-import { date } from '@/lib/formatting';
+import { date, number } from '@/lib/formatting';
 import { ApiError } from '@/lib/api/errors';
 import {
   classBase as base,
@@ -46,16 +47,16 @@ import { ClassMemberWorkspace } from './class-member';
 import { useClassCommand } from './use-class-command';
 import { useClassViewState } from './frame';
 import { contextSignature } from '@/lib/client-surface';
-import { V4List, V4Row, V4Note, V4Field } from '@/components/v4/page';
+import { DataList, DataRow, DataNote, DataField } from '@/components/ui/data-list';
 import { SceneLead, PageLead } from '@/components/ui/page-lead';
-import { RailNavigation, ChoiceRail } from '@/components/ui/tabs';
+import { ChoiceRail } from '@/components/ui/tabs';
 import { NotificationLink } from '@/components/navigation/notification-link';
 import {
   useSceneFormAction,
   useSceneContextSummary,
   useSceneMenuTools,
   SceneMenuClose,
-} from '@/components/v5/form-actions';
+} from '@/components/layout/page-slots';
 import {
   BookOpen,
   Users,
@@ -157,6 +158,62 @@ export function ClassOverview({ id }: { id: string }) {
   );
   const teachersKnown =
     members.isSuccess && (!!teacher || members.data.totalCount <= members.data.items.length);
+  if (params.get('view') === 'role')
+    return (
+      <StaticConnectedFrame
+        id="EXC-04"
+        title={copy('sectionNav.classRole')}
+        back={base + '/classes/' + id}
+        actions={
+          <Button asChild>
+            <Link href={base + '/classes/' + id}>{copy('sectionNav.openClass')}</Link>
+          </Button>
+        }
+      >
+        <QueryResult q={q}>
+          {q.data?.id === id && (
+            <>
+              <PageLead
+                variant="form"
+                title={copy('sectionNav.classRole')}
+                description={q.data.title}
+              />
+              <DataList variant="separated">
+                <DataRow
+                  title={copy('sectionNav.classRole')}
+                  description={
+                    manager
+                      ? t.manager
+                      : q.data.capabilities?.canViewOwnResults
+                        ? uiText.v6Ui.membershipView
+                        : uiText.v6Ui.independentClass
+                  }
+                  showChevron={false}
+                />
+                <DataRow
+                  title={copy('sectionNav.lessons')}
+                  href={base + '/classes/' + id + '/learning'}
+                />
+                <DataRow
+                  title={copy('sectionNav.members')}
+                  description={copy(
+                    q.data.capabilities?.canManageMembers
+                      ? 'sectionNav.allowedAccess'
+                      : 'sectionNav.noLocalManagement',
+                  )}
+                  href={
+                    q.data.capabilities?.canManageMembers
+                      ? base + '/classes/' + id + '/members'
+                      : undefined
+                  }
+                  showChevron={!!q.data.capabilities?.canManageMembers}
+                />
+              </DataList>
+            </>
+          )}
+        </QueryResult>
+      </StaticConnectedFrame>
+    );
   const allowedView =
     viewChoice === 'management'
       ? manager
@@ -168,6 +225,13 @@ export function ClassOverview({ id }: { id: string }) {
       }
       title={
         manager && !memberView ? uiText.v6Ui.workshopManagement : (q.data?.title ?? t.independent)
+      }
+      actions={
+        q.data && (
+          <Button asChild>
+            <Link href={base}>{copy('sectionNav.backExtra')}</Link>
+          </Button>
+        )
       }
       subtitle={uiText.v6Ui.independentClass}
       headerTools={
@@ -182,6 +246,7 @@ export function ClassOverview({ id }: { id: string }) {
         {q.data && (
           <>
             <PageLead
+              variant="form"
               title={q.data.title}
               description={
                 <>
@@ -194,26 +259,59 @@ export function ClassOverview({ id }: { id: string }) {
                 </>
               }
             />
-            <RailNavigation aria-label={copy('school.classOverview')}>
-              <Link href={`${base}/classes/${id}`} aria-current="page">
-                {copy('school.classOverview')}
-              </Link>
-              <button type="button" disabled title={copy('common.unavailable')}>
-                {copy('school.classSessions')}
-              </button>
-              <button type="button" disabled title={copy('common.unavailable')}>
-                {copy('school.classResources')}
-              </button>
-              <Link href={`${base}/classes/${id}/members`}>{copy('school.classMembers')}</Link>
-            </RailNavigation>
-            <V4List variant="separated">
-              <V4Row
-                title={copy('school.classMembers')}
-                description={copy('school.classMembersHint')}
-                icon={<Users size={24} />}
-                href={`${base}/classes/${id}/members`}
-              />
-            </V4List>
+            {manager && !memberView ? (
+              <div>
+                <ActivityRow
+                  title={copy('sectionNav.staff')}
+                  description={q.data.title}
+                  href={`${base}/classes/${id}/members?view=staff`}
+                />
+                {q.data.capabilities?.canManageMembers && (
+                  <ActivityRow
+                    title={copy('sectionNav.joinRequests')}
+                    href={`${base}/classes/${id}/requests`}
+                  />
+                )}
+                <ActivityRow
+                  title={copy('sectionNav.transfer')}
+                  href={`${base}/classes/${id}/members?view=transfer`}
+                />
+                {q.data.capabilities?.canArchive && (
+                  <ActivityRow
+                    title={copy('sectionNav.archive')}
+                    href={`${base}/classes/${id}/archive`}
+                  />
+                )}
+              </div>
+            ) : (
+              <>
+                <DataList>
+                  <DataRow title={copy('sectionNav.independent')} href={base} icon={<BookOpen />} />
+                  {!manager &&
+                    !q.data.isHost &&
+                    !q.data.archived &&
+                    q.data.acceptingJoinRequests &&
+                    !q.data.capabilities?.canViewOwnResults && (
+                      <DataRow title={t.join} href={base + '/join/' + id} />
+                    )}
+                </DataList>
+                <div>
+                  <ActivityRow
+                    title={copy('school.classSessions')}
+                    href={`${base}/classes/${id}/learning`}
+                  />
+                  <ActivityRow
+                    title={copy('school.classResources')}
+                    href={`${base}/classes/${id}/learning`}
+                  />
+                  <ActivityRow
+                    title={copy('school.classMembers')}
+                    description={copy('school.classMembersHint')}
+                    href={`${base}/classes/${id}/members`}
+                  />
+                </div>
+              </>
+            )}
             <ClassSpaces value={q.data} compact />
             <details className={appearance.classSummary}>
               <summary>
@@ -252,7 +350,7 @@ export function ClassOverview({ id }: { id: string }) {
                 {memberView ? uiText.v6Ui.manageClassView : uiText.v6Ui.myClassView}
               </Button>
             )}
-            <V4List variant="separated">
+            <DataList variant="separated">
               {[
                 {
                   path: 'learning',
@@ -284,14 +382,14 @@ export function ClassOverview({ id }: { id: string }) {
               ]
                 .filter((item) => item.show)
                 .map(({ path, title, Icon }) => (
-                  <V4Row
+                  <DataRow
                     key={path}
                     title={title}
                     icon={<Icon size={22} />}
                     href={`${base}/classes/${id}/${path}`}
                   />
                 ))}
-            </V4List>
+            </DataList>
             <p className={uiClass('policy')}>{t.grantHint}</p>
             <Dialog open={viewOpen} onOpenChange={setViewOpen}>
               <DialogContent title={uiText.v6Ui.myClassView} scenario="EXC-04">
@@ -353,6 +451,7 @@ function VersionForm({
   onSubmit,
   label = t.save,
   primary = false,
+  disabled = false,
   onCancel,
   reasonValue,
   onReasonChange,
@@ -364,6 +463,7 @@ function VersionForm({
   onSubmit: (data: FormData, version: string) => Promise<unknown>;
   label?: string;
   primary?: boolean;
+  disabled?: boolean;
   onCancel?: () => void;
   reasonValue?: string;
   onReasonChange?: (value: string) => void;
@@ -378,11 +478,16 @@ function VersionForm({
     stale = expected !== version;
   const action = useMemo(
     () => (
-      <Button type="submit" form={formId} disabled={busy || stale || !version} aria-busy={busy}>
+      <Button
+        type="submit"
+        form={formId}
+        disabled={disabled || busy || stale || !version}
+        aria-busy={busy}
+      >
         {label}
       </Button>
     ),
-    [formId, busy, stale, version, label],
+    [formId, disabled, busy, stale, version, label],
   );
   const lifted = useSceneFormAction(action, primary);
   const dialogActions = useMemo(
@@ -458,14 +563,35 @@ export function ClassManagement({
   const params = useSearchParams();
   const { session } = usePersonal();
   const [emptyMemberSearch, setEmptyMemberSearch] = useState(false);
-  const q = usePersonalApi<S['PersonalClassDto']>(`${api}/${id}`, {
-    enabled: section !== 'join',
-    poll: 10000,
-  });
+  const q = usePersonalApi<S['PersonalClassDto']>(`${api}/${id}`, { poll: 10000 });
   if (section === 'join')
     return (
-      <StaticConnectedFrame id="MK-302" title={t.join}>
-        <JoinClass id={id} />
+      <StaticConnectedFrame id="MK-302" title={t.join} back={base + '/classes/' + id}>
+        <JoinClass key={id} id={id} classInfo={q.data?.id === id ? q.data : undefined} />
+      </StaticConnectedFrame>
+    );
+  if (section === 'members' && !memberId && params.get('view') === 'transfer')
+    return (
+      <StaticConnectedFrame
+        id="EXC-13"
+        title={copy('sectionNav.transfer')}
+        back={base + '/classes/' + id}
+      >
+        <QueryResult q={q}>
+          {q.data &&
+            (q.data.id === id && q.data.managerUserId === session.user.id ? (
+              <>
+                <PageLead
+                  variant="form"
+                  title={copy('sectionNav.transfer')}
+                  description={q.data.title}
+                />
+                <Transfers classValue={q.data} chooseMember />
+              </>
+            ) : (
+              <ErrorState error={new ApiError(403)} />
+            ))}
+        </QueryResult>
       </StaticConnectedFrame>
     );
   if (section === 'members' && memberId && q.data)
@@ -533,10 +659,31 @@ export function ClassManagement({
       headerTools={['members', 'archive'].includes(section) ? <NotificationLink /> : undefined}
     >
       <QueryResult q={q}>
+        {q.data && ['invite', 'requests', 'setup', 'edit'].includes(section) && (
+          <PageLead
+            variant="form"
+            title={
+              section === 'invite'
+                ? copy('sectionNav.inviteMember')
+                : section === 'requests'
+                  ? copy('sectionNav.joinRequests')
+                  : section === 'setup'
+                    ? copy('sectionNav.setup')
+                    : t.settings
+            }
+            description={q.data.title}
+          />
+        )}
         {q.data &&
           (section === 'members' ? (
             <>
-              <SceneLead scene="EXT05" />
+              <PageLead
+                variant="form"
+                title={copy(
+                  params.get('view') === 'staff' ? 'sectionNav.staff' : 'sectionNav.members',
+                )}
+                description={q.data.title}
+              />
               <Members value={q.data} onEmptySearchChange={setEmptyMemberSearch} />
             </>
           ) : section === 'requests' ? (
@@ -550,7 +697,17 @@ export function ClassManagement({
           ) : section === 'info' ? (
             <ClassHistory id={id} />
           ) : (
-            <ClassSpaces value={q.data} />
+            <>
+              <ClassSpaces value={q.data} />
+              {section === 'setup' &&
+                q.data.managerUserId === session.user.id &&
+                q.data.version &&
+                !q.data.archived && (
+                  <Button asChild>
+                    <Link href={`${base}/classes/${id}/edit`}>{t.settings}</Link>
+                  </Button>
+                )}
+            </>
           ))}
       </QueryResult>
     </StaticConnectedFrame>
@@ -581,7 +738,7 @@ function ClassSpaces({
           q.data.organizationId !== null ? (
             <ErrorState error={new ApiError(502, { code: 'CONTRACT_MISMATCH' })} />
           ) : compact ? (
-            <V4List variant="separated">
+            <DataList variant="separated">
               {(['group', 'channel'] as const).map((kind) => {
                 const space = q.data![kind];
                 const readable = readableOfficialEndpoint(
@@ -589,7 +746,7 @@ function ClassSpaces({
                   kind === 'group' ? 'Group' : 'Channel',
                 );
                 return (
-                  <V4Row
+                  <DataRow
                     key={kind}
                     title={
                       kind === 'group' ? uiText.v6Ui.officialGroup : uiText.v6Ui.officialChannel
@@ -607,7 +764,7 @@ function ClassSpaces({
                   />
                 );
               })}
-            </V4List>
+            </DataList>
           ) : (
             <div className={appearance.spacesGrid}>
               {(['group', 'channel'] as const).map((kind) => {
@@ -870,28 +1027,65 @@ function InviteMember({ value }: { value: S['PersonalClassDto'] }) {
     </>
   );
 }
-function JoinClass({ id }: { id: string }) {
+function JoinClass({ id, classInfo }: { id: string; classInfo?: S['PersonalClassDto'] }) {
   const { integration80c: t } = useInterfaceCopy(interfaceCopyForJoinClass13);
-
-  const command = useClassCommand('join:' + id),
-    [result, setResult] = useState<S['PersonalClassJoinDto']>();
+  const { t: copy } = useI18n();
+  const { session } = usePersonal();
+  const command = useClassCommand('join:' + id);
+  const [submitted, setSubmitted] = useState<S['PersonalClassJoinDto']>();
+  const entries = usePersonalApi<S['PersonalClassPageOfPersonalClassJoinDto']>(
+    api + '/join-requests?classId=' + encodeURIComponent(id) + '&page=1&pageSize=30',
+    { scope: 'account' },
+  );
+  const matches = (r: S['PersonalClassJoinDto']) =>
+    r.personalClassId === id && r.userId === session.user.id;
+  const receipt =
+    entries.data?.items.find(
+      (r) => matches(r) && (r.status === 'Pending' || r.status === 'Approved'),
+    ) ?? submitted;
+  const closed = classInfo?.archived || classInfo?.acceptingJoinRequests === false;
   return (
     <section className={uiClass('card stack')}>
-      <p>{t.pendingMember}</p>
+      <PageLead
+        variant="form"
+        title={classInfo?.title ?? t.join}
+        description={copy('client.joinReview')}
+      />
+      {classInfo && (
+        <DataNote>
+          {copy('client.classCapacity')} ·{' '}
+          {classInfo.capacity == null ? '—' : number(classInfo.capacity)}
+        </DataNote>
+      )}
+      {receipt && <p role="status">{stateLabel(receipt.status)}</p>}
+      {closed && <p>{copy('client.joinClosed')}</p>}
       <Button
-        disabled={command.busy || !!result}
+        disabled={command.busy || !!receipt || !!closed || entries.isPending}
         onClick={async () => {
           const r = await command.run<S['PersonalClassJoinDto']>(
-            `${api}/${id}/join-requests`,
+            api + '/' + id + '/join-requests',
             {},
-            { idempotent: true },
+            {
+              idempotent: true,
+              acceptResult: (value) =>
+                !!value &&
+                matches(value) &&
+                ['Pending', 'Approved', 'Rejected', 'Cancelled'].includes(value.status),
+            },
           );
-          if (r) setResult(r.value);
+          if (r) {
+            setSubmitted(r.value);
+            void entries.refetch();
+          }
         }}
       >
         {t.join}
       </Button>
-      {result && <p role="status">{stateLabel(result.status)}</p>}
+      {receipt && (
+        <Link className={uiClass('text-action')} href={base + '?tab=requests'}>
+          {copy('client.followJoin')}
+        </Link>
+      )}
       {command.feedback}
     </section>
   );
@@ -1072,11 +1266,16 @@ function Members({
     (value): value is 'all' | 'Manager' | 'Teacher' | 'Learner' =>
       ['all', 'Manager', 'Teacher', 'Learner'].includes(String(value)),
   );
+  const staff = params.get('view') === 'staff';
   const visible = named
     .filter(({ name }) =>
       name.toLocaleLowerCase('fa').includes(query.trim().toLocaleLowerCase('fa')),
     )
-    .filter(({ member }) => roleFilter === 'all' || hasFlag(member.localRoles, roleFilter));
+    .filter(({ member }) =>
+      staff
+        ? hasFlag(member.localRoles, 'Manager') || hasFlag(member.localRoles, 'Teacher')
+        : roleFilter === 'all' || hasFlag(member.localRoles, roleFilter),
+    );
   const identitiesPending = identities.some(
     (identity) => identity.isPending && identity.fetchStatus !== 'idle',
   );
@@ -1126,22 +1325,26 @@ function Members({
               onChange={(event) => setSearch(event.target.value)}
               onClear={() => setSearch('')}
             />
-            <ChoiceRail
-              label={copy('school.roleFilter')}
-              value={roleFilter}
-              onChange={setRoleFilter}
-              items={[
-                { value: 'all', label: copy('school.activityAll') },
-                { value: 'Manager', label: copy('school.roleManager') },
-                { value: 'Teacher', label: copy('school.roleTeacher') },
-                { value: 'Learner', label: copy('school.roleMember') },
-              ]}
-            />
+            {staff ? (
+              <Link href={`${path}?page=${page}`}>{copy('sectionNav.members')}</Link>
+            ) : (
+              <ChoiceRail
+                label={copy('school.roleFilter')}
+                value={roleFilter}
+                onChange={setRoleFilter}
+                items={[
+                  { value: 'all', label: copy('school.activityAll') },
+                  { value: 'Manager', label: copy('school.roleManager') },
+                  { value: 'Teacher', label: copy('school.roleTeacher') },
+                  { value: 'Learner', label: copy('school.roleMember') },
+                ]}
+              />
+            )}
             {(page > 1 || q.data.totalCount > q.data.pageSize) && (
               <p className={uiClass('policy')}>{uiText.v5Product.memberPageSearchPolicy}</p>
             )}
             {visible.length > 0 && (
-              <V4List variant="separated">
+              <DataList variant="separated">
                 {visible.map(({ member, name }) => (
                   <MemberListRow
                     key={member.id}
@@ -1151,7 +1354,7 @@ function Members({
                     page={page}
                   />
                 ))}
-              </V4List>
+              </DataList>
             )}
             {q.data.items.length > 0 &&
               !visible.length &&
@@ -1215,7 +1418,7 @@ function MemberListRow({
   const { integration80c: t } = useInterfaceCopy(interfaceCopyForMemberListRow19);
 
   return (
-    <V4Row
+    <DataRow
       testId={'membership-' + value.id}
       title={name}
       description={memberDescription(value)}
@@ -1258,19 +1461,19 @@ function ArchiveClass({ value }: { value: S['PersonalClassDto'] }) {
   return (
     <>
       <SceneLead scene="EXT06" />
-      <V4Note tone="warning">
+      <DataNote tone="warning">
         <strong>{copy('school.archiveWarningTitle')}</strong>
         <p>{copy('school.archiveWarningHint')}</p>
-      </V4Note>
-      <V4List variant="separated">
-        <V4Row
+      </DataNote>
+      <DataList variant="separated">
+        <DataRow
           title={value.title}
           description={stateLabel(value.state ?? 'Unknown')}
           icon={<BookOpen size={24} />}
           showChevron={false}
         />
-      </V4List>
-      <V4Field label={copy('school.archiveReason')}>
+      </DataList>
+      <DataField label={copy('school.archiveReason')}>
         <NativeTextarea
           value={reason}
           required
@@ -1278,14 +1481,14 @@ function ArchiveClass({ value }: { value: S['PersonalClassDto'] }) {
           disabled={command.busy}
           onChange={(event) => setReason(event.target.value)}
         />
-      </V4Field>
+      </DataField>
       {stale && (
-        <V4Note>
+        <DataNote>
           <p>{t.versionConflict}</p>
           <Button variant="outline" onClick={() => setExpected(value.version)}>
             {t.refresh}
           </Button>
-        </V4Note>
+        </DataNote>
       )}
       <Button asChild variant="outline">
         <Link href={`${base}/classes/${value.id}`}>{copy('common.back')}</Link>
@@ -1470,9 +1673,66 @@ function ClassSettings({ value }: { value: S['PersonalClassDto'] }) {
     </>
   );
 }
-function Transfers({ classValue }: { classValue?: S['PersonalClassDto'] }) {
+function TransferTargets({
+  id,
+  currentUser,
+  title,
+  onChoice,
+}: {
+  id: string;
+  currentUser: string;
+  title: string;
+  onChoice: (chosen: boolean) => void;
+}) {
+  const [page, setPage] = useState(1);
+  const q = usePersonalApi<S['PersonalClassPageOfPersonalClassMembershipDto']>(
+    `${api}/${id}/memberships?page=${page}&pageSize=30`,
+  );
+  const eligible =
+    q.data?.items.filter((m) => m.status === 'Active' && m.userId !== currentUser) ?? [];
+  return (
+    <fieldset className={appearance.localView}>
+      <legend>{title}</legend>
+      <QueryResult q={q}>
+        {q.data && (
+          <>
+            {eligible.map((m) => (
+              <label key={m.id} className={appearance.localViewChoice}>
+                <NativeInput
+                  type="radio"
+                  name="target"
+                  value={m.userId}
+                  required
+                  onChange={() => onChoice(true)}
+                />
+                <MemberName userId={m.userId} />
+              </label>
+            ))}
+            {!eligible.length && <EmptyState />}
+            <Pager
+              page={page}
+              total={q.data.totalCount}
+              onChange={(next) => {
+                onChoice(false);
+                setPage(next);
+              }}
+            />
+          </>
+        )}
+      </QueryResult>
+    </fieldset>
+  );
+}
+function Transfers({
+  classValue,
+  chooseMember = false,
+}: {
+  classValue?: S['PersonalClassDto'];
+  chooseMember?: boolean;
+}) {
   const { integration80c: t } = useInterfaceCopy(interfaceCopyForTransfers22);
 
+  const [targetChosen, setTargetChosen] = useState(false);
   const [page, setPage] = useState(1),
     { session } = usePersonal(),
     command = useClassCommand('manager-transfer:' + (classValue?.id ?? 'incoming'));
@@ -1482,13 +1742,16 @@ function Transfers({ classValue }: { classValue?: S['PersonalClassDto'] }) {
   );
   return (
     <section className={uiClass('card stack')}>
-      <h3>{t.transfer}</h3>
+      {!chooseMember && <h3>{t.transfer}</h3>}
       {classValue?.managerUserId === session.user.id && classValue.version && (
         <VersionForm
           version={classValue.version}
           busy={command.busy}
           label={t.transfer}
-          onSubmit={(f, version) =>
+          primary={chooseMember}
+          disabled={chooseMember && !!classValue.capabilities?.canManageMembers && !targetChosen}
+          onSubmit={async (f, version) =>
+            f.get('target') &&
             command.run(
               `${api}/${classValue.id}/manager-transfers`,
               { expectedVersion: version, targetUserId: f.get('target'), reason: f.get('reason') },
@@ -1496,9 +1759,18 @@ function Transfers({ classValue }: { classValue?: S['PersonalClassDto'] }) {
             )
           }
         >
-          <Field label={t.transferTarget}>
-            <NativeInput name="target" required pattern="[a-fA-F0-9-]{36}" dir="ltr" />
-          </Field>
+          {chooseMember && classValue.capabilities?.canManageMembers ? (
+            <TransferTargets
+              id={classValue.id}
+              currentUser={session.user.id}
+              onChoice={setTargetChosen}
+              title={t.transferTarget}
+            />
+          ) : (
+            <Field label={t.transferTarget}>
+              <NativeInput name="target" required pattern="[a-fA-F0-9-]{36}" dir="ltr" />
+            </Field>
+          )}
         </VersionForm>
       )}
       <QueryResult q={q}>

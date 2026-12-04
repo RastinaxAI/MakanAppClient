@@ -1,174 +1,99 @@
-/* Five persistent destinations with shared wide, rail and dock presentations. */
+/* One RTL rail/dock; page context panels remain independent. Native nodes 4:188/4:431/8:39005. */
 .navigation {
-  width: 100%;
-  flex: none;
   direction: inherit;
-  font-family: inherit;
-  color: var(--text);
+  min-width: 0;
 }
 .item {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  min-height: 54px;
-  padding: 12px 16px;
-  border-radius: var(--radius-input);
-  text-decoration: none;
+  justify-content: flex-start;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 64px;
+  padding: 8px 2px;
+  border-radius: 12px;
   color: var(--muted);
-  min-width: 0;
-  text-align: start;
-  font-size: calc(var(--comfortable-font-size) * var(--text-scale, 1));
-  font-weight: 600;
-  line-height: var(--comfortable-line-height);
+  background: transparent;
+  font: inherit;
+  text-align: center;
   transition:
-    background-color var(--motion-normal) ease,
-    color var(--motion-fast) ease;
+    background-color var(--motion-fast),
+    color var(--motion-fast);
 }
 .item[aria-current='page'] {
-  background: var(--primary-soft);
   color: var(--primary);
-  font-weight: 600;
+}
+.item[aria-current='page'] .glyph {
+  background: var(--primary-soft);
+}
+.item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
 }
 .glyph {
   display: grid;
   place-items: center;
+  width: 42px;
+  height: 30px;
+  border-radius: 12px;
   flex: none;
-  width: 24px;
-  height: 24px;
-}
-.glyph svg {
-  width: 24px;
-  height: 24px;
-  stroke-width: 1.8;
 }
 .label {
-  min-width: 0;
-  font-size: calc(var(--comfortable-font-size) * var(--text-scale, 1));
-  line-height: var(--comfortable-line-height);
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: calc(20px * var(--text-scale, 1));
+  font-weight: 400;
   overflow-wrap: anywhere;
-}
-.item:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: -3px;
-}
-.item:active {
-  background: var(--soft);
-}
-@media (prefers-reduced-motion: no-preference) {
-  :global(:root:not([data-motion='reduce'])) .item[aria-current='page'] .glyph {
-    animation: navigation-select var(--motion-slow) var(--motion-ease);
-  }
-}
-@keyframes navigation-select {
-  0% {
-    opacity: 0.55;
-  }
-  100% {
-    opacity: 1;
-  }
 }
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  padding-inline: 6px;
 }
-.sidebar .label {
-  flex: 1;
-  text-align: start;
+.sidebar .item {
+  position: relative;
+}
+.sidebar .item[aria-current='page']::after,
+.adaptive .item[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: -5px;
+  inset-block-start: 50%;
+  margin-block-start: -16px;
+  width: 3px;
+  height: 32px;
+  background: var(--primary);
+  border-radius: 3px;
+}
+.adaptive .item {
+  position: relative;
+}
+@media (max-width: 599px) {
+  .adaptive .item[aria-current='page']::after {
+    display: none;
+  }
 }
 .dock,
 .adaptive {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  min-height: 76px;
-  height: auto;
-  background: var(--surface);
-  border: 0;
-  padding: 4px 4px max(4px, env(safe-area-inset-bottom));
-  align-items: start;
-  align-content: start;
-  gap: 0;
-  border-radius: var(--radius-card);
+  gap: 2px;
+  min-height: 70px;
+  padding: 4px 1px max(3px, env(safe-area-inset-bottom));
+  background: var(--rail);
+  border-top: 0;
+  position: relative;
 }
 .dock .item,
 .adaptive .item {
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  min-height: 64px;
-  padding: 8px 1px;
-  text-align: center;
-  border-radius: var(--radius-input);
+  min-height: 63px;
+  padding-block: 8px 3px;
 }
-.dock .label,
-.adaptive .label {
-  font-size: calc(var(--caption-font-size) * var(--text-scale, 1));
-  line-height: var(--caption-line-height);
-  white-space: normal;
-}
-.dock .item[aria-current='page'],
-.adaptive .item[aria-current='page'] {
-  background: var(--primary-soft);
-  font-weight: 600;
-}
-@media (max-width: 599px) {
-  /* The native mobile caption is Regular; the wide navigation stays Semibold. */
-  .dock .label,
-  .adaptive .label {
-    font-weight: 400;
-  }
-  :global(:root[data-reading='large']) .dock,
-  :global(:root[data-reading='large']) .adaptive {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 4px;
-  }
-  :global(:root[data-reading='large']) :is(.dock, .adaptive) .item {
-    grid-column: span 2;
-    min-height: 68px;
-    padding: 6px 4px;
-  }
-  :global(:root[data-reading='large']) :is(.dock, .adaptive) .item:nth-last-child(-n + 2) {
-    grid-column: span 3;
-  }
-  :global(:root[data-reading='large']) :is(.dock, .adaptive) .label {
-    white-space: normal;
-    overflow-wrap: normal;
-    line-height: 1.45;
-  }
-}
-.dock .glyph {
-  width: 22px;
-  height: 22px;
-}
-.adaptive .glyph {
-  width: 24px;
-  height: 24px;
-}
-.dock .glyph svg,
-.adaptive .glyph svg {
-  width: 24px;
-  height: 24px;
-}
-@media (max-width: 359px) {
-  .dock,
-  .adaptive {
-    padding-inline: 12px;
-  }
-}
-@media (min-width: 600px) and (max-width: 1099px) {
-  .sidebar {
-    gap: 12px;
-  }
-  .sidebar .item {
-    padding: 10px 6px;
-    justify-content: center;
-  }
-  .sidebar .label {
-    display: none;
-  }
-  .sidebar .glyph {
-    width: 24px;
-    height: 24px;
+@media (hover: hover) {
+  .item:hover {
+    color: var(--primary);
+    background: var(--primary-soft);
   }
 }
 @media (min-width: 600px) {
@@ -176,62 +101,41 @@
     position: fixed;
     inset-block: 0;
     inset-inline-start: 0;
-    width: 76px;
-    height: 100dvh;
+    width: 72px;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 20px 8px;
+    padding: 82px 6px 12px;
     border-top: 0;
-    border-inline-end: 1px solid var(--border);
-  }
-  .adaptive .label {
-    display: none;
-  }
-  .adaptive .item {
-    padding: 12px 16px;
-    min-height: 54px;
-  }
-  .adaptive .item[aria-current='page'] {
-    background: var(--primary-soft);
+    border-inline-end: 1px solid var(--line);
   }
 }
 @media (min-width: 1100px) {
   .adaptive {
-    width: 232px;
-    padding: 90px 14px 20px;
-    gap: 8px;
-  }
-  .adaptive .item {
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 12px;
-    text-align: start;
-    padding: 10px 12px;
-  }
-  .adaptive .label {
-    display: block;
-    font-size: calc(var(--comfortable-font-size) * var(--text-scale, 1));
-  }
-  .adaptive .glyph {
-    width: 24px;
-    height: 24px;
+    width: 88px;
   }
 }
-@media (hover: hover) {
-  .item:hover {
-    background: var(--soft);
+:global(:root[data-reading='large']) .dock {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+:global(:root[data-reading='large']) .dock .item {
+  grid-column: span 2;
+}
+:global(:root[data-reading='large']) .dock .item:nth-last-child(-n + 2) {
+  grid-column: span 3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root:not([data-motion='reduce'])) .item[aria-current='page'] .glyph {
+    animation: navigation-select var(--motion-normal) var(--motion-ease);
   }
 }
-
-/* V10.4 desktop preference; all destinations remain in their original order. */
-@media (min-width: 1100px) {
-  .compact .item {
-    justify-content: center;
-    padding: 10px 6px;
+@keyframes navigation-select {
+  from {
+    opacity: 0.6;
   }
-  .compact .label {
-    display: none;
+  to {
+    opacity: 1;
   }
 }
 .tooltip {
@@ -250,4 +154,13 @@
   direction: inherit;
   pointer-events: none;
   white-space: nowrap;
+}
+
+.dock::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: var(--line);
 }

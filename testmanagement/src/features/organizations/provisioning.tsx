@@ -374,7 +374,9 @@ function ProvisionForm() {
           {result.request.organizationId &&
             can('/api/admin/v1/organizations/' + result.request.organizationId) && (
               <Button asChild>
-                <Link href={'/admin/organizations/' + result.request.organizationId}>
+                <Link
+                  href={'/admin/organizations/' + result.request.organizationId + '?tab=overview'}
+                >
                   مشاهده پرونده و آمادگی سازمان
                   <ArrowLeft size={16} />
                 </Link>

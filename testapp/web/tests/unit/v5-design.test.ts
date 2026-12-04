@@ -30,7 +30,7 @@ describe('active V5 source and product boundary', () => {
     expect(root).toContain('foundations.module.css');
     expect(root).not.toContain('v4.css');
     expect(root).not.toContain("'@/design/v5.css'");
-    const renderer = fs.readFileSync('src/components/v5/scene.tsx', 'utf8');
+    const renderer = fs.readFileSync('src/components/layout/product-page.tsx', 'utf8');
     expect(renderer).not.toMatch(/import ['"]\.\/(blueprints|screen)\.css/);
     expect(fs.readFileSync('src/components/navigation/app-navigation.tsx', 'utf8')).not.toContain(
       '/preview/reference/',

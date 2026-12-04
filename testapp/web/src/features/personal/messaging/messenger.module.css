@@ -15,17 +15,17 @@
 .sidebar {
   display: none;
   position: relative;
-  flex: 0 0 274px;
-  width: 274px;
+  flex: 0 0 260px;
+  width: 260px;
   height: 100%;
   min-height: 0;
   min-width: 0;
   overscroll-behavior: contain;
   border: 0;
-  border-radius: var(--radius-card);
+  border-radius: 0;
   overflow: clip;
   background: var(--surface);
-  margin-inline-end: 16px;
+  margin-inline-end: 0px;
 }
 .room,
 .roomState {
@@ -38,13 +38,13 @@
   min-height: 0;
   background: var(--surface);
   border: 0;
-  border-radius: var(--radius-card);
+  border-radius: 0;
   overflow: clip;
 }
-@media (max-width: 819px) {
+@media (max-width: 767px) {
   .room,
   .roomState {
-    border-radius: var(--radius-card);
+    border-radius: 0;
   }
 }
 .roomState {
@@ -58,8 +58,8 @@
   display: flex;
   align-items: center;
   flex: none;
-  min-height: 68px;
-  border-bottom: 0;
+  min-height: 60px;
+  border-bottom: 1px solid var(--line);
   background: var(--surface);
   padding: 0 16px;
   gap: 16px;
@@ -248,7 +248,7 @@
   align-items: flex-end;
   align-self: flex-end;
   width: fit-content;
-  max-width: min(520px, calc(100% - 48px));
+  max-width: min(72cqw, calc(100% - 36px));
   min-width: 0;
   gap: 8px;
   padding: 0;
@@ -269,26 +269,14 @@
   min-width: min(90px, 100%);
   min-height: 44px;
   background: var(--incoming-message);
-  border: 0;
-  padding: 16px;
+  border: 1px solid var(--line);
+  padding: 8px 12px;
   border-radius: var(--radius-bubble);
 }
 .own .messageContent {
   background: var(--chat-outgoing);
+  border-color: transparent;
   border-radius: var(--radius-bubble);
-}
-.room[data-conversation-type='Direct'] .messageContent {
-  max-width: 330px;
-  padding: 12px 16px;
-}
-.room[data-conversation-type='Direct'] .own .messageContent {
-  max-width: 360px;
-}
-@media (max-width: 599px) {
-  .room[data-conversation-type='Direct'] .messageContent,
-  .room[data-conversation-type='Direct'] .own .messageContent {
-    max-width: 270px;
-  }
 }
 .own .senderAvatar,
 .own .authorLine {
@@ -431,7 +419,8 @@
   justify-content: flex-end;
   border: 0;
   background: var(--surface);
-  padding: 0 16px 16px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
   min-height: 0;
 }
 .composer {
@@ -460,8 +449,8 @@
   border-radius: 0;
   padding-inline: 4px 0;
   border: 0;
-  order: -1;
-  flex-basis: 100%;
+  order: 0;
+  flex-basis: 0;
   padding: 0;
 }
 .send {
@@ -523,7 +512,7 @@
 .contextTag {
   display: none;
 }
-@media (min-width: 820px) {
+@media (min-width: 768px) {
   .messenger {
     /* The selected room fills the framed shell; MSG-01 owns its separate inset. */
     padding: 0;
@@ -543,8 +532,8 @@
     padding: 0;
   }
   .sidebar {
-    width: 340px;
-    flex-basis: 340px;
+    width: 344px;
+    flex-basis: 344px;
     transition:
       width 180ms ease,
       flex-basis 180ms ease,
@@ -676,4 +665,32 @@
   width: 20px;
   height: 20px;
   color: var(--muted);
+}
+
+.room {
+  position: relative;
+  container: conversation / inline-size;
+}
+.composerArea .composer {
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+}
+.composerArea .composer textarea {
+  min-height: 44px;
+  height: 44px;
+  margin: 0;
+  padding-block: 8px;
+  line-height: 26px;
+}
+@media (max-width: 359px) {
+  .composerArea .composer {
+    flex-wrap: wrap;
+  }
+  .composeInput {
+    flex-basis: calc(100% - 88px);
+  }
 }

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Search, ArrowUpLeft } from '@/components/ui/icons';
+import { Search, ArrowUpLeft, AdminSearch } from '@/components/ui/icons';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { ErrorState } from '@/components/ui/states';
 import Link from '@/components/ui/app-link';
@@ -38,13 +38,11 @@ export function GlobalSearch() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <button
-        className="global-search-trigger"
+        className="staff-search-trigger"
         onClick={() => setOpen(true)}
         aria-label="جست‌وجوی سازمان یا کاربر"
       >
-        <Search size={18} />
-        <span>جست‌وجوی سازمان یا کاربر</span>
-        <kbd dir="ltr">Ctrl K</kbd>
+        <AdminSearch size={22} />
       </button>
       {open && (
         <DialogContent

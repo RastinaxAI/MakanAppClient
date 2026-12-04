@@ -9,7 +9,7 @@ import { useI18n } from '@/content/i18n';
 import { Button } from '@/components/ui/button';
 import { SceneLead } from '@/components/ui/page-lead';
 import { NotificationLink } from '@/components/navigation/notification-link';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
@@ -62,7 +62,8 @@ export function MessagingInvitationsAction({
 }) {
   const { t: copy } = useI18n();
   const router = useRouter();
-  const { query, pendingCount } = useReceivedInvitations();
+  const { pendingCount } = useReceivedInvitations();
+  if (!pendingCount) return null;
   const label = copy('messages.invites');
   return (
     <button
@@ -80,7 +81,6 @@ export function MessagingInvitationsAction({
           ? copy('messages.invitationActionLabel', { count: number(pendingCount) })
           : label
       }
-      aria-busy={query.isPending || undefined}
       data-messaging-invitations-entry
     >
       <FigmaIcon name="mail" size={22} monochrome tone="ink" />
@@ -134,7 +134,7 @@ export function MessagingInvitationsPage() {
     }
   }
   return (
-    <V5Scene
+    <ProductPage
       id="UPD71-MSG-INVITES"
       title={t.title}
       subtitle={u.receivedInvitations}
@@ -176,7 +176,7 @@ export function MessagingInvitationsPage() {
           {t.refresh}
         </Button>
       </section>
-    </V5Scene>
+    </ProductPage>
   );
 }
 function InvitationCard({

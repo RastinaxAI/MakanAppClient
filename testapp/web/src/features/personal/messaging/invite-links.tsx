@@ -2,7 +2,7 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import { useContext, useId, useMemo, useRef, useState } from 'react';
@@ -14,13 +14,13 @@ import { ConfirmAction } from '@/components/ui/confirm-action';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { JalaliDateInput } from '@/components/ui/jalali-date-input';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
-import { V4Field, V4List, V4Note, V4Row, V4SwitchRow } from '@/components/v4/page';
+import { DataField, DataList, DataNote, DataRow, DataSwitchRow } from '@/components/ui/data-list';
 import {
   SceneMenuClose,
   useSceneContextSummary,
   useSceneFormAction,
   useSceneMenuTools,
-} from '@/components/v5/form-actions';
+} from '@/components/layout/page-slots';
 import { ApiError } from '@/lib/api/errors';
 import { date, localDateTime, number, utcDateTime } from '@/lib/formatting';
 import type { components } from '@/generated/api/schema';
@@ -236,10 +236,10 @@ export function ConversationInviteLinks({ value }: { value: S['ManagedConversati
         }}
       >
         <fieldset className={uiClass('v5-native-fields')} disabled={busy || !!command.current}>
-          <V4Field label={t.inviteLinkDeadline} hint={uiText.v4Text.localTime}>
+          <DataField label={t.inviteLinkDeadline} hint={uiText.v4Text.localTime}>
             <JalaliDateInput withTime required value={at} onValueChange={setAt} />
-          </V4Field>
-          <V4Field label={t.inviteLinkMaximumUses}>
+          </DataField>
+          <DataField label={t.inviteLinkMaximumUses}>
             <NativeInput
               type="number"
               min="1"
@@ -249,17 +249,17 @@ export function ConversationInviteLinks({ value }: { value: S['ManagedConversati
               value={uses}
               onChange={(event) => setUses(event.target.value)}
             />
-          </V4Field>
-          <V4List>
-            <V4SwitchRow
+          </DataField>
+          <DataList>
+            <DataSwitchRow
               title={t.inviteLinkApproval}
               description={t.inviteLinkApprovalHint}
               checked={approval}
               onCheckedChange={setApproval}
               disabled={busy || !!command.current}
             />
-          </V4List>
-          <V4Note>{t.inviteLinkFormPolicy}</V4Note>
+          </DataList>
+          <DataNote>{t.inviteLinkFormPolicy}</DataNote>
         </fieldset>
         {invalid && (
           <p role="alert" className={uiClass('field-error')}>
@@ -330,9 +330,9 @@ export function ConversationInviteLinks({ value }: { value: S['ManagedConversati
         <ErrorState error={new ApiError(502, { code: 'CONTRACT_MISMATCH' })} />
       ) : (
         <>
-          <V4List>
+          <DataList>
             {q.data.items.map((link) => (
-              <V4Row
+              <DataRow
                 key={link.id}
                 title={uiText.text_01ecef85ebd9}
                 description={linkDescription(link)}
@@ -386,7 +386,7 @@ export function ConversationInviteLinks({ value }: { value: S['ManagedConversati
                 }
               />
             ))}
-          </V4List>
+          </DataList>
           {!q.data.items.length && (
             <EmptyState
               variant="v5"
@@ -503,7 +503,7 @@ function JoinRequests({ value }: { value: S['ManagedConversationResult'] }) {
         <ErrorState error={new ApiError(502, { code: 'CONTRACT_MISMATCH' })} />
       ) : (
         <>
-          <V4List>
+          <DataList>
             {q.data.items.map((item) => (
               <JoinRequestRow
                 key={item.id}
@@ -514,7 +514,7 @@ function JoinRequests({ value }: { value: S['ManagedConversationResult'] }) {
                 }}
               />
             ))}
-          </V4List>
+          </DataList>
           {!q.data.items.length && <EmptyState variant="v5" title={uiText.text_5e52f10bb784} />}
           <div className={uiClass('card')}>
             <div className={uiClass('kv')}>
@@ -596,7 +596,7 @@ function JoinRequestRow({
 
   const name = useJoinRequestName(item);
   return (
-    <V4Row
+    <DataRow
       title={name || uiText.text_2abca77097a6}
       description={date(item.createdAtUtc, true)}
       iconClassName="avatar"

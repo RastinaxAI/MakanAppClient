@@ -1,6 +1,6 @@
 'use client';
 import { useInterfaceCopy, useI18n } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import Link from 'next/link';
@@ -26,11 +26,14 @@ import { ClassMembersOverview } from './class-members';
 import { OfficialSpaces } from './official-spaces';
 import { base } from './shared';
 import { date } from '@/lib/formatting';
+import { ProductPage } from '@/components/layout/product-page';
+import { ActivityRow } from '@/components/ui/activity-row';
+import { Button } from '@/components/ui/button';
+import { SchoolContextLink } from './role-overview';
 import { PageLead } from '@/components/ui/page-lead';
 import { RailNavigation } from '@/components/ui/tabs';
-import { V4List, V4Row } from '@/components/v4/page';
 import { ClassNextSession } from './timeline';
-import { useWorkspaceSnapshot } from '../workspaces';
+import { useWorkspaceSnapshot } from '../workspace-snapshot';
 import s from './education-layout.module.css';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForClassSectionNavigation = {
@@ -122,45 +125,88 @@ export function ClassDetail({
     (w) => w.organizationId === item.organizationId,
   )?.organizationName;
   const overview = !['members', 'lessons', 'assignments', 'exams', 'sessions'].includes(tab);
+  const classPath = `${base}/classes/${id}`;
+  if (overview || tab === 'lessons') {
+    const title = overview ? item.title : t('sectionNav.lessons');
+    return (
+      <ProductPage
+        id={overview ? 'ORG06' : 'ORG08'}
+        title={title}
+        kind={overview ? 'dashboard' : 'list'}
+        back={overview ? base + '/classes' : classPath}
+        contentWidth={overview ? 780 : 560}
+        actionsVariant="canvas"
+        menu={<ClassSectionNavigation id={id} members={manager || teacher} overview />}
+        actions={
+          <Button asChild>
+            <Link href={overview ? classPath + '?tab=sessions' : '/personal/assistant'}>
+              {t(overview ? 'school.nextMeeting' : 'sectionNav.lessonAction')}
+            </Link>
+          </Button>
+        }
+      >
+        <PageLead
+          variant="form"
+          title={title}
+          description={
+            overview
+              ? [item.courseTitle, item.academicPeriodTitle].filter(Boolean).join(' · ') ||
+                t('school.officialClass')
+              : item.title
+          }
+        />
+        {overview ? (
+          <>
+            {organizationName && <SchoolContextLink name={organizationName} />}
+            <div>
+              <ClassNextSession classId={id} compact />
+              <ActivityRow
+                title={t('school.classResources')}
+                description={t('school.classResourcesHint')}
+                href={classPath + '?tab=lessons'}
+              />
+              <ActivityRow
+                title={t('sectionNav.assignments')}
+                href={classPath + '?tab=assignments'}
+              />
+              <ActivityRow title={t('sectionNav.exams')} href={classPath + '?tab=exams'} />
+              {(manager || teacher) && (
+                <ActivityRow
+                  title={t('school.classMembers')}
+                  description={t('school.classMembersHint')}
+                  href={classPath + '/members'}
+                />
+              )}
+            </div>
+            <OfficialSpaces classId={id} presentation="rows" />
+          </>
+        ) : (
+          <>
+            <img
+              className={s.lessonArt}
+              src="/illustrations/learning-workshop.webp"
+              alt=""
+              width={716}
+              height={564}
+            />
+            <ClassLessons classId={id} teach={teacher || manager} />
+          </>
+        )}
+      </ProductPage>
+    );
+  }
   return (
     <div className={uiClass(s.classPage)}>
-      <PageBack href={`${base}/classes`} />
-      <PageLead
-        title={item.title}
-        description={[organizationName, t('school.officialClass')].filter(Boolean).join(' · ')}
-      />
+      <PageBack href={classPath} />
+      <PageLead title={item.title} description={organizationName} variant="form" />
       <ClassSectionNavigation id={id} members={manager || teacher} overview />
-      {overview ? (
-        <>
-          <ClassNextSession classId={id} />
-          <V4List variant="separated">
-            <V4Row
-              title={t('school.classResources')}
-              description={t('school.classResourcesHint')}
-              icon={<Library size={24} />}
-              href={`${base}/classes/${id}?tab=lessons`}
-            />
-            {(manager || teacher) && (
-              <V4Row
-                title={t('school.classMembers')}
-                description={t('school.classMembersHint')}
-                icon={<Users size={24} />}
-                href={`${base}/classes/${id}/members`}
-              />
-            )}
-          </V4List>
-          <OfficialSpaces classId={id} presentation="rows" />
-        </>
-      ) : null}
       <section className={uiClass(s.classContent)} aria-label={uiText.text_951b90b58d3d}>
-        {overview ? null : tab === 'members' ? (
+        {tab === 'members' ? (
           manager || teacher ? (
             <ClassMembersOverview classId={id} />
           ) : (
             <ErrorState error={new ApiError(403)} />
           )
-        ) : tab === 'lessons' ? (
-          <ClassLessons classId={id} teach={teacher || manager} />
         ) : tab === 'assignments' ? (
           <Assignments classId={id} teach={teacher || manager} />
         ) : tab === 'exams' ? (

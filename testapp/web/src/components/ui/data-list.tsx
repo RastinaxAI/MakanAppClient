@@ -1,17 +1,17 @@
 'use client';
 import { Input as NativeInput } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { cloneElement, isValidElement, useId, type ReactNode, type ReactElement } from 'react';
 import { Check } from '@/components/ui/icons';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
+import fieldStyles from './field.module.css';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 
-/** Compatibility exports for connected flows; all rendering is V5. */
-export { V5Scene as V4Page } from '@/components/v5/scene';
-export function V4Hero({ title, children }: { title: string; children?: ReactNode }) {
+/** A semantic introduction used by class, session and help details. */
+export function DataHero({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <Card variant="hero" className={uiClass('v5-hero')}>
       <h2>{title}</h2>
@@ -19,24 +19,30 @@ export function V4Hero({ title, children }: { title: string; children?: ReactNod
     </Card>
   );
 }
-export function V4List({
+
+export function DataList({
   children,
   variant = 'grouped',
   className,
 }: {
   children: ReactNode;
-  variant?: 'grouped' | 'separated';
+  variant?: 'grouped' | 'separated' | 'connected';
   className?: string;
 }) {
   return (
     <div
-      className={uiClass('v5-list list', variant === 'separated' && 'list-separated', className)}
+      className={uiClass(
+        'v5-list list',
+        variant === 'separated' && 'list-separated',
+        variant === 'connected' && 'list-connected',
+        className,
+      )}
     >
       {children}
     </div>
   );
 }
-export function V4Row({
+export function DataRow({
   title,
   description,
   icon,
@@ -102,7 +108,11 @@ export function V4Row({
   );
   if (onClick && end && endInteractive)
     return (
-      <div className={uiClass('v5-row row')} data-testid={testId}>
+      <div
+        className={uiClass('v5-row row')}
+        data-testid={testId}
+        data-density={description ? 'comfortable' : 'compact'}
+      >
         <button
           className={uiClass('v5-row-main')}
           type="button"
@@ -112,7 +122,16 @@ export function V4Row({
           aria-pressed={pressed}
         >
           {icon && (
-            <span className={uiClass(iconClassName)} aria-hidden="true">
+            <span
+              className={uiClass(
+                iconClassName !== 'tile-icon'
+                  ? iconClassName
+                  : iconVariant === 'bare'
+                    ? 'v5-row-icon-bare'
+                    : iconClassName,
+              )}
+              aria-hidden="true"
+            >
               {icon}
             </span>
           )}
@@ -127,7 +146,13 @@ export function V4Row({
       </div>
     );
   return href ? (
-    <Link className={uiClass('v5-row row')} href={href} aria-label={ariaLabel} data-testid={testId}>
+    <Link
+      className={uiClass('v5-row row')}
+      href={href}
+      aria-label={ariaLabel}
+      data-testid={testId}
+      data-density={description ? 'comfortable' : 'compact'}
+    >
       {content}
     </Link>
   ) : onClick ? (
@@ -137,6 +162,7 @@ export function V4Row({
       onClick={onClick}
       aria-label={ariaLabel}
       data-testid={testId}
+      data-density={description ? 'comfortable' : 'compact'}
       disabled={disabled}
       aria-pressed={pressed}
     >
@@ -146,6 +172,7 @@ export function V4Row({
     <div
       className={uiClass('v5-row row')}
       data-testid={testId}
+      data-density={description ? 'comfortable' : 'compact'}
       aria-disabled={disabled || undefined}
     >
       {content}
@@ -153,7 +180,7 @@ export function V4Row({
   );
 }
 /** A native, keyboard-operable switch with the same row geometry as V5 settings. */
-export function V4SwitchRow({
+export function DataSwitchRow({
   title,
   description,
   checked,
@@ -168,7 +195,7 @@ export function V4SwitchRow({
 }) {
   const id = useId();
   return (
-    <V4Row
+    <DataRow
       title={title}
       description={description && <span id={id + '-hint'}>{description}</span>}
       end={
@@ -188,7 +215,7 @@ export function V4SwitchRow({
     />
   );
 }
-export function V4Note({ children, tone }: { children: ReactNode; tone?: 'warning' }) {
+export function DataNote({ children, tone }: { children: ReactNode; tone?: 'warning' }) {
   return (
     <div className={`${uiClass('v5-note')} alert`} data-tone={tone}>
       {tone === 'warning' ? (
@@ -204,7 +231,7 @@ export function V4Note({ children, tone }: { children: ReactNode; tone?: 'warnin
     </div>
   );
 }
-export function V4CheckLine({
+export function DataCheckLine({
   label,
   checked,
   onCheckedChange,
@@ -234,15 +261,17 @@ export function V4CheckLine({
     </label>
   );
 }
-export function V4Field({
+export function DataField({
   label,
   children,
   hint,
+  hintPlacement = 'below',
   error,
 }: {
   label: string;
   children: ReactNode;
   hint?: ReactNode;
+  hintPlacement?: 'below' | 'label';
   error?: string;
   /** Optional readable value for a custom control in the page's context panel. */
   summaryValue?: string;
@@ -260,14 +289,24 @@ export function V4Field({
       }>)
     : null;
   const id = child?.props.id ?? generated;
+  const heading = (
+    <label htmlFor={id}>
+      {label}
+      {(child?.props.required ||
+        child?.props['aria-required'] === true ||
+        child?.props['aria-required'] === 'true') && <span aria-hidden="true"> *</span>}
+    </label>
+  );
   return (
     <div className={uiClass('v5-field field')} data-disabled={child?.props.disabled || undefined}>
-      <label htmlFor={id}>
-        {label}
-        {(child?.props.required ||
-          child?.props['aria-required'] === true ||
-          child?.props['aria-required'] === 'true') && <span aria-hidden="true"> *</span>}
-      </label>
+      {hintPlacement === 'label' ? (
+        <div className={fieldStyles.fieldHeading}>
+          {heading}
+          {hint && <small id={id + '-hint'}>{hint}</small>}
+        </div>
+      ) : (
+        heading
+      )}
       {child
         ? cloneElement(child, {
             id,
@@ -283,7 +322,7 @@ export function V4Field({
             ...(error ? { 'aria-invalid': true } : {}),
           })
         : children}
-      {hint && <small id={id + '-hint'}>{hint}</small>}
+      {hint && hintPlacement === 'below' && <small id={id + '-hint'}>{hint}</small>}
       {error && (
         <small id={id + '-error'} className={uiClass('field-error')} role="alert">
           {error}

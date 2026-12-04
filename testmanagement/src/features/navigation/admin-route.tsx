@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation';
 import { AdminView } from './admin-view';
 const sections = new Set([
+  'requests',
+  'payment-provider',
   'school-applications',
   'support',
   'privacy',

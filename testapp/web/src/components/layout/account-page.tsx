@@ -1,19 +1,19 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { type ReactNode, type ComponentProps } from 'react';
 import Link from 'next/link';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import { Button } from '@/components/ui/button';
 import * as defaultInterfaceCopy from '@/content/fa';
-const interfaceCopyForReferenceFrame = {
+const interfaceCopyForAccountPage = {
   navigation_settings: defaultInterfaceCopy.navigation_settings,
   text_33f4cefcfd71: defaultInterfaceCopy.text_33f4cefcfd71,
 };
 
 /** Runtime pages no longer render the archived V4 screen tree. */
-export function ReferenceFrame({
+export function AccountPage({
   id,
   title,
   subtitle,
@@ -27,13 +27,13 @@ export function ReferenceFrame({
   subtitle?: string;
   back?: string;
   children: ReactNode;
-  layout?: ComponentProps<typeof V5Scene>['layout'];
+  layout?: ComponentProps<typeof ProductPage>['layout'];
   contentWidth?: number;
 }) {
-  const uiText = useInterfaceCopy(interfaceCopyForReferenceFrame);
+  const uiText = useInterfaceCopy(interfaceCopyForAccountPage);
 
   return (
-    <V5Scene
+    <ProductPage
       id={id}
       title={title}
       subtitle={subtitle}
@@ -52,6 +52,6 @@ export function ReferenceFrame({
       }
     >
       {children}
-    </V5Scene>
+    </ProductPage>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useViewState } from '@/components/hooks/use-view-state';
 import { PageBack, ContextBackLink } from '@/components/navigation/page-back';

@@ -6,7 +6,7 @@ import {
   Input as NativeInput,
 } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useAcademicScope } from './academic-scope';
 import { ApiError } from '@/lib/api/errors';

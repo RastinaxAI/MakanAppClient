@@ -4,7 +4,7 @@ import { useInfiniteQuery, useQueries } from '@tanstack/react-query';
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
 import { usePersonal } from '../provider';
-import { sourceAiSelectable } from './model';
+import { sourceAiSelectable, sourceIsProcessing } from './model';
 
 type S = components['schemas'];
 export type AssistantSourceChoice = { id: string; title: string };
@@ -36,13 +36,7 @@ export function useAssistantSources(
     enabled: !changing,
     refetchOnReconnect: 'always',
     refetchInterval: (current) =>
-      current.state.data?.pages.some((page) =>
-        page.items.some((row) =>
-          ['Pending', 'Queued', 'Processing'].includes(row.processingStatus),
-        ),
-      )
-        ? 5000
-        : false,
+      current.state.data?.pages.some((page) => page.items.some(sourceIsProcessing)) ? 5000 : false,
   });
   const details = useQueries({
     queries: selected.map((source) => ({

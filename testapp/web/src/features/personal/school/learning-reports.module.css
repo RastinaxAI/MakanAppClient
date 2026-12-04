@@ -111,3 +111,21 @@
   display: grid;
   gap: 12px;
 }
+
+.gradeLink {
+  display: inline-block;
+  min-height: 44px;
+  padding: 4px 0;
+  text-align: start;
+  color: var(--primary);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+}
+.gradeDetail {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  font-size: 18px;
+}

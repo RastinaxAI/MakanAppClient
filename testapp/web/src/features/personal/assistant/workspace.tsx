@@ -5,24 +5,41 @@ import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { ChevronRight, LoaderCircle } from '@/components/ui/icons';
+import {
+  AlertCircle,
+  ChevronRight,
+  LoaderCircle,
+  Menu,
+  Layers,
+  SquarePen,
+  MoreHorizontal,
+  History,
+  Plus,
+  Sparkles,
+  CalendarDays,
+  FileText,
+  Calculator,
+  BookOpen,
+  SendHorizontal,
+  CirclePlus,
+} from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
+import { PanelAction, PanelActions } from '@/components/ui/panel-actions';
 import { useAutosizeTextarea } from '@/components/hooks/use-autosize-textarea';
 import { Dialog, DialogContent, DialogStyleContext } from '@/components/ui/dialog';
 import { ConfirmAction } from '@/components/ui/confirm-action';
-import { LoadingSkeleton } from '@/components/ui/states';
+import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import { useViewState } from '@/components/hooks/use-view-state';
 import { useSidebarLayout } from '@/components/navigation/sidebar-layout';
 import { DesktopSidebarToggle } from '@/components/navigation/sidebar-toggle';
-import { ContextBackLink } from '@/components/navigation/page-back';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 import { useMediaQuery } from '@/components/hooks/use-media-query';
-import { SceneLead } from '@/components/ui/page-lead';
+import { PageLead, SceneLead } from '@/components/ui/page-lead';
 import { Composer, ComposerField } from '@/components/ui/composer';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import { usePersonal } from '@/features/personal/provider';
-import { useWorkspaceSnapshot } from '@/features/personal/workspaces';
+import { useWorkspaceSnapshot } from '@/features/personal/workspace-snapshot';
 import {
   AssistantContextPanel,
   AssistantContextDrawer,
@@ -32,26 +49,34 @@ import {
   type AssistantSourceChoice,
 } from '@/features/personal/sources/assistant-connection';
 import type { SourceCreateTarget } from '@/features/personal/sources/catalog';
+import { sourceAiSelectable, sourceIsProcessing } from '@/features/personal/sources/model';
 import {
   AssistantPayer,
+  AssistantQuotaNotice,
   AssistantContextPicker,
   useAssistantPolicy,
   useAssistantContext,
 } from '@/features/personal/assistant/payer';
 import { AssistantResult, AssistantText } from '@/features/personal/assistant/result';
+import { RecentConversations } from './recent-conversations';
 import { useAssistantHistory } from '@/features/personal/assistant/history';
 import { useAssistantRequest } from '@/features/personal/assistant/use-assistant-request';
 import { checkAssistantQuota } from '@/features/personal/assistant/preflight';
-import { sourceVersions, validGuid, type AiPayer } from '@/features/personal/assistant/model';
+import {
+  assistantAnswerText,
+  sourceVersions,
+  validGuid,
+  type AiPayer,
+} from '@/features/personal/assistant/model';
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
 import { aiConversationId } from '@/lib/api/ai-stream';
 import { contextSignature } from '@/lib/client-surface';
 
 import { assistantPreparedPrompts } from '@/content/fa';
-import appearance from './assistant.module.css';
-import frameStyles from '@/components/v5/frame.module.css';
-import tokens from '../../../design/tokens.json';
+import appearance from './workspace.module.css';
+import frameStyles from '@/components/layout/frame.module.css';
+import tokens from '../../../../design/tokens.json';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForAssistantWorkspace = {
   common_back: defaultInterfaceCopy.common_back,
@@ -79,7 +104,7 @@ const SourceUpload = dynamic(
     import('@/features/personal/sources/catalog').then((module) => module.AssistantSourceUpload),
   { loading: () => <LoadingSkeleton /> },
 );
-type Prompt = (typeof assistantPreparedPrompts)[number];
+type Prompt = { [K in keyof (typeof assistantPreparedPrompts)[number]]: string };
 type Turn = {
   scope: string;
   reveal: boolean;
@@ -89,7 +114,7 @@ type Turn = {
   operationId: string;
 };
 
-export function ReferenceAssistant() {
+export function AssistantPage() {
   const { session } = usePersonal();
   const params = useSearchParams();
   const queryId = params.get('conversationId') ?? params.get('conversation');
@@ -191,6 +216,7 @@ function AssistantWorkspace({
 
   const { session, call } = usePersonal();
   const params = useSearchParams();
+  const recentOpen = params.get('view') === 'history';
   const promptsOpen = params.get('view') === 'prompts' || params.get('tab') === 'outputs';
   const policy = useAssistantPolicy();
   const assistantContext = useAssistantContext(policy.unmetered);
@@ -238,9 +264,10 @@ function AssistantWorkspace({
     blocked,
   );
   const requestedSourceDrawer = params.get('tab') === 'sources';
-  const [drawerOpen, setDrawerOpen] = useState(
-    params.get('view') === 'history' || params.get('tab') === 'sources',
-  );
+  const [inspectedSourceId, setInspectedSourceId] = useState<string | null>(null);
+  const inspectedSource = library.items.find((source) => source.sourceId === inspectedSourceId);
+  const [drawerOpen, setDrawerOpen] = useState(requestedSourceDrawer);
+  const [sourceChoicesOpen, setSourceChoicesOpen] = useState(requestedSourceDrawer);
   const [browseOpen, setBrowseOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [addKind, setAddKind] = useState<'file' | 'text' | null>(null);
@@ -257,6 +284,8 @@ function AssistantWorkspace({
   const uploadOrigin = useRef<HTMLElement | null>(null);
   const [newConfirm, setNewConfirm] = useState(false);
   const [options, setOptions] = useState(false);
+  const [statusOpen, setStatusOpen] = useState(false);
+  const [chatPane, setChatPane] = useState<HTMLDivElement | null>(null);
   const [waitingQuestion, setWaitingQuestion] = useState<string | null>(null);
   const [payer, setPayer] = useViewState<AiPayer | ''>(
     'makan:draft:view:' + session.user.id + ':account:assistant:payer:' + contextKey,
@@ -331,10 +360,20 @@ function AssistantWorkspace({
   const contextPaneId = useId();
   const contextWidth = isDesktop ? tokens.layout.desktopContext : tokens.layout.tabletContext;
   const workspaceGap = tokens.layout.featureGap;
-  const splitViewport = useMediaQuery('(min-width: 820px)');
+  const splitViewport = useMediaQuery('(min-width: 768px)');
   const canInline =
     splitViewport && bounds.width >= contextWidth + workspaceGap + tokens.layout.chatMinWidth;
   const inlinePanel = canInline && (!isDesktop || preferences.assistantContextExpanded);
+  function revealContext() {
+    if (inlinePanel) {
+      document
+        .getElementById(contextPaneId)
+        ?.querySelector<HTMLElement>('input:not(:disabled), button')
+        ?.focus();
+    } else {
+      setDrawerOpen(true);
+    }
+  }
   useEffect(() => {
     const node = container.current;
     if (!node) return;
@@ -548,7 +587,10 @@ function AssistantWorkspace({
         setConversationId(validGuid(value.conversationId) ? value.conversationId : null);
         setConversationContext(historyScope);
         if (validGuid(value.conversationId)) {
-          history.remember(value.conversationId);
+          history.remember(value.conversationId, {
+            title: question,
+            preview: assistantAnswerText(value),
+          });
           onAcknowledged(value.conversationId);
           const acknowledgedRoute = new URL(routeAtSend, window.location.origin);
           acknowledgedRoute.searchParams.set('conversationId', value.conversationId);
@@ -609,6 +651,19 @@ function AssistantWorkspace({
       onToggle={() => toggle('assistantContextExpanded')}
     />
   ) : null;
+  function choosePayer(value: AiPayer | '') {
+    setPayer(value);
+    if (value === 'Organization' || sources.length) setSelectedContext(contextKey);
+  }
+  function openRecent() {
+    if (scroll.current) readPosition.current = scroll.current.scrollTop;
+    setDrawerOpen(false);
+    const next = new URLSearchParams(params);
+    next.delete('tab');
+    next.set('view', 'history');
+    if (!recentOpen)
+      window.history.pushState({ makanHistory: true }, '', '/personal/assistant?' + next);
+  }
   const contextProps = {
     library,
     selected: sources,
@@ -617,10 +672,32 @@ function AssistantWorkspace({
     onNew: startNew,
     onAdd: () => openAdd(),
     onBrowse: () => setBrowseOpen(true),
+    sourceChoicesOpen,
+    onSourceChoices: () => setSourceChoicesOpen((value) => !value),
+    onProcessingSource: (id: string) => {
+      setDrawerOpen(false);
+      setInspectedSourceId(id);
+    },
+    onOptions: () => {
+      setDrawerOpen(false);
+      setOptions(true);
+    },
+    onStatus: () => {
+      setDrawerOpen(false);
+      setStatusOpen(true);
+    },
     history,
     conversationId: conversationId ?? initialId,
-    onHistorySelect,
+    onHistorySelect: (id: string) => {
+      setDrawerOpen(false);
+      onHistorySelect(id);
+    },
+    onAllHistory: openRecent,
     collapseControl: preferences.assistantContextExpanded ? contextControl : null,
+    onPrompts: () => {
+      setDrawerOpen(false);
+      switchView(true);
+    },
   };
   const quotaRefused =
     request.error instanceof ApiError &&
@@ -643,73 +720,112 @@ function AssistantWorkspace({
     request.restored &&
     !request.waiting &&
     !discoveryPending;
+  const starterPrompts = [
+    { id: 'plan', label: translate('client.suggestions.plan'), icon: CalendarDays },
+    { id: 'report', label: translate('client.suggestions.report'), icon: FileText },
+    { id: 'math', label: translate('client.suggestions.math'), icon: Calculator },
+    { id: 'review', label: translate('client.suggestions.review'), icon: BookOpen },
+  ];
   const header = (
     <header
       className={uiClass(appearance.header, frameStyles.webHeader)}
       data-web-page-header="assistant"
       role="banner"
     >
-      {promptsOpen ? (
-        <button
-          type="button"
-          className={uiClass(frameStyles.webHeaderBack, frameStyles.webOnly)}
-          aria-label={uiText.common_back}
-          onClick={() => switchView(false)}
-        >
-          <ChevronRight size={22} />
-        </button>
-      ) : (
-        <ContextBackLink
-          href="/personal/assistant?view=chat"
-          className={uiClass(frameStyles.webHeaderBack, frameStyles.webOnly)}
-          aria-label={uiText.common_back}
-        >
-          <ChevronRight size={22} />
-        </ContextBackLink>
-      )}
-      {!preferences.assistantContextExpanded && contextControl}
-      {!canInline && (
+      {!promptsOpen && (
         <Button
           ref={contextTrigger}
-          variant="secondary"
+          variant="ghost"
           size="icon"
-          className={appearance.contextTrigger}
+          className={appearance.menuTrigger}
           aria-label={t.openContext}
           aria-expanded={drawerOpen}
-          onClick={() => setDrawerOpen(true)}
+          onClick={revealContext}
         >
-          <FigmaIcon name="composer-context" size={22} />
+          <Menu size={22} aria-hidden="true" />
         </Button>
       )}
-      <h1 className={frameStyles.webHeaderTitle} aria-label={t.title}>
-        <button
-          ref={contextTitle}
-          type="button"
-          onClick={() => setOptions(true)}
-          aria-label={policy.unmetered ? uiText.v101Ui.assistantContext : ai.chooseQuota}
-          title={contextName}
+      {promptsOpen || recentOpen ? (
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={uiText.common_back}
+          onClick={() =>
+            recentOpen && window.history.state?.makanHistory
+              ? window.history.back()
+              : switchView(false)
+          }
         >
-          {t.title}
-        </button>
+          <ChevronRight size={22} />
+        </Button>
+      ) : !canInline ? (
+        <Button
+          variant="ghost"
+          size="icon"
+          className={appearance.contextTrigger}
+          aria-label={policy.unmetered ? uiText.v101Ui.assistantContext : ai.chooseQuota}
+          onClick={() => setOptions(true)}
+        >
+          <Layers size={22} aria-hidden="true" />
+        </Button>
+      ) : null}
+      {!preferences.assistantContextExpanded && contextControl}
+      <h1 className={frameStyles.webHeaderTitle}>
+        {recentOpen ? (
+          translate('client.allThreads')
+        ) : canInline ? (
+          <button
+            ref={contextTitle}
+            type="button"
+            title={contextName}
+            aria-label={policy.unmetered ? uiText.v101Ui.assistantContext : ai.chooseQuota}
+            onClick={() => setOptions(true)}
+          >
+            {t.title}
+          </button>
+        ) : (
+          t.title
+        )}
       </h1>
-      <Button
-        variant="secondary"
-        className={appearance.promptAction}
-        onClick={() => switchView(!promptsOpen)}
-      >
-        <span>{promptsOpen ? t.backToChat : t.prompts}</span>
-      </Button>
+      <div className={appearance.headerActions}>
+        {recentOpen ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={translate('client.assistantContext')}
+            onClick={() => setOptions(true)}
+          >
+            <MoreHorizontal size={22} />
+          </Button>
+        ) : (
+          <>
+            <Button variant="ghost" size="icon" aria-label={t.newConversation} onClick={startNew}>
+              <Plus size={22} aria-hidden="true" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={uiText.v102Ui.history}
+              onClick={openRecent}
+            >
+              <History size={22} aria-hidden="true" />
+            </Button>
+          </>
+        )}
+      </div>
     </header>
   );
   return (
     <DialogStyleContext.Provider value={{ content: 'scope', overlay: '' }}>
-      <V5Scene
+      <ProductPage
         id={
-          promptsOpen
-            ? 'AST-24'
-            : visibleTurns.length || history.data?.turns.length
-              ? 'AST-02'
-              : 'AST-01'
+          recentOpen
+            ? 'AST-06'
+            : promptsOpen
+              ? 'AST-24'
+              : visibleTurns.length || history.data?.turns.length
+                ? 'AST-02'
+                : 'AST-01'
         }
         title={t.title}
         back="/personal"
@@ -735,8 +851,19 @@ function AssistantWorkspace({
           >
             {canInline && <AssistantContextPanel {...contextProps} />}
           </aside>
-          <div className={appearance.chatPane}>
+          <div ref={setChatPane} className={appearance.chatPane}>
             {header}
+            {recentOpen && (
+              <PanelActions overlay>
+                <PanelAction
+                  id="history-new"
+                  label={t.newConversation}
+                  icon={<SquarePen size={24} />}
+                  onClick={startNew}
+                  disabled={blocked}
+                />
+              </PanelActions>
+            )}
             <div
               ref={scroll}
               className={uiClass(appearance.body, promptsOpen && appearance.promptBody)}
@@ -776,7 +903,17 @@ function AssistantWorkspace({
                   {t.answerReady(turns.length)}
                 </p>
               )}
-              {promptsOpen ? (
+              {recentOpen ? (
+                <section className={appearance.recentPage} data-assistant-history-page>
+                  <RecentConversations
+                    full
+                    history={history}
+                    selected={conversationId}
+                    onSelect={onHistorySelect}
+                    disabled={blocked}
+                  />
+                </section>
+              ) : promptsOpen ? (
                 <section className={appearance.prepared} data-assistant-prompts>
                   <SceneLead scene="AST03" />
                   <div className={appearance.promptGrid}>
@@ -800,8 +937,32 @@ function AssistantWorkspace({
                 <>
                   {!initialId && !visibleTurns.length && !request.waiting && !request.error && (
                     <section className={appearance.startHint} data-assistant-start-hint>
-                      <h2>{uiText.v102Ui.startTitle}</h2>
-                      <p>{uiText.v102Ui.startHint}</p>
+                      <span className={appearance.starterIcon}>
+                        <Sparkles size={24} aria-hidden="true" />
+                      </span>
+                      <h2>{translate('client.assistantStart')}</h2>
+                      <p>{translate('client.assistantHint')}</p>
+                      <div className={appearance.starterPrompts}>
+                        {starterPrompts.map(({ id, label, icon: Icon }) => (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() =>
+                              applyPrompt({
+                                id,
+                                title: label,
+                                description: label,
+                                text: translate(
+                                  `client.starterQuestions.${id as 'plan' | 'report' | 'math' | 'review'}`,
+                                ),
+                              })
+                            }
+                          >
+                            <Icon size={22} aria-hidden="true" />
+                            <span>{label}</span>
+                          </button>
+                        ))}
+                      </div>
                     </section>
                   )}
                   {initialId && deepLinkBlocked && (
@@ -979,7 +1140,7 @@ function AssistantWorkspace({
                 </button>
               </p>
             )}
-            <div className={appearance.composeDock}>
+            <div hidden={recentOpen} className={appearance.composeDock}>
               <Composer
                 className={appearance.composer}
                 data-ui="composer"
@@ -989,6 +1150,19 @@ function AssistantWorkspace({
                 }}
                 aria-busy={request.busy}
               >
+                <Button
+                  type="submit"
+                  size="icon"
+                  className={appearance.send}
+                  aria-label={uiText.text_a3dd80a69e93}
+                  disabled={!canSend}
+                >
+                  {request.busy ? (
+                    <LoaderCircle size={22} className="spinner" />
+                  ) : (
+                    <SendHorizontal size={22} aria-hidden="true" />
+                  )}
+                </Button>
                 <ComposerField
                   ref={composeRef}
                   placeholder={translate('assistant.write')}
@@ -1001,38 +1175,22 @@ function AssistantWorkspace({
                   aria-label={uiText.text_c3fd8e948061}
                   onChange={(event) => setDraft(event.target.value)}
                 />
-                <div className={appearance.composeControls}>
-                  <p className={uiClass('sr-only')}>{t.optionalSources}</p>
-                  <span className={appearance.composeSpacer} aria-hidden="true" />
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="secondary"
-                    aria-label={t.addSource}
-                    onClick={() => openAdd()}
-                  >
-                    <FigmaIcon name="composer-plus" size={22} />
-                  </Button>
-                  <Button
-                    type="submit"
-                    size="icon"
-                    className={appearance.send}
-                    aria-label={uiText.text_a3dd80a69e93}
-                    disabled={!canSend}
-                  >
-                    {request.busy ? (
-                      <LoaderCircle size={22} className="spinner" />
-                    ) : (
-                      <FigmaIcon name="composer-send" size={22} />
-                    )}
-                  </Button>
-                </div>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="secondary"
+                  aria-label={t.addSource}
+                  onClick={() => openAdd()}
+                >
+                  <CirclePlus size={22} aria-hidden="true" />
+                </Button>
+                <p className={uiClass('sr-only')}>{t.optionalSources}</p>
               </Composer>
             </div>
           </div>
         </div>
-      </V5Scene>
-      {(!canInline || requestedSourceDrawer) && (
+      </ProductPage>
+      {(!canInline || requestedSourceDrawer || drawerOpen) && (
         <AssistantContextDrawer
           open={drawerOpen}
           onOpenChange={setDrawerOpen}
@@ -1077,8 +1235,12 @@ function AssistantWorkspace({
           <DialogContent
             title={t.addSource}
             description={!addKind ? t.addSourceHint : undefined}
-            className={appearance.addDialog}
-            closeIcon={<FigmaIcon name="v103-close" size={22} />}
+            variant={addKind ? 'workspace-page' : 'default'}
+            portalContainer={addKind ? chatPane : undefined}
+            className={addKind ? undefined : appearance.addDialog}
+            closeIcon={
+              addKind ? <ChevronRight size={22} /> : <FigmaIcon name="v103-close" size={22} />
+            }
             onCloseAutoFocus={(event) => {
               event.preventDefault();
               if (uploadOrigin.current?.isConnected)
@@ -1174,6 +1336,93 @@ function AssistantWorkspace({
         }}
       />
       <Dialog
+        open={!!inspectedSourceId}
+        onOpenChange={(open) => {
+          if (!open) setInspectedSourceId(null);
+        }}
+      >
+        <DialogContent
+          title={translate('assistant.sourceStatus')}
+          scenario="AST-10"
+          variant="workspace-page"
+          className={appearance.processingPage}
+          portalContainer={chatPane}
+        >
+          <div className={appearance.processingStatus} role="status">
+            {library.isError ? (
+              <ErrorState error={library.error} onRetry={() => void library.refetch()} />
+            ) : (
+              <EmptyState
+                title={
+                  inspectedSource && sourceIsProcessing(inspectedSource)
+                    ? translate('assistant.preparingSource')
+                    : inspectedSource && sourceAiSelectable(inspectedSource)
+                      ? t.sourceReady
+                      : inspectedSource?.processingStatus === 'Failed'
+                        ? t.sourceFailed
+                        : t.sourceUnavailable
+                }
+                description={
+                  inspectedSource && sourceIsProcessing(inspectedSource)
+                    ? translate('assistant.processingSourceHint', {
+                        name: inspectedSource.file?.originalFileName || inspectedSource.title,
+                      })
+                    : inspectedSource?.title
+                }
+                icon={
+                  inspectedSource && sourceIsProcessing(inspectedSource) ? (
+                    <span className={appearance.processingIcon} aria-hidden="true">
+                      <AlertCircle size={24} />
+                    </span>
+                  ) : (
+                    <FileText size={28} />
+                  )
+                }
+              />
+            )}
+          </div>
+          <Button
+            className={appearance.processingReturn}
+            onClick={() => setInspectedSourceId(null)}
+          >
+            {translate('assistant.returnToChat')}
+          </Button>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={statusOpen} onOpenChange={setStatusOpen}>
+        <DialogContent
+          title={translate('client.serviceStatus')}
+          variant="workspace-page"
+          portalContainer={chatPane}
+          closeIcon={<ChevronRight size={22} />}
+          footer={
+            <Button asChild>
+              <Link href="/personal/subscription">{translate('client.subscriptionPayments')}</Link>
+            </Button>
+          }
+        >
+          {policy.isPending ? (
+            <LoadingSkeleton />
+          ) : policy.isError ? (
+            <ErrorState error={policy.error} onRetry={() => void policy.refetch()} />
+          ) : policy.unmetered ? (
+            <p role="status">{uiText.v101Ui.unmetered}</p>
+          ) : selectedPayer ? (
+            <AssistantQuotaNotice payer={selectedPayer} />
+          ) : (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setStatusOpen(false);
+                setOptions(true);
+              }}
+            >
+              {ai.chooseQuota}
+            </Button>
+          )}
+        </DialogContent>
+      </Dialog>
+      <Dialog
         open={options}
         onOpenChange={(open) => {
           setOptions(open);
@@ -1182,14 +1431,38 @@ function AssistantWorkspace({
       >
         <DialogContent
           title={policy.unmetered ? uiText.v101Ui.assistantContext : ai.chooseQuota}
+          variant="workspace-page"
+          scenario="AST-03"
+          portalContainer={chatPane}
+          footer={
+            !policy.unmetered && (
+              <Button
+                disabled={request.busy || (waitingQuestion !== null && !selectedPayer)}
+                onClick={() => {
+                  const waiting = waitingQuestion;
+                  setWaitingQuestion(null);
+                  setOptions(false);
+                  if (waiting !== null) void send();
+                }}
+              >
+                {waitingQuestion !== null ? ai.send : ai.done}
+              </Button>
+            )
+          }
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             contextTitle.current?.focus({ preventScroll: true });
           }}
         >
+          <PageLead
+            title={translate('assistant.contextSources')}
+            description={translate('assistant.contextSourcesHint')}
+            variant="form"
+          />
           <div className="v5-native-form">
             {policy.unmetered ? (
               <AssistantContextPicker
+                onClose={() => setOptions(false)}
                 disabled={blocked}
                 onSelected={() => {
                   setConversationId(null);
@@ -1199,10 +1472,7 @@ function AssistantWorkspace({
             ) : (
               <AssistantPayer
                 value={selectedPayer}
-                onChange={(value) => {
-                  setPayer(value);
-                  if (value === 'Organization' || sources.length) setSelectedContext(contextKey);
-                }}
+                onChange={choosePayer}
                 disabled={blocked}
                 checkQuota={!request.pending}
               />
@@ -1220,15 +1490,14 @@ function AssistantWorkspace({
             <p>{ai.privacy}</p>
             <Link href="/personal/assistant/studio">{t.legacyTools}</Link>
             <Button
-              disabled={request.busy || (waitingQuestion !== null && !selectedPayer)}
+              variant="outline"
+              disabled={blocked}
               onClick={() => {
-                const waiting = waitingQuestion;
-                setWaitingQuestion(null);
                 setOptions(false);
-                if (waiting !== null) void send();
+                setBrowseOpen(true);
               }}
             >
-              {waitingQuestion !== null ? ai.send : ai.done}
+              {translate('client.mySources')}
             </Button>
           </div>
         </DialogContent>

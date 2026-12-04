@@ -1,4 +1,4 @@
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 import * as uiText from '@/content/fa';
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
@@ -6,7 +6,7 @@ import tokens from '../../design/tokens.json';
 import './globals.css';
 import '@/design/tokens.css';
 
-import foundations from '@/components/v5/foundations.module.css';
+import foundations from '@/components/ui/foundations.module.css';
 import fields from '@/components/ui/field.module.css';
 import { RootProviders } from '@/components/providers';
 import { cookies } from 'next/headers';
@@ -29,10 +29,10 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: uiText.brand_name, statusBarStyle: 'default' },
   icons: {
     icon: [
-      { url: '/icons/makan-32.png?v=mim-1', sizes: '32x32', type: 'image/png' },
-      { url: '/brand/makan-mark.svg?v=mim-1', sizes: 'any', type: 'image/svg+xml' },
+      { url: '/icons/makan-32.png?v=client-1', sizes: '32x32', type: 'image/png' },
+      { url: '/brand/makan-mark.svg?v=client-1', sizes: 'any', type: 'image/svg+xml' },
     ],
-    apple: '/icons/makan-apple-180.png?v=mim-1',
+    apple: '/icons/makan-apple-180.png?v=client-1',
   },
 };
 export const viewport: Viewport = {

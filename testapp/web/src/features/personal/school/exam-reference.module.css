@@ -369,7 +369,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .sidebar {
-    grid-row: 1;
+    grid-row: 2;
   }
   .sidebar > .navigator:last-child {
     display: none;

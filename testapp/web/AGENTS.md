@@ -13,7 +13,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - Read `docs/DESIGN_SYSTEM.md`, `docs/UI_UX_STANDARDS.md` and the relevant motion/accessibility guide before visual infrastructure changes.
 - `design/tokens.json` owns active colors, metrics and motion. Generate `src/design/tokens.css` with `npm run design:build`; do not edit generated CSS directly.
-- The original Figma file uses the 19 active pages listed in `docs/FIGMA_SYNC.md`; pages prefixed Archive are historical. Canonical frame IDs remain stable.
+- The current client Figma file is `QZj8BRcu2q5Z5RodsZPyXg`, with 160 scenarios and 480 native frames in `design/figma-frames.json`. Older Figma documents in `docs/FIGMA_SYNC.md` are historical. Technical legacy scene IDs remain stable for routes/tests.
 - Preserve caret-based text entry, native six-digit OTP, locale direction, account-scoped messaging/assistant state and existing backend contracts.
 - Do not replace all page layouts in Phase 01 or remove historical route identities based on their names.
 - Use the isolated local fixture for browser tests; distinguish source inventory, UI test evidence and production verification.

@@ -853,7 +853,7 @@ for (const theme of ['light', 'dark']) {
     });
     await page.goto(picker);
     await page.getByRole('button', { name: phoneContacts.title, exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: phoneContacts.title, exact: true });
+    const dialog = page.locator('[role="dialog"][data-device-contacts]');
     await expect(dialog).toBeVisible();
     expect(lookups).toEqual([]);
     expect(
@@ -945,7 +945,7 @@ test('phone contacts: unsupported desktop falls back to the existing phone form;
     await noOverflow(page);
   }
   await page.getByRole('button', { name: phoneContacts.title, exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: phoneContacts.title, exact: true });
+  const dialog = page.locator('[role="dialog"][data-device-contacts]');
   await expect(dialog).toContainText(phoneContacts.unsupported);
   await expect(dialog.getByRole('button', { name: phoneContacts.choose, exact: true })).toHaveCount(
     0,
@@ -964,7 +964,7 @@ for (const failure of ['AbortError', 'NotAllowedError'])
     await login(context, 'Student', false);
     await page.goto(picker);
     await page.getByRole('button', { name: phoneContacts.title, exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: phoneContacts.title, exact: true });
+    const dialog = page.locator('[role="dialog"][data-device-contacts]');
     await dialog.getByRole('button', { name: phoneContacts.choose, exact: true }).click();
     await expect(dialog.getByRole('status')).toContainText(
       failure === 'AbortError' ? phoneContacts.cancelled : phoneContacts.denied,
@@ -996,7 +996,7 @@ test('phone contacts: a rate limit stops discovery without retries or automatic 
   });
   await page.goto(picker);
   await page.getByRole('button', { name: phoneContacts.title, exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: phoneContacts.title, exact: true });
+  const dialog = page.locator('[role="dialog"][data-device-contacts]');
   await dialog.getByRole('button', { name: phoneContacts.choose, exact: true }).click();
   await expect(dialog.getByRole('alert')).toBeVisible();
   await expect(
@@ -1019,7 +1019,11 @@ test('phone contacts: the contacts-directory entry preserves saved aliases and r
   await page.goto('/personal/contacts');
   const trigger = page.getByRole('button', { name: new RegExp(phoneContacts.title) });
   await trigger.click();
-  const dialog = page.getByRole('dialog', { name: phoneContacts.title, exact: true });
+  const dialog = page.locator('[role="dialog"][data-device-contacts]');
+  await expect(
+    dialog.getByRole('heading', { name: 'همگام‌سازی مخاطبین', exact: true }).first(),
+  ).toBeVisible();
+  await dialog.getByRole('button', { name: 'انتخاب مخاطبین', exact: true }).click();
   await dialog.getByRole('button', { name: phoneContacts.choose, exact: true }).click();
   await expect(
     dialog.getByRole('button', { name: phoneContacts.saved, exact: true }),
@@ -1050,7 +1054,7 @@ test('phone contacts: an oversized selection is explained before any number look
   await login(context, 'Student', false);
   await page.goto(picker);
   await page.getByRole('button', { name: phoneContacts.title, exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: phoneContacts.title, exact: true });
+  const dialog = page.locator('[role="dialog"][data-device-contacts]');
   await dialog.getByRole('button', { name: phoneContacts.choose, exact: true }).click();
   await expect(dialog.getByRole('status')).toHaveText(phoneContacts.limit);
   const state = await (await request.get(fixture + '/__test__/state')).json();

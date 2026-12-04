@@ -170,7 +170,12 @@ test('an expired invitation cannot be accepted by UI or by a different account',
     const state = await login(recipient, 'Teacher', false);
     const page = await recipient.newPage();
     await page.goto('/personal/messages?filter=All');
-    await page.locator('[data-messaging-invitations-entry]:visible').click();
+    await expect(page.locator('[data-messaging-invitations-entry]:visible')).toHaveCount(0);
+    await page.getByRole('button', { name: 'بیشترِ فهرست پیام‌ها' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('link', { name: /دعوت‌ها و درخواست‌ها/ })
+      .click();
     await expect(page.locator('[data-invitation-status="Expired"]')).toBeVisible();
     await expect(page.getByRole('button', { name: t.accept, exact: true })).toHaveCount(0);
     expect(

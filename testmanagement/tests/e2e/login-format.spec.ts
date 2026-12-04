@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-test('deployment identifies the management service without a session or backend request', async ({ request }) => {
+test('deployment identifies the management service without a session or backend request', async ({
+  request,
+}) => {
   const response = await request.get('/api/health');
   expect(response.status()).toBe(200);
   expect(await response.json()).toEqual({ application: 'makan-management-panel', status: 'ok' });
@@ -12,7 +14,9 @@ test.beforeEach(async ({ request }) => {
   await request.post('http://127.0.0.1:4100/__control', { data: { reset: true } });
 });
 
-test('the root opens the canonical entry page and protected pages return there', async ({ request }) => {
+test('the root opens the canonical entry page and protected pages return there', async ({
+  request,
+}) => {
   const root = await request.get('/', { maxRedirects: 0 });
   expect(root.status()).toBe(307);
   expect(root.headers().location).toBe('/login');
@@ -24,7 +28,9 @@ test('the root opens the canonical entry page and protected pages return there',
   expect(protectedPage.headers().location).toBe('/login');
 });
 
-test('both entry links render the owner login without permanent redirect loops', async ({ request }) => {
+test('both entry links render the owner login without permanent redirect loops', async ({
+  request,
+}) => {
   for (const path of ['/login', '/enter']) {
     const response = await request.get(path + '?access=owner-required', { maxRedirects: 0 });
     expect(response.status()).toBe(200);
@@ -65,7 +71,7 @@ test('login constrains the national mobile and six-digit OTP before sending', as
   expect(verifications).toBe(0);
   await code.fill('۱۲۳۴۵۶');
   await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
-  await expect(page.locator('main h1')).toHaveText('نمای کلی');
+  await expect(page.locator('main h1')).toHaveText('مدیریت پلتفرم ماکان');
   expect(challenges).toBe(1);
   expect(verifications).toBe(1);
 });

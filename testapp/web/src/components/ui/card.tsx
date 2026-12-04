@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 export function Card({
   variant = 'default',

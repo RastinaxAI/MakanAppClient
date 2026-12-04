@@ -2,7 +2,7 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Select as NativeSelect, SearchField } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Building2, ChevronDown, Info } from '@/components/ui/icons';
@@ -12,8 +12,8 @@ import { Button } from '@/components/ui/button';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
-import { V4Field, V4List, V4Row } from '@/components/v4/page';
-import { useSceneContextSummary, useSceneFormAction } from '@/components/v5/form-actions';
+import { DataField, DataList, DataRow } from '@/components/ui/data-list';
+import { useSceneContextSummary, useSceneFormAction } from '@/components/layout/page-slots';
 import { useTextDraft } from '@/components/hooks/use-text-draft';
 import { useViewState } from '@/components/hooks/use-view-state';
 import { contextSignature } from '@/lib/client-surface';
@@ -37,7 +37,7 @@ import {
   type Mark,
 } from './attendance-model';
 import { useAttendanceRoster } from './attendance-roster';
-import { useWorkspaceSnapshot } from '../workspaces';
+import { useWorkspaceSnapshot } from '../workspace-snapshot';
 import { sessionTimeRange } from './session-time';
 import styles from './school.module.css';
 import * as defaultInterfaceCopy from '@/content/fa';
@@ -387,7 +387,7 @@ function AttendanceEditor({
         </>
       )}
       {filtered.length ? (
-        <V4List>
+        <DataList>
           {filtered.map((row) => {
             const change = rows?.[row.enrollmentId],
               name = names[row.enrollmentId] || t.unknownName;
@@ -399,7 +399,7 @@ function AttendanceEditor({
               item.status === 'Cancelled' ||
               (!row.attendanceId && item.status !== 'Scheduled');
             return (
-              <V4Row
+              <DataRow
                 key={row.enrollmentId}
                 title={name}
                 testId={'attendance-' + row.enrollmentId}
@@ -453,16 +453,16 @@ function AttendanceEditor({
               />
             );
           })}
-        </V4List>
+        </DataList>
       ) : (
         <EmptyState title={search.trim() ? t.noMatch : t.empty} />
       )}
       {pending.some(([id]) => !entry(id)) && (
-        <V4List>
+        <DataList>
           {pending
             .filter(([id]) => !entry(id))
             .map(([id], index) => (
-              <V4Row
+              <DataRow
                 key={id}
                 title={t.missingRow(number(index + 1))}
                 description={t.memberUnavailable}
@@ -475,7 +475,7 @@ function AttendanceEditor({
                 }}
               />
             ))}
-        </V4List>
+        </DataList>
       )}
       <div className={styles.attendancePolicy}>
         <Info size={20} aria-hidden="true" />
@@ -561,9 +561,9 @@ function AttendanceEditor({
           }}
           feedback={
             <>
-              <V4List>
+              <DataList>
                 {Object.entries(overlay.rows).map(([id, row]) => (
-                  <V4Row
+                  <DataRow
                     key={id}
                     title={names[id] || t.unknownName}
                     description={
@@ -581,7 +581,7 @@ function AttendanceEditor({
                     }
                   />
                 ))}
-              </V4List>
+              </DataList>
               {!!error && <ErrorState error={error} />}
               {(draft.text !== JSON.stringify(overlay.rows) ||
                 Object.entries(overlay.rows).some(([id, row]) => conflict(id, row))) && (
@@ -689,13 +689,13 @@ function AttendanceRowDialog({
             ))}
           </fieldset>
           {recorded && (
-            <V4Field label={t.reason}>
+            <DataField label={t.reason}>
               <NativeInput
                 value={d.values.reason}
                 onChange={(event) => d.set('reason', event.target.value)}
                 required
               />
-            </V4Field>
+            </DataField>
           )}
           {(!base || d.stale) && <p role="status">{t.conflictHint}</p>}
           <div className={uiClass('confirm-actions')}>

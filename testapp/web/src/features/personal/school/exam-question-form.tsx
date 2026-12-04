@@ -6,7 +6,7 @@ import {
   Select as NativeSelect,
 } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useContext, useState } from 'react';
 import * as copy from '@/content/fa';
@@ -14,9 +14,9 @@ import type { components } from '@/generated/api/schema';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { NumberInput } from '@/components/ui/number-input';
-import { V4CheckLine, V4Field, V4List, V4SwitchRow } from '@/components/v4/page';
-import { V5Scene } from '@/components/v5/scene';
-import { SceneMenuClose, useSceneMenuTools } from '@/components/v5/form-actions';
+import { DataCheckLine, DataField, DataList, DataSwitchRow } from '@/components/ui/data-list';
+import { ProductPage } from '@/components/layout/product-page';
+import { SceneMenuClose, useSceneMenuTools } from '@/components/layout/page-slots';
 import { persianDigits } from '@/lib/formatting';
 import { usePersonal } from '../provider';
 import { WorkflowDraftConflict, useWorkflowDraft } from './workflow';
@@ -167,7 +167,7 @@ export function ExamQuestionForm({
       ? t.allTypes
       : copy.fileTypeList(types?.map(typeLabel) ?? []) || t.noTypes;
   return (
-    <V5Scene
+    <ProductPage
       id={removeOpen ? 'MK-153' : 'MK-152'}
       title={descriptive ? t.title : t.objectiveTitle}
       back={base + '/exams/' + exam.id + '/edit'}
@@ -295,7 +295,7 @@ export function ExamQuestionForm({
         }
       />
       <fieldset className={uiClass('v5-native-fields v5-native-form')} disabled={disabled}>
-        <V4Field label={t.prompt}>
+        <DataField label={t.prompt}>
           <NativeTextarea
             data-exam-question-prompt
             rows={3}
@@ -303,15 +303,15 @@ export function ExamQuestionForm({
             value={v.prompt}
             onChange={(event) => draft.set('prompt', event.target.value)}
           />
-        </V4Field>
-        <V4Field label={t.score} error={v.score && !validScore ? t.invalidScore : undefined}>
+        </DataField>
+        <DataField label={t.score} error={v.score && !validScore ? t.invalidScore : undefined}>
           <NumberInput
             required
             decimal
             value={v.score}
             onValueChange={(value) => draft.set('score', value)}
           />
-        </V4Field>
+        </DataField>
         {!validOrder && (
           <p className={uiClass('field-error')} role="alert">
             {t.invalidOrder}
@@ -319,17 +319,17 @@ export function ExamQuestionForm({
         )}
         {descriptive ? (
           <>
-            <V4List>
-              <V4SwitchRow
+            <DataList>
+              <DataSwitchRow
                 title={t.files}
                 description={t.filesHint}
                 checked={v.files}
                 disabled={disabled}
                 onCheckedChange={(value) => draft.set('files', value)}
               />
-            </V4List>
+            </DataList>
             {v.files && (
-              <V4Field
+              <DataField
                 label={t.policy}
                 error={!types?.length ? t.noTypes : !validLimits ? t.invalidLimits : undefined}
               >
@@ -342,13 +342,13 @@ export function ExamQuestionForm({
                 >
                   {policyLabel}
                 </button>
-              </V4Field>
+              </DataField>
             )}
           </>
         ) : (
           <>
             {options?.map((option, index) => (
-              <V4Field
+              <DataField
                 key={option.order}
                 label={copy.text_92d381e9e27f + persianDigits(String(index + 1))}
               >
@@ -366,9 +366,9 @@ export function ExamQuestionForm({
                     )
                   }
                 />
-              </V4Field>
+              </DataField>
             ))}
-            <V4Field label={copy.text_1ac128e79e40}>
+            <DataField label={copy.text_1ac128e79e40}>
               <NativeSelect
                 required
                 value={options?.find((o) => o.isCorrect)?.order ?? ''}
@@ -391,7 +391,7 @@ export function ExamQuestionForm({
                   </option>
                 ))}
               </NativeSelect>
-            </V4Field>
+            </DataField>
             {!validOptions && <p className={uiClass('field-error')}>{t.invalidOptions}</p>}
           </>
         )}
@@ -417,13 +417,13 @@ export function ExamQuestionForm({
       <Dialog open={policyOpen} onOpenChange={setPolicyOpen}>
         <DialogContent title={t.policy}>
           <fieldset className={uiClass('v5-native-fields')} disabled={disabled}>
-            <V4CheckLine
+            <DataCheckLine
               label={copy.text_aacb94b9f8cb}
               checked={v.textRequired}
               onCheckedChange={(value) => draft.set('textRequired', value)}
             />
             {[...new Set([...mimeOptions, ...(types ?? [])])].map((mime) => (
-              <V4CheckLine
+              <DataCheckLine
                 key={mime}
                 label={typeLabel(mime)}
                 checked={!!types?.includes(mime)}
@@ -437,13 +437,13 @@ export function ExamQuestionForm({
                 }
               />
             ))}
-            <V4Field
+            <DataField
               label={copy.text_5b0f84fa02d1}
               error={v.count && !positiveInt32(v.count) ? t.invalidLimits : undefined}
             >
               <NumberInput value={v.count} onValueChange={(value) => draft.set('count', value)} />
-            </V4Field>
-            <V4Field
+            </DataField>
+            <DataField
               label={copy.text_93b036d10054}
               error={v.megabytes && !validLimits ? t.invalidLimits : undefined}
             >
@@ -452,7 +452,7 @@ export function ExamQuestionForm({
                 value={v.megabytes}
                 onValueChange={(value) => draft.set('megabytes', value)}
               />
-            </V4Field>
+            </DataField>
           </fieldset>
           {!types?.length && <p role="alert">{t.noTypes}</p>}
           {!validLimits && <p role="alert">{t.invalidLimits}</p>}
@@ -463,7 +463,7 @@ export function ExamQuestionForm({
           </div>
         </DialogContent>
       </Dialog>
-    </V5Scene>
+    </ProductPage>
   );
 }
 function QuestionMenu({
@@ -486,7 +486,7 @@ function QuestionMenu({
   const close = useContext(SceneMenuClose);
   useSceneMenuTools(
     <>
-      <V4Field label={copy.text_36f2e5cc8da2}>
+      <DataField label={copy.text_36f2e5cc8da2}>
         <NativeSelect
           disabled={disabled}
           value={type}
@@ -498,10 +498,10 @@ function QuestionMenu({
           <option value="Descriptive">{copy.text_65f21708171c}</option>
           <option value="ObjectiveSingleChoice">{copy.text_8fc194cdb8aa}</option>
         </NativeSelect>
-      </V4Field>
-      <V4Field label={t.order}>
+      </DataField>
+      <DataField label={t.order}>
         <NumberInput disabled={disabled} required value={order} onValueChange={onOrder} />
-      </V4Field>
+      </DataField>
       {onRemove && (
         <Button
           type="button"

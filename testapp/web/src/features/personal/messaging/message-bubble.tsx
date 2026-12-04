@@ -1,9 +1,9 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
+import { uiClass } from '@/components/ui/classes';
 
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
-import { V4List, V4Row } from '@/components/v4/page';
+import { DataList, DataRow } from '@/components/ui/data-list';
 import { Forward, Bookmark, Flag } from '@/components/ui/icons';
 import {
   Info,
@@ -17,6 +17,8 @@ import {
 } from './messenger-icons';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { ErrorState } from '@/components/ui/states';
+import { Button } from '@/components/ui/button';
+import { PageLead } from '@/components/ui/page-lead';
 import { MessageActions, type MessageActionMode } from './message-actions';
 import { useEffect, useRef, useState, type ReactNode, type ComponentProps } from 'react';
 import type { components } from '@/generated/api/schema';
@@ -39,6 +41,7 @@ const interfaceCopyForMessageBubble = {
   text_ab182e469ee4: defaultInterfaceCopy.text_ab182e469ee4,
   text_e75b2f3a2657: defaultInterfaceCopy.text_e75b2f3a2657,
   text_fcc5b6fed863: defaultInterfaceCopy.text_fcc5b6fed863,
+  text_fe8b0330df51: defaultInterfaceCopy.text_fe8b0330df51,
 };
 
 type MessageAuthor = Pick<
@@ -76,6 +79,7 @@ export function MessageBubble({
   onRestoreFocus?: () => void;
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForMessageBubble);
+  const { t: copy } = useI18n();
 
   const { transfer } = usePersonal();
   const downloadAbort = useRef<AbortController | null>(null);
@@ -205,6 +209,11 @@ export function MessageBubble({
         <DialogContent
           title={uiText.text_78ddf2493e4e}
           scenario="MSG-07"
+          variant="workspace-page"
+          portalContainer={
+            open ? trigger.current?.closest<HTMLElement>('[data-message-room]') : undefined
+          }
+          footer={<Button onClick={() => setOpen(false)}>{uiText.text_fe8b0330df51}</Button>}
           onCloseAutoFocus={(event) => {
             if (editRequested.current) {
               event.preventDefault();
@@ -224,6 +233,7 @@ export function MessageBubble({
             }
           }}
         >
+          <PageLead title={copy('messages.messageActions')} variant="form" />
           <div
             onPointerDownCapture={() => {
               openingRelease.current = false;
@@ -236,7 +246,7 @@ export function MessageBubble({
               }
             }}
           >
-            <V4List>
+            <DataList>
               {onReply && (
                 <MessageActionRow
                   title={uiText.text_a6340bbd29bf}
@@ -363,7 +373,7 @@ export function MessageBubble({
                   }}
                 />
               )}
-            </V4List>
+            </DataList>
           </div>
         </DialogContent>
       </Dialog>
@@ -407,8 +417,8 @@ export function MessageBubble({
   );
 }
 
-function MessageActionRow(props: ComponentProps<typeof V4Row>) {
-  return <V4Row {...props} ariaLabel={props.title} />;
+function MessageActionRow(props: ComponentProps<typeof DataRow>) {
+  return <DataRow {...props} ariaLabel={props.title} />;
 }
 
 /** Keep local, confirmed and received group messages in the same geometry. */

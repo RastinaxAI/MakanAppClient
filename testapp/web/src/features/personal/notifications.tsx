@@ -2,10 +2,10 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { Button } from '@/components/ui/button';
-import { ProductContext, V5Scene } from '@/components/v5/scene';
+import { ProductContext, ProductPage } from '@/components/layout/product-page';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
 import { date } from '@/lib/formatting';
@@ -80,7 +80,7 @@ export function NotificationsPage() {
     { poll: 15000 },
   );
   return (
-    <V5Scene
+    <ProductPage
       id="MK-344"
       title={uiText.text_9f2a436a61f3}
       back="/personal/profile"
@@ -230,7 +230,7 @@ export function NotificationsPage() {
           )}
         </DialogContent>
       </Dialog>
-    </V5Scene>
+    </ProductPage>
   );
 }
 

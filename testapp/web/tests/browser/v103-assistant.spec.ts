@@ -27,6 +27,39 @@ test.beforeEach(async ({ request }) => {
   await request.post(fixture + '/__test__/ai-integration', { data: { usageMode: 'Unmetered' } });
 });
 
+test('a processing source follows server readiness while the assistant draft stays editable', async ({
+  page,
+  context,
+  request,
+}) => {
+  await login(context, 'Student', false);
+  expect(
+    (await request.post(fixture + '/__test__/source-processing', { data: { sourceId } })).ok(),
+  ).toBe(true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/personal/assistant');
+  const draft = question(page);
+  await draft.fill('پرسش ذخیره‌شده برای بعد');
+  await openAssistantContext(page);
+  await page.locator('[data-source-processing]:visible').first().click();
+  const status = page.locator('[data-design-scenario="AST-10"]');
+  await expect(status).toContainText('در حال آماده‌سازی منبع');
+  await settleLayout(status);
+  const card = (await status.getByRole('status').boundingBox())!;
+  const back = status.getByRole('button', { name: 'بازگشت به گفتگو', exact: true });
+  const action = (await back.boundingBox())!;
+  expect(Math.abs(card.y - 236)).toBeLessThan(2);
+  expect(card.height).toBe(225);
+  expect(action.y - card.y - card.height).toBeCloseTo(27, 0);
+  expect(
+    (await request.post(fixture + '/__test__/source-ai-ready', { data: { sourceId } })).ok(),
+  ).toBe(true);
+  await expect(status.getByRole('heading', { name: t.sourceReady, exact: true })).toBeVisible();
+  await back.click();
+  await expect(draft).toHaveValue('پرسش ذخیره‌شده برای بعد');
+  expect(await writes(request)).toHaveLength(0);
+});
+
 for (const theme of ['light', 'dark'])
   test(`V10.3 workspace uses actual available width and keeps the draft in ${theme}`, async ({
     page,
@@ -334,6 +367,7 @@ test('failed and unavailable source reads stay distinct from an empty library an
     await route.fulfill({ response, json: body });
   });
   await page.goto('/personal/assistant');
+  await openAssistantContext(page);
   await expect(source(page)).toBeDisabled();
   await expect(page.locator('[data-assistant-source-list]')).toContainText(t.sourceFailed);
   await question(page).fill('پرسش عمومی محفوظ');

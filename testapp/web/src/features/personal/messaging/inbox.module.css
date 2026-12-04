@@ -13,8 +13,16 @@
   background: var(--bg);
 }
 .inboxWorkspace > .sidebar {
-  margin-inline: auto;
-  background: var(--surface);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-inline-end: 0;
+  border-radius: 0;
+  background: var(--bg);
 }
 .inboxWorkspace :is(.top, .list) {
   width: 100%;
@@ -37,7 +45,8 @@
 }
 .sidebar,
 .panePadding {
-  padding: var(--space-16) var(--space-12);
+  position: relative;
+  padding: 0;
 }
 .top {
   flex: none;
@@ -48,8 +57,8 @@
   background: var(--bg);
 }
 .folderTop {
-  --folder-selected: var(--primary-button);
-  --folder-action: var(--on-primary);
+  --folder-selected: var(--primary);
+  --folder-action: var(--primary);
   --folder-muted: var(--muted);
   padding: 0;
   gap: 12px;
@@ -140,13 +149,14 @@
   min-width: 0;
   width: 100%;
   min-height: 44px;
-  margin-block: -2px;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-inline: contain;
   scrollbar-width: none;
-  align-items: center;
-  gap: 8px;
+  align-items: stretch;
+  gap: 0;
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--line);
   cursor: grab;
   user-select: none;
 }
@@ -159,40 +169,37 @@
 .folders > button,
 .folders > a {
   position: relative;
-  isolation: isolate;
   flex: 0 0 auto;
-  min-inline-size: 44px;
+  min-inline-size: 25%;
   min-height: 44px;
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  padding: 8px 16px;
+  padding: 8px 12px;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
   background: transparent;
-  color: var(--folder-muted);
+  color: var(--muted);
   font: inherit;
-  font-size: calc(var(--label-font-size) * var(--text-scale, 1));
-  font-weight: 500;
-  line-height: calc(var(--label-line-height) * var(--text-scale, 1));
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: 20px;
   text-align: center;
-  text-decoration: none;
   white-space: nowrap;
 }
 .folders > :is(button, a)::before {
   content: '';
   position: absolute;
-  inset: 2px 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--soft);
+  inset-inline: 8px;
+  bottom: 0;
+  height: 3px;
+  background: transparent;
 }
 .folders > button[aria-pressed='true'] {
-  color: var(--folder-action);
-  font-weight: 500;
+  color: var(--primary);
+  font-weight: 600;
 }
 .folders > button[aria-pressed='true']::before {
-  background: var(--folder-selected);
+  background: var(--primary);
 }
 .folders > :is(button, a):focus-visible {
   outline: 2px solid var(--folder-action);
@@ -200,7 +207,7 @@
 }
 .list {
   min-width: 0;
-  padding: 12px 0 0;
+  padding: 0;
 }
 .inboxCard {
   background: var(--surface);
@@ -209,8 +216,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 92px;
-  padding: 16px 12px;
+  min-height: 67px;
+  padding: 10px 12px;
   min-width: 0;
   flex: 1;
   border: 0;
@@ -224,13 +231,13 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: var(--avatar-bg);
   color: var(--avatar-text);
-  font-size: calc(18px * var(--text-scale, 1));
-  font-weight: 600;
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 500;
 }
 .avatar img {
   width: 100%;
@@ -246,7 +253,7 @@
   flex-direction: column;
   flex: 1;
   min-width: 0;
-  gap: 4px;
+  gap: 2px;
 }
 .row {
   display: flex;
@@ -260,30 +267,17 @@
   flex-wrap: wrap;
   min-width: 0;
   gap: 4px;
-  font-size: calc(var(--comfortable-font-size) * var(--text-scale, 1));
+  font-size: calc(14px * var(--text-scale, 1));
   font-weight: 600;
-  line-height: var(--comfortable-line-height);
+  line-height: calc(22px * var(--text-scale, 1));
   overflow-wrap: anywhere;
-}
-.tail {
-  display: flex;
-  flex-direction: column;
-  flex: none;
-  align-items: flex-end;
-  gap: 4px;
-  max-width: 64px;
-}
-.tail time {
-  color: var(--muted);
-  font-size: calc(10px * var(--text-scale, 1));
-  line-height: 1.5;
 }
 .preview,
 .orgLabel {
   min-width: 0;
   color: var(--muted);
-  font-size: calc(var(--label-font-size) * var(--text-scale, 1));
-  line-height: var(--label-line-height);
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: calc(20px * var(--text-scale, 1));
   overflow-wrap: anywhere;
 }
 .preview {
@@ -301,9 +295,9 @@
 .unread {
   display: grid;
   place-items: center;
-  min-width: 28px;
-  min-height: 28px;
-  padding: 3px 6px;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0 5px;
   border-radius: var(--radius-pill);
   background: var(--soft);
   color: var(--primary);
@@ -316,25 +310,13 @@
   justify-content: center;
   padding: 16px;
 }
-.compose:global(.button) {
-  --inbox-compose-size: 56px;
-  align-self: flex-end;
-  flex: 0 0 var(--inbox-compose-size);
-  width: var(--inbox-compose-size);
-  height: var(--inbox-compose-size);
-  min-width: var(--inbox-compose-size);
-  min-height: var(--inbox-compose-size);
-  padding: 0;
-  gap: 0;
-  border-radius: var(--radius-pill);
-}
 .scroll {
   flex: 1;
   min-height: 0;
   min-width: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-bottom: 12px;
+  padding-bottom: 136px;
   scroll-padding-block-start: var(--inbox-controls-height, 0px);
 }
 .fixedControls {
@@ -363,9 +345,9 @@
   flex: none;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--soft);
-  color: var(--text);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
 }
 .tool:hover {
   background: var(--surface2);
@@ -375,18 +357,19 @@
   height: 22px;
 }
 .header {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0;
   flex: none;
-  min-height: 44px;
-  padding: 0;
-  margin-bottom: 12px;
-  border-bottom: 0;
+  min-height: 60px;
+  padding: 6px 4px;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
   background: var(--surface);
 }
 .headerWithInvitations {
-  gap: var(--space-16);
+  gap: 0;
 }
 /* Row scrolling clears the sticky header; its own controls already occupy that inset. */
 .headerWithInvitations button {
@@ -399,30 +382,28 @@
 }
 .header h1,
 .header h2 {
-  flex: 1;
   min-width: 0;
-  font-size: calc(18px * var(--text-scale, 1));
+  font-size: calc(15px * var(--text-scale, 1));
   font-weight: 600;
-  line-height: calc(30px * var(--text-scale, 1));
+  line-height: calc(24px * var(--text-scale, 1));
   margin: 0;
   overflow-wrap: anywhere;
-  min-height: calc(26px * var(--text-scale, 1));
 }
 .heading {
+  position: absolute;
+  inset-inline: 96px;
   display: flex;
   flex-direction: column;
-  gap: 0;
-  flex: 1;
+  align-items: center;
   min-width: 0;
+  pointer-events: none;
+  text-align: center;
 }
 .heading p {
   font-size: calc(11px * var(--text-scale, 1));
   line-height: 1.6364;
   min-height: calc(18px * var(--text-scale, 1));
   color: var(--muted);
-}
-.peopleSearch {
-  padding: 0 16px 16px;
 }
 .filterNotice {
   padding: 16px;
@@ -452,53 +433,42 @@
   min-width: 0;
   min-height: 0;
   background: var(--chat-canvas);
-  border-radius: var(--radius-card);
+  border-radius: 0;
 }
 .noSelection p {
-  padding: 4px 12px;
-  border-radius: var(--radius-pill);
-  background: transparent;
+  margin-top: 7px;
+  padding: 0;
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 22px;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 21px;
   text-align: center;
   overflow-wrap: anywhere;
 }
-@media (min-width: 820px) {
+@media (min-width: 768px) {
+  .inboxWorkspace > .sidebar {
+    border-inline-end: 1px solid var(--line);
+  }
   .unselectedWorkspace {
-    display: grid;
-    grid-template-columns: 274px minmax(0, 1fr);
-    gap: 16px;
+    display: flex;
     padding: 0;
+    gap: 0;
   }
   .unselectedWorkspace > .sidebar {
+    flex: 0 0 260px;
+    width: 260px;
     height: 100%;
     margin: 0;
   }
   .noSelection {
-    display: grid;
-    place-items: center;
-    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
   }
 }
-@media (min-width: 1100px) {
-  .unselectedWorkspace {
-    display: flex;
-    gap: 0;
-    padding: 0;
-  }
+@media (min-width: 1200px) {
   .unselectedWorkspace > .sidebar {
-    flex: 0 0 340px;
-    width: 340px;
-    margin-inline-end: 16px;
-    transition:
-      width 180ms ease,
-      flex-basis 180ms ease,
-      margin-inline-end 180ms ease;
-  }
-  .noSelection {
-    flex: 1;
+    flex-basis: 344px;
+    width: 344px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -525,11 +495,12 @@
 .itemContainer {
   display: flex;
   min-width: 0;
+  min-height: 68px;
   border: 0;
-  border-radius: var(--radius-input);
-  /* Keep every paginated row addressable; defer layout/paint outside the scrollport. */
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
   content-visibility: auto;
-  contain-intrinsic-block-size: auto 92px;
+  contain-intrinsic-block-size: auto 68px;
 }
 .itemContainer:hover {
   background: var(--primary-soft);
@@ -540,13 +511,15 @@
   flex-direction: column;
   align-items: flex-end;
   justify-content: center;
-  padding-block: 6px;
+  padding-block: 8px;
   padding-inline-end: 12px;
 }
 .itemTime {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 2px;
+  padding-inline-start: 30px;
 }
 .itemTime time {
   white-space: nowrap;
@@ -560,6 +533,10 @@
   padding-inline-end: 12px;
 }
 .itemOptions {
+  position: absolute;
+  inset-inline-start: -8px;
+  top: 50%;
+  transform: translateY(-50%);
   flex: none;
   width: 44px;
   height: 44px;
@@ -569,70 +546,11 @@
   border-radius: 8px;
   color: var(--muted);
   background: transparent;
-  opacity: 0.65;
+  opacity: 0;
 }
 .itemContainer:hover .itemOptions,
 .itemContainer:focus-within .itemOptions {
   opacity: 1;
-}
-/* Optional embedded account list; the assistant has its own source panel. */
-.embeddedLegacy .top:not(.folderTop) {
-  padding: 14px;
-  gap: 12px;
-}
-.embeddedLegacy .search {
-  margin: 0;
-}
-.embeddedLegacy .search [data-ui='search'] {
-  min-height: 48px;
-  height: auto;
-  border-radius: 10px;
-  background: var(--surface);
-}
-.embeddedLegacy .search input {
-  min-height: 56px;
-  font-size: calc(16px * var(--text-scale, 1));
-}
-.embeddedLegacy .filter {
-  padding: 0;
-  border: 0;
-  box-shadow: none;
-  gap: 8px;
-}
-.embeddedLegacy .filter button {
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  padding: 8px 14px;
-  background: var(--surface);
-  font-size: calc(12px * var(--text-scale, 1));
-}
-.embeddedLegacy .filter button[aria-pressed='true'] {
-  background: var(--primary-soft);
-  border-color: var(--primary);
-}
-.embeddedLegacy .list {
-  padding: 0;
-}
-.embeddedLegacy .chatItem {
-  min-height: 84px;
-  margin: 0;
-  padding: 14px 16px;
-  gap: 12px;
-  border-radius: 0;
-  border: 0;
-  border-radius: var(--radius-input);
-}
-.embeddedLegacy .avatar {
-  width: 44px;
-  height: 44px;
-}
-.embeddedLegacy .row strong {
-  font-size: calc(14px * var(--text-scale, 1));
-  line-height: 1.65;
-}
-.embeddedLegacy .preview {
-  font-size: calc(13px * var(--text-scale, 1));
-  line-height: 24px;
 }
 .avatarSlot {
   position: relative;
@@ -640,4 +558,72 @@
   flex: none;
   width: 44px;
   height: 44px;
+}
+
+.headerActions {
+  display: flex;
+  margin-inline-start: auto;
+}
+.notificationRow {
+  display: flex;
+  align-items: center;
+  margin: 12px;
+  min-height: 50px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+.notificationLink {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 21px;
+}
+.notificationLink span {
+  flex: 1;
+  color: var(--text);
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .notificationLink {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+}
+.noSelectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.selectionContent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 0;
+  padding: max(16px, calc(34.375dvh - 64px)) 16px 24px;
+  overflow-y: auto;
+}
+.selectionContent img {
+  flex: none;
+  margin-bottom: 10px;
+}
+.selectionContent h2 {
+  font-size: calc(17px * var(--text-scale, 1));
+  line-height: 27px;
+  font-weight: 600;
+  text-align: center;
 }

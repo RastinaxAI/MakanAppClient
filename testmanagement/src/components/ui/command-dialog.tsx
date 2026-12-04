@@ -18,6 +18,8 @@ import { latinDigits, localDateTime, utcDateTime } from '@/lib/formatting';
 import { EntityPicker, PlanVersionPicker, referenceKind } from './entity-picker';
 type CommandProps = {
   title: string;
+  triggerLabel?: string;
+  primary?: boolean;
   path: string;
   method?: string;
   defaults?: Record<string, unknown>;
@@ -58,10 +60,10 @@ export function CommandDialog(props: CommandProps) {
       <DialogTrigger asChild>
         <Button
           size="sm"
-          variant={props.danger ? 'destructive' : 'outline'}
+          variant={props.danger ? 'destructive' : props.primary ? 'default' : 'outline'}
           disabled={props.disabled}
         >
-          {props.title}
+          {props.triggerLabel ?? props.title}
         </Button>
       </DialogTrigger>
       {open && (
@@ -140,6 +142,15 @@ function CommandForm({
           message: 'یکی از گزینه‌های مجاز را انتخاب کنید.',
           path: [name],
         });
+    if (
+      /^\/api\/admin\/v1\/school-applications\/[^/]+\/(review|decisions)$/.test(path) &&
+      (typeof data.applicantFeedback !== 'string' || !data.applicantFeedback.trim())
+    )
+      ctx.addIssue({
+        code: 'custom',
+        message: 'دلیل تصمیم را برای متقاضی بنویسید.',
+        path: ['applicantFeedback'],
+      });
     if (path === '/api/v1/me/profile' && typeof data.bio === 'string' && data.bio.length > 500)
       ctx.addIssue({
         code: 'custom',

@@ -6,7 +6,7 @@ import {
   Textarea as NativeTextarea,
 } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useAcademicScope } from './academic-scope';
 import { ActivityDeliveryStatus } from './activity-delivery';
@@ -31,7 +31,7 @@ import { useState } from 'react';
 import { usePersonal, usePersonalApi } from '../provider';
 import { AssignmentForm } from './assignment-form';
 import { AssignmentFiles } from './assignment-files';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import { StudentActivities } from './student-activities';
 import { ApiError } from '@/lib/api/errors';
 import f from './reference-form.module.css';
@@ -235,7 +235,7 @@ function CreateAssignment({ classId }: { classId: string }) {
   const a = useSchoolAction(),
     router = useRouter();
   return (
-    <V5Scene
+    <ProductPage
       id={personal ? 'MK-60' : 'MK-141'}
       title={uiText.text_6ddab36198ac}
       back={classPath(classId)}
@@ -286,7 +286,7 @@ function CreateAssignment({ classId }: { classId: string }) {
         </label>
       </fieldset>
       {a.feedback}
-    </V5Scene>
+    </ProductPage>
   );
 }
 export function AssignmentDetail({ id, teach }: { id: string; teach: boolean }) {

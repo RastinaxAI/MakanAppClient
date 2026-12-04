@@ -1,4 +1,5 @@
 'use client';
+import { RoleOverview } from './role-overview';
 import { useInterfaceCopy } from '@/content/i18n';
 import * as uiText from '@/content/fa';
 import { useI18n } from '@/content/i18n';
@@ -7,31 +8,33 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   BookOpen,
+  FileText,
   ClipboardList,
   CalendarDays,
+  ChevronLeft,
   NotebookPen,
   UserRoundCheck,
 } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
-import { ModuleBanner } from '@/components/ui/module-banner';
 import { Select } from '@/components/ui/input';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { V4List, V4Row } from '@/components/v4/page';
+import { DataList, DataRow } from '@/components/ui/data-list';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { ConnectionNotice } from '@/components/ui/connection-notice';
-import { PageLead } from '@/components/ui/page-lead';
 import { label } from '@/components/ui/states';
 import { ApiError } from '@/lib/api/errors';
 import { date, number } from '@/lib/formatting';
 import type { components } from '@/generated/api/schema';
 import { usePersonal, usePersonalApi } from '../provider';
-import { useWorkspaceSnapshot } from '../workspaces';
-import { nearestUpcoming } from './calendar-model';
+import { useWorkspaceSnapshot } from '../workspace-snapshot';
+import { localCalendarDay, nearestUpcoming, schoolDayRange } from './calendar-model';
+import { ActivityRow } from '@/components/ui/activity-row';
+import { useMediaQuery } from '@/components/hooks/use-media-query';
 import { base } from './shared';
 import layout from './dashboard-layout.module.css';
+import { SchoolBoardPreview } from './board-preview';
 import { SchoolQuickActions } from './quick-actions';
 import { SchoolTimeline } from './timeline';
-import { SchoolContextCard, SchoolMetrics } from './dashboard-primitives';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForSchoolFeed = {
   aiIntegration: defaultInterfaceCopy.aiIntegration,
@@ -54,6 +57,101 @@ const interfaceCopyForSchoolFeed = {
 type S = components['schemas'];
 type Dashboard = S['ManagerDashboardDto'] | S['TeacherDashboardDto'] | S['StudentDashboardDto'];
 const t = uiText.v6Ui;
+function StudentAgenda({ dashboard }: { dashboard: S['StudentDashboardDto'] }) {
+  const { t, locale } = useI18n();
+  const compact = useMediaQuery('(max-width: 767px)');
+  const day = localCalendarDay(new Date().toISOString());
+  const schedule = usePersonalApi<S['SessionResult'][]>(
+    '/api/v1/academic/schedule?' + new URLSearchParams(schoolDayRange(day)),
+    { enabled: compact },
+  );
+  const time = (value: string) =>
+    new Intl.DateTimeFormat(locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(new Date(value));
+  const due = dashboard.nearestAssignmentDeadline;
+  const invalid = schedule.data?.some((item) => item.organizationId !== dashboard.organizationId);
+  const sessions =
+    compact && !invalid
+      ? (schedule.data ?? [])
+          .filter((item) => item.status !== 'Cancelled' && localCalendarDay(item.startUtc) === day)
+          .toSorted((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc))
+      : [];
+  const entries = sessions.map((item) => ({
+    key: item.id,
+    title: item.title,
+    description: item.classTitle,
+    meta: time(item.startUtc),
+    href: base + '/sessions/' + item.id,
+  }));
+  const next = dashboard.nextSession;
+  if (
+    compact &&
+    next?.status === 'Scheduled' &&
+    localCalendarDay(next.startUtc) === day &&
+    !entries.some((row) => row.key === next.sessionId)
+  ) {
+    entries.push({
+      key: next.sessionId,
+      title: next.title,
+      description: next.classTitle,
+      meta: time(next.startUtc),
+      href: base + '/sessions/' + next.sessionId,
+    });
+  }
+  if (due && (!compact || localCalendarDay(due.dueAtUtc) === day))
+    entries.push({
+      key: due.assignmentId,
+      title: due.title,
+      description: due.classTitle,
+      meta: compact ? time(due.dueAtUtc) : t('client.dueTask'),
+      href: base + '/assignments/' + due.assignmentId,
+    });
+  for (const exam of dashboard.upcomingExams) {
+    if (exam.availableFromUtc && (!compact || localCalendarDay(exam.availableFromUtc) === day))
+      entries.push({
+        key: exam.examId,
+        title: exam.title,
+        description: exam.classTitle,
+        meta: compact ? time(exam.availableFromUtc) : t('client.examTask'),
+        href: base + '/classes/' + exam.classId + '?tab=exams',
+      });
+  }
+  return (
+    <div className={layout.studentAgenda} data-school-agenda>
+      <section>
+        <div className={layout.agendaHeading}>
+          <h3>{t(compact ? 'client.today' : 'client.upcomingTasks')}</h3>
+          <Link href={base + '/schedule'}>
+            {t('client.weekSchedule')} <ChevronLeft size={16} />
+          </Link>
+        </div>
+        <div className={layout.agendaRows}>
+          {compact && (schedule.isError || invalid) ? (
+            <ErrorState
+              error={schedule.error ?? new ApiError(409)}
+              onRetry={() => void schedule.refetch()}
+            />
+          ) : compact && schedule.isPending ? (
+            <LoadingSkeleton />
+          ) : entries.length ? (
+            entries.map(({ key, ...item }) => <ActivityRow key={key} {...item} />)
+          ) : (
+            <p className={layout.agendaEmpty}>
+              {t(compact ? 'client.noDayActivity' : 'client.noUpcomingTasks')}
+            </p>
+          )}
+        </div>
+      </section>
+      <section className={layout.schoolBoard} data-school-board>
+        <h3>{t('client.fromBoard')}</h3>
+        <SchoolBoardPreview organizationId={dashboard.organizationId} />
+      </section>
+    </div>
+  );
+}
 export function SchoolFeed() {
   const uiText = useInterfaceCopy(interfaceCopyForSchoolFeed);
 
@@ -96,6 +194,52 @@ export function SchoolFeed() {
   const nextExam = nearestUpcoming(exams, (item) => item.availableFromUtc);
   const grading = 'assignmentGradingQueue' in d ? d.assignmentGradingQueue.totalPendingCount : 0;
   const pending = 'pendingAssignmentCount' in d ? d.pendingAssignmentCount : 0;
+  const sessionCard = (
+    <section className={nextSession ? layout.sessionHero : layout.sessionEmpty}>
+      {nextSession && (
+        <img
+          className={layout.sessionArtwork}
+          src="/illustrations/learning-workshop.webp"
+          alt=""
+          width={372}
+          height={420}
+        />
+      )}
+      <div className={layout.sessionCopy}>
+        <h3>
+          {student ? t.schoolNextSession : t.schoolSoonSession}
+          {student && nextSession ? ' · ' + date(nextSession.startUtc, true) : ''}
+        </h3>
+        {nextSession ? (
+          <>
+            <h2>{nextSession.title}</h2>
+            <p>{nextSession.classTitle}</p>
+            {!student && (
+              <div className={layout.sessionTime}>
+                <span>{t.schoolTime}</span>
+                <b>{date(nextSession.startUtc, true)}</b>
+              </div>
+            )}
+            <Button asChild>
+              <Link href={base + '/sessions/' + nextSession.sessionId}>
+                {uiText.text_7841d322609a}
+              </Link>
+            </Button>
+          </>
+        ) : (
+          <>
+            <p>{uiText.v5Product.noUpcomingSession}</p>
+            <Button asChild variant="outline">
+              <Link href={base + '/schedule'}>
+                <CalendarDays size={19} />
+                {uiText.text_15aa7009c6f2}
+              </Link>
+            </Button>
+          </>
+        )}
+      </div>
+    </section>
+  );
   return (
     <>
       <ConnectionNotice
@@ -105,23 +249,70 @@ export function SchoolFeed() {
       />
       {student ? (
         <>
-          <ModuleBanner
-            data-school-welcome
-            eyebrow={organization + ' · ' + label(role ?? '')}
-            tone="welcome"
-            title={copy('school.heroTitle')}
-            description={copy('school.heroHint')}
-          />
+          <div className={layout.studentLead}>
+            <div className={layout.schoolIntro} data-school-welcome>
+              <p>{label(role ?? '')}</p>
+              <h2>{organization}</h2>
+              <p>
+                {(session.user.displayName ||
+                  [session.user.firstName, session.user.lastName].filter(Boolean).join(' ')) +
+                  ' · ' +
+                  label(role ?? '')}
+              </p>
+            </div>
+            {sessionCard}
+          </div>
+          <section className={layout.overview}>
+            <h3>{copy('client.atAGlance')}</h3>
+            <div className={layout.overviewCards}>
+              <Link href={base + '/classes'}>
+                <BookOpen size={24} />
+                <span>{copy('client.schoolClasses')}</span>
+                <b>
+                  {classes.data
+                    ? copy('client.classCount', { count: number(classes.data.length) })
+                    : copy('client.unknownCount')}
+                </b>
+              </Link>
+              <Link href={base + '/assignments'}>
+                <ClipboardList size={24} />
+                <span>{copy('client.assignments')}</span>
+                <b>{copy('client.taskCount', { count: number(pending) })}</b>
+              </Link>
+              <Link href={base + '/exams'}>
+                <FileText size={24} />
+                <span>{copy('client.exams')}</span>
+                <b>{copy('client.examCount', { count: number(exams.length) })}</b>
+              </Link>
+            </div>
+          </section>
+          {'pendingAssignmentCount' in d && <StudentAgenda dashboard={d} />}
         </>
       ) : (
         <>
-          <SchoolContextCard
-            title={organization}
-            description={label(role ?? '') + ' · ' + t.schoolTeaching}
-          />
-          <PageLead
-            title={uiText.schoolDashboard.teachingTitle}
-            description={uiText.schoolDashboard.teachingHint}
+          <RoleOverview
+            school={organization}
+            identity={[session.user.displayName, label(role ?? '')].filter(Boolean).join(' · ')}
+            rows={[
+              {
+                title: t.schoolNextSession,
+                description: nextSession?.title,
+                meta: nextSession ? date(nextSession.startUtc, true) : undefined,
+                href: nextSession
+                  ? base + '/sessions/' + nextSession.sessionId
+                  : base + '/schedule',
+              },
+              {
+                title: uiText.schoolOverview.freshAnswers,
+                meta: number(grading),
+                href: base + '/evaluations',
+              },
+              {
+                title: nextExam?.title || copy('sectionNav.manageExams'),
+                href: base + '/content?kind=Exam',
+              },
+            ]}
+            action={{ title: copy('sectionNav.classes'), href: base + '/classes' }}
           />
         </>
       )}
@@ -137,67 +328,14 @@ export function SchoolFeed() {
               : uiText.schoolDashboard.teacherTimeline)
           }
         />
-        <div className={layout.daySummary}>
-          {student && (
-            <SchoolMetrics
-              items={[
-                {
-                  label: uiText.schoolDashboard.remainingTasks,
-                  value: number(pending),
-                  description: nextAssignment ? nextAssignment.title : uiText.text_d0c8b7c92026,
-                },
-                {
-                  label: t.schoolNextSession,
-                  value: number(nextSession ? 1 : 0),
-                  description: nextSession
-                    ? uiText.schoolDashboard.nextTime(
-                        new Intl.DateTimeFormat('fa-IR', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                          hourCycle: 'h23',
-                        }).format(new Date(nextSession.startUtc)),
-                      )
-                    : uiText.v5Product.noUpcomingSession,
-                },
-              ]}
-            />
-          )}
-          <section className={nextSession ? layout.sessionHero : layout.sessionEmpty}>
-            <h3>{student ? t.schoolNextSession : t.schoolSoonSession}</h3>
-            {nextSession ? (
-              <>
-                <h2>{nextSession.classTitle}</h2>
-                <p>{nextSession.title}</p>
-                <div className={layout.sessionTime}>
-                  <span>{t.schoolTime}</span>
-                  <b>{date(nextSession.startUtc, true)}</b>
-                </div>
-                <Button asChild>
-                  <Link href={base + '/sessions/' + nextSession.sessionId}>
-                    {uiText.text_7841d322609a}
-                  </Link>
-                </Button>
-              </>
-            ) : (
-              <>
-                <p>{uiText.v5Product.noUpcomingSession}</p>
-                <Button asChild variant="outline">
-                  <Link href={base + '/schedule'}>
-                    <CalendarDays size={19} />
-                    {uiText.text_15aa7009c6f2}
-                  </Link>
-                </Button>
-              </>
-            )}
-          </section>
-        </div>
+        <div className={layout.daySummary}>{!student && sessionCard}</div>
       </div>
       <div className={layout.grid}>
         <section className={layout.section}>
           <h3>{student ? t.schoolForToday : t.schoolFollowUp}</h3>
-          <V4List>
+          <DataList>
             {nextAssignment && (
-              <V4Row
+              <DataRow
                 title={nextAssignment.title}
                 description={uiText.text_fbb3425cdeea + date(nextAssignment.dueAtUtc, true)}
                 icon={<ClipboardList />}
@@ -205,7 +343,7 @@ export function SchoolFeed() {
               />
             )}
             {!student && (
-              <V4Row
+              <DataRow
                 title={uiText.schoolOverview.freshAnswers}
                 description={uiText.text_522e4acaf773}
                 icon={<ClipboardList />}
@@ -214,14 +352,14 @@ export function SchoolFeed() {
               />
             )}
             {!student && nextSession && (
-              <V4Row
+              <DataRow
                 title={uiText.text_5ebf6333e4cd}
                 description={nextSession.title}
                 icon={<UserRoundCheck />}
                 href={base + '/sessions/' + nextSession.sessionId + '?view=attendance'}
               />
             )}
-            <V4Row
+            <DataRow
               title={student ? uiText.text_4f96bdc2ea91 : uiText.schoolOverview.lessonDrafts}
               description={
                 student ? uiText.text_d59bfca8883f : uiText.schoolOverview.lessonDraftHint
@@ -229,7 +367,7 @@ export function SchoolFeed() {
               icon={student ? <BookOpen /> : <NotebookPen />}
               href={student ? base + '/classes' : base + '/content?kind=Lesson'}
             />
-          </V4List>
+          </DataList>
           <Button asChild variant="ghost">
             <Link href={student ? base + '/assignments' : base + '/evaluations'}>
               {uiText.text_d0c8b7c92026}
@@ -238,25 +376,25 @@ export function SchoolFeed() {
         </section>
         <section className={layout.section}>
           <h3>{student ? t.schoolUpcoming : t.schoolWork}</h3>
-          <V4List>
+          <DataList>
             {student ? (
               <>
                 {nextExam && (
-                  <V4Row
+                  <DataRow
                     title={nextExam.title}
                     description={date(nextExam.availableFromUtc, true)}
                     icon={<ClipboardList />}
                     href={base + '/classes/' + nextExam.classId + '?tab=exams'}
                   />
                 )}
-                <V4Row
+                <DataRow
                   title={uiText.text_15aa7009c6f2}
                   description={t.schoolTomorrow}
                   icon={<CalendarDays />}
                   href={base + '/schedule'}
                 />
                 {'attendanceSummary' in d && (
-                  <V4Row
+                  <DataRow
                     title={uiText.serverAlignedUi.recordedAttendance}
                     description={number(d.attendanceSummary.recordedCount)}
                     icon={<UserRoundCheck />}
@@ -266,7 +404,7 @@ export function SchoolFeed() {
               </>
             ) : (
               <>
-                <V4Row
+                <DataRow
                   title={t.schoolNewAssignment}
                   icon={<ClipboardList />}
                   onClick={() => {
@@ -274,7 +412,7 @@ export function SchoolFeed() {
                     setNewActivity('assignments');
                   }}
                 />
-                <V4Row
+                <DataRow
                   title={t.schoolNewExam}
                   icon={<NotebookPen />}
                   onClick={() => {
@@ -282,7 +420,7 @@ export function SchoolFeed() {
                     setNewActivity('exams');
                   }}
                 />
-                <V4Row
+                <DataRow
                   title={uiText.serverAlignedUi.newSchoolContent}
                   icon={<BookOpen />}
                   onClick={() => {
@@ -292,7 +430,7 @@ export function SchoolFeed() {
                 />
               </>
             )}
-          </V4List>
+          </DataList>
         </section>
       </div>
       {!!classes.error && <ErrorState error={classes.error} />}

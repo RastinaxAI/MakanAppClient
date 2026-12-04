@@ -223,7 +223,7 @@ test('exam question navigation retains answers and exposes final review separate
   }
 });
 
-test('public introduction and phone sign-in follow the PDF without owner navigation', async ({
+test('public introduction and phone sign-in follow the current client frames without owner navigation', async ({
   page,
 }) => {
   for (const [width, height] of [
@@ -234,12 +234,12 @@ test('public introduction and phone sign-in follow the PDF without owner navigat
     await page.setViewportSize({ width, height });
     await page.goto('/welcome');
     await expect(
-      page.getByRole('heading', { name: 'یادگیری و ارتباط در کنار هم', exact: true }),
+      page.getByRole('heading', { name: 'ورود به فضای یادگیری ماکان', exact: true }),
     ).toBeVisible();
     await page.screenshot({ path: `test-results/reference-match/W01-actual-${width}.png` });
     await page.goto('/enter');
     await expect(page.getByLabel('شماره همراه', { exact: true })).toBeVisible();
-    await page.getByRole('heading', { name: 'سلام، خوش آمدی', exact: true }).click();
+    await page.getByRole('heading', { name: 'شماره همراه خود را وارد کنید', exact: true }).click();
     await page.screenshot({ path: `test-results/reference-match/A01-actual-${width}.png` });
   }
 });
@@ -269,12 +269,12 @@ test('desktop inbox restores only a previously opened, currently filtered conver
   await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toHaveCount(0);
   await page
     .getByRole('navigation', { name: 'نوع گفتگوها', exact: true })
-    .getByRole('button', { name: 'گروه‌ها', exact: true })
+    .getByRole('button', { name: 'گروه', exact: true })
     .click();
   await expect(page.getByRole('textbox', { name: 'متن پیام', exact: true })).toHaveCount(0);
   await page
     .getByRole('navigation', { name: 'نوع گفتگوها' })
-    .getByRole('button', { name: 'مستقیم', exact: true })
+    .getByRole('button', { name: 'شخصی', exact: true })
     .click();
   // An explicit list=1 remains the list when filtering. The account destination
   // resumes the remembered conversation on wide screens, without that override.

@@ -12,56 +12,42 @@ import { ErrorState, LoadingSkeleton, StatusBadge } from '@/components/ui/states
 import { useAccess } from '@/features/access-context/provider';
 import { useApi } from '@/lib/api/hooks';
 import { ApiError } from '@/lib/api/errors';
-import { money } from '@/lib/formatting';
+import { number } from '@/lib/formatting';
 import type { components } from '@/generated/api/schema';
 
 const root = '/api/admin/v1/school-applications';
 type Application = components['schemas']['SchoolApplicationResult'];
-
-export function SchoolApplicationsPage() {
-  return (
-    <>
-      <PageHeader
-        title="درخواست‌های تأسیس آموزشگاه"
-        description="بررسی پرونده، مدارک، بازخورد و سوابق تصمیم‌ها"
-      />
-      <p className="notice">
-        بررسی درخواست فعال است. خرید، پرداخت و راه‌اندازی مبتنی بر پرداخت در این انتشار غیرفعال‌اند؛
-        تأیید پرونده به معنی پرداخت یا آماده‌شدن آموزشگاه نیست.
-      </p>
-      <ListView
-        endpoint={root}
-        title="پرونده‌های تأسیس"
-        statusEnum="SchoolApplicationStatus"
-        columns={[
-          {
-            key: 'data.schoolName',
-            title: 'آموزشگاه',
-            link: (r) => '/admin/school-applications/' + r.id,
-          },
-          { key: 'kind', title: 'نوع متقاضی' },
-          { key: 'status', title: 'وضعیت بررسی' },
-          { key: 'revision', title: 'بازبینی' },
-          { key: 'createdAtUtc', title: 'ثبت' },
-          { key: 'updatedAtUtc', title: 'آخرین تغییر' },
-        ]}
-      />
-    </>
-  );
-}
-
+const decisions = [
+  ['NeedsChanges', 'درخواست اصلاح'],
+  ['Rejected', 'رد درخواست'],
+  ['Approved', 'تأیید پرونده'],
+] as const;
 export function SchoolApplicationDetail({ id }: { id: string }) {
   const { can } = useAccess();
   const path = root + '/' + id;
   const tab = useSearchParams().get('tab') ?? 'overview';
   const [revision, setRevision] = useState('');
   const [selectedRevision, setSelectedRevision] = useState<number | null>(null);
+  const [decision, setDecision] = useState('NeedsChanges'),
+    [reason, setReason] = useState('');
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const q = useApi<Application>(path + (selectedRevision ? '?revision=' + selectedRevision : ''));
   if (!can(path)) return <ErrorState error={new ApiError(403)} />;
   if (q.isPending) return <LoadingSkeleton />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   const data = q.data;
+  const latestDecision = [...data.decisions].sort(
+    (a, b) => Date.parse(b.occurredAtUtc) - Date.parse(a.occurredAtUtc),
+  )[0];
   const reviewing = selectedRevision === null && ['Submitted', 'UnderReview'].includes(data.status);
+  const options = [
+    ...(data.status === 'Submitted' && can(path + '/review', 'POST')
+      ? [['UnderReview', 'شروع بررسی']]
+      : []),
+    ...(can(path + '/decisions', 'POST') ? decisions : []),
+  ];
+  const chosen = options.some((option) => option[0] === decision) ? decision : options[0]?.[0];
+  const chosenTitle = options.find((option) => option[0] === chosen)?.[1] ?? '';
   async function reload() {
     const result = await q.refetch({ throwOnError: true });
     return { expectedVersion: result.data?.version };
@@ -69,83 +55,135 @@ export function SchoolApplicationDetail({ id }: { id: string }) {
   return (
     <>
       <PageHeader
-        title={data.data.schoolName || 'پرونده تأسیس آموزشگاه'}
-        description="نسخه، وضعیت و تصمیم‌ها مستقیماً از سرور دریافت می‌شوند."
-        parent={{ href: '/admin/school-applications', label: 'درخواست‌های تأسیس' }}
-        action={<StatusBadge value={data.status} />}
+        title="بررسی درخواست آموزشگاه"
+        description={data.data.schoolName + ' · بازبینی ' + number(data.revision)}
+        parent={{ href: '/admin/school-applications', label: 'درخواست‌های آموزشگاه' }}
       />
-      <IdCopy value={id} />
-      <p className="notice">
-        پرداخت و راه‌اندازی مبتنی بر پرداخت غیرفعال‌اند. تصمیم بررسی، سازمان یا پرداخت ساختگی ایجاد
-        نمی‌کند.
-      </p>
-      <SectionTabs
-        defaultTab="overview"
-        tabs={[
-          { key: 'overview', label: 'پرونده و مدارک' },
-          { key: 'history', label: 'سوابق پرونده' },
-        ]}
-      />
-      {tab === 'history' ? (
-        <ListView
-          endpoint={path + '/history'}
-          title="تاریخچه پرونده"
-          columns={[
-            { key: 'action', title: 'اقدام' },
-            { key: 'status', title: 'وضعیت' },
-            { key: 'revision', title: 'بازبینی' },
-            { key: 'reason', title: 'دلیل' },
-            { key: 'occurredAtUtc', title: 'زمان' },
-            { key: 'actorUserId', title: 'عامل' },
+      <div className="staff-case-form">
+        <div className="staff-case-field">
+          <label htmlFor="school-documents">مدارک</label>
+          <button
+            id="school-documents"
+            className="staff-input"
+            onClick={() => setDetailsOpen(true)}
+          >
+            {data.documents.length
+              ? number(data.documents.length) + ' مدرک · مشاهدهٔ اطلاعات'
+              : 'مدرکی گزارش نشده است · مشاهدهٔ پرونده'}
+          </button>
+        </div>
+        <div className="staff-case-field">
+          <label htmlFor="school-decision">تصمیم پیشنهادی</label>
+          <select
+            id="school-decision"
+            disabled={!reviewing || !options.length}
+            value={chosen ?? ''}
+            onChange={(e) => setDecision(e.target.value)}
+          >
+            {options.length ? (
+              options.map(([key, title]) => (
+                <option key={key} value={key}>
+                  {title}
+                </option>
+              ))
+            ) : (
+              <option value="">ثبت تصمیم مجاز نیست</option>
+            )}
+          </select>
+        </div>
+        <div className="staff-case-field">
+          <label htmlFor="school-reason">دلیل</label>
+          <textarea
+            id="school-reason"
+            rows={1}
+            maxLength={1000}
+            value={reviewing ? reason : (latestDecision?.applicantFeedback ?? '')}
+            onChange={(e) => setReason(e.target.value)}
+            disabled={!reviewing || !options.length}
+            placeholder="دلیل تصمیم را بنویسید"
+          />
+        </div>
+      </div>
+      <details
+        className="operational-details"
+        open={detailsOpen || tab === 'history'}
+        onToggle={(e) => setDetailsOpen(e.currentTarget.open)}
+      >
+        <summary>مدارک، سوابق و اطلاعات پرونده</summary>
+        <IdCopy value={id} />
+        <StatusBadge value={data.status} />
+        {can('/api/admin/v1/audit-logs') && (
+          <p>
+            <Link className="text-link" href={'/admin/audit?targetId=' + id}>
+              رخدادهای حسابرسی همین پرونده
+            </Link>
+          </p>
+        )}
+        <SectionTabs
+          defaultTab="overview"
+          tabs={[
+            { key: 'overview', label: 'پرونده و مدارک' },
+            { key: 'history', label: 'سوابق پرونده' },
           ]}
         />
-      ) : (
-        <>
-          <Panel title="انتخاب بازبینی پرونده">
-            <form
-              className="filter-bar"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const n = Number(revision);
-                if (Number.isSafeInteger(n) && n > 0) setSelectedRevision(n);
-              }}
-            >
-              <label>
-                شماره بازبینی
-                <input
-                  type="number"
-                  min="1"
-                  step="1"
-                  value={revision}
-                  onChange={(e) => setRevision(e.target.value)}
-                />
-              </label>
-              <Button
-                type="submit"
-                variant="outline"
-                disabled={!Number.isSafeInteger(Number(revision)) || Number(revision) < 1}
-              >
-                مشاهده بازبینی
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => {
-                  setRevision('');
-                  setSelectedRevision(null);
+        {tab === 'history' ? (
+          <ListView
+            endpoint={path + '/history'}
+            title="تاریخچه پرونده"
+            columns={[
+              { key: 'action', title: 'اقدام' },
+              { key: 'status', title: 'وضعیت' },
+              { key: 'revision', title: 'بازبینی' },
+              { key: 'reason', title: 'دلیل' },
+              { key: 'occurredAtUtc', title: 'زمان' },
+              { key: 'actorUserId', title: 'عامل' },
+            ]}
+          />
+        ) : (
+          <>
+            <Panel title="انتخاب بازبینی پرونده">
+              <form
+                className="filter-bar"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const n = Number(revision);
+                  if (Number.isSafeInteger(n) && n > 0) setSelectedRevision(n);
                 }}
               >
-                نسخه جاری
-              </Button>
-            </form>
-            {selectedRevision && (
-              <p className="notice">
-                در حال مشاهده بازبینی {selectedRevision} هستید؛ ثبت تصمیم فقط روی نسخه جاری ممکن
-                است.
-              </p>
-            )}
-          </Panel>
-          <div className="detail-grid">
+                <label>
+                  شماره بازبینی
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={revision}
+                    onChange={(e) => setRevision(e.target.value)}
+                  />
+                </label>
+                <Button
+                  type="submit"
+                  variant="outline"
+                  disabled={!Number.isSafeInteger(Number(revision)) || Number(revision) < 1}
+                >
+                  مشاهده بازبینی
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setRevision('');
+                    setSelectedRevision(null);
+                  }}
+                >
+                  نسخه جاری
+                </Button>
+              </form>
+              {selectedRevision && (
+                <p className="notice">
+                  مشاهدهٔ بازبینی {number(selectedRevision)}؛ تصمیم فقط روی نسخهٔ جاری ممکن است.
+                </p>
+              )}
+            </Panel>
             <Panel title="اطلاعات متقاضی">
               <DataView value={data.data} />
               <DataView
@@ -173,8 +211,7 @@ export function SchoolApplicationDetail({ id }: { id: string }) {
                 <p className="field-help">مدرکی گزارش نشده است.</p>
               )}
               <p className="field-help">
-                شناسه فایل، مجوز دریافت آن نیست. قرارداد مدیریتی این پرونده مسیر دانلود مدرک ارائه
-                نمی‌کند.
+                قرارداد مدیریتی این پرونده مسیر دانلود مدرک ارائه نمی‌کند.
               </p>
             </Panel>
             <Panel title="مدیر اولیه">
@@ -190,12 +227,7 @@ export function SchoolApplicationDetail({ id }: { id: string }) {
             </Panel>
             <Panel title="پیشرفت گزارش‌شده">
               {data.progress ? (
-                <DataView
-                  value={{
-                    ...data.progress,
-                    amount: money(data.progress.amount, data.progress.currency),
-                  }}
-                />
+                <DataView value={data.progress} />
               ) : (
                 <p className="field-help">پیشرفتی گزارش نشده است.</p>
               )}
@@ -208,59 +240,61 @@ export function SchoolApplicationDetail({ id }: { id: string }) {
                   </Button>
                 )}
             </Panel>
-          </div>
-          {reviewing && (
-            <Panel title="بررسی و تصمیم">
-              <div className="row-actions">
-                {data.status === 'Submitted' && (
-                  <CommandDialog
-                    title="شروع بررسی"
-                    path={path + '/review'}
-                    defaults={{
-                      expectedVersion: data.version,
-                      decision: null,
-                      initialManagerUserId: null,
-                    }}
-                    hidden={['decision', 'initialManagerUserId']}
-                    onReload={reload}
-                  />
-                )}
-                {(['NeedsChanges', 'Rejected', 'Approved'] as const).map((decision, index) => (
-                  <CommandDialog
-                    key={decision}
-                    title={['درخواست اصلاح', 'رد درخواست', 'تأیید پرونده'][index]}
-                    path={path + '/decisions'}
-                    description="تصمیم و بازخورد برای متقاضی ثبت می‌شوند؛ ادامه مراحل مالی در این انتشار فعال نیست."
-                    defaults={{
-                      expectedVersion: data.version,
-                      decision,
-                      initialManagerUserId: data.proposedInitialManagerUserId ?? null,
-                    }}
-                    hidden={['decision', 'initialManagerUserId']}
-                    onReload={reload}
-                    danger={decision === 'Rejected'}
-                    preview={
-                      <p className="notice">
-                        {data.data.schoolName} · بازبینی {data.revision}
-                      </p>
-                    }
-                  />
-                ))}
-              </div>
+            <Panel title="تصمیم‌های ثبت‌شده">
+              {data.decisions.length ? (
+                data.decisions.map((item) => (
+                  <div key={item.id} className="nested-block">
+                    <DataView value={item} />
+                  </div>
+                ))
+              ) : (
+                <p className="field-help">تصمیمی گزارش نشده است.</p>
+              )}
             </Panel>
-          )}
-          <Panel title="تصمیم‌های ثبت‌شده">
-            {data.decisions.length ? (
-              data.decisions.map((decision) => (
-                <div key={decision.id} className="nested-block">
-                  <DataView value={decision} />
-                </div>
-              ))
-            ) : (
-              <p className="field-help">تصمیمی گزارش نشده است.</p>
-            )}
-          </Panel>
-        </>
+          </>
+        )}
+        <p className="notice">
+          پرداخت و راه‌اندازی مبتنی بر پرداخت غیرفعال‌اند. تأیید پرونده به معنی آماده‌شدن آموزشگاه
+          نیست.
+        </p>
+      </details>
+      {!options.length && (
+        <p className="field-help">اختیار این حساب برای این پرونده فقط مشاهده است.</p>
+      )}
+      {!reviewing && (
+        <p className="staff-case-summary" role="status">
+          وضعیت فعلی پرونده: <StatusBadge value={data.status} />
+        </p>
+      )}
+      {reviewing && chosen && (
+        <div className="staff-primary-action">
+          <CommandDialog
+            key={chosen}
+            title={chosenTitle}
+            triggerLabel="بازبینی تصمیم"
+            primary
+            path={path + (chosen === 'UnderReview' ? '/review' : '/decisions')}
+            disabled={!reason.trim()}
+            description="دلیل و بازخورد را بررسی کنید؛ تصمیم برای همین پرونده ثبت می‌شود."
+            defaults={{
+              expectedVersion: data.version,
+              decision: chosen === 'UnderReview' ? null : chosen,
+              initialManagerUserId:
+                chosen === 'UnderReview' ? null : (data.proposedInitialManagerUserId ?? null),
+              applicantFeedback: reason.trim(),
+            }}
+            hidden={['decision', 'initialManagerUserId']}
+            onReload={reload}
+            onSuccess={() => setReason('')}
+            preview={
+              <p className="notice">
+                {data.data.schoolName} · بازبینی {number(data.revision)}
+                <br />
+                <bdi>{id}</bdi>
+              </p>
+            }
+          />
+        </div>
       )}
     </>
   );

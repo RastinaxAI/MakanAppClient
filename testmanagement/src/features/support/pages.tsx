@@ -22,6 +22,7 @@ export function SupportTicketsPage() {
       <ListView
         endpoint={root}
         title="تیکت‌های پشتیبانی"
+        primaryActionLabel="بررسی تیکت"
         statusEnum="SupportTicketStatus"
         columns={[
           {

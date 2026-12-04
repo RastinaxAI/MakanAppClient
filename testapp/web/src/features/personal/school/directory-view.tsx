@@ -1,6 +1,6 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import Link from 'next/link';
 import { FolderPlus, FolderOpen, Users, UserRound } from '@/components/ui/icons';

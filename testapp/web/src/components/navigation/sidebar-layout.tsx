@@ -7,7 +7,7 @@ type Preferences = {
   assistantContextExpanded: boolean;
 };
 const defaults: Preferences = {
-  mainExpanded: true,
+  mainExpanded: false,
   assistantContextExpanded: true,
 };
 const LayoutContext = createContext<
@@ -42,7 +42,10 @@ export function SidebarLayoutProvider({
       if (saved && typeof saved === 'object') {
         const candidate = saved as Record<string, unknown>;
         restored = {
-          mainExpanded: typeof candidate.mainExpanded === 'boolean' ? candidate.mainExpanded : true,
+          mainExpanded:
+            typeof candidate.mainExpanded === 'boolean'
+              ? candidate.mainExpanded
+              : defaults.mainExpanded,
           assistantContextExpanded:
             typeof candidate.assistantContextExpanded === 'boolean'
               ? candidate.assistantContextExpanded

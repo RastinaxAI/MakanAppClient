@@ -1,5 +1,5 @@
 'use client';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import * as Menu from '@radix-ui/react-dropdown-menu';

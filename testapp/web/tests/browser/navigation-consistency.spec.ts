@@ -56,7 +56,7 @@ for (const width of [320, 390, 834, 1440])
       await page.screenshot({
         path: `test-results/input-login-motion/screenshots/${width}-${theme}-code.png`,
       });
-      await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
+      await page.getByRole('button', { name: 'تأیید و ادامه', exact: true }).click();
       await expect(page).toHaveURL(/\/personal\/workspaces$/);
       await page.goto('/personal/assistant');
       const assistant = page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true });

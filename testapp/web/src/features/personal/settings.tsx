@@ -6,15 +6,15 @@ import { FigmaIcon } from '@/components/ui/figma-icon';
 import { useI18n } from '@/content/i18n';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import appearance from './appearance.module.css';
 import { ContactRound, Phone, Download, UserRoundX } from '@/components/ui/icons';
 import { Headphones } from '@/components/ui/icons';
 import Link from 'next/link';
-import { V5Scene } from '@/components/v5/scene';
-import { V4List, V4Note, V4Row } from '@/components/v4/page';
+import { ProductPage } from '@/components/layout/product-page';
+import { DataList, DataNote, DataRow } from '@/components/ui/data-list';
 import { useThemePreference } from './theme';
 import { applyReadingPreference } from '@/lib/reading-preference';
 import { NotificationLink } from '@/components/navigation/notification-link';
@@ -49,7 +49,7 @@ export function PersonalSettings() {
   const { locale, changeLocale, t: copy } = useI18n();
   const [languageOpen, setLanguageOpen] = useState(false);
   return (
-    <V5Scene
+    <ProductPage
       id="MK-338"
       headerTools={<NotificationLink />}
       title={uiText.navigation_settings}
@@ -59,8 +59,8 @@ export function PersonalSettings() {
       deep={false}
     >
       <SceneLead scene="PRO02" />
-      <V4List variant="separated">
-        <V4Row
+      <DataList variant="separated">
+        <DataRow
           title={copy('profile.language')}
           description={copy(locale === 'fa' ? 'profile.persian' : 'profile.english')}
           icon={<FigmaIcon name="profile-circle-user-round" size={24} />}
@@ -92,29 +92,37 @@ export function PersonalSettings() {
             icon: <FigmaIcon name="bell" size={22} monochrome tone="brand" />,
           },
         ].map((item) => (
-          <V4Row key={item.href} {...item} />
+          <DataRow key={item.href} {...item} />
         ))}
-      </V4List>
-      <V4List variant="separated">
-        <V4Row
+      </DataList>
+      <DataList variant="separated">
+        <DataRow
           href="/personal/contacts?view=sync"
           title={uiText.v6Ui.syncContacts}
           description={uiText.v6Ui.syncHint}
           icon={<ContactRound />}
         />
-        <V4Row href="/personal/settings/phone" title={uiText.v4Text.phoneChange} icon={<Phone />} />
-        <V4Row href="/personal/settings/help" title={uiText.v4Text.support} icon={<Headphones />} />
-        <V4Row
+        <DataRow
+          href="/personal/settings/phone"
+          title={uiText.v4Text.phoneChange}
+          icon={<Phone />}
+        />
+        <DataRow
+          href="/personal/settings/help"
+          title={uiText.v4Text.support}
+          icon={<Headphones />}
+        />
+        <DataRow
           href="/personal/settings/install"
           title={uiText.v6Ui.installApp}
           icon={<Download />}
         />
-        <V4Row
+        <DataRow
           href="/personal/settings/delete-account"
           title={uiText.v4Text.deleteAccount}
           icon={<UserRoundX />}
         />
-      </V4List>
+      </DataList>
       <Dialog open={languageOpen} onOpenChange={setLanguageOpen}>
         <DialogContent title={copy('profile.language')}>
           <label htmlFor="interface-language">{copy('profile.language')}</label>
@@ -128,7 +136,7 @@ export function PersonalSettings() {
           </Select>
         </DialogContent>
       </Dialog>
-    </V5Scene>
+    </ProductPage>
   );
 }
 export function AppearanceSettings() {
@@ -153,7 +161,7 @@ export function AppearanceSettings() {
   useEffect(() => setDraft(theme), [theme]);
   const t = uiText.v5Product;
   return (
-    <V5Scene
+    <ProductPage
       id="MK-339"
       headerTools={<NotificationLink />}
       subtitle={uiText.v6Ui.personalIdentity}
@@ -201,7 +209,7 @@ export function AppearanceSettings() {
               {uiText.v4Text.reading}
             </Link>
           </h3>
-          <V4Row
+          <DataRow
             title={uiText.v6Ui.textSize}
             description={copy('profile.textSizeHint')}
             href="/personal/settings/reading"
@@ -220,7 +228,7 @@ export function AppearanceSettings() {
             </span>
           </label>
         </section>
-        <V4Note>{uiText.v6Ui.preferenceKeepsDraft}</V4Note>
+        <DataNote>{uiText.v6Ui.preferenceKeepsDraft}</DataNote>
         {readingError && (
           <p role="alert" className={uiClass('field-error')}>
             {readingError}
@@ -232,6 +240,6 @@ export function AppearanceSettings() {
           </p>
         )}
       </div>
-    </V5Scene>
+    </ProductPage>
   );
 }

@@ -47,12 +47,10 @@ test('account replay refreshes a school snapshot without navigation or a page po
 }) => {
   await login(context);
   await page.goto(root + '/classes');
-  await expect(
-    page.getByRole('link', {
-      name: 'ورود به کلاس کلاس آزمایشی ریاضی با نام بلند برای بررسی واکنش‌گرایی',
-      exact: true,
-    }),
-  ).toBeVisible();
+  const classLink = page
+    .locator(`main a[href="${root}/classes/${ids.class}"]`)
+    .filter({ hasText: 'کلاس آزمایشی ریاضی با نام بلند' });
+  await expect(classLink).toBeVisible();
   await page.waitForResponse(
     (r) => r.url().includes('/realtime/changes?') && new URL(r.url()).searchParams.has('cursor'),
   );
@@ -67,7 +65,9 @@ test('account replay refreshes a school snapshot without navigation or a page po
     },
   });
   await expect(
-    page.getByRole('link', { name: 'ورود به کلاس کلاس تغییرکرده از رویداد', exact: true }),
+    page
+      .locator(`main a[href="${root}/classes/${ids.class}"]`)
+      .filter({ hasText: 'کلاس تغییرکرده از رویداد' }),
   ).toBeVisible();
   expect(navigations).toBe(0);
 });

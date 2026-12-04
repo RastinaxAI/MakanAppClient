@@ -2,12 +2,12 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Textarea as NativeTextarea } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useRef, useState } from 'react';
 
-import { V5Scene } from '@/components/v5/scene';
-import { V4Note } from '@/components/v4/page';
+import { ProductPage } from '@/components/layout/product-page';
+import { DataNote } from '@/components/ui/data-list';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { number } from '@/lib/formatting';
@@ -99,7 +99,7 @@ export function ClassSettings({
     !!reason.trim() &&
     !!baseline.version;
   return (
-    <V5Scene
+    <ProductPage
       id="MK-95"
       title={t.classSettingsTitle}
       subtitle={item.title}
@@ -177,7 +177,7 @@ export function ClassSettings({
       {!baseline.version && <p role="alert">{t.emptyVersion}</p>}
       {!review && command.feedback}
       {!!error && <ErrorState error={error} />}
-      <V4Note>{t.classSettingsHint}</V4Note>
+      <DataNote>{t.classSettingsHint}</DataNote>
       <Dialog
         open={!!review}
         onOpenChange={(open) => {
@@ -247,6 +247,6 @@ export function ClassSettings({
           </div>
         </DialogContent>
       </Dialog>
-    </V5Scene>
+    </ProductPage>
   );
 }

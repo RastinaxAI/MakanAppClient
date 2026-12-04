@@ -3,7 +3,7 @@ import { useInterfaceCopy } from '@/content/i18n';
 import { SceneLead } from '@/components/ui/page-lead';
 import { Select as NativeSelect, Input as NativeInput } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -13,12 +13,12 @@ import { ConfirmAction } from '@/components/ui/confirm-action';
 import { ErrorState, LoadingSkeleton, EmptyState, label } from '@/components/ui/states';
 import { useUnsavedChanges } from '@/components/hooks/use-unsaved-changes';
 import { useViewState } from '@/components/hooks/use-view-state';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
 import { date } from '@/lib/formatting';
 import { contextSignature } from '@/lib/client-surface';
-import { V4List, V4Row, V4Note } from '@/components/v4/page';
+import { DataList, DataRow, DataNote } from '@/components/ui/data-list';
 import { Sparkles, Receipt, RotateCcw, ChevronLeft } from '@/components/ui/icons';
 import { usePersonal, usePersonalApi } from './provider';
 import { useAccountAction } from './use-account-action';
@@ -112,7 +112,8 @@ export function CommercePage() {
       key={session.user.id + ':' + (org ? contextSignature(session.context) : 'account')}
       organization={org}
       overview={!org && !params.get('view') && !orderId}
-      ordersOnly={params.get('view') === 'payments'}
+      ordersOnly={['payments', 'restore'].includes(params.get('view') ?? '')}
+      recoveryOnly={params.get('view') === 'restore'}
       returnedOrderId={orderId ?? undefined}
       returnedAttemptId={attemptId ?? undefined}
     />
@@ -122,12 +123,14 @@ function Commerce({
   organization,
   overview = false,
   ordersOnly = false,
+  recoveryOnly = false,
   returnedOrderId,
   returnedAttemptId,
 }: {
   organization: boolean;
   overview?: boolean;
   ordersOnly?: boolean;
+  recoveryOnly?: boolean;
   returnedOrderId?: string;
   returnedAttemptId?: string;
 }) {
@@ -232,7 +235,7 @@ function Commerce({
   }
   if (overview)
     return (
-      <V5Scene
+      <ProductPage
         id="MK-380"
         title={uiText.v6Ui.planServices}
         back="/personal/profile"
@@ -263,32 +266,32 @@ function Commerce({
             </b>
           </div>
         </section>
-        <V4List>
-          <V4Row
+        <DataList>
+          <DataRow
             title={uiText.v6Ui.availablePlans}
             description={uiText.v6Ui.availablePlansHint}
             icon={<Sparkles />}
             href="/personal/subscription?view=plans"
           />
-          <V4Row
+          <DataRow
             title={uiText.v6Ui.myPayments}
             description={uiText.v6Ui.myPaymentsHint}
             icon={<Receipt />}
             href="/personal/subscription?view=payments"
           />
-          <V4Row
+          <DataRow
             title={uiText.v6Ui.restorePurchase}
-            description={uiText.v6Ui.restoreUnavailable}
+            description={uiText.v6Ui.myPaymentsHint}
             icon={<RotateCcw />}
-            disabled
+            href="/personal/subscription?view=restore"
           />
-        </V4List>
-        <V4Note>{uiText.v6Ui.familyPrivacy}</V4Note>
-      </V5Scene>
+        </DataList>
+        <DataNote>{uiText.v6Ui.familyPrivacy}</DataNote>
+      </ProductPage>
     );
   if (returnedOrderId && returnedAttemptId)
     return (
-      <V5Scene
+      <ProductPage
         id="MK-385"
         title={uiText.paymentCopy.title}
         back="/personal/subscription?view=payments"
@@ -301,13 +304,13 @@ function Commerce({
           organization={organization}
           returnedAttemptId={returnedAttemptId}
         />
-      </V5Scene>
+      </ProductPage>
     );
   if (ordersOnly)
     return (
-      <V5Scene
+      <ProductPage
         id="MK-382"
-        title={uiText.serverAlignedUi.payments}
+        title={recoveryOnly ? uiText.v6Ui.restorePurchase : uiText.serverAlignedUi.payments}
         back="/personal/profile"
         kind="list"
       >
@@ -318,15 +321,16 @@ function Commerce({
           </Link>
         </Button>
         <Orders
+          recoveryOnly={recoveryOnly}
           organization={organization}
           returnedOrderId={returnedOrderId}
           returnedAttemptId={returnedAttemptId}
         />
-      </V5Scene>
+      </ProductPage>
     );
   if (!organization && !returnedOrderId && !order && !command && !reviewing && restored)
     return (
-      <V5Scene
+      <ProductPage
         id="MK-380"
         title={uiText.v6Ui.plansTitle}
         contentGap={16}
@@ -371,10 +375,10 @@ function Commerce({
               ))}
           </div>
         )}
-      </V5Scene>
+      </ProductPage>
     );
   return (
-    <V5Scene
+    <ProductPage
       id={organization ? 'MK-381' : 'MK-380'}
       title={organization ? uiText.text_2ae205425d42 : uiText.text_ab67aa4d93be}
       subtitle={organization ? uiText.text_6ff6f7651ca5 : uiText.text_7341b0ece9cc}
@@ -595,7 +599,7 @@ function Commerce({
         returnedAttemptId={returnedAttemptId}
         paymentPlanId={previewReady ? quote?.planVersionId : undefined}
       />
-    </V5Scene>
+    </ProductPage>
   );
 }
 function Orders({
@@ -603,11 +607,13 @@ function Orders({
   returnedOrderId,
   returnedAttemptId,
   paymentPlanId,
+  recoveryOnly = false,
 }: {
   organization: boolean;
   returnedOrderId?: string;
   returnedAttemptId?: string;
   paymentPlanId?: string;
+  recoveryOnly?: boolean;
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForOrders1);
 
@@ -648,6 +654,7 @@ function Orders({
       )}
       {selectedId && (
         <OrderPayment
+          recoveryOnly={recoveryOnly}
           key={selectedId}
           orderId={selectedId}
           organization={organization}

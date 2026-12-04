@@ -50,6 +50,14 @@
   color: var(--primary);
   font-weight: 650;
 }
+.lessonArt {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.27;
+  max-block-size: 360px;
+  object-fit: cover;
+  border-radius: 12px;
+}
 .classPage {
   display: grid;
   gap: 20px;

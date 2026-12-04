@@ -2,7 +2,7 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -11,8 +11,8 @@ import type { components } from '@/generated/api/schema';
 import { Button } from '@/components/ui/button';
 import { JalaliDateInput } from '@/components/ui/jalali-date-input';
 import { NumberInput } from '@/components/ui/number-input';
-import { V4Field } from '@/components/v4/page';
-import { V5Scene } from '@/components/v5/scene';
+import { DataField } from '@/components/ui/data-list';
+import { ProductPage } from '@/components/layout/product-page';
 import { persianDigits } from '@/lib/formatting';
 import { jalaliDisplayValue } from '@/lib/jalali-date';
 import { usePersonal } from '../provider';
@@ -74,7 +74,7 @@ export function ExamForm({ classId }: { classId: string }) {
     else titleInput.current?.focus();
   }, [rules]);
   return (
-    <V5Scene
+    <ProductPage
       id={rules ? 'MK-151' : 'MK-150'}
       title={rules ? t.rules : t.statement}
       back={base + '/classes/' + classId + '/exams'}
@@ -159,7 +159,7 @@ export function ExamForm({ classId }: { classId: string }) {
       />
       {rules ? (
         <fieldset className={uiClass('v5-native-fields')} disabled={disabled}>
-          <V4Field
+          <DataField
             label={t.duration}
             error={v.duration && !validDuration ? t.invalidDuration : undefined}
           >
@@ -171,8 +171,8 @@ export function ExamForm({ classId }: { classId: string }) {
               aria-invalid={!!v.duration && !validDuration}
               onValueChange={(value) => draft.set('duration', value)}
             />
-          </V4Field>
-          <V4Field
+          </DataField>
+          <DataField
             label={t.attempts}
             error={v.attempts && !validAttempts ? t.invalidAttempts : undefined}
           >
@@ -181,16 +181,16 @@ export function ExamForm({ classId }: { classId: string }) {
               value={v.attempts}
               onValueChange={(value) => draft.set('attempts', value)}
             />
-          </V4Field>
-          <V4Field label={t.score} error={v.score && !validScore ? t.invalidScore : undefined}>
+          </DataField>
+          <DataField label={t.score} error={v.score && !validScore ? t.invalidScore : undefined}>
             <NumberInput
               required
               decimal
               value={v.score}
               onValueChange={(value) => draft.set('score', value)}
             />
-          </V4Field>
-          <V4Field label={t.order}>
+          </DataField>
+          <DataField label={t.order}>
             <NativeSelect
               value={v.random ? 'QuestionOrder' : 'None'}
               onChange={(event) => draft.set('random', event.target.value === 'QuestionOrder')}
@@ -198,7 +198,7 @@ export function ExamForm({ classId }: { classId: string }) {
               <option value="None">{t.fixed}</option>
               <option value="QuestionOrder">{t.random}</option>
             </NativeSelect>
-          </V4Field>
+          </DataField>
         </fieldset>
       ) : (
         <LessonFields
@@ -211,7 +211,7 @@ export function ExamForm({ classId }: { classId: string }) {
           onTitleChange={(value) => draft.set('title', value)}
           onBodyChange={(value) => draft.set('description', value)}
         >
-          <V4Field label={t.start}>
+          <DataField label={t.start}>
             <JalaliDateInput
               required
               withTime
@@ -219,8 +219,8 @@ export function ExamForm({ classId }: { classId: string }) {
               value={v.start}
               onValueChange={(value) => draft.set('start', value)}
             />
-          </V4Field>
-          <V4Field
+          </DataField>
+          <DataField
             label={t.end}
             error={v.start && v.end && !validRange ? t.invalidRange : undefined}
           >
@@ -232,10 +232,10 @@ export function ExamForm({ classId }: { classId: string }) {
               value={v.end}
               onValueChange={(value) => draft.set('end', value)}
             />
-          </V4Field>
+          </DataField>
         </LessonFields>
       )}
       {action.feedback}
-    </V5Scene>
+    </ProductPage>
   );
 }

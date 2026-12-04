@@ -1,8 +1,8 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
 import { FileUser, ShieldCheck } from '@/components/ui/icons';
-import { V5Scene } from '@/components/v5/scene';
-import { uiClass } from '@/components/v5/classes';
+import { ProductPage } from '@/components/layout/product-page';
+import { uiClass } from '@/components/ui/classes';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { ApiError } from '@/lib/api/errors';
 import { number, date } from '@/lib/formatting';
@@ -27,7 +27,7 @@ export function LearnerRecord({ classId, learnerId }: { classId: string; learner
   const row = q.data;
   const valid = row?.classId === classId && row.learnerOrganizationPersonId === learnerId;
   return (
-    <V5Scene
+    <ProductPage
       id="ORG-47"
       title={t.learnerRecord}
       back={base + '/classes/' + classId + '?tab=learners'}
@@ -95,6 +95,6 @@ export function LearnerRecord({ classId, learnerId }: { classId: string; learner
           </p>
         </>
       )}
-    </V5Scene>
+    </ProductPage>
   );
 }

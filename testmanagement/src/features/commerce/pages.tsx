@@ -30,30 +30,6 @@ export function CommercePage() {
       <PageHeader
         title="پلن‌ها و اشتراک‌ها"
         description="پلن‌های فردی و سازمانی، قراردادهای تجاری و سهمیه‌ها"
-        action={
-          tab === 'plans' ? (
-            <CommandDialog title="ایجاد پلن" path="/api/admin/v1/commerce/plans" resultView />
-          ) : undefined
-        }
-      />
-      <p className="notice">
-        کاتالوگ، اشتراک و سهمیه‌ها اطلاعات مدیریتی‌اند و در این انتشار قابلیت‌های عادی را قفل
-        نمی‌کنند. خرید و پرداخت غیرفعال است. مجوزها، حریم خصوصی و ایمنی مستقل باقی می‌مانند.
-      </p>
-      <SectionTabs
-        defaultTab={defaultTab}
-        tabs={[
-          ...(can('/api/admin/v1/commerce/plans') ? [{ key: 'plans', label: 'پلن‌ها' }] : []),
-          ...(can('/api/admin/v1/commerce/subscriptions')
-            ? [{ key: 'subscriptions', label: 'اشتراک‌ها' }]
-            : []),
-          ...(can('/api/admin/v1/commerce/users/00000000-0000-0000-0000-000000000001/subscription')
-            ? [{ key: 'contracts', label: 'قراردادها و سهمیه‌ها' }]
-            : []),
-          ...(can('/api/admin/v1/provisioning')
-            ? [{ key: 'provisioning', label: 'درخواست‌های ایجاد سازمان' }]
-            : []),
-        ]}
       />
       {tab === 'plans' && <PlanCatalog />}
       {tab === 'contracts' && <CommercialContracts />}
@@ -102,6 +78,36 @@ export function CommercePage() {
           ]}
         />
       )}
+      <details
+        className="operational-details staff-module-tools"
+        open={tab !== defaultTab || undefined}
+      >
+        <summary>بخش‌ها و مدیریت پلن</summary>{' '}
+        <p className="notice">
+          کاتالوگ، اشتراک و سهمیه‌ها اطلاعات مدیریتی‌اند و در این انتشار قابلیت‌های عادی را قفل
+          نمی‌کنند. خرید و پرداخت غیرفعال است. مجوزها، حریم خصوصی و ایمنی مستقل باقی می‌مانند.
+        </p>
+        <SectionTabs
+          defaultTab={defaultTab}
+          tabs={[
+            ...(can('/api/admin/v1/commerce/plans') ? [{ key: 'plans', label: 'پلن‌ها' }] : []),
+            ...(can('/api/admin/v1/commerce/subscriptions')
+              ? [{ key: 'subscriptions', label: 'اشتراک‌ها' }]
+              : []),
+            ...(can(
+              '/api/admin/v1/commerce/users/00000000-0000-0000-0000-000000000001/subscription',
+            )
+              ? [{ key: 'contracts', label: 'قراردادها و سهمیه‌ها' }]
+              : []),
+            ...(can('/api/admin/v1/provisioning')
+              ? [{ key: 'provisioning', label: 'درخواست‌های ایجاد سازمان' }]
+              : []),
+          ]}
+        />
+        {tab === 'plans' && (
+          <CommandDialog title="ایجاد پلن" path="/api/admin/v1/commerce/plans" resultView />
+        )}
+      </details>
     </>
   );
 }
@@ -174,16 +180,10 @@ export function FinancePage() {
   return (
     <>
       <PageHeader title="مالی" description="پیگیری سفارش‌ها، پرداخت و فعال‌سازی اشتراک" />
-      <p className="notice">
-        پرداخت و درگاه بانکی در این انتشار غیرفعال‌اند؛ این بخش برای مشاهده سوابق است.
-      </p>
-      <p className="notice">
-        وضعیت پرداخت و اجرای سفارش جداگانه گزارش می‌شوند. پرداخت ثبت‌شده‌ای که اشتراکش در انتظار
-        فعال‌سازی است، به پرداخت مجدد نیاز ندارد.
-      </p>
       <ListView
         endpoint="/api/admin/v1/finance/orders"
         title="سفارش‌ها"
+        primaryActionLabel="پیگیری سفارش"
         statusEnum="OrderStatus"
         columns={[
           { key: 'orderId', title: 'سفارش', link: (r) => '/admin/finance/' + r.orderId },
@@ -203,6 +203,16 @@ export function FinancePage() {
           { key: 'paidAtUtc', title: 'پرداخت' },
         ]}
       />
+      <details className="operational-details staff-module-tools">
+        <summary>دربارهٔ سوابق پرداخت</summary>{' '}
+        <p className="notice">
+          پرداخت و درگاه بانکی در این انتشار غیرفعال‌اند؛ این بخش برای مشاهده سوابق است.
+        </p>
+        <p className="notice">
+          وضعیت پرداخت و اجرای سفارش جداگانه گزارش می‌شوند. پرداخت ثبت‌شده‌ای که اشتراکش در انتظار
+          فعال‌سازی است، به پرداخت مجدد نیاز ندارد.
+        </p>
+      </details>
     </>
   );
 }

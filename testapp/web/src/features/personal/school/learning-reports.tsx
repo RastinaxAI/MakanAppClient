@@ -1,13 +1,15 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import { Select as NativeSelect } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { V5Scene } from '@/components/v5/scene';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { ProductPage } from '@/components/layout/product-page';
 import { EmptyState, ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import { useViewState } from '@/components/hooks/use-view-state';
 import { contextSignature } from '@/lib/client-surface';
@@ -88,7 +90,7 @@ export function LearningReports({ teacher }: { teacher: boolean }) {
       />
     );
   return (
-    <V5Scene
+    <ProductPage
       id={teacher ? 'MK-162' : 'MK-161'}
       title={teacher ? t.classTitle : t.studentTitle}
       subtitle={selected?.title}
@@ -139,7 +141,7 @@ export function LearningReports({ teacher }: { teacher: boolean }) {
           classId={selected?.id}
         />
       )}
-    </V5Scene>
+    </ProductPage>
   );
 }
 function ReportRows({
@@ -153,6 +155,14 @@ function ReportRows({
 }) {
   const { learningReports: t } = useInterfaceCopy(interfaceCopyForReportRows1);
 
+  const { t: copy } = useI18n();
+  const detailOrigin = useRef<HTMLButtonElement>(null);
+  const [detail, setDetail] = useState<{
+    title: string;
+    context: string;
+    score: string;
+    when: string;
+  } | null>(null);
   const [page, setPage] = useState(1);
   const endpoint = teacher
     ? `/api/v1/reports/teacher/classes/${classId}/${kind}`
@@ -241,7 +251,21 @@ function ReportRows({
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.key}>
-                    <td>{row.title}</td>
+                    <td>
+                      {kind === 'grades' ? (
+                        <button
+                          className={s.gradeLink}
+                          onClick={(event) => {
+                            detailOrigin.current = event.currentTarget;
+                            setDetail(row);
+                          }}
+                        >
+                          {row.title}
+                        </button>
+                      ) : (
+                        row.title
+                      )}
+                    </td>
                     <td>
                       {row.learnerHref ? (
                         <Link href={row.learnerHref}>{row.context}</Link>
@@ -260,7 +284,21 @@ function ReportRows({
           <div className={uiClass(s.cards)}>
             {rows.map((row) => (
               <article className={uiClass('card')} key={row.key}>
-                <h2>{row.title}</h2>
+                <h2>
+                  {kind === 'grades' ? (
+                    <button
+                      className={s.gradeLink}
+                      onClick={(event) => {
+                        detailOrigin.current = event.currentTarget;
+                        setDetail(row);
+                      }}
+                    >
+                      {row.title}
+                    </button>
+                  ) : (
+                    row.title
+                  )}
+                </h2>
                 {row.learnerHref && (
                   <Link className={uiClass('text-action')} href={row.learnerHref}>
                     {t.learner}: {row.context}
@@ -286,6 +324,33 @@ function ReportRows({
           </div>
         </>
       )}
+      <Dialog
+        open={!!detail}
+        onOpenChange={(open) => {
+          if (!open) setDetail(null);
+        }}
+      >
+        {detail && (
+          <DialogContent
+            variant="action-card"
+            scenario="ORG-GRADE-DETAIL"
+            onCloseAutoFocus={(event) => {
+              if (detailOrigin.current?.isConnected) {
+                event.preventDefault();
+                detailOrigin.current.focus({ preventScroll: true });
+              }
+            }}
+            title={detail.title}
+            description={detail.context}
+            footer={<Button onClick={() => setDetail(null)}>{copy('common.close')}</Button>}
+          >
+            <div className={s.gradeDetail}>
+              <strong>{copy('client.releasedGrade')}</strong> <bdi dir="ltr">{detail.score}</bdi>
+            </div>
+            <p className={s.updated}>{detail.when}</p>
+          </DialogContent>
+        )}
+      </Dialog>
       <Pager
         page={q.data.pageNumber}
         size={q.data.pageSize}

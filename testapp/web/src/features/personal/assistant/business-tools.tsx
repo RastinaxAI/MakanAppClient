@@ -6,7 +6,7 @@ import {
   Input as NativeInput,
 } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
@@ -26,7 +26,7 @@ import { AssistantResult } from './result';
 import { useAssistantRequest } from './use-assistant-request';
 import { businessOperations, sourceVersions, type AiPayer, type BusinessOperation } from './model';
 import { useAssistantSources, type AssistantSourceChoice } from '../sources/assistant-connection';
-import { V5Scene } from '@/components/v5/scene';
+import { ProductPage } from '@/components/layout/product-page';
 import { AssistantPayer, useAssistantPolicy } from './payer';
 
 import { contextSignature } from '@/lib/client-surface';
@@ -86,7 +86,7 @@ export function AssistantBusinessStudio() {
   const selected = status.pendingPayer ?? (policy.unmetered ? 'Individual' : payer);
   const [tool, setTool] = useState<'business' | 'retrieve'>('business');
   return (
-    <V5Scene
+    <ProductPage
       id="MK-39"
       title={v103Ui.legacyTools}
       back="/personal/assistant"
@@ -128,7 +128,7 @@ export function AssistantBusinessStudio() {
           />
         )}
       </div>
-    </V5Scene>
+    </ProductPage>
   );
 }
 type ToolProps = {

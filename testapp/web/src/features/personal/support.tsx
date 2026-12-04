@@ -1,11 +1,13 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
-import { useState } from 'react';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
+import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import { usePersonal, usePersonalApi } from './provider';
 import { useResourceCommand } from './use-resource-command';
 import { useViewState } from '@/components/hooks/use-view-state';
-import { V5Scene } from '@/components/v5/scene';
-import { V4Field, V4List, V4Row } from '@/components/v4/page';
+import { ProductPage } from '@/components/layout/product-page';
+import { DataField, DataList, DataRow } from '@/components/ui/data-list';
 import { PageLead } from '@/components/ui/page-lead';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -17,7 +19,7 @@ import { NotificationLink } from '@/components/navigation/notification-link';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { clientOperationFor, clientValidator } from '@/lib/api/client-contract';
 import { v101Ui as t } from '@/content/fa';
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 import { date } from '@/lib/formatting';
 import type { components } from '@/generated/api/schema';
 import * as defaultInterfaceCopy from '@/content/fa';
@@ -125,23 +127,19 @@ export function SupportTickets() {
     text_9f2a436a61f3,
   } = useInterfaceCopy(interfaceCopyForSupportTickets1);
 
-  const { session } = usePersonal();
+  const query = useSearchParams();
   const [page, setPage] = useState(1),
-    [view, setView] = useState<string | null>(null);
+    [view, setView] = useState<string | null>(() => {
+      const id = query.get('ticket');
+      return id && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id)
+        ? id
+        : query.get('view') === 'new'
+          ? 'new'
+          : null;
+    });
   const tickets = usePersonalApi<S['SupportTicketPage']>(`${root}?page=${page}&pageSize=20`);
-  const command = useSupportAction('support-create', root, 201);
-  const [draft, setDraft, loaded] = useViewState(
-    `makan:draft:support:${session.user.id}:account`,
-    empty,
-    (value): value is typeof empty =>
-      !!value &&
-      typeof value === 'object' &&
-      Object.keys(empty).every(
-        (key) => typeof (value as typeof empty)[key as keyof typeof empty] === 'string',
-      ),
-  );
   return (
-    <V5Scene
+    <ProductPage
       id="MK-442"
       title={v4Text.support}
       subtitle={v6Ui.personalIdentity}
@@ -152,7 +150,6 @@ export function SupportTickets() {
       <PageLead title={t.supportLead} description={t.supportHint} descriptionVariant="body" />
       <Button
         onClick={() => {
-          command.clearFeedback();
           setView('new');
         }}
       >
@@ -166,9 +163,9 @@ export function SupportTickets() {
         ) : tickets.isError ? (
           <ErrorState error={tickets.error} onRetry={() => void tickets.refetch()} />
         ) : tickets.data.items.length ? (
-          <V4List>
+          <DataList>
             {tickets.data.items.map((ticket) => (
-              <V4Row
+              <DataRow
                 key={ticket.id}
                 title={ticket.subject}
                 description={t.ticketStatuses[ticket.status]}
@@ -179,7 +176,7 @@ export function SupportTickets() {
                 onClick={() => setView(ticket.id)}
               />
             ))}
-          </V4List>
+          </DataList>
         ) : (
           <EmptyState title={t.noTickets} />
         )}
@@ -199,47 +196,174 @@ export function SupportTickets() {
       <Button variant="ghost" onClick={() => setView('guide')}>
         {v4Text.helpArticle}
       </Button>
+      {view === 'new' && (
+        <SupportRequestDialog
+          onClose={() => setView(null)}
+          onCreated={(id) => {
+            void tickets.refetch();
+            setView(id);
+          }}
+        />
+      )}
       <Dialog
-        open={view !== null}
+        open={view !== null && view !== 'new'}
         onOpenChange={(open) => {
-          if (!open && !command.busy) setView(null);
+          if (!open) setView(null);
         }}
       >
-        <DialogContent
-          title={view === 'new' ? t.newTicket : view === 'guide' ? v4Text.helpArticle : t.myTickets}
+        <DialogContent title={view === 'guide' ? v4Text.helpArticle : t.myTickets}>
+          {view === 'guide' ? (
+            <>
+              <p>{v4Text.helpBody}</p>
+              <DataList>
+                <DataRow title={v4Text.communication} href="/personal/settings/communication" />
+                <DataRow title={v4Text.install} href="/personal/settings/install" />
+                <DataRow title={v4Text.phoneChange} href="/personal/settings/phone" />
+                <DataRow title={text_9f2a436a61f3} href="/personal/settings/notifications" />
+                <DataRow title={v4Text.deleteAccount} href="/personal/settings/delete-account" />
+              </DataList>
+              <p>{v4Text.helpPrivacyBody}</p>
+            </>
+          ) : view ? (
+            <TicketDetails key={view} id={view} />
+          ) : null}
+        </DialogContent>
+      </Dialog>
+    </ProductPage>
+  );
+}
+export function SupportRequestDialog({
+  onClose,
+  onCreated,
+  fromProfile = false,
+}: {
+  onClose: () => void;
+  onCreated: (id: string) => void;
+  fromProfile?: boolean;
+}) {
+  const { session } = usePersonal();
+  const { t: copy } = useI18n();
+  const { v101Ui: t } = useInterfaceCopy(interfaceCopyForSupportTickets1);
+  const command = useSupportAction('support-create', root, 201);
+  const [editingDetails, setEditingDetails] = useState(!fromProfile);
+  const selectingTopic = fromProfile && !editingDetails && !command.pending;
+  const topicList = useRef<HTMLFieldSetElement>(null);
+  const subjectField = useRef<HTMLInputElement>(null);
+  const [draft, setDraft, loaded] = useViewState(
+    `makan:draft:support:${session.user.id}:account`,
+    empty,
+    (value): value is typeof empty =>
+      !!value &&
+      typeof value === 'object' &&
+      Object.keys(empty).every(
+        (key) => typeof (value as typeof empty)[key as keyof typeof empty] === 'string',
+      ),
+  );
+  useEffect(() => {
+    if (!fromProfile || !loaded) return;
+    if (selectingTopic) {
+      const selected = topicList.current?.querySelector<HTMLButtonElement>(
+        'button[aria-pressed="true"]',
+      );
+      (selected ?? topicList.current?.querySelector('button'))?.focus();
+    } else {
+      subjectField.current?.focus();
+    }
+  }, [fromProfile, loaded, selectingTopic]);
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open && !command.busy) onClose();
+      }}
+    >
+      <DialogContent
+        variant="action-card"
+        scenario="PRO-SUPPORT-REQUEST"
+        title={fromProfile ? copy('client.requestSupport') : t.newTicket}
+        description={copy('client.supportTopics')}
+        descriptionHidden
+      >
+        <form
+          className={uiClass('v5-native-form')}
+          onSubmit={async (event) => {
+            event.preventDefault();
+            if (selectingTopic) {
+              if (loaded && draft.category.trim()) setEditingDetails(true);
+              return;
+            }
+            if (!loaded || command.busy || Object.values(draft).some((value) => !value.trim()))
+              return;
+            const value = await command.send(
+              {
+                subject: draft.subject.trim(),
+                category: draft.category.trim(),
+                body: draft.body.trim(),
+                fileAssetIds: null,
+              },
+              (ticket, frozen) => ticket.subject === frozen.subject,
+            );
+            if (value) {
+              setDraft(empty);
+              onCreated(value.value.id);
+            }
+          }}
         >
-          {view === 'new' ? (
-            <form
-              className={uiClass('v5-native-form')}
-              onSubmit={async (event) => {
-                event.preventDefault();
-                if (!loaded || command.busy || Object.values(draft).some((value) => !value.trim()))
-                  return;
-                const value = await command.send(
-                  {
-                    subject: draft.subject.trim(),
-                    category: draft.category.trim(),
-                    body: draft.body.trim(),
-                    fileAssetIds: null,
-                  },
-                  (ticket, frozen) => ticket.subject === frozen.subject,
-                );
-                if (value) {
-                  setDraft(empty);
-                  setView(value.value.id);
-                }
-              }}
+          {(selectingTopic || !fromProfile) && (
+            <fieldset
+              ref={topicList}
+              className={uiClass('stack')}
+              disabled={command.busy || !loaded || !!command.pending}
             >
-              <V4Field label={t.ticketSubject}>
+              <legend>{copy('client.supportTopics')}</legend>
+              <DataList>
+                {(['classAccess', 'grades', 'account'] as const).map((topic) => {
+                  const name = copy(`client.supportSubjects.${topic}`);
+                  return (
+                    <DataRow
+                      key={topic}
+                      title={name}
+                      ariaLabel={name}
+                      description={copy(`client.supportHints.${topic}`)}
+                      icon={
+                        <span data-topic-initial aria-hidden="true">
+                          {Array.from(name)[0]}
+                        </span>
+                      }
+                      pressed={draft.category === name}
+                      showChevron={false}
+                      onClick={() =>
+                        setDraft((old) => ({
+                          ...old,
+                          category: name,
+                          subject:
+                            !old.subject || old.subject === old.category ? name : old.subject,
+                        }))
+                      }
+                    />
+                  );
+                })}
+              </DataList>
+            </fieldset>
+          )}
+          {selectingTopic ? (
+            <label data-selected-topic>
+              {copy('client.selectedSupportTopic')}
+              <output aria-live="polite">{draft.category || '—'}</output>
+            </label>
+          ) : (
+            <>
+              <DataField label={t.ticketSubject}>
                 <Input
+                  ref={subjectField}
                   required
                   maxLength={200}
                   disabled={command.busy || !loaded || !!command.pending}
                   value={draft.subject}
                   onChange={(event) => setDraft((old) => ({ ...old, subject: event.target.value }))}
                 />
-              </V4Field>
-              <V4Field label={t.ticketCategory}>
+              </DataField>
+              <DataField label={t.ticketCategory}>
                 <Input
                   required
                   maxLength={100}
@@ -249,8 +373,8 @@ export function SupportTickets() {
                     setDraft((old) => ({ ...old, category: event.target.value }))
                   }
                 />
-              </V4Field>
-              <V4Field label={t.ticketBody}>
+              </DataField>
+              <DataField label={t.ticketBody}>
                 <Textarea
                   required
                   maxLength={10000}
@@ -258,39 +382,49 @@ export function SupportTickets() {
                   value={draft.body}
                   onChange={(event) => setDraft((old) => ({ ...old, body: event.target.value }))}
                 />
-              </V4Field>
-              <Button
-                type="submit"
-                disabled={
-                  command.busy ||
-                  !loaded ||
-                  !command.loaded ||
-                  Object.values(draft).some((value) => !value.trim())
-                }
-              >
-                {command.pending ? t.retry : t.sendTicket}
-              </Button>
-              <ReviewSupportIntent command={command} />
-              {command.feedback}
-            </form>
-          ) : view === 'guide' ? (
-            <>
-              <p>{v4Text.helpBody}</p>
-              <V4List>
-                <V4Row title={v4Text.communication} href="/personal/settings/communication" />
-                <V4Row title={v4Text.install} href="/personal/settings/install" />
-                <V4Row title={v4Text.phoneChange} href="/personal/settings/phone" />
-                <V4Row title={text_9f2a436a61f3} href="/personal/settings/notifications" />
-                <V4Row title={v4Text.deleteAccount} href="/personal/settings/delete-account" />
-              </V4List>
-              <p>{v4Text.helpPrivacyBody}</p>
+              </DataField>
             </>
-          ) : view ? (
-            <TicketDetails key={view} id={view} />
-          ) : null}
-        </DialogContent>
-      </Dialog>
-    </V5Scene>
+          )}
+          <div data-topic-actions>
+            <Button
+              type="submit"
+              disabled={
+                command.busy ||
+                !loaded ||
+                !command.loaded ||
+                (selectingTopic
+                  ? !draft.category.trim()
+                  : Object.values(draft).some((value) => !value.trim()))
+              }
+            >
+              {selectingTopic ? copy('common.continue') : command.pending ? t.retry : t.sendTicket}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={command.busy}
+              onClick={() => {
+                if (fromProfile && editingDetails && !command.pending) setEditingDetails(false);
+                else onClose();
+              }}
+            >
+              {fromProfile && editingDetails && !command.pending
+                ? copy('common.back')
+                : copy('common.cancel')}
+            </Button>
+          </div>
+          <ReviewSupportIntent command={command} />
+          {command.feedback}
+        </form>
+        {fromProfile && (
+          <Button asChild variant="ghost">
+            <Link href="/personal/settings/support" onClick={onClose}>
+              {t.myTickets}
+            </Link>
+          </Button>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 function TicketDetails({ id }: { id: string }) {
@@ -334,7 +468,7 @@ function TicketDetails({ id }: { id: string }) {
           }
         }}
       >
-        <V4Field label={t.ticketReply}>
+        <DataField label={t.ticketReply}>
           <Textarea
             required
             maxLength={10000}
@@ -342,7 +476,7 @@ function TicketDetails({ id }: { id: string }) {
             value={reply}
             onChange={(event) => setReply(event.target.value)}
           />
-        </V4Field>
+        </DataField>
         <Button
           type="submit"
           disabled={command.busy || !loaded || !command.loaded || !reply.trim()}

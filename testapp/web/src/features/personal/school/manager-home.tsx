@@ -1,5 +1,6 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { RoleOverview } from './role-overview';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import { useState } from 'react';
 import * as uiText from '@/content/fa';
 import {
@@ -11,20 +12,20 @@ import {
   Settings,
   Mail,
 } from '@/components/ui/icons';
-import { V4List, V4Row } from '@/components/v4/page';
+import { DataList, DataRow } from '@/components/ui/data-list';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { ErrorState, LoadingSkeleton, label } from '@/components/ui/states';
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
 import { number } from '@/lib/formatting';
 import { usePersonal, usePersonalApi } from '../provider';
-import { useWorkspaceSnapshot } from '../workspaces';
+import { useWorkspaceSnapshot } from '../workspace-snapshot';
 import { base } from './shared';
 import layout from './dashboard-layout.module.css';
 import { OfficialSpaces } from './official-spaces';
 import { SchoolQuickActions } from './quick-actions';
 import { SchoolTimeline } from './timeline';
-import { SchoolContextCard, SchoolMetrics } from './dashboard-primitives';
+import { SchoolMetrics } from './dashboard-primitives';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForManagerHome = {
   navigation_education: defaultInterfaceCopy.navigation_education,
@@ -40,6 +41,7 @@ const t = uiText.v6Ui;
 export function ManagerHome() {
   const uiText = useInterfaceCopy(interfaceCopyForManagerHome);
 
+  const { t: copy } = useI18n();
   const { session } = usePersonal();
   const spaces = useWorkspaceSnapshot();
   const [officialOpen, setOfficialOpen] = useState(false);
@@ -61,9 +63,29 @@ export function ManagerHome() {
     return <ErrorState error={new ApiError(403)} />;
   return (
     <>
-      <SchoolContextCard
-        title={uiText.serverAlignedUi.managerDashboard}
-        description={organization + ' · ' + label('Manager')}
+      <RoleOverview
+        school={organization}
+        identity={[session.user.displayName, label('Manager')].filter(Boolean).join(' · ')}
+        rows={[
+          {
+            title: copy('sectionNav.terms'),
+            description: copy('sectionNav.classes'),
+            meta: number(d.operationalCounts.activeClassCount),
+            href: '/personal/education/periods',
+          },
+          {
+            title: copy('sectionNav.people'),
+            description: copy('client.schoolPeople'),
+            meta: number(d.operationalCounts.enrolledLearnerCount),
+            href: '/personal/education/members',
+          },
+          {
+            title: copy('sectionNav.official'),
+            description: organization,
+            href: '/personal/education/official-spaces',
+          },
+        ]}
+        action={{ title: copy('sectionNav.reports'), href: '/personal/education/reports' }}
       />
       <SchoolMetrics
         items={[
@@ -88,48 +110,52 @@ export function ManagerHome() {
       <div className={layout.grid}>
         <section className={layout.section}>
           <h3>{t.schoolEducation}</h3>
-          <V4List>
-            <V4Row
+          <DataList>
+            <DataRow
               title={t.schoolStructure}
               description={uiText.serverAlignedUi.schoolStructureDescription}
               icon={<BookOpen />}
               href={base + '/classes'}
             />
-            <V4Row
+            <DataRow
               title={t.schoolMembers}
               description={uiText.serverAlignedUi.schoolMembersDescription}
               icon={<UsersRound />}
               href={base + '/members'}
             />
-            <V4Row title={t.schoolRelations} icon={<HeartHandshake />} href={base + '/guardians'} />
-            <V4Row
+            <DataRow
+              title={t.schoolRelations}
+              icon={<HeartHandshake />}
+              href={base + '/guardians'}
+            />
+            <DataRow
               title={uiText.serverAlignedUi.pendingInvitations}
               description={number(d.pendingInvitationCount)}
               icon={<Mail />}
               href={base + '/invitations'}
             />
-          </V4List>
+          </DataList>
         </section>
         <section className={layout.section}>
           <h3>{t.schoolOrganization}</h3>
-          <V4List>
-            <V4Row
+          <DataList>
+            <DataRow
               title={t.schoolOfficial}
               icon={<BadgeCheck />}
               onClick={() => setOfficialOpen(true)}
             />
-            <V4Row
+            <DataRow
               title={t.schoolReports}
               icon={<ChartNoAxesCombined />}
               href={base + '/reports'}
             />
-            <V4Row
+            <DataRow
               title={t.schoolSettings}
               description={uiText.serverAlignedUi.schoolCapacityDescription}
               icon={<Settings />}
               href="/personal/subscription?scope=organization"
             />
-          </V4List>
+          </DataList>
         </section>
       </div>
       <Dialog open={officialOpen} onOpenChange={setOfficialOpen}>

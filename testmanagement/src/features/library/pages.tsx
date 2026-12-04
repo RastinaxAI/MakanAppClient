@@ -23,15 +23,11 @@ export function LibraryPage() {
       <PageHeader
         title="منابع کتابخانه"
         description="مدیریت منابع عمومی پلتفرم؛ پیش‌نویس، انتشار و بایگانی"
-        action={<SourceEditor />}
       />
-      <p className="notice">
-        دانلود عمومی کتابخانه فعال نیست. انتشار و نمایانی منبع به‌تنهایی اجازه دریافت فایل یا
-        استفاده هوش مصنوعی ایجاد نمی‌کنند. استفاده هوش مصنوعی از کتابخانه در این انتشار غیرفعال است.
-      </p>
       <ListView
         endpoint={catalog}
         title="فهرست منابع"
+        primaryActionLabel="مشاهدهٔ نسخه‌ها"
         fixed={{ Scope: 'Library', ClassId: '' }}
         statusEnum="EducationalSourceStatus"
         columns={[
@@ -49,6 +45,15 @@ export function LibraryPage() {
           { key: 'safetyStatus', title: 'بررسی ایمنی' },
         ]}
       />
+      <details className="operational-details staff-module-tools">
+        <summary>مدیریت منابع و حدود دسترسی</summary>{' '}
+        <p className="notice">
+          دانلود عمومی کتابخانه فعال نیست. انتشار و نمایانی منبع به‌تنهایی اجازه دریافت فایل یا
+          استفاده هوش مصنوعی ایجاد نمی‌کنند. استفاده هوش مصنوعی از کتابخانه در این انتشار غیرفعال
+          است.
+        </p>
+        <SourceEditor />
+      </details>
     </>
   );
 }

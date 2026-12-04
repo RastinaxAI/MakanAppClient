@@ -2,7 +2,7 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { Input as NativeInput, Select as NativeSelect, SearchField } from '@/components/ui/input';
 
-import { uiClass } from '@/components/v5/classes';
+import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import { Button } from '@/components/ui/button';
@@ -16,13 +16,13 @@ import Link from 'next/link';
 import { usePersonalApi } from '../provider';
 import s from './school.module.css';
 import { Card, Field, Pager, useSchoolCommand } from './shared';
-import { V4List, V4Row } from '@/components/v4/page';
+import { DataList, DataRow } from '@/components/ui/data-list';
 import { date } from '@/lib/formatting';
 import { useClassRosterSummary } from './manager-class-summary';
 import { usePersonal } from '../provider';
 import { useViewState } from '@/components/hooks/use-view-state';
 import { contextSignature } from '@/lib/client-surface';
-import { useSceneContextSummary, useSceneMenuTools } from '@/components/v5/form-actions';
+import { useSceneContextSummary, useSceneMenuTools } from '@/components/layout/page-slots';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForSchoolSearch = { text_2a93eb7f06ce: defaultInterfaceCopy.text_2a93eb7f06ce };
 const interfaceCopyForMemberPicker1 = {
@@ -347,7 +347,7 @@ export function ClassRoster({
         <>
           {q.data.items.length ? (
             variant === 'list' ? (
-              <V4List>
+              <DataList>
                 {q.data.items.map((m) => {
                   const description = date(
                     'enrolledAtUtc' in m ? m.enrolledAtUtc : m.assignedAtUtc,
@@ -372,7 +372,7 @@ export function ClassRoster({
                   return (
                     <Fragment key={'enrollmentId' in m ? m.enrollmentId : m.teacherAssignmentId}>
                       {endControl(m, trigger) ?? (
-                        <V4Row
+                        <DataRow
                           key={'enrollmentId' in m ? m.enrollmentId : m.teacherAssignmentId}
                           title={m.displayName}
                           description={description}
@@ -384,7 +384,7 @@ export function ClassRoster({
                     </Fragment>
                   );
                 })}
-              </V4List>
+              </DataList>
             ) : (
               <div className={uiClass(manage ? `${s.tableWrap} ${s.roster}` : s.tableWrap)}>
                 <table role="table" className={uiClass(s.table)}>
