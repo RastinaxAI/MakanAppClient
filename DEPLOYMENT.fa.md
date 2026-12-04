@@ -19,13 +19,37 @@ sudo bash ./deploy.sh verify
 
 ## شروع یا ادامهٔ نصب تازه
 
+بستهٔ `release/makanapp-upgrade.sh` روی سرور خالی Ubuntu یا Debian هم اجرا می‌شود. در فرمان‌های زیر، `NEW_SERVER_IP` را با IPv4 عمومی سرور تازه جایگزین کنید. پورت SSH و TCPهای ۸۰ و ۴۴۳ را در پنل ارائه‌دهنده باز بگذارید. [نصب Docker روی Ubuntu](https://docs.docker.com/engine/install/ubuntu/) · [نصب Docker روی Debian](https://docs.docker.com/engine/install/debian/)
+
+در پنل DNS، رکوردهای A برای `@`، `www`، `app`، `testapp`، `management` و `testmanagement` را به IP سرور تازه و روی حالت **DNS only** تنظیم کنید. اگر IPv6 فعال است، AAAAها را هم به آدرس تازه تغییر دهید و آن آدرس را با `--server-ipv6` بدهید. برای نصب IPv4، AAAA قدیمی این نام‌ها را از پنل بردارید. پس از انتشار DNS، Caddy برای گواهی عمومی با ایمیل `rastinaxoffice@gmail.com` اقدام می‌کند. [الزامات HTTPS عمومی Caddy](https://caddyserver.com/docs/automatic-https#overview)
+
+روی **کامپیوتر توسعه** بسته را منتقل کنید و وارد سرور شوید.
+
+```bash
+scp /home/omidreza-bagheriyan/Desktop/MakanApp/release/makanapp-upgrade.sh root@NEW_SERVER_IP:/root/makanapp-install.sh
+ssh -t root@NEW_SERVER_IP
+```
+
+روی **سرور تازه** این فرمان‌ها را اجرا کنید.
+
+```bash
+bash /root/makanapp-install.sh --fresh --server-ip NEW_SERVER_IP
+bash /opt/makanapp/deploy.sh landing-login
+```
+
+فرمان اول سورس را در `/opt/makanapp` قرار می‌دهد، پیش‌نیازها و Docker را نصب می‌کند، فایل محیط را با IP تازه می‌سازد و پنج سایت را بررسی می‌کند. فرمان دوم را بعد از `Deployment verified` بزنید. شمارهٔ `09106105620` و سپس آدرس کامل API رمز یک‌بارمصرف ملی‌پیامک را در ورودی‌های مخفی بدهید. پس از `Landing login ready`، کد را از صفحهٔ ورود بگیرید. [ورود مدیر لندینگ](https://makanapp.org/admin/login)
+
+اگر نصب روی دانلود یا انتشار DNS متوقف شد، همان فرمان نصب را با همان IP تکرار کنید. سورس نصب‌شده و کلیدهای ساخته‌شده دوباره استفاده می‌شوند. در سرور با نام کاربری غیر از `root`، فایل را در پوشهٔ خانگی همان کاربر بفرستید و دو فرمان سرور را با `sudo bash` اجرا کنید.
+
+### نصب دستی از سورس موجود
+
 اگر Docker همین حالا نصب شده و پیام `Production credentials created with mode 600` را دیده‌اید، ساخت کلیدها موفق بوده است. فایل `.env.production` مخفی است؛ وجودش را با `ls -l /opt/makanapp/.env.production` بررسی کنید و محتوایش را منتشر نکنید.
 
 در همان ترمینال سرور، از پوشهٔ مادر پروژه اجرا کنید:
 
 ```bash
 cd /opt/makanapp
-bash ./deploy.sh init && bash ./deploy.sh check && bash ./deploy.sh up
+bash ./deploy.sh init --server-ip NEW_SERVER_IP && bash ./deploy.sh up
 ```
 
 تکرار `init` کلید موجود را حفظ می‌کند. این زنجیره در اولین خطا متوقف می‌شود. پس از موفقیت:
@@ -56,18 +80,18 @@ Docker Engine نسخهٔ ۲۵ یا جدیدتر و Compose نسخهٔ ۲٫۲۴ �
 
 بررسی سلامت `app` و `testapp` از مسیر سبک `/api/health` استفاده می‌کند و هویت `makan-client` را در پاسخ JSON می‌سنجد. این مسیر صفحهٔ ورود را رندر نمی‌کند، نشست نمی‌سازد و بک‌اند را فراخوانی نمی‌کند. اتصال به بک‌اند هر چهار برنامه و پاسخ HTTPS دامنه‌ها جداگانه در `check` و `verify` بررسی می‌شوند.
 
-طبق تصویر ارائه‌شده، IP سرور فرانت‌اند `89.46.217.168` است. این IP با IP سرور API، یعنی `94.184.32.84`، متفاوت است. رکوردهای زیر باید به **سرور فرانت‌اندی که اسکریپت روی آن اجرا می‌شود** اشاره کنند:
+برای نصب تازه، مقدار جدول را با IPv4 عمومی همان سرور جایگزین کنید. رکوردهای زیر به سرور فرانت‌اند اشاره می‌کنند و بک‌اند روی `94.184.32.84` می‌ماند.
 
 | نوع | نام | مقدار |
 | --- | --- | --- |
-| A | `@` | `89.46.217.168` |
-| A | `www` | `89.46.217.168` |
-| A | `app` | `89.46.217.168` |
-| A | `management` | `89.46.217.168` |
-| A | `testapp` | `89.46.217.168` |
-| A | `testmanagement` | `89.46.217.168` |
+| A | `@` | `NEW_SERVER_IP` |
+| A | `www` | `NEW_SERVER_IP` |
+| A | `app` | `NEW_SERVER_IP` |
+| A | `management` | `NEW_SERVER_IP` |
+| A | `testapp` | `NEW_SERVER_IP` |
+| A | `testmanagement` | `NEW_SERVER_IP` |
 
-اگر IP سرور عوض شده، رکوردها و `MAKAN_SERVER_IP` در فایل محیط را اصلاح کنید. رکورد wildcard برای این استقرار ضروری نیست. اگر IPv6 سرویس نمی‌دهید، رکوردهای AAAA این نام‌ها را حذف کنید؛ در صورت استفاده، آدرس درست را در `MAKAN_SERVER_IPV6` وارد کنید.
+در نصب تازه، `--server-ip` مقدار `MAKAN_SERVER_IP` را در فایل محیط تعیین می‌کند. هنگام جابه‌جایی نصب موجود، رکوردها و همان فیلد در فایل محیط قبلی را به‌روز کنید.
 
 برای این راه‌انداز، رکوردها باید **DNS only** باشند؛ همین وضعیت در تصویر دیده می‌شود. اسکریپت انطباق DNS را قبل از ساخت بررسی می‌کند. فعال‌کردن پراکسی CDN بعداً به تنظیم درست HTTPS بین CDN و origin، عدم cache پاسخ‌های API/ورود و تنظیم IP واقعی کاربران نیاز دارد؛ تنظیم فعلی عمداً به هدرهای IP ارسال‌شده از اینترنت اعتماد نمی‌کند.
 
@@ -134,15 +158,16 @@ rsync -az --delete-delay --no-owner --no-group --exclude='.env*' \
 
 ```bash
 cd /opt/makanapp
-sudo bash ./deploy.sh
+sudo bash ./deploy.sh init --server-ip NEW_SERVER_IP
+sudo bash ./deploy.sh up
 ```
 
-همین فرمان، وابستگی‌های لازم و در صورت نیاز Docker/Compose را نصب می‌کند، کلیدهای مستقل می‌سازد، DNS و APIها را بررسی می‌کند، imageها را **ترتیبی** می‌سازد، migration و ورود محتوای لندینگ را اجرا می‌کند، سرویس‌ها را بالا می‌آورد و HTTPS هر شش نام شامل `www` را آزمایش می‌کند. نصب Docker از مخزن رسمی انجام می‌شود؛ راه‌انداز داده‌های runtimeهای قبلی را حذف نمی‌کند. [نصب رسمی Ubuntu](https://docs.docker.com/engine/install/ubuntu/)، [نصب رسمی Debian](https://docs.docker.com/engine/install/debian/)
+فرمان اول وابستگی‌ها و Docker/Compose را آماده و کلیدها را ایجاد می‌کند. فرمان دوم DNS و APIها را بررسی می‌کند، imageها را ترتیبی می‌سازد، migration و ورود محتوای لندینگ را اجرا می‌کند و HTTPS هر شش نام شامل `www` را آزمایش می‌کند. [نصب رسمی Ubuntu](https://docs.docker.com/engine/install/ubuntu/) · [نصب رسمی Debian](https://docs.docker.com/engine/install/debian/)
 
 برای ساخت فایل محیط و بازبینی آن پیش از انتشار:
 
 ```bash
-sudo bash ./deploy.sh init
+sudo bash ./deploy.sh init --server-ip NEW_SERVER_IP
 sudoedit /opt/makanapp/.env.production
 sudo bash ./deploy.sh check
 sudo bash ./deploy.sh up

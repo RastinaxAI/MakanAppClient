@@ -90,7 +90,12 @@ def validate(path):
     return values
 
 
-def initialize(path, landing_env=None, landing_project=None):
+def initialize(path, landing_env=None, landing_project=None, *, server_ip=None, server_ipv6=None):
+    addresses = {}
+    if server_ip is not None:
+        addresses["MAKAN_SERVER_IP"] = str(ipaddress.IPv4Address(server_ip))
+    if server_ipv6 is not None:
+        addresses["MAKAN_SERVER_IPV6"] = str(ipaddress.IPv6Address(server_ipv6)) if server_ipv6 else ""
     if landing_project and not landing_env:
         raise ValueError("--landing-project requires --import-landing-env")
     if landing_env and not landing_env.is_file():
@@ -114,10 +119,15 @@ def initialize(path, landing_env=None, landing_project=None):
                 "Existing platform credentials were preserved. Import is only allowed before the first initialization. "
                 "Do not replace the current credential file; review the legacy migration section before changing installations."
             )
-        validate(path)
+        current = validate(path)
+        for key, address in addresses.items():
+            saved = str(ipaddress.ip_address(current[key])) if current[key] else ""
+            if saved != address:
+                raise ValueError(f"{key} differs from the existing credential file. Review the saved server address before continuing.")
         print("Existing credentials validated and preserved.")
         return
     values = dotenv(TEMPLATE)
+    values.update(addresses)
     values.update({key: secrets.token_hex(32) for key in SECRET_KEYS})
     if landing_env:
         if not landing_project or not re.fullmatch(r"makan-landing-prod(?:-[a-z0-9]+)*", landing_project):
@@ -239,11 +249,14 @@ def main():
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env.production")
     parser.add_argument("--import-landing-env", type=Path)
     parser.add_argument("--landing-project")
+    parser.add_argument("--server-ip")
+    parser.add_argument("--server-ipv6")
     parser.add_argument("--key")
     parser.add_argument("--wait", type=int, default=0)
     args = parser.parse_args()
     if args.command == "init":
-        initialize(args.env_file, args.import_landing_env, args.landing_project)
+        initialize(args.env_file, args.import_landing_env, args.landing_project,
+                   server_ip=args.server_ip, server_ipv6=args.server_ipv6)
     elif args.command == "keys":
         print("\n".join(dotenv(TEMPLATE)))
     elif args.command == "backend":

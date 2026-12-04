@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build and apply a single-file upgrade using Python's standard library."""
+"""Install or upgrade MakanApp from one file using Python's standard library."""
 
 import argparse
 import fcntl
 import hashlib
 import io
+import ipaddress
 import json
 import math
 import os
@@ -24,6 +25,26 @@ MARKER = b"\n__MAKANAPP_UPGRADE_ARCHIVE_V1__\n"
 MANIFEST = "makan-upgrade.json"
 DEFAULT_LOCK_WAIT = 300
 LOCK_FD_ENV = "MAKAN_DEPLOY_LOCK_FD"
+FRESH_INSTALL_RECORD = ".deployment/fresh-install.json"
+PYTHON_BOOTSTRAP = """if ! command -v python3 >/dev/null; then
+    fresh=0
+    for argument; do
+        if [[ "$argument" == --fresh ]]; then fresh=1; break; fi
+    done
+    if (( ! fresh || EUID != 0 )) || ! command -v apt-get >/dev/null || [[ ! -r /etc/os-release ]]; then
+        echo 'Python 3 is required on the server. Run a fresh Ubuntu/Debian installation as root.' >&2
+        exit 1
+    fi
+    . /etc/os-release
+    case "${ID:-}" in
+        ubuntu|debian) ;;
+        *) echo 'Install Python 3 for this operating system before running the installer.' >&2; exit 1 ;;
+    esac
+    echo '[MakanApp] Installing Python 3 for the fresh server'
+    apt-get -o Acquire::Retries=2 update
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3
+fi
+"""
 CLIENTS = ("app/web", "testapp/web")
 PANELS = ("management", "testmanagement")
 SOURCE_TREES = tuple(folder + "/src" for folder in CLIENTS + PANELS) + (
@@ -179,8 +200,8 @@ def make_package(root, output):
     program = (root / "deployment/upgrade.py").read_text()
     header = (
         "#!/usr/bin/env bash\nset -Eeuo pipefail\numask 077\n"
-        "command -v python3 >/dev/null || { echo 'Python 3 is required on the server.' >&2; exit 1; }\n"
-        f"python3 - install \"$0\" --sha256 {checksum} \"$@\" <<'MAKANAPP_UPGRADE_PYTHON_V1'\n"
+        + PYTHON_BOOTSTRAP
+        + f"python3 - install \"$0\" --sha256 {checksum} \"$@\" <<'MAKANAPP_UPGRADE_PYTHON_V1'\n"
         + program + "\nMAKANAPP_UPGRADE_PYTHON_V1\nexit $?"
     ).encode() + MARKER
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -197,7 +218,10 @@ def make_package(root, output):
     digest = hashlib.sha256(output.read_bytes()).hexdigest()
     output.with_suffix(output.suffix + ".sha256").write_text(digest + "  " + output.name + "\n")
     print(f"\nUpgrade ready: {output}\nSize: {output.stat().st_size / 1_000_000:.1f} MB; {len(records)} files; revision {commit}", flush=True)
-    print(f"\nRun on your computer:\nscp {output} root@89.46.217.168:/root/makanapp-upgrade.sh\nssh -t root@89.46.217.168 'bash /root/makanapp-upgrade.sh'", flush=True)
+    name = shlex.quote(output.name)
+    print(f"\nUpload this file to the frontend server and run it there.\n"
+          f"Fresh server: sudo bash {name} --fresh --server-ip PUBLIC_IPV4\n"
+          f"Existing installation: sudo bash {name}", flush=True)
     return output
 
 
@@ -234,7 +258,8 @@ def read_bundle(bundle, checksum):
 
 
 def destination_checks(target, files):
-    private_paths = [".deployment", ".deployment/source-backups", ".deployment/upgrade.lock", ".deployment/deploy.lock"]
+    private_paths = [".deployment", ".deployment/source-backups", ".deployment/upgrade.lock",
+                     ".deployment/deploy.lock", FRESH_INSTALL_RECORD]
     for name in list(files) + private_paths:
         destination = target / name
         for path in (destination, *destination.parents):
@@ -307,35 +332,77 @@ def acquire_lock(lock, deadline, busy_message):
             time.sleep(min(1, remaining))
 
 
-def install_bundle(bundle, checksum, target, wait_for_lock=DEFAULT_LOCK_WAIT):
+def write_sources(stage, records, files):
+    for name, body in files.items():
+        path = stage / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(body)
+        path.chmod(records[name]["mode"])
+
+
+def publish_fresh_sources(target, manifest, files, server_ip, server_ipv6, env_file):
+    # The record identifies the already published package after a failed or interrupted setup.
+    identity = {
+        "files_sha256": hashlib.sha256(json.dumps(manifest["files"], sort_keys=True).encode()).hexdigest(),
+        "server_ip": server_ip,
+        "server_ipv6": server_ipv6,
+        "env_file": str(env_file),
+    }
+    if target.is_dir() and any(target.iterdir()):
+        record = target / FRESH_INSTALL_RECORD
+        if record.is_file() and json.loads(record.read_text()) == identity:
+            print(f"[MakanApp] Resuming the fresh installation at {target}", flush=True)
+            return
+        raise ValueError(f"{target} already contains files. Resume with its original fresh package or upgrade the existing installation.")
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=f".{target.name}-install-", dir=target.parent) as temporary:
+        stage = Path(temporary)
+        write_sources(stage, manifest["files"], files)
+        record = stage / FRESH_INSTALL_RECORD
+        record.parent.mkdir(mode=0o700)
+        record.write_text(json.dumps(identity, indent=2) + "\n")
+        # A concurrent installation populates the target and makes this rename fail.
+        stage.rename(target)
+    print(f"[MakanApp] Installed revision {manifest['commit']} sources at {target}", flush=True)
+
+
+def install_bundle(bundle, checksum, target, wait_for_lock=DEFAULT_LOCK_WAIT, *,
+                   server_ip=None, server_ipv6=None):
     manifest, files = read_bundle(bundle, checksum)
     target = target.resolve()
     env_file = Path(os.environ.get("MAKAN_ENV_FILE", str(target / ".env.production"))).resolve()
-    if not target.is_dir() or not (target / "deploy.sh").is_file() or not env_file.is_file():
+    fresh = server_ip is not None
+    if not fresh and (not target.is_dir() or not (target / "deploy.sh").is_file() or not env_file.is_file()):
         raise ValueError(f"Existing installation/credentials not found at {target}. Set --directory and MAKAN_ENV_FILE to the original paths; no new keys were created.")
     destination_checks(target, files)
+    if fresh:
+        server_ip = str(ipaddress.IPv4Address(server_ip))
+        server_ipv6 = str(ipaddress.IPv6Address(server_ipv6)) if server_ipv6 else ""
+        if b"--server-ip" not in files["deploy.sh"] or LOCK_FD_ENV.encode() not in files["deploy.sh"]:
+            raise ValueError("This bundle needs a launcher that supports fresh installations.")
+        publish_fresh_sources(target, manifest, files, server_ip, server_ipv6, env_file)
     work = target / ".deployment"
     work.mkdir(mode=0o700, exist_ok=True)
     deadline = time.monotonic() + wait_for_lock
     with (work / "upgrade.lock").open("a") as upgrade_lock, (work / "deploy.lock").open("a") as deployment_lock:
         acquire_lock(upgrade_lock, deadline, "Another upgrade is running.")
-        with tempfile.TemporaryDirectory(prefix="upgrade-stage-", dir=work) as temporary:
-            stage = Path(temporary)
-            for name, body in files.items():
-                path = stage / name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(body)
-                path.chmod(manifest["files"][name]["mode"])
-            subprocess.run([sys.executable, str(stage / "deployment/config.py"), "validate", "--env-file", str(env_file)], check=True)
+        if fresh:
             acquire_lock(deployment_lock, deadline, "Another deployment/backup/operator command is running.")
-            destination_checks(target, files)
-            stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-            backup_root = work / "source-backups"
-            backup_root.mkdir(mode=0o700, exist_ok=True)
-            backup = Path(tempfile.mkdtemp(prefix=stamp + "-", dir=backup_root))
-            print(f"\n[MakanApp] Applying revision {manifest['commit']}; previous sources: {backup}", flush=True)
-            (backup / "new-release.json").write_text(json.dumps(manifest, indent=2) + "\n")
-            replace_sources(target, stage, backup, files)
+        else:
+            with tempfile.TemporaryDirectory(prefix="upgrade-stage-", dir=work) as temporary:
+                stage = Path(temporary)
+                write_sources(stage, manifest["files"], files)
+                subprocess.run([sys.executable, str(stage / "deployment/config.py"), "validate", "--env-file", str(env_file)], check=True)
+                acquire_lock(deployment_lock, deadline, "Another deployment/backup/operator command is running.")
+                destination_checks(target, files)
+                stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+                backup_root = work / "source-backups"
+                backup_root.mkdir(mode=0o700, exist_ok=True)
+                backup = Path(tempfile.mkdtemp(prefix=stamp + "-", dir=backup_root))
+                print(f"\n[MakanApp] Applying revision {manifest['commit']}; previous sources: {backup}", flush=True)
+                (backup / "new-release.json").write_text(json.dumps(manifest, indent=2) + "\n")
+                replace_sources(target, stage, backup, files)
         environment = dict(os.environ, MAKAN_ENV_FILE=str(env_file))
         environment.pop("MAKAN_SKIP_BUILD", None)
         environment.pop(LOCK_FD_ENV, None)
@@ -346,15 +413,20 @@ def install_bundle(bundle, checksum, target, wait_for_lock=DEFAULT_LOCK_WAIT):
         else:
             # Older launchers take their own lock after the source replacement.
             fcntl.flock(deployment_lock, fcntl.LOCK_UN)
-        result = subprocess.run(["bash", str(target / "deploy.sh"), "update"],
-                                cwd=target, env=environment, pass_fds=pass_fds)
-        if result.returncode:
-            print("\nUpgrade stopped. Credentials, data and previous sources are retained. Review the error, then run this same upgrade file again.", file=sys.stderr)
-        return result.returncode
+        commands = [["update"]]
+        if fresh:
+            commands.insert(0, ["init", "--server-ip", server_ip, "--server-ipv6", server_ipv6])
+        for arguments in commands:
+            result = subprocess.run(["bash", str(target / "deploy.sh"), *arguments],
+                                    cwd=target, env=environment, pass_fds=pass_fds)
+            if result.returncode:
+                print("\nDeployment stopped. Credentials and data are retained. Review the error, then run the same installer command again.", file=sys.stderr)
+                return result.returncode
+        return 0
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Single-file upgrade for the existing five-site MakanApp installation.")
+    parser = argparse.ArgumentParser(description="Install or upgrade the five-site MakanApp deployment.")
     commands = parser.add_subparsers(dest="command", required=True)
     package = commands.add_parser("package")
     package.add_argument("--root", type=Path, required=True)
@@ -363,6 +435,9 @@ def main():
     install.add_argument("bundle", type=Path)
     install.add_argument("--sha256", required=True)
     install.add_argument("--directory", type=Path, default=Path("/opt/makanapp"))
+    install.add_argument("--fresh", action="store_true", help="Install on an empty frontend server")
+    install.add_argument("--server-ip", metavar="PUBLIC_IPV4", help="Public IPv4 of the new frontend server")
+    install.add_argument("--server-ipv6", metavar="PUBLIC_IPV6", help="Optional public IPv6 for a fresh installation")
     install.add_argument("--wait-for-lock", type=int, default=DEFAULT_LOCK_WAIT, metavar="SECONDS",
                          help=f"Maximum wait for a busy deployment or upgrade (default {DEFAULT_LOCK_WAIT}s)")
     args = parser.parse_args()
@@ -373,7 +448,10 @@ def main():
             return 0
         if args.wait_for_lock < 0:
             parser.error("--wait-for-lock must be zero or a positive number of seconds")
-        return install_bundle(args.bundle, args.sha256, args.directory, args.wait_for_lock)
+        if args.fresh != (args.server_ip is not None) or (args.server_ipv6 is not None and not args.fresh):
+            parser.error("--fresh and --server-ip must be supplied together")
+        return install_bundle(args.bundle, args.sha256, args.directory, args.wait_for_lock,
+                              server_ip=args.server_ip, server_ipv6=args.server_ipv6)
     except KeyboardInterrupt:
         print("\n[MakanApp] Upgrade interrupted.", file=sys.stderr)
         return 130

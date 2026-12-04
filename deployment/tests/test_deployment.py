@@ -38,6 +38,12 @@ class DeploymentTests(unittest.TestCase):
         for key in config.SECRET_KEYS:
             self.assertNotIn(values[key], output.getvalue())
 
+    def test_initialization_does_not_replace_a_saved_frontend_address_or_credentials(self):
+        before = self.env_file.read_bytes()
+        with self.assertRaisesRegex(ValueError, "MAKAN_SERVER_IP differs"):
+            config.initialize(self.env_file, server_ip="203.0.113.42")
+        self.assertEqual(before, self.env_file.read_bytes())
+
     def test_import_retains_existing_keys_and_external_volume_identity(self):
         old_file = self.folder / "old-production.env"
         old = {old_key: secrets.token_hex(32) for old_key in config.LANDING_KEYS.values()}

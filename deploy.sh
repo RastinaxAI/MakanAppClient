@@ -31,6 +31,7 @@ Usage: bash deploy.sh [command]
   package      Build release/makanapp-upgrade.sh on your computer; Docker is not required
   install      Install Docker Engine and Compose on Ubuntu/Debian
   init         Generate or validate persistent keys; never replace an existing env file
+               New server: --server-ip PUBLIC_IPV4 [--server-ipv6 PUBLIC_IPV6]
                Then run: bash ./deploy.sh check, followed by bash ./deploy.sh up
                Legacy installations only: --import-landing-env EXISTING_FILE --landing-project makan-landing-prod
   check        Validate credentials, Compose, DNS and both backend servers
@@ -334,7 +335,7 @@ case "$COMMAND" in
     lock_file="$ROOT/.deployment/deploy.lock"
     if [[ -v MAKAN_DEPLOY_LOCK_FD ]]; then
       lock_fd="$MAKAN_DEPLOY_LOCK_FD"
-      [[ "$UPDATE_ONLY" == 1 && "$lock_fd" =~ ^[0-9]+$ && "/proc/$$/fd/$lock_fd" -ef "$lock_file" ]] ||
+      [[ ( "$UPDATE_ONLY" == 1 || "$COMMAND" == init ) && "$lock_fd" =~ ^[0-9]+$ && "/proc/$$/fd/$lock_fd" -ef "$lock_file" ]] ||
         die 'Invalid deployment lock inherited from the upgrade installer.'
       unset MAKAN_DEPLOY_LOCK_FD
     else

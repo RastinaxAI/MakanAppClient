@@ -75,12 +75,18 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
         self.payload = self.bundle.read_bytes().partition(upgrade.MARKER)[2]
         self.checksum = hashlib.sha256(self.payload).hexdigest()
 
-    def install(self, extra_environment=None, args=()):
+    def install(self, extra_environment=None, args=(), target=None):
         environment = {key: value for key, value in os.environ.items() if key != "MAKAN_ENV_FILE"}
         environment["MAKAN_SKIP_BUILD"] = "1"
         environment.update(extra_environment or {})
-        return subprocess.run(["bash", str(self.bundle), "--directory", str(self.target), *args],
+        return subprocess.run(["bash", str(self.bundle), "--directory", str(target or self.target), *args],
                               env=environment, capture_output=True, text=True, timeout=30)
+
+    def pack_real_launcher(self):
+        for name in ("deploy.sh", "deployment/jobs.sh"):
+            shutil.copy2(ROOT / name, self.source / name)
+        with redirect_stdout(io.StringIO()):
+            upgrade.make_package(self.source, self.bundle)
 
     def mutated_archive(self, extra=None, tamper=False, symlink=False, crossed_route=False, crossed_panel=None):
         manifest, files = upgrade.read_bundle(self.bundle, self.checksum)
@@ -141,6 +147,67 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
         self.assertFalse(self.env_file.exists())
         self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
         self.assertFalse((self.target / ".deployment").exists())
+
+    def test_fresh_bundle_initializes_a_new_server_and_retries_with_the_same_credentials(self):
+        self.pack_real_launcher()
+        target = self.folder / "empty frontend server"
+        target.mkdir()
+        binary = self.folder / "fresh-engine"
+        binary.mkdir()
+        docker = binary / "docker"
+        docker.write_text("""#!/bin/bash
+if [[ "$1" == --host ]]; then shift 2; fi
+if flock -n .deployment/deploy.lock true; then
+    echo 'Fresh installation lost the deployment lock' >&2
+    exit 90
+fi
+case "$1" in
+    info|volume) exit 0 ;;
+    compose) echo 2.24.0 ;;
+    version) echo 1.43 ;;
+    *) exit 90 ;;
+esac
+""")
+        docker.chmod(0o700)
+        environment = {"PATH": str(binary) + os.pathsep + os.environ["PATH"]}
+        args = ("--fresh", "--server-ip", "203.0.113.42", "--server-ipv6", "2001:db8::42")
+        result = self.install(environment, args, target)
+        self.assertIn("Production credentials created", result.stdout)
+        self.assertIn("Docker Engine 25+", result.stderr)
+        self.assertNotIn("lost the deployment lock", result.stderr)
+        env = target / ".env.production"
+        self.assertEqual(0o600, env.stat().st_mode & 0o777)
+        values = config.validate(env)
+        self.assertEqual("203.0.113.42", values["MAKAN_SERVER_IP"])
+        self.assertEqual("2001:db8::42", values["MAKAN_SERVER_IPV6"])
+        self.assertEqual("rastinaxoffice@gmail.com", values["MAKAN_ACME_EMAIL"])
+        self.assertEqual("new source\n", (target / "app/web/src/current.txt").read_text())
+        before = env.read_bytes()
+        retry = self.install(environment, args, target)
+        self.assertIn("Resuming the fresh installation", retry.stdout)
+        self.assertIn("Existing credentials validated and preserved", retry.stdout)
+        self.assertIn("Docker Engine 25+", retry.stderr)
+        self.assertEqual(before, env.read_bytes())
+        for key in config.SECRET_KEYS:
+            self.assertNotIn(values[key], result.stdout + result.stderr + retry.stdout + retry.stderr)
+
+    def test_fresh_bundle_does_not_replace_an_existing_installation(self):
+        self.pack_real_launcher()
+        result = self.install(args=("--fresh", "--server-ip", "203.0.113.42"))
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("already contains files", result.stderr)
+        self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
+        self.assertEqual(self.credentials, self.env_file.read_bytes())
+        self.assertFalse((self.target / upgrade.FRESH_INSTALL_RECORD).exists())
+
+    def test_fresh_bundle_validates_server_address_before_writing_sources(self):
+        target = self.folder / "untouched"
+        for args in (("--fresh",), ("--server-ip", "203.0.113.42"),
+                     ("--fresh", "--server-ip", "2001:db8::42")):
+            with self.subTest(args=args):
+                result = self.install(args=args, target=target)
+                self.assertNotEqual(0, result.returncode)
+                self.assertFalse(target.exists())
 
     def test_external_credential_path_is_reused_without_creating_a_local_env_file(self):
         external = self.folder / "original-production.env"
@@ -323,10 +390,7 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
         self.assertEqual(self.credentials, self.env_file.read_bytes())
 
     def test_real_launcher_uses_the_installer_lock_through_docker_preflight(self):
-        for name in ("deploy.sh", "deployment/jobs.sh"):
-            shutil.copy2(ROOT / name, self.source / name)
-        with redirect_stdout(io.StringIO()):
-            upgrade.make_package(self.source, self.bundle)
+        self.pack_real_launcher()
         binary = self.folder / "engine"
         binary.mkdir()
         docker = binary / "docker"
