@@ -330,7 +330,31 @@ sudo bash ./deploy.sh down
 - **صدور گواهی ناموفق:** ابتدا DNS، فایروال عمومی، CAA مجاز برای `letsencrypt.org` و دسترسی خروجی HTTPS را بررسی کنید. لاگ `edge` علت ACME را نشان می‌دهد. volume گواهی‌ها را برای تلاش مجدد پاک نکنید. اگر `MAKAN_ACME_CA` را به staging عوض کرده‌اید، گواهی آزمایشی مورد اعتماد مرورگر نیست و `verify` عمداً موفق نمی‌شود؛ برای انتشار به URL production برگردانید.
 - **ظاهر سایت بالا آمده ولی API کار نمی‌کند:** `verify` باید اتصال از داخل هر چهار کانتینر را تأیید کند. فایروال بک‌اند باید IP سرور فرانت‌اند را روی پورت درست بپذیرد. `management` و `app` از پورت ۸۰ و دو نسخهٔ تست از ۸۰۹۰ استفاده می‌کنند.
 - **ورود مدیر پنل رد می‌شود:** کلید نقش مالک در فایل محیط باید با همان بک‌اند منطبق باشد. مجوز مالک را برای عبور از این خطا غیرفعال نکنید.
-- **Build به registry نمی‌رسد:** دسترسی سرور به Docker Hub، GHCR، npm و منابع Python را اصلاح کنید. lockfileها و digestهای Dockerfile را بدون بررسی تغییر ندهید.
+- **Build به registry نمی‌رسد.** برای خطای `403 Forbidden` در `registry-1.docker.io` می‌توانید از imageهای آمادهٔ همان نسخه استفاده کنید.
+
+### ادامهٔ نصب با imageهای آماده پس از خطای 403 در Docker Hub
+
+اگر Docker نصب شده، کلیدهای تولید ساخته شده‌اند و خطا روی `load metadata` از `registry-1.docker.io` است، آرشیو `makanapp-images-amd64.tar.zst` را از کامپیوتر توسعه منتقل کنید. این آرشیو هشت image نسخهٔ نصب‌شده برای `linux/amd64` را دارد. سرور imageها را از فایل محلی می‌خواند و مراحل migration، اجرای سرویس‌ها و بررسی HTTPS را انجام می‌دهد. [راهنمای بارگذاری image در Docker](https://docs.docker.com/reference/cli/docker/image/load/)
+
+روی **کامپیوتر توسعه** اجرا کنید.
+
+```bash
+cd /home/omidreza-bagheriyan/Desktop/MakanApp/release
+scp makanapp-images-amd64.tar.zst makanapp-images-amd64.tar.zst.sha256 root@89.46.217.168:/root/
+ssh -t root@89.46.217.168
+```
+
+در ترمینال **سرور** اجرا کنید.
+
+```bash
+cd /root &&
+sha256sum --check makanapp-images-amd64.tar.zst.sha256 &&
+docker image load -i makanapp-images-amd64.tar.zst &&
+cd /opt/makanapp &&
+MAKAN_SKIP_BUILD=1 bash ./deploy.sh up
+```
+
+این مسیر برای ادامهٔ همان نصب است و از فایل محیط ساخته‌شده استفاده می‌کند. برای هر تغییر سورس، imageهای آن نسخه را بسازید و آرشیو همان نسخه را منتقل کنید. پس از پیام `Deployment verified` می‌توانید `bash ./deploy.sh landing-login` را برای تنظیم شمارهٔ مدیر و OTP اجرا کنید.
 
 ### توقف روی `Running migration` و پیام `Container ... Created`
 
