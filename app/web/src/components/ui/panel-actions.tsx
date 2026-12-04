@@ -4,13 +4,13 @@ import s from './panel-actions.module.css';
 
 export function PanelActions({
   children,
-  overlay = false,
+  overlay,
 }: {
   children: ReactNode;
-  overlay?: boolean;
+  overlay?: 'left' | 'right';
 }) {
   return (
-    <div className={overlay ? s.overlay : s.actions} data-panel-actions>
+    <div className={overlay ? s.overlay : s.actions} data-panel-actions data-overlay-edge={overlay}>
       {children}
     </div>
   );

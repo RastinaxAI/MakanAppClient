@@ -1,27 +1,41 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Search, ArrowUpLeft, AdminSearch } from '@/components/ui/icons';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ErrorState } from '@/components/ui/states';
 import Link from '@/components/ui/app-link';
 import { useApi } from '@/lib/api/hooks';
 import { useAccess } from '@/features/access-context/provider';
 import type { components } from '@/generated/api/schema';
-export function GlobalSearch() {
+export function GlobalSearch({
+  keyboardShortcut,
+  showLabel = false,
+  onNavigate,
+}: {
+  keyboardShortcut: boolean;
+  showLabel?: boolean;
+  onNavigate?: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [term, setTerm] = useState('');
+  const shortcutOrigin = useRef<HTMLElement | null>(null);
   const { can } = useAccess();
+  const available = can('/api/admin/v1/organizations') || can('/api/admin/v1/users');
   useEffect(() => {
+    if (!keyboardShortcut || !available) return;
     const shortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        setOpen((value) => !value);
+        if (!open && document.activeElement instanceof HTMLElement) {
+          shortcutOrigin.current = document.activeElement;
+        }
+        setOpen(!open);
       }
     };
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
-  }, []);
+  }, [keyboardShortcut, available, open]);
   useEffect(() => {
     const t = setTimeout(() => setTerm(input.trim()), 250);
     return () => clearTimeout(t);
@@ -34,20 +48,32 @@ export function GlobalSearch() {
     '/api/admin/v1/users?search=' + encodeURIComponent(term) + '&page=1&pageSize=5',
     open && term.length >= 2,
   );
-  if (!can('/api/admin/v1/organizations') && !can('/api/admin/v1/users')) return null;
+  if (!available) return null;
+  function openResult() {
+    shortcutOrigin.current = null;
+    setOpen(false);
+    onNavigate?.();
+  }
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <button
-        className="staff-search-trigger"
-        onClick={() => setOpen(true)}
-        aria-label="جست‌وجوی سازمان یا کاربر"
-      >
-        <AdminSearch size={22} />
-      </button>
+      <DialogTrigger asChild>
+        <button className="staff-search-trigger" aria-label="جست‌وجوی سازمان یا کاربر">
+          <AdminSearch size={22} />
+          {showLabel && <span>جست‌وجوی سازمان یا کاربر</span>}
+        </button>
+      </DialogTrigger>
       {open && (
         <DialogContent
           title="پیدا کردن سازمان یا کاربر"
           description="نام یا شماره قابل جست‌وجو را وارد کنید؛ نتایج بر اساس مجوز حساب نمایش داده می‌شوند."
+          onCloseAutoFocus={(event) => {
+            const origin = shortcutOrigin.current;
+            shortcutOrigin.current = null;
+            if (origin?.isConnected) {
+              event.preventDefault();
+              origin.focus({ preventScroll: true });
+            }
+          }}
         >
           <div className="entity-search">
             <Search size={18} />
@@ -74,7 +100,7 @@ export function GlobalSearch() {
                         key={o.id}
                         className="search-result"
                         href={'/admin/organizations/' + o.id}
-                        onClick={() => setOpen(false)}
+                        onClick={openResult}
                       >
                         <span>{o.name}</span>
                         <ArrowUpLeft size={15} />
@@ -98,7 +124,7 @@ export function GlobalSearch() {
                         key={u.userId}
                         className="search-result"
                         href={'/admin/users/' + u.userId}
-                        onClick={() => setOpen(false)}
+                        onClick={openResult}
                       >
                         <span>
                           {u.displayName}

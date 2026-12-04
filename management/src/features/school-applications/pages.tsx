@@ -272,7 +272,7 @@ export function SchoolApplicationDetail({ id }: { id: string }) {
             key={chosen}
             title={chosenTitle}
             triggerLabel="بازبینی تصمیم"
-            primary
+            reviewConfirmation
             path={path + (chosen === 'UnderReview' ? '/review' : '/decisions')}
             disabled={!reason.trim()}
             description="دلیل و بازخورد را بررسی کنید؛ تصمیم برای همین پرونده ثبت می‌شود."

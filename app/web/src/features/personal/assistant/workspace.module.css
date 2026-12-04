@@ -111,6 +111,52 @@
   block-size: 20px;
   accent-color: var(--primary-button);
 }
+.citationReader {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.citationReader h2 {
+  margin: 0;
+  font-size: calc(25px * var(--text-scale, 1));
+  line-height: 1.6;
+  text-align: start;
+}
+.citationMeta {
+  margin: 16px 0 37px;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 21px;
+}
+.citationCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-block-size: 338px;
+  padding: 23px 19px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.citationCard h3 {
+  margin: 0;
+  font-size: calc(18px * var(--text-scale, 1));
+  line-height: 1.56;
+}
+.citationCard blockquote,
+.citationCard p {
+  margin: 52px 0 24px;
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.citationCard a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  gap: 8px;
+  margin-block-start: auto;
+  color: var(--primary);
+}
 .processingPage {
   --workspace-body-start: max(16px, calc(28dvh - 60px));
   --workspace-body-gap: 27px;
@@ -477,9 +523,6 @@
   line-height: calc(22px * var(--text-scale, 1));
   color: var(--muted);
 }
-.catalogDialog {
-  max-width: 900px;
-}
 .addDialog {
   width: min(480px, calc(100% - 32px));
   max-width: 480px;
@@ -760,4 +803,30 @@
 .subscription details a {
   display: block;
   color: var(--action);
+}
+
+.attachedSources {
+  display: flex;
+  gap: 8px;
+  flex: none;
+  overflow-x: auto;
+  padding-inline: 12px;
+}
+.attachedSources button {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 4px 10px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+}
+.attachedSources bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

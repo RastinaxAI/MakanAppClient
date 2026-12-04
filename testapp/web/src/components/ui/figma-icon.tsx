@@ -15,6 +15,13 @@ type Name =
   | 'composer-plus'
   | 'composer-context'
   | 'compose-action'
+  | 'inbox-compose'
+  | 'inbox-contacts'
+  | 'tab-school'
+  | 'tab-extra'
+  | 'tab-assistant'
+  | 'tab-messages'
+  | 'tab-profile'
   | 'bell'
   | 'key-round'
   | 'credit-card'
@@ -113,6 +120,7 @@ export function FigmaIcon({
   const flat =
     appearance === 'flat' || size < 18 || /^(chevron|arrow|check|close|v104-collapse)/.test(name);
   const tile = appearance === 'tile';
+  const tabMask = name.startsWith('tab-');
   const style = {
     color:
       monochrome && tone
@@ -122,9 +130,9 @@ export function FigmaIcon({
     height: name === 'chevron-down' ? 6 : size + (tile ? 12 : 0),
     '--icon-size': `${size}px`,
     '--icon-height': `${name === 'chevron-down' ? 6 : size}px`,
-    '--icon-mask': `url('/icons/figma-live/${assetName}-light.svg')`,
+    '--icon-mask': `url('/icons/figma-live/${assetName}${tabMask ? '' : '-light'}.svg')`,
   } as CSSProperties;
-  if (flat && !monochrome)
+  if (flat && !monochrome && !tabMask)
     return (
       <span
         className={`${s.icon} ${motion.icon} ${s.asset}`}

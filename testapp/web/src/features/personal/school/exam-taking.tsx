@@ -27,6 +27,7 @@ import { ExamAnswerFiles, ExamFileDownload } from './exam-files';
 import { Card, Field, SchoolHeading, useSchoolAction } from './shared';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForStudentExam = {
+  apiErrorCopy: defaultInterfaceCopy.apiErrorCopy,
   text_2c2981408a00: defaultInterfaceCopy.text_2c2981408a00,
   text_931d9d5a6b04: defaultInterfaceCopy.text_931d9d5a6b04,
   text_974bdfc23e33: defaultInterfaceCopy.text_974bdfc23e33,
@@ -113,15 +114,36 @@ export function StudentExam({ id }: { id: string }) {
   const uiText = useInterfaceCopy(interfaceCopyForStudentExam);
 
   const scope = useAcademicScope();
-  const { base } = useAcademicScope();
-  const q = usePersonalApi<S['StudentSafeExamPreview']>(
+  const { base } = scope;
+  const schoolLearner = scope.learner && !scope.personal;
+  const summaries = usePersonalApi<S['StudentExamSummary'][]>('/api/v1/academic/exams', {
+    enabled: schoolLearner,
+  });
+  const summary =
+    schoolLearner && summaries.isSuccess
+      ? summaries.data.find(
+          (item) =>
+            item.id === id &&
+            item.publicationState === 'Published' &&
+            item.classRef?.kind !== 'PersonalClass',
+        )
+      : undefined;
+  // Closed exams still have readable summaries and receipts after question preview ends.
+  const closed = !!summary && Date.parse(summary.rules.availableUntilUtc) <= Date.now();
+  const preview = usePersonalApi<S['StudentSafeExamPreview']>(
     '/api/v1/academic/exams/' + id + '/student-preview',
-  );
-  const current = usePersonalApi<S['StudentExamAttemptDto']>(
-    '/api/v1/academic/exams/' + id + '/attempts/me/active',
+    { enabled: !schoolLearner || (!summaries.isPending && !closed) },
   );
   const past = usePersonalApi<S['StudentExamAttemptSummaryDto'][]>(
     '/api/v1/academic/exams/' + id + '/attempts/me',
+  );
+  const current = usePersonalApi<S['StudentExamAttemptDto']>(
+    '/api/v1/academic/exams/' + id + '/attempts/me/active',
+    {
+      enabled:
+        (!schoolLearner || !summaries.isPending) &&
+        (!closed || !!past.data?.some((attempt) => attempt.status === 'InProgress')),
+    },
   );
   const [started, setStarted] = useState<S['StudentExamAttemptDto']>();
   // A background refresh of the known 404 must not briefly disable a live
@@ -131,42 +153,45 @@ export function StudentExam({ id }: { id: string }) {
   else if (current.isSuccess) startAllowed.current = false;
   const [operation] = useState(() => crypto.randomUUID());
   const a = useSchoolAction();
-  if (q.isPending) return <LoadingSkeleton />;
-  if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
-  if (scope.personal && !scope.matches(q.data.exam))
+  if (!closed && preview.isError)
+    return <ErrorState error={preview.error} onRetry={() => void preview.refetch()} />;
+  const exam = closed ? summary : preview.data?.exam;
+  if (!exam) return <LoadingSkeleton />;
+  if (exam.id !== id || (scope.personal && !scope.matches(exam)))
     return <ErrorState error={new ApiError(404)} />;
   const active = started ?? current.data;
   if (active && active.examId !== id) return <ErrorState error={new ApiError(502)} />;
-  if (active)
-    return <ExamAttempt key={active.examAttemptId} attempt={active} title={q.data.exam.title} />;
+  if (active) return <ExamAttempt key={active.examAttemptId} attempt={active} title={exam.title} />;
   return (
     <>
-      <SchoolHeading title={q.data.exam.title} description={uiText.text_f5bf0241c376} back />
+      <SchoolHeading title={exam.title} description={uiText.text_f5bf0241c376} back />
       <Button asChild variant="outline">
         <Link href={`${base}/exams/${id}/history`}>{uiText.text_bdce5ddbe1d3}</Link>
       </Button>
       <Card>
-        <p className={uiClass(s.bodyText)}>{q.data.exam.description}</p>
+        <p className={uiClass(s.bodyText)}>{exam.description}</p>
         <p className={uiClass(s.hint)}>
-          {q.data.exam.rules.durationMinutes}
+          {exam.rules.durationMinutes}
           {uiText.text_af5d165eb42a}
-          {q.data.exam.rules.maxAttempts}
-          {uiText.text_2c2981408a00} {q.data.exam.rules.maxScore}
+          {exam.rules.maxAttempts}
+          {uiText.text_2c2981408a00} {exam.rules.maxScore}
           {uiText.text_931d9d5a6b04}
         </p>
         <p className={uiClass(s.hint)}>
-          {date(q.data.exam.rules.availableFromUtc, true)}
-          {uiText.text_f6d897a5e343} {date(q.data.exam.rules.availableUntilUtc, true)}
+          {date(exam.rules.availableFromUtc, true)}
+          {uiText.text_f6d897a5e343} {date(exam.rules.availableUntilUtc, true)}
         </p>
+        {closed && <p>{uiText.apiErrorCopy.examWindow}</p>}
         {current.isError && !isMissingActiveAttempt(current.error) && (
           <ErrorState error={current.error} />
         )}
         <Button
           disabled={
             a.busy ||
+            closed ||
             !startAllowed.current ||
             !past.isSuccess ||
-            past.data.length >= q.data.exam.rules.maxAttempts ||
+            past.data.length >= exam.rules.maxAttempts ||
             (current.isError && !isMissingActiveAttempt(current.error))
           }
           onClick={async () => {

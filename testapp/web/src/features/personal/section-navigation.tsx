@@ -251,7 +251,8 @@ export function SectionNavigation({
   const management = !!classId && (manager || canMembers) && params.get('view') !== 'member';
   const accountSettings =
     path.startsWith(S + '/') && !['help', 'support'].includes(path.split('/').at(-1) ?? '');
-  const isHomeProfile = area === 'account' && (path === P || path === W || path === S);
+  const isHomeProfile =
+    area === 'account' && (path === P || path === P + '/edit' || path === W || path === S);
   const sub =
     area === 'school'
       ? role
@@ -335,7 +336,7 @@ export function SectionNavigation({
           : accountGroups(mobileHome);
   const primary = groups
     .flatMap((group) => group.items)
-    .find((item) => ['inviteMember', 'newTask', 'createClass', 'createRequest'].includes(item.key));
+    .find((item) => ['inviteMember', 'newTask', 'createClass'].includes(item.key));
   const viewGroups =
     area === 'account' && searchOpen && query.trim()
       ? [
@@ -360,11 +361,12 @@ export function SectionNavigation({
       if ((desired.get(key) || '') !== (params.get(key) || '')) return false;
     return !desired.has('step') || desired.get('step') === (params.get('step') || 'details');
   };
+  const extraItems = extraGroups.flatMap((group) => group.items);
   const pinned =
     area === 'extra' && !management && compact
-      ? extraGroups
-          .flatMap((group) => group.items)
-          .filter((item) => item.key === 'track' || item.key === 'archived')
+      ? ['createRequest', 'track', 'archived'].flatMap((key) =>
+          extraItems.filter((item) => item.key === key),
+        )
       : [];
   function renderItem(i: Item) {
     const open =

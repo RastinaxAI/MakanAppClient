@@ -155,7 +155,10 @@ test('unchecking the last source sends an explicit empty selection without chang
   const first = page.locator('[data-assistant-result]').first();
   const citation = first.getByRole('button', { name: /^منبع شخصی آزمایشی نسخه/ });
   await expect(citation).toBeVisible();
-  await source(page).uncheck();
+  await page
+    .getByRole('button', { name: 'برداشتن منبع از پیام منبع شخصی آزمایشی', exact: true })
+    .click();
+  await expect(source(page)).not.toBeChecked();
   await question(page).fill('سؤال عمومی بدون منبع');
   await send(page).click();
   await expect(page.locator('[data-assistant-result]')).toHaveCount(2);
@@ -184,13 +187,15 @@ test('multiple authorized scopes remain selected when the visible catalog page c
   });
   await source(page).check();
   await page.getByRole('button', { name: t.browseSources, exact: true }).click();
-  const catalog = page.getByRole('dialog', { name: t.browseSources, exact: true });
+  const catalog = page.locator('[data-assistant-sources-page]');
+  await expect(page).toHaveURL(/view=sources/);
   await catalog.locator('input[type=radio][value=Class]').check();
   await catalog.getByRole('combobox').selectOption(ids.class);
   await catalog
     .getByRole('checkbox', { name: 'انتخاب منبع واقعی منبع آموزشی Class', exact: true })
     .check();
-  await page.keyboard.press('Escape');
+  await page.goBack();
+  await openAssistantContext(page);
   await expect(source(page)).toBeChecked();
   await expect(
     page.getByRole('checkbox', { name: /^منبع آموزشی Class، sample.pdf$/ }),
@@ -301,8 +306,9 @@ test('text source uses the existing upload/create contract, does not auto-select
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/personal/assistant');
   await question(page).fill('پرسش مستقل از منبع تازه');
+  await openAssistantContext(page);
   await page
-    .locator('[data-ui="composer"]')
+    .locator('[data-assistant-context-panel]:visible')
     .getByRole('button', { name: t.addSource, exact: true })
     .click();
   const dialog = page.getByRole('dialog', { name: t.addSource, exact: true });
@@ -345,6 +351,114 @@ test('text source uses the existing upload/create contract, does not auto-select
   expect(creates[0].body).not.toHaveProperty('inlineText');
   expect(await writes(request)).toHaveLength(0);
 });
+
+for (const width of [320, 390]) {
+  for (const ready of [false, true]) {
+    test(`mobile file attachment keeps the draft and uses source readiness at ${width}px (ready=${ready})`, async ({
+      page,
+      context,
+      request,
+    }) => {
+      await login(context, 'Student', false);
+      await page.setViewportSize({ width, height: 740 });
+      await page.emulateMedia({ colorScheme: width === 320 ? 'light' : 'dark' });
+      await page.goto('/personal/assistant');
+      let createdId: string | undefined;
+      await page.route('**/api/client/backend/api/v1/sources', async (route) => {
+        if (route.request().method() !== 'POST') return route.continue();
+        const response = await route.fetch();
+        const created = await response.json();
+        createdId = created.sourceId;
+        const prepared = await request.post(
+          fixture + (ready ? '/__test__/source-ai-ready' : '/__test__/source-processing'),
+          { data: { sourceId: createdId } },
+        );
+        expect(prepared.ok()).toBe(true);
+        await route.fulfill({
+          response,
+          json: {
+            ...created,
+            aiReady: ready,
+            processingStatus: ready ? 'Ready' : 'Processing',
+            aiUnavailableReason: ready ? null : created.aiUnavailableReason,
+          },
+        });
+      });
+      const draft = 'تمرین این فایل را توضیح بده';
+      await question(page).fill(draft);
+      await page
+        .locator('form[data-ui=composer]')
+        .getByRole('button', { name: t.addSource, exact: true })
+        .click();
+      const dialog = page.getByRole('dialog', { name: t.addSource, exact: true });
+      const file = dialog.locator('input[type=file]');
+      await expect(file).toBeVisible();
+      const pdf = { name: 'درس.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') };
+      await file.setInputFiles(pdf);
+      const title = dialog.getByLabel('عنوان منبع', { exact: true });
+      await expect(title).toHaveValue(pdf.name);
+      await title.fill('تمرین درس');
+      await file.setInputFiles({ ...pdf, name: 'درس جدید.pdf' });
+      await expect(title).toHaveValue('تمرین درس');
+      await dialog.getByLabel('دلیل ثبت', { exact: true }).fill('حل تمرین');
+      await dialog.getByRole('button', { name: 'ثبت منبع', exact: true }).click();
+      await expect(dialog).toHaveCount(0);
+      await expect(question(page)).toHaveValue(draft);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+      const selectedFile = page.getByRole('button', {
+        name: 'برداشتن منبع از پیام تمرین درس',
+        exact: true,
+      });
+      if (ready) {
+        await expect(selectedFile).toBeVisible();
+        await expect(
+          page.getByRole('status').filter({ hasText: 'منبع به سؤال اضافه شد.' }),
+        ).toBeVisible();
+        await page.screenshot({
+          path: test.info().outputPath(`assistant-file-ready-${width}.png`),
+        });
+        await selectedFile.click();
+        await expect(selectedFile).toHaveCount(0);
+        await openAssistantContext(page);
+        await page.getByRole('checkbox', { name: /^تمرین درس،/ }).check();
+        await closeAssistantContext(page);
+        await expect(selectedFile).toBeVisible();
+        await send(page).click();
+        await expect
+          .poll(async () =>
+            (await writes(request)).map(
+              (r: { body: { selectedSources: unknown } }) => r.body.selectedSources,
+            ),
+          )
+          .toEqual([[{ sourceId: createdId, version: 1 }]]);
+        await expect(page.locator('[data-assistant-result]')).toContainText('پاسخ مستند آزمایشی');
+      } else {
+        await expect(
+          page
+            .getByRole('status')
+            .filter({ hasText: 'فایل در «منابع من» ذخیره شد و در حال آماده‌سازی است' }),
+        ).toBeVisible();
+        await expect(selectedFile).toHaveCount(0);
+        await page.screenshot({
+          path: test.info().outputPath(`assistant-processing-${width}.png`),
+        });
+        expect(await writes(request)).toHaveLength(0);
+      }
+      const state = await (await request.get(fixture + '/__test__/state')).json();
+      const create = state.requests.find(
+        (r: { method: string; path: string }) =>
+          r.method === 'POST' && r.path === '/api/v1/sources',
+      );
+      expect(create.body).toMatchObject({
+        title: 'تمرین درس',
+        scope: 'Personal',
+        fileAssetId: expect.any(String),
+      });
+    });
+  }
+}
 
 test('failed and unavailable source reads stay distinct from an empty library and preserve the question', async ({
   page,

@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="832" height="832" viewBox="0 0 832 832" fill="none">
+  <title>Makan learning motifs</title>
+  <style>svg { color: #52657b } @media (prefers-color-scheme: dark) { svg { color: #c0c2c5 } }</style>
+  <defs>
+    <symbol id="BookOpen" viewBox="0 0 24 24">
+<path d="M12 7V21" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M3 18C2.73478 18 2.48043 17.8946 2.29289 17.7071C2.10536 17.5196 2 17.2652 2 17V4C2 3.73478 2.10536 3.48043 2.29289 3.29289C2.48043 3.10536 2.73478 3 3 3H8C9.06087 3 10.0783 3.42143 10.8284 4.17157C11.5786 4.92172 12 5.93913 12 7C12 5.93913 12.4214 4.92172 13.1716 4.17157C13.9217 3.42143 14.9391 3 16 3H21C21.2652 3 21.5196 3.10536 21.7071 3.29289C21.8946 3.48043 22 3.73478 22 4V17C22 17.2652 21.8946 17.5196 21.7071 17.7071C21.5196 17.8946 21.2652 18 21 18H15C14.2044 18 13.4413 18.3161 12.8787 18.8787C12.3161 19.4413 12 20.2044 12 21C12 20.2044 11.6839 19.4413 11.1213 18.8787C10.5587 18.3161 9.79565 18 9 18H3Z" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+    </symbol>
+    <symbol id="Atom" viewBox="0 0 24 24">
+<path d="M13 12C13 12.5523 12.5523 13 12 13C11.4477 13 11 12.5523 11 12C11 11.4477 11.4477 11 12 11C12.5523 11 13 11.4477 13 12Z" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M20.2 20.2C22.24 18.17 20.22 12.84 15.7 8.30001C11.16 3.78001 5.83001 1.76001 3.80001 3.80001C1.76001 5.83001 3.78001 11.16 8.30001 15.7C12.84 20.22 18.17 22.24 20.2 20.2Z" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M15.7 15.7C20.22 11.16 22.24 5.83001 20.2 3.80001C18.17 1.76001 12.84 3.78001 8.30001 8.30001C3.78001 12.84 1.76001 18.17 3.80001 20.2C5.83001 22.24 11.16 20.22 15.7 15.7Z" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+    </symbol>
+    <symbol id="Orbit" viewBox="0 0 24 24">
+<path d="M15 12C15 13.6569 13.6569 15 12 15C10.3431 15 9 13.6569 9 12C9 10.3431 10.3431 9 12 9C13.6569 9 15 10.3431 15 12Z" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M21 5C21 6.10457 20.1046 7 19 7C17.8954 7 17 6.10457 17 5C17 3.89543 17.8954 3 19 3C20.1046 3 21 3.89543 21 5Z" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M7 19C7 20.1046 6.10457 21 5 21C3.89543 21 3 20.1046 3 19C3 17.8954 3.89543 17 5 17C6.10457 17 7 17.8954 7 19Z" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M10.4 21.9C12.3228 22.2159 14.296 21.9632 16.0771 21.173C17.8581 20.3827 19.3696 19.0893 20.4256 17.4517C21.4816 15.8142 22.0361 13.9037 22.0211 11.9553C22.0061 10.0068 21.4221 8.10512 20.341 6.48401" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M13.5 2.10002C11.5851 1.8076 9.62649 2.07763 7.86216 2.87732C6.09784 3.677 4.60375 4.9719 3.56144 6.60468C2.51914 8.23745 1.9735 10.1378 1.99082 12.0748C2.00814 14.0118 2.58767 15.9021 3.659 17.516" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+    </symbol>
+    <symbol id="FlaskConical" viewBox="0 0 24 24">
+<path d="M14 2V8C13.9999 8.33548 14.0841 8.66561 14.245 8.96L19.755 19.04C19.9217 19.3446 20.0062 19.6874 20.0002 20.0345C19.9942 20.3817 19.8979 20.7213 19.7208 21.02C19.5437 21.3187 19.2919 21.5661 18.9902 21.7379C18.6885 21.9098 18.3472 22.0001 18 22H6C5.65278 22.0001 5.31151 21.9098 5.00979 21.7379C4.70806 21.5661 4.45627 21.3187 4.27919 21.02C4.10211 20.7213 4.00583 20.3817 3.99983 20.0345C3.99384 19.6874 4.07833 19.3446 4.245 19.04L9.755 8.96C9.91589 8.66561 10.0001 8.33548 10 8V2" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M6.453 15H17.547" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M8.5 2H15.5" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+    </symbol>
+    <symbol id="Palette" viewBox="0 0 24 24">
+<path d="M13.5 7C13.7761 7 14 6.77614 14 6.5C14 6.22386 13.7761 6 13.5 6C13.2239 6 13 6.22386 13 6.5C13 6.77614 13.2239 7 13.5 7Z" fill="black" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M17.5 11C17.7761 11 18 10.7761 18 10.5C18 10.2239 17.7761 10 17.5 10C17.2239 10 17 10.2239 17 10.5C17 10.7761 17.2239 11 17.5 11Z" fill="black" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M8.5 8C8.77614 8 9 7.77614 9 7.5C9 7.22386 8.77614 7 8.5 7C8.22386 7 8 7.22386 8 7.5C8 7.77614 8.22386 8 8.5 8Z" fill="black" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M6.5 13C6.77614 13 7 12.7761 7 12.5C7 12.2239 6.77614 12 6.5 12C6.22386 12 6 12.2239 6 12.5C6 12.7761 6.22386 13 6.5 13Z" fill="black" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22C12.926 22 13.648 21.254 13.648 20.312C13.648 19.875 13.468 19.477 13.211 19.187C12.921 18.898 12.773 18.535 12.773 18.062C12.7692 17.8419 12.8098 17.6233 12.8922 17.4192C12.9747 17.2151 13.0975 17.0298 13.2531 16.8741C13.4088 16.7185 13.5941 16.5957 13.7982 16.5132C14.0023 16.4308 14.2209 16.3902 14.441 16.394H16.437C19.488 16.394 21.992 13.891 21.992 10.84C21.965 6.012 17.461 2 12 2Z" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+    </symbol>
+    <symbol id="Globe" viewBox="0 0 24 24">
+<path d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M12 2C9.43223 4.69615 8 8.27674 8 12C8 15.7233 9.43223 19.3038 12 22C14.5678 19.3038 16 15.7233 16 12C16 8.27674 14.5678 4.69615 12 2Z" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M2 12H22" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+    </symbol>
+    <symbol id="Calculator" viewBox="0 0 24 24">
+<path d="M6 2H18C19.1046 2 20 2.89543 20 4V20C20 21.1046 19.1046 22 18 22H6C4.89543 22 4 21.1046 4 20V4C4 2.89543 4.89543 2 6 2Z" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M8 6H16" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M16 14V18" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M16 10H16.01" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M12 10H12.01" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M8 10H8.01" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M12 14H12.01" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M8 14H8.01" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M12 18H12.01" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M8 18H8.01" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+    </symbol>
+    <symbol id="Music" viewBox="0 0 24 24">
+<path d="M9 18V5L21 3V16" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M9 18C9 19.6569 7.65685 21 6 21C4.34315 21 3 19.6569 3 18C3 16.3431 4.34315 15 6 15C7.65685 15 9 16.3431 9 18Z" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M21 16C21 17.6569 19.6569 19 18 19C16.3431 19 15 17.6569 15 16C15 14.3431 16.3431 13 18 13C19.6569 13 21 14.3431 21 16Z" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+    </symbol>
+  </defs>
+  <g opacity=".16">
+    <use href="#BookOpen" width="23" height="23" transform="translate(14 18) rotate(14)"/>
+    <use href="#Atom" width="23" height="23" transform="translate(118 41) rotate(-14)"/>
+    <use href="#Orbit" width="23" height="23" transform="translate(222 18) rotate(14)"/>
+    <use href="#FlaskConical" width="23" height="23" transform="translate(326 41) rotate(-14)"/>
+    <use href="#Palette" width="23" height="23" transform="translate(430 18) rotate(14)"/>
+    <use href="#Globe" width="23" height="23" transform="translate(534 41) rotate(-14)"/>
+    <use href="#Calculator" width="23" height="23" transform="translate(638 18) rotate(14)"/>
+    <use href="#Music" width="23" height="23" transform="translate(742 41) rotate(-14)"/>
+    <use href="#FlaskConical" width="23" height="23" transform="translate(34 122) rotate(-14)"/>
+    <use href="#Palette" width="23" height="23" transform="translate(138 145) rotate(14)"/>
+    <use href="#Globe" width="23" height="23" transform="translate(242 122) rotate(-14)"/>
+    <use href="#Calculator" width="23" height="23" transform="translate(346 145) rotate(14)"/>
+    <use href="#Music" width="23" height="23" transform="translate(450 122) rotate(-14)"/>
+    <use href="#BookOpen" width="23" height="23" transform="translate(554 145) rotate(14)"/>
+    <use href="#Atom" width="23" height="23" transform="translate(658 122) rotate(-14)"/>
+    <use href="#Orbit" width="23" height="23" transform="translate(762 145) rotate(14)"/>
+    <use href="#Calculator" width="23" height="23" transform="translate(14 226) rotate(14)"/>
+    <use href="#Music" width="23" height="23" transform="translate(118 249) rotate(-14)"/>
+    <use href="#BookOpen" width="23" height="23" transform="translate(222 226) rotate(14)"/>
+    <use href="#Atom" width="23" height="23" transform="translate(326 249) rotate(-14)"/>
+    <use href="#Orbit" width="23" height="23" transform="translate(430 226) rotate(14)"/>
+    <use href="#FlaskConical" width="23" height="23" transform="translate(534 249) rotate(-14)"/>
+    <use href="#Palette" width="23" height="23" transform="translate(638 226) rotate(14)"/>
+    <use href="#Globe" width="23" height="23" transform="translate(742 249) rotate(-14)"/>
+    <use href="#Atom" width="23" height="23" transform="translate(34 330) rotate(-14)"/>
+    <use href="#Orbit" width="23" height="23" transform="translate(138 353) rotate(14)"/>
+    <use href="#FlaskConical" width="23" height="23" transform="translate(242 330) rotate(-14)"/>
+    <use href="#Palette" width="23" height="23" transform="translate(346 353) rotate(14)"/>
+    <use href="#Globe" width="23" height="23" transform="translate(450 330) rotate(-14)"/>
+    <use href="#Calculator" width="23" height="23" transform="translate(554 353) rotate(14)"/>
+    <use href="#Music" width="23" height="23" transform="translate(658 330) rotate(-14)"/>
+    <use href="#BookOpen" width="23" height="23" transform="translate(762 353) rotate(14)"/>
+    <use href="#Palette" width="23" height="23" transform="translate(14 434) rotate(14)"/>
+    <use href="#Globe" width="23" height="23" transform="translate(118 457) rotate(-14)"/>
+    <use href="#Calculator" width="23" height="23" transform="translate(222 434) rotate(14)"/>
+    <use href="#Music" width="23" height="23" transform="translate(326 457) rotate(-14)"/>
+    <use href="#BookOpen" width="23" height="23" transform="translate(430 434) rotate(14)"/>
+    <use href="#Atom" width="23" height="23" transform="translate(534 457) rotate(-14)"/>
+    <use href="#Orbit" width="23" height="23" transform="translate(638 434) rotate(14)"/>
+    <use href="#FlaskConical" width="23" height="23" transform="translate(742 457) rotate(-14)"/>
+    <use href="#Music" width="23" height="23" transform="translate(34 538) rotate(-14)"/>
+    <use href="#BookOpen" width="23" height="23" transform="translate(138 561) rotate(14)"/>
+    <use href="#Atom" width="23" height="23" transform="translate(242 538) rotate(-14)"/>
+    <use href="#Orbit" width="23" height="23" transform="translate(346 561) rotate(14)"/>
+    <use href="#FlaskConical" width="23" height="23" transform="translate(450 538) rotate(-14)"/>
+    <use href="#Palette" width="23" height="23" transform="translate(554 561) rotate(14)"/>
+    <use href="#Globe" width="23" height="23" transform="translate(658 538) rotate(-14)"/>
+    <use href="#Calculator" width="23" height="23" transform="translate(762 561) rotate(14)"/>
+    <use href="#Orbit" width="23" height="23" transform="translate(14 642) rotate(14)"/>
+    <use href="#FlaskConical" width="23" height="23" transform="translate(118 665) rotate(-14)"/>
+    <use href="#Palette" width="23" height="23" transform="translate(222 642) rotate(14)"/>
+    <use href="#Globe" width="23" height="23" transform="translate(326 665) rotate(-14)"/>
+    <use href="#Calculator" width="23" height="23" transform="translate(430 642) rotate(14)"/>
+    <use href="#Music" width="23" height="23" transform="translate(534 665) rotate(-14)"/>
+    <use href="#BookOpen" width="23" height="23" transform="translate(638 642) rotate(14)"/>
+    <use href="#Atom" width="23" height="23" transform="translate(742 665) rotate(-14)"/>
+    <use href="#Globe" width="23" height="23" transform="translate(34 746) rotate(-14)"/>
+    <use href="#Calculator" width="23" height="23" transform="translate(138 769) rotate(14)"/>
+    <use href="#Music" width="23" height="23" transform="translate(242 746) rotate(-14)"/>
+    <use href="#BookOpen" width="23" height="23" transform="translate(346 769) rotate(14)"/>
+    <use href="#Atom" width="23" height="23" transform="translate(450 746) rotate(-14)"/>
+    <use href="#Orbit" width="23" height="23" transform="translate(554 769) rotate(14)"/>
+    <use href="#FlaskConical" width="23" height="23" transform="translate(658 746) rotate(-14)"/>
+    <use href="#Palette" width="23" height="23" transform="translate(762 769) rotate(14)"/>
+  </g>
+</svg>

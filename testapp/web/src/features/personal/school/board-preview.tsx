@@ -9,6 +9,7 @@ import { ApiError } from '@/lib/api/errors';
 import { usePersonalApi } from '../provider';
 import {
   matchesSchool,
+  isMissingOfficialConversation,
   readableOfficialEndpoint,
   type OfficialPair,
 } from '../messaging/official-model';
@@ -30,11 +31,8 @@ export function SchoolBoardPreview({ organizationId }: { organizationId: string 
   );
   if (denied)
     return <ActivityRow title={t('client.schoolBoard')} description={t('client.boardNoAccess')} />;
-  const missingChannel = [spaces, notices].find(
-    ({ error }) =>
-      error instanceof ApiError &&
-      error.status === 404 &&
-      error.problem.code === 'CONVERSATION_NOT_FOUND',
+  const missingChannel = [spaces, notices].find(({ error }) =>
+    isMissingOfficialConversation(error),
   );
   if (missingChannel)
     return (

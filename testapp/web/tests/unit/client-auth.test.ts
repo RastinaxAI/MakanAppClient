@@ -249,6 +249,7 @@ describe('verified foreground session renewal', () => {
   it('validates the current identity before renewing and uses the latest backend expiry', async () => {
     mocks.clientId.mockResolvedValue('current-session');
     mocks.state.mockResolvedValue({ user, revision: 'after-refresh' });
+    mocks.read.mockResolvedValueOnce({ userId: user.id, revision: 'after-refresh' });
     mocks.activity.mockResolvedValue({ refreshExpiresAtUtc: '2099-03-01T00:00:00Z' });
     const response = await sessionPOST(req('activity'));
     expect(response.status).toBe(200);
@@ -260,6 +261,28 @@ describe('verified foreground session renewal', () => {
     expect(mocks.cookie).toHaveBeenCalledWith('2099-03-01T00:00:00Z');
     expect(response.headers.get('set-cookie')).toContain('HttpOnly');
     expect(response.headers.get('cache-control')).toContain('no-store');
+    expect(mocks.state).toHaveBeenCalledTimes(1);
+  });
+  it('rechecks the workspace when its revision changes before activity can be recorded', async () => {
+    mocks.clientId.mockResolvedValue('current-session');
+    mocks.state
+      .mockResolvedValueOnce({ user, revision: 'before-switch' })
+      .mockResolvedValueOnce({ user, revision: 'after-switch' });
+    mocks.read.mockResolvedValueOnce({ userId: user.id, revision: 'after-switch' });
+    mocks.activity.mockResolvedValueOnce({ refreshExpiresAtUtc: '2099-03-01T00:00:00Z' });
+    const response = await sessionPOST(req('activity'));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ revision: 'after-switch' });
+    expect(mocks.state).toHaveBeenCalledTimes(2);
+  });
+  it('leaves activity unchanged when the session is removed after verification', async () => {
+    mocks.clientId.mockResolvedValue('current-session');
+    mocks.state.mockResolvedValueOnce({ user, revision: 'verified' });
+    mocks.read.mockResolvedValueOnce(null);
+    const response = await sessionPOST(req('activity'));
+    expect(response.status).toBe(401);
+    expect(response.headers.has('set-cookie')).toBe(false);
+    expect(mocks.activity).not.toHaveBeenCalled();
   });
   it('rejects cross-origin renewal without checking or extending the session', async () => {
     const response = await sessionPOST(req('activity', 'https://external.invalid'));

@@ -243,7 +243,6 @@ export function PersonalClassRequestDetail({ id }: { id: string }) {
         <div className="staff-primary-action">
           <PersonalClassAction
             request={data}
-            primary
             triggerLabel="بازبینی تصمیم"
             onSuccess={() => setReason('')}
             draft={{ decision, reason, manager: decision === 'Approved' ? manager : null }}

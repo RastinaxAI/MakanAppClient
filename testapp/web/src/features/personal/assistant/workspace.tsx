@@ -21,12 +21,18 @@ import {
   Calculator,
   BookOpen,
   SendHorizontal,
-  CirclePlus,
+  Paperclip,
+  X,
 } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { PanelAction, PanelActions } from '@/components/ui/panel-actions';
 import { useAutosizeTextarea } from '@/components/hooks/use-autosize-textarea';
-import { Dialog, DialogContent, DialogStyleContext } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogStyleContext,
+  WorkspaceDialogContainer,
+} from '@/components/ui/dialog';
 import { ConfirmAction } from '@/components/ui/confirm-action';
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { FigmaIcon } from '@/components/ui/figma-icon';
@@ -172,9 +178,13 @@ export function AssistantPage() {
       autoFocus={focusFresh}
       onAcknowledged={(id) => {
         localAck.current = { id, owner, initialId };
-        const next = new URLSearchParams(params);
+        const next = new URLSearchParams(window.location.search);
         next.set('conversationId', id);
-        window.history.replaceState(null, '', '/personal/assistant?' + next);
+        window.history.replaceState(
+          window.history.state?.makanAssistantList ? { makanAssistantList: true } : null,
+          '',
+          '/personal/assistant?' + next,
+        );
       }}
       onHistorySelect={(id) => {
         localAck.current = null;
@@ -183,7 +193,9 @@ export function AssistantPage() {
         next.delete('tab');
         next.set('view', 'chat');
         next.set('conversationId', id);
-        window.history.replaceState(null, '', '/personal/assistant?' + next);
+        if (params.get('view') === 'history')
+          window.history.pushState(null, '', '/personal/assistant?' + next);
+        else window.history.replaceState(null, '', '/personal/assistant?' + next);
       }}
     />
   );
@@ -218,6 +230,8 @@ function AssistantWorkspace({
   const { session, call } = usePersonal();
   const params = useSearchParams();
   const recentOpen = params.get('view') === 'history';
+  const sourcesPage = params.get('view') === 'sources';
+  const listPage = recentOpen || sourcesPage;
   const promptsOpen = params.get('view') === 'prompts' || params.get('tab') === 'outputs';
   const policy = useAssistantPolicy();
   const assistantContext = useAssistantContext(policy.unmetered);
@@ -269,7 +283,6 @@ function AssistantWorkspace({
   const inspectedSource = library.items.find((source) => source.sourceId === inspectedSourceId);
   const [drawerOpen, setDrawerOpen] = useState(requestedSourceDrawer);
   const [sourceChoicesOpen, setSourceChoicesOpen] = useState(requestedSourceDrawer);
-  const [browseOpen, setBrowseOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [addKind, setAddKind] = useState<'file' | 'text' | null>(null);
   const [addTarget, setAddTarget] = useState<SourceCreateTarget>({
@@ -282,6 +295,7 @@ function AssistantWorkspace({
   const [pendingPrompt, setPendingPrompt] = useState<Prompt | null>(null);
   const promptOrigin = useRef<HTMLElement | null>(null);
   const promptApplied = useRef(false);
+  const composerUpload = useRef(false);
   const uploadOrigin = useRef<HTMLElement | null>(null);
   const [newConfirm, setNewConfirm] = useState(false);
   const [options, setOptions] = useState(false);
@@ -402,7 +416,7 @@ function AssistantWorkspace({
         turn.scope === historyScope && (turn.result.conversationId ?? null) === conversationId,
     );
     const last = current[current.length - 1];
-    if (promptsOpen || !last || lastReveal.current === last.operationId) return;
+    if (listPage || promptsOpen || !last || lastReveal.current === last.operationId) return;
     if (!last.reveal) {
       lastReveal.current = last.operationId;
       return;
@@ -417,17 +431,17 @@ function AssistantWorkspace({
       lastReveal.current = last.operationId;
     });
     return () => cancelAnimationFrame(frame);
-  }, [promptsOpen, turns, historyScope, conversationId, history.data?.turns.length]);
+  }, [listPage, promptsOpen, turns, historyScope, conversationId, history.data?.turns.length]);
   useEffect(() => {
-    if (!promptsOpen && scroll.current) scroll.current.scrollTop = readPosition.current;
-  }, [promptsOpen]);
+    if (scroll.current) scroll.current.scrollTop = listPage ? 0 : readPosition.current;
+  }, [promptsOpen, recentOpen, sourcesPage, listPage]);
   useEffect(() => {
-    if (!request.streamProgress || promptsOpen || !followResponse.current) return;
+    if (!request.streamProgress || listPage || promptsOpen || !followResponse.current) return;
     const frame = requestAnimationFrame(() => {
       if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
     });
     return () => cancelAnimationFrame(frame);
-  }, [request.streamProgress, promptsOpen]);
+  }, [request.streamProgress, listPage, promptsOpen]);
   const chooseSources = (items: AssistantSourceChoice[]) => {
     setSources(items);
     if (items.length || selectedPayer === 'Organization') setSelectedContext(contextKey);
@@ -466,11 +480,15 @@ function AssistantWorkspace({
     switchView(false);
     requestAnimationFrame(() => compose.current?.focus({ preventScroll: true }));
   }
-  const openAdd = (target: SourceCreateTarget = { scope: 'Personal', classId: null }) => {
+  const openAdd = (
+    target: SourceCreateTarget = { scope: 'Personal', classId: null },
+    fromComposer = false,
+  ) => {
+    composerUpload.current = fromComposer;
     uploadOrigin.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setAddTarget(target);
-    setAddKind(null);
+    setAddKind(fromComposer ? 'file' : null);
     setUploadDirty(false);
     setUploadBusy(false);
     setAddOpen(true);
@@ -480,6 +498,10 @@ function AssistantWorkspace({
     if (uploadDirty) setDiscardUpload(true);
     else setAddOpen(false);
   };
+  function chooseUploadKind(kind: 'file' | 'text') {
+    setDrawerOpen(false);
+    setAddKind(kind);
+  }
   async function send() {
     if (deepLinkBlocked || discoveryPending || !request.restored || request.busy || request.waiting)
       return;
@@ -656,14 +678,15 @@ function AssistantWorkspace({
     setPayer(value);
     if (value === 'Organization' || sources.length) setSelectedContext(contextKey);
   }
-  function openRecent() {
-    if (scroll.current) readPosition.current = scroll.current.scrollTop;
+  function openList(view: 'history' | 'sources') {
+    if (!listPage && scroll.current) readPosition.current = scroll.current.scrollTop;
     setDrawerOpen(false);
+    setSourceChoicesOpen(false);
+    if (params.get('view') === view) return;
     const next = new URLSearchParams(params);
     next.delete('tab');
-    next.set('view', 'history');
-    if (!recentOpen)
-      window.history.pushState({ makanHistory: true }, '', '/personal/assistant?' + next);
+    next.set('view', view);
+    window.history.pushState({ makanAssistantList: true }, '', '/personal/assistant?' + next);
   }
   const contextProps = {
     library,
@@ -672,7 +695,8 @@ function AssistantWorkspace({
     disabled: blocked,
     onNew: startNew,
     onAdd: () => openAdd(),
-    onBrowse: () => setBrowseOpen(true),
+    onBrowse: () => openList('sources'),
+    sourcesPage,
     sourceChoicesOpen,
     onSourceChoices: () => setSourceChoicesOpen((value) => !value),
     onProcessingSource: (id: string) => {
@@ -694,7 +718,7 @@ function AssistantWorkspace({
       setDrawerOpen(false);
       onHistorySelect(id);
     },
-    onAllHistory: openRecent,
+    onAllHistory: () => openList('history'),
     collapseControl: preferences.assistantContextExpanded ? contextControl : null,
     onPrompts: () => {
       setDrawerOpen(false);
@@ -734,7 +758,7 @@ function AssistantWorkspace({
       data-web-page-header="assistant"
       role="banner"
     >
-      {!promptsOpen && (
+      {!promptsOpen && splitViewport && (
         <Button
           ref={contextTrigger}
           variant="ghost"
@@ -747,13 +771,13 @@ function AssistantWorkspace({
           <Menu size={22} aria-hidden="true" />
         </Button>
       )}
-      {promptsOpen || recentOpen ? (
+      {promptsOpen || listPage ? (
         <Button
           variant="ghost"
           size="icon"
           aria-label={uiText.common_back}
           onClick={() =>
-            recentOpen && window.history.state?.makanHistory
+            listPage && window.history.state?.makanAssistantList
               ? window.history.back()
               : switchView(false)
           }
@@ -773,8 +797,8 @@ function AssistantWorkspace({
       ) : null}
       {!preferences.assistantContextExpanded && contextControl}
       <h1 className={frameStyles.webHeaderTitle}>
-        {recentOpen ? (
-          translate('client.allThreads')
+        {listPage ? (
+          translate(sourcesPage ? 'client.mySources' : 'client.allThreads')
         ) : canInline ? (
           <button
             ref={contextTitle}
@@ -790,7 +814,7 @@ function AssistantWorkspace({
         )}
       </h1>
       <div className={appearance.headerActions}>
-        {recentOpen ? (
+        {listPage ? (
           <Button
             variant="ghost"
             size="icon"
@@ -808,7 +832,7 @@ function AssistantWorkspace({
               variant="ghost"
               size="icon"
               aria-label={uiText.v102Ui.history}
-              onClick={openRecent}
+              onClick={() => openList('history')}
             >
               <History size={22} aria-hidden="true" />
             </Button>
@@ -823,11 +847,13 @@ function AssistantWorkspace({
         id={
           recentOpen
             ? 'AST-06'
-            : promptsOpen
-              ? 'AST-24'
-              : visibleTurns.length || history.data?.turns.length
-                ? 'AST-02'
-                : 'AST-01'
+            : sourcesPage
+              ? 'AST-04'
+              : promptsOpen
+                ? 'AST-24'
+                : visibleTurns.length || history.data?.turns.length
+                  ? 'AST-02'
+                  : 'AST-01'
         }
         title={t.title}
         back="/personal"
@@ -856,7 +882,7 @@ function AssistantWorkspace({
           <div ref={setChatPane} className={appearance.chatPane}>
             {header}
             {recentOpen && !inlinePanel && (
-              <PanelActions overlay>
+              <PanelActions overlay="left">
                 <PanelAction
                   id="history-new"
                   label={t.newConversation}
@@ -886,7 +912,7 @@ function AssistantWorkspace({
                   followResponse.current = false;
               }}
               onScroll={(event) => {
-                if (!promptsOpen) {
+                if (!promptsOpen && !listPage) {
                   const node = event.currentTarget;
                   readPosition.current = node.scrollTop;
                   if (!request.busy || !followResponse.current)
@@ -895,7 +921,7 @@ function AssistantWorkspace({
                 }
               }}
             >
-              {policy.unmetered && !recentOpen && (
+              {policy.unmetered && !listPage && (
                 <p className={uiClass('sr-only')} role="status" data-assistant-unmetered>
                   {uiText.v101Ui.unmetered}
                 </p>
@@ -907,13 +933,25 @@ function AssistantWorkspace({
               )}
               {recentOpen ? (
                 <section className={appearance.recentPage} data-assistant-history-page>
-                  <AssistantSubscription />
                   <RecentConversations
                     full
                     history={history}
                     selected={conversationId}
                     onSelect={onHistorySelect}
                     disabled={blocked}
+                  />
+                  <AssistantSubscription />
+                </section>
+              ) : sourcesPage ? (
+                <section
+                  className={appearance.recentPage}
+                  data-assistant-sources-page
+                  aria-label={translate('client.mySources')}
+                >
+                  <SourceCatalog
+                    embedded
+                    selection={{ items: sources, onChange: chooseSources, disabled: blocked }}
+                    onCreate={openAdd}
                   />
                 </section>
               ) : promptsOpen ? (
@@ -1033,7 +1071,13 @@ function AssistantWorkspace({
                           }).format(new Date(turn.receivedAt))}
                         </time>
                       </div>
-                      <AssistantResult value={turn.result} question={turn.question} conversation />
+                      <WorkspaceDialogContainer.Provider value={chatPane}>
+                        <AssistantResult
+                          value={turn.result}
+                          question={turn.question}
+                          conversation
+                        />
+                      </WorkspaceDialogContainer.Provider>
                     </div>
                   ))}
                   {request.busy && (
@@ -1143,7 +1187,28 @@ function AssistantWorkspace({
                 </button>
               </p>
             )}
-            <div hidden={recentOpen} className={appearance.composeDock}>
+            {!listPage && sources.length > 0 && (
+              <div
+                className={appearance.attachedSources}
+                aria-label={translate('client.mySources')}
+                role="group"
+              >
+                {sources.map((source) => (
+                  <button
+                    type="button"
+                    key={source.id}
+                    disabled={blocked}
+                    aria-label={translate('messages.removeSourceFromMessage') + ' ' + source.title}
+                    onClick={() => chooseSources(sources.filter((item) => item.id !== source.id))}
+                  >
+                    <FileText size={16} />
+                    <bdi>{source.title}</bdi>
+                    <X size={15} />
+                  </button>
+                ))}
+              </div>
+            )}
+            <div hidden={listPage} className={appearance.composeDock}>
               <Composer
                 className={appearance.composer}
                 data-ui="composer"
@@ -1183,9 +1248,28 @@ function AssistantWorkspace({
                   size="icon"
                   variant="secondary"
                   aria-label={t.addSource}
-                  onClick={() => openAdd()}
+                  title={t.addSource}
+                  disabled={blocked || discoveryPending || deepLinkBlocked}
+                  onClick={() => openAdd(undefined, true)}
                 >
-                  <CirclePlus size={22} aria-hidden="true" />
+                  <Paperclip size={22} aria-hidden="true" />
+                </Button>
+                <Button
+                  ref={splitViewport ? undefined : contextTrigger}
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  aria-label={
+                    splitViewport ? translate('assistant.previousSources') : t.openContext
+                  }
+                  title={translate('client.selectSources')}
+                  aria-expanded={inlinePanel ? sourceChoicesOpen : drawerOpen}
+                  onClick={() => {
+                    setSourceChoicesOpen(true);
+                    revealContext();
+                  }}
+                >
+                  <BookOpen size={22} aria-hidden="true" />
                 </Button>
                 <p className={uiClass('sr-only')}>{t.optionalSources}</p>
               </Composer>
@@ -1211,18 +1295,6 @@ function AssistantWorkspace({
           />
         </AssistantContextDrawer>
       )}
-      <Dialog open={browseOpen} onOpenChange={setBrowseOpen}>
-        <DialogContent title={t.browseSources} className={appearance.catalogDialog}>
-          <SourceCatalog
-            embedded
-            selection={{ items: sources, onChange: chooseSources, disabled: blocked }}
-            onCreate={(target) => {
-              setBrowseOpen(false);
-              openAdd(target);
-            }}
-          />
-        </DialogContent>
-      </Dialog>
       <DialogStyleContext.Provider
         value={{
           content: 'scope',
@@ -1253,7 +1325,7 @@ function AssistantWorkspace({
           >
             {!addKind ? (
               <div className={appearance.addChoices}>
-                <button type="button" onClick={() => setAddKind('file')}>
+                <button type="button" onClick={() => chooseUploadKind('file')}>
                   <FigmaIcon name="v103-picker-pdf" size={24} />
                   <span>
                     <b>{t.pdf}</b>
@@ -1261,7 +1333,7 @@ function AssistantWorkspace({
                   </span>
                   <FigmaIcon name="v103-chevron-left" size={18} />
                 </button>
-                <button type="button" onClick={() => setAddKind('text')}>
+                <button type="button" onClick={() => chooseUploadKind('text')}>
                   <FigmaIcon name="v103-picker-text" size={24} />
                   <span>
                     <b>{t.text}</b>
@@ -1278,12 +1350,33 @@ function AssistantWorkspace({
                   setUploadDirty(dirty);
                   setUploadBusy(busy);
                 }}
-                onSaved={async () => {
+                onSaved={async (source) => {
+                  const attaching = composerUpload.current && addKind === 'file';
+                  const processing = sourceIsProcessing(source);
+                  const canAttach =
+                    attaching &&
+                    !processing &&
+                    sourceAiSelectable(source) &&
+                    !blocked &&
+                    (sources.some((item) => item.id === source.sourceId) || sources.length < 32);
+                  if (canAttach && !sources.some((item) => item.id === source.sourceId)) {
+                    chooseSources([...sources, { id: source.sourceId, title: source.title }]);
+                  }
                   await library.refetch();
                   setUploadDirty(false);
                   setUploadBusy(false);
                   setAddOpen(false);
-                  setNotice(t.addedSource);
+                  setNotice(
+                    !attaching
+                      ? t.addedSource
+                      : translate(
+                          canAttach
+                            ? 'assistant.sourceAttached'
+                            : processing
+                              ? 'assistant.sourceSavedWhileProcessing'
+                              : 'messages.sourceSavedSeparately',
+                        ),
+                  );
                 }}
               />
             )}
@@ -1491,7 +1584,7 @@ function AssistantWorkspace({
               disabled={blocked}
               onClick={() => {
                 setOptions(false);
-                setBrowseOpen(true);
+                openList('sources');
               }}
             >
               {translate('client.mySources')}

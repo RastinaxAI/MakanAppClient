@@ -43,6 +43,7 @@ type Summary = components['schemas']['ConversationSummaryResult'];
 export function ConversationItem({
   row,
   href,
+  onNavigate,
   selected,
   children,
   time,
@@ -50,6 +51,7 @@ export function ConversationItem({
 }: {
   row: Summary;
   href: string;
+  onNavigate: () => void;
   selected: boolean;
   children: ReactNode;
   time: ReactNode;
@@ -134,6 +136,8 @@ export function ConversationItem({
           <Link
             ref={primaryLink}
             href={href}
+            prefetch={false}
+            onNavigate={onNavigate}
             className={s.chatItem}
             aria-current={selected ? 'page' : undefined}
             onContextMenu={(event) => {

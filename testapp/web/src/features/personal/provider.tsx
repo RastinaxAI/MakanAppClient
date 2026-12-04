@@ -354,10 +354,15 @@ export function usePersonal() {
 }
 export function usePersonalApi<T>(
   path: string,
-  options: { enabled?: boolean; poll?: number; scope?: ClientRequestScope } = {},
+  options: {
+    enabled?: boolean;
+    poll?: number | ((error: unknown) => number | false);
+    scope?: ClientRequestScope;
+  } = {},
 ) {
   const { session, call, changing } = usePersonal();
   const scope = options.scope ?? clientRequestScope(path);
+  const poll = options.poll;
   return useQuery<T>({
     queryKey: [
       'personal',
@@ -367,6 +372,7 @@ export function usePersonalApi<T>(
     ],
     queryFn: ({ signal }) => call<T>(path, { signal, scope }),
     enabled: (options.enabled ?? true) && (scope === 'account' || !changing),
-    refetchInterval: options.poll ?? false,
+    refetchInterval:
+      typeof poll === 'function' ? (query) => poll(query.state.error) : (poll ?? false),
   });
 }

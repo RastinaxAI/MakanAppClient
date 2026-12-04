@@ -4274,6 +4274,10 @@ export const coreCopy = {
     enter: 'ورود به کلاس',
   },
   messages: {
+    sourceSavedSeparately:
+      'فایل در «منابع من» ذخیره شد. برای استفاده در این پیام، منبع آماده را انتخاب کنید.',
+    addAnotherFile: 'افزودن فایل دیگر',
+    removeSourceFromMessage: 'برداشتن منبع از پیام',
     title: 'گفتگوها',
     search: 'در گفتگوها بگرد',
     compose: 'پیام تازه',
@@ -4341,6 +4345,11 @@ export const coreCopy = {
     sourceStatus: 'وضعیت منبع',
     preparingSource: 'در حال آماده‌سازی منبع',
     processingSourceHint: '{{name}} · می‌توانید به گفتگو برگردید و وضعیت را بعداً بررسی کنید.',
+    returnToAnswer: 'بازگشت به پاسخ',
+    sourceAttached: 'منبع به سؤال اضافه شد.',
+    sourceSavedWhileProcessing:
+      'فایل در «منابع من» ذخیره شد و در حال آماده‌سازی است. بعد از آماده‌شدن می‌توانید آن را به سؤال اضافه کنید.',
+    previousSources: 'منابع قبلی',
     returnToChat: 'بازگشت به گفتگو',
   },
   profile: {
@@ -4557,6 +4566,7 @@ export const coreCopy = {
     assistantThreads: 'گفتگوهای دستیار',
     threadSearch: 'جست‌وجو در عنوان گفتگوها',
     recent: 'اخیر',
+    selectSources: 'انتخاب سریع منابع گفتگو',
     mySources: 'منابع من',
     assistantContext: 'زمینهٔ دستیار',
     personalPlan: 'اشتراک شخصی شما',

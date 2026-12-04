@@ -6,7 +6,7 @@ import { cleanListUrl } from '@/lib/admin-screens';
 import { RecordLink } from './record-link';
 import { StaffRecords, recordIdentity } from './staff-records';
 import {
-  Search,
+  AdminSearch,
   ChevronLeft,
   ChevronRight,
   SlidersHorizontal,
@@ -44,8 +44,7 @@ export function ListView({
   actions,
   localSearch = true,
   primaryActionLabel,
-  context,
-  compactFilters = false,
+  headingAction,
 }: {
   endpoint: string;
   columns: ListColumn[];
@@ -55,8 +54,7 @@ export function ListView({
   actions?: (row: Row) => React.ReactNode;
   localSearch?: boolean;
   primaryActionLabel?: string;
-  context?: React.ReactNode;
-  compactFilters?: boolean;
+  headingAction?: React.ReactNode;
 }) {
   const { can } = useAccess();
   const router = useRouter(),
@@ -65,10 +63,12 @@ export function ListView({
   const [expanded, setExpanded] = useState(false);
   const [selected, setSelected] = useState('');
   const restored = useRef('');
+  const filterTrigger = useRef<HTMLButtonElement>(null);
   const listElement = useRef<HTMLElement>(null);
   const operation = operationFor('GET', endpoint);
   const queryNames = operation?.parameters.filter((p) => p.in === 'query').map((p) => p.name) ?? [];
   const searchName = queryNames.includes('Search') ? 'Search' : 'search';
+  const hasSearch = queryNames.includes(searchName) || localSearch;
   const statusName = queryNames.includes('Status') ? 'Status' : 'status';
   const params = new URLSearchParams();
   for (const key of queryNames) {
@@ -108,6 +108,9 @@ export function ListView({
       else next.delete(key);
     }
     if (
+      Object.entries(values).some(
+        ([key, value]) => key !== 'q' && value !== (search.get(key) ?? ''),
+      ) &&
       !('page' in values) &&
       !('pageNumber' in values) &&
       !('PageNumber' in values) &&
@@ -214,7 +217,7 @@ export function ListView({
         'status',
       ].includes(k) && !(k in fixed),
   );
-  const inlineNames = extraNames.filter((key) => !!referenceKind(key)).slice(0, 2);
+  const hasSort = queryNames.includes('sortDirection') && !('sortDirection' in fixed);
   const activeFilters = [...queryNames, ...(localSearch ? ['q'] : [])].filter(
     (key) =>
       !/^(page|pageNumber|pageSize|Page|PageNumber|PageSize|sortBy|sortDirection)$/.test(key) &&
@@ -223,11 +226,7 @@ export function ListView({
   );
   return (
     <>
-      <section
-        ref={listElement}
-        tabIndex={-1}
-        className={'staff-list' + (compactFilters ? ' staff-list-compact' : '')}
-      >
+      <section ref={listElement} tabIndex={-1} className="staff-list">
         <form
           key={search.toString()}
           className="filter-bar"
@@ -236,10 +235,11 @@ export function ListView({
             update(collect(e.currentTarget));
           }}
         >
-          {context}
-          {(queryNames.includes(searchName) || localSearch) && (
+          {hasSearch && (
             <div className="search-input">
-              <Search size={17} />
+              <button type="submit" className="staff-search-submit" aria-label="اعمال فیلتر">
+                <AdminSearch size={20} />
+              </button>
               <input
                 name={queryNames.includes(searchName) ? searchName : 'q'}
                 aria-label={queryNames.includes(searchName) ? 'جست‌وجو' : 'جست‌وجو در این صفحه'}
@@ -250,33 +250,12 @@ export function ListView({
               />
             </div>
           )}
-          {queryNames.includes(statusName) && (
-            <select
-              name={statusName}
-              aria-label="وضعیت"
-              defaultValue={search.get(statusName) ?? ''}
-            >
-              <option value="">همه وضعیت‌ها</option>
-              {statusValues.map((v) => (
-                <option key={v} value={v}>
-                  {label(v)}
-                </option>
-              ))}
-            </select>
-          )}
-          {queryNames.includes('sortDirection') && (
-            <select
-              name="sortDirection"
-              aria-label="ترتیب زمانی"
-              defaultValue={search.get('sortDirection') ?? 'desc'}
-            >
-              <option value="desc">جدیدترین ابتدا</option>
-              <option value="asc">قدیمی‌ترین ابتدا</option>
-            </select>
-          )}
-          {(extraNames.length > 0 || queryNames.includes(statusName)) && (
+          {(extraNames.length > 0 || queryNames.includes(statusName) || hasSort) && (
             <Button
               className="filters-mobile-trigger"
+              ref={filterTrigger}
+              aria-haspopup="dialog"
+              aria-expanded={expanded}
               type="button"
               variant="outline"
               aria-label="نمایش فیلترهای بیشتر"
@@ -284,15 +263,6 @@ export function ListView({
             >
               <SlidersHorizontal size={16} />
               <span>فیلترها{activeFilters.length ? ` (${number(activeFilters.length)})` : ''}</span>
-            </Button>
-          )}
-          {(localSearch ||
-            queryNames.includes(searchName) ||
-            queryNames.includes(statusName) ||
-            extraNames.length > 0) && (
-            <Button type="submit" variant="outline" size="sm" aria-label="اعمال فیلتر">
-              <Search size={17} />
-              <span>اعمال فیلتر</span>
             </Button>
           )}
           {activeFilters.length > 0 && (
@@ -317,48 +287,6 @@ export function ListView({
               پاک کردن
             </Button>
           )}
-          {inlineNames.length > 0 && (
-            <div className="filters-extra">
-              {inlineNames.map((key) => {
-                const definition = operation?.parameters.find((p) => p.name === key);
-                const kind = endpoint.startsWith('/api/admin/') ? referenceKind(key) : undefined;
-                if (kind)
-                  return (
-                    <ReferenceFilter
-                      key={key}
-                      kind={kind}
-                      name={key}
-                      title={filterLabels[key] ?? key}
-                      initial={search.get(key) ?? ''}
-                    />
-                  );
-                return (
-                  <label key={key}>
-                    {filterLabels[key] ?? key}
-                    {definition?.schema.type === 'boolean' ? (
-                      <select name={key} defaultValue={search.get(key) ?? ''}>
-                        <option value="">همه</option>
-                        <option value="true">بله</option>
-                        <option value="false">خیر</option>
-                      </select>
-                    ) : (
-                      <input
-                        name={key}
-                        defaultValue={search.get(key) ?? ''}
-                        type={definition?.schema.type === 'integer' ? 'number' : 'text'}
-                        placeholder={
-                          definition?.schema.format === 'date-time'
-                            ? '2026-10-18T00:00:00Z'
-                            : undefined
-                        }
-                        dir={/Id|Utc/.test(key) ? 'ltr' : undefined}
-                      />
-                    )}
-                  </label>
-                );
-              })}
-            </div>
-          )}
           <Button
             type="button"
             size="icon"
@@ -374,6 +302,12 @@ export function ListView({
             title="فیلترهای فهرست"
             description="موارد دلخواه را انتخاب کنید و سپس «اعمال فیلتر» را بزنید."
             side
+            onCloseAutoFocus={(event) => {
+              if (filterTrigger.current) {
+                event.preventDefault();
+                filterTrigger.current.focus({ preventScroll: true });
+              }
+            }}
           >
             <form
               className="form-grid"
@@ -404,6 +338,16 @@ export function ListView({
                         {label(v)}
                       </option>
                     ))}
+                  </select>
+                </label>
+              )}
+              {hasSort && (
+                <label>
+                  ترتیب نتایج
+                  <select name="sortDirection" defaultValue={search.get('sortDirection') ?? ''}>
+                    <option value="">پیش‌فرض</option>
+                    <option value="desc">نزولی</option>
+                    <option value="asc">صعودی</option>
                   </select>
                 </label>
               )}
@@ -464,6 +408,7 @@ export function ListView({
               <h2>{title}</h2>
               {total !== undefined && <span className="list-count">{number(total)} مورد</span>}
             </div>
+            {headingAction}
           </div>
         )}
         {query.isPending ? (

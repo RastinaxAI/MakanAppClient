@@ -31,7 +31,6 @@ export function PersonalClassAction({
   grant,
   draft,
   triggerLabel,
-  primary = false,
   onSuccess,
 }: {
   request?: RequestDetail;
@@ -39,7 +38,6 @@ export function PersonalClassAction({
   grant?: Grant;
   draft?: { decision: string; reason: string; manager: string | null };
   triggerLabel?: string;
-  primary?: boolean;
   onSuccess?: () => void;
 }) {
   const { can } = useAccess();
@@ -57,7 +55,7 @@ export function PersonalClassAction({
       <DialogTrigger asChild>
         <Button
           size="sm"
-          variant={primary ? 'default' : 'outline'}
+          variant={draft ? 'default' : 'outline'}
           disabled={!reviewable || !memberRead || (!!draft && !draft.reason.trim())}
         >
           {triggerLabel ?? title}
@@ -69,6 +67,7 @@ export function PersonalClassAction({
       {open && (
         <DialogContent
           title={title}
+          className={draft ? 'staff-decision-dialog' : undefined}
           description={
             request ? request.details.title : 'تغییر مجوز فقط برای دوره عضویت مشخص‌شده ثبت می‌شود.'
           }
@@ -396,6 +395,11 @@ function ActionForm({
         >
           {pending ? 'در حال ثبت…' : snapshot ? 'ارسال مجدد همین درخواست' : title}
         </Button>
+        {draft && (
+          <Button type="button" variant="outline" onClick={close}>
+            انصراف
+          </Button>
+        )}
       </div>
     </form>
   );

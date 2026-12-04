@@ -181,22 +181,18 @@
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: calc(12px * var(--text-scale, 1));
-  line-height: 20px;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: calc(21px * var(--text-scale, 1));
   text-align: center;
   white-space: nowrap;
 }
 .folders > :is(button, a)::before {
   content: '';
   position: absolute;
-  inset-inline: 8px;
+  inset-inline: 9px;
   bottom: 0;
   height: 3px;
   background: transparent;
-}
-.folders > button[aria-pressed='true'] {
-  color: var(--primary);
-  font-weight: 600;
 }
 .folders > button[aria-pressed='true']::before {
   background: var(--primary);
@@ -519,7 +515,8 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  padding-inline-start: 30px;
+  /* The 44px action starts 8px outside the row. Reserve its remaining width and a 2px gap. */
+  padding-inline-start: 38px;
 }
 .itemTime time {
   white-space: nowrap;
@@ -590,6 +587,9 @@
 .notificationLink span {
   flex: 1;
   color: var(--text);
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 600;
+  line-height: calc(22px * var(--text-scale, 1));
 }
 @media (min-width: 768px) and (max-width: 1199px) {
   .notificationLink {

@@ -1,6 +1,7 @@
 'use client';
 import Link from '@/components/ui/app-link';
 import { PageHeader } from '@/components/layout/page-header';
+import { AdminActiveGrid } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/states';
 import { useAccess } from '@/features/access-context/provider';
@@ -23,7 +24,7 @@ export function Dashboard() {
   const support = useApi<PageCount>('/api/admin/v1/support/tickets?status=Open&page=1&pageSize=1');
   const rows = [
     {
-      title: 'درخواست آموزشگاه',
+      title: 'درخواست‌های آموزشگاه',
       description: 'پرونده‌های ارسال‌شده برای بررسی',
       avatar: 'آ',
       path: '/api/admin/v1/school-applications',
@@ -66,28 +67,44 @@ export function Dashboard() {
   return (
     <>
       <PageHeader title="مدیریت پلتفرم ماکان" description="دسترسی کارکنان پلتفرم" />
-      <div className="staff-context">نمای کارشناس پلتفرم</div>
+      <div className="staff-context">
+        <AdminActiveGrid size={24} />
+        مدیریت مستقل پلتفرم
+      </div>
       <div className="staff-dashboard-list">
         {rows.length ? (
           rows.map((row) => (
-            <Link className="staff-dashboard-row" href={row.href} key={row.path}>
-              <span className="staff-row-avatar" aria-hidden="true">
-                {row.avatar}
-              </span>
-              <span className="staff-row-copy">
-                <strong>{row.title}</strong>
-                <small>{row.description}</small>
-              </span>
-              <span className="staff-row-end">
-                {row.query.isError
-                  ? 'دریافت دوباره'
-                  : row.query.isPending
-                    ? '…'
-                    : row.count === undefined
-                      ? 'مشاهده'
-                      : number(row.count) + ' مورد'}
-              </span>
-            </Link>
+            <div className="staff-dashboard-entry" key={row.path}>
+              <Link className="staff-dashboard-row" href={row.href}>
+                <span className="staff-row-avatar" aria-hidden="true">
+                  {row.avatar}
+                </span>
+                <span className="staff-row-copy">
+                  <strong>{row.title}</strong>
+                  <small>{row.description}</small>
+                </span>
+                <span className="staff-row-end">
+                  {row.query.isError
+                    ? 'دریافت نشد'
+                    : row.query.isPending
+                      ? '…'
+                      : row.count === undefined
+                        ? 'مشاهده'
+                        : number(row.count) + ' مورد'}
+                </span>
+              </Link>
+              {row.query.isError && (
+                <button
+                  className="staff-count-retry"
+                  type="button"
+                  disabled={row.query.isFetching}
+                  aria-label={'دریافت دوبارهٔ ' + row.title}
+                  onClick={() => void row.query.refetch()}
+                >
+                  تلاش دوباره
+                </button>
+              )}
+            </div>
           ))
         ) : (
           <EmptyState
@@ -99,7 +116,7 @@ export function Dashboard() {
       {queue && (
         <div className="staff-primary-action">
           <Button asChild>
-            <Link href="/admin/requests">رفتن به صف درخواست‌ها</Link>
+            <Link href="/admin/requests">صف درخواست‌ها</Link>
           </Button>
         </div>
       )}

@@ -56,7 +56,11 @@ export function RecentConversations({
   let lastDay = '';
   return (
     <div className={s.recent} data-assistant-history-list>
-      <span className={s.srOnly}>{labels.historyDevice}</span>
+      {full ? (
+        <p className={s.historyScope}>{labels.historyDevice}</p>
+      ) : (
+        <span className={s.srOnly}>{labels.historyDevice}</span>
+      )}
       {!compactMenu && (
         <label className={s.search}>
           <Search size={20} aria-hidden="true" />

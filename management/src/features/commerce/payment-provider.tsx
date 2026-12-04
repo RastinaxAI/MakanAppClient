@@ -13,23 +13,20 @@ export function PaymentProviderPage() {
   return (
     <>
       <PageHeader title="ارائه‌دهندهٔ پرداخت" description="وضعیت و حدود دسترسی در انتشار فعلی" />
-      <div className="staff-context">
-        {currentRelease.paymentsEnabled ? 'بررسی وضعیت پرداخت' : 'پرداخت در این انتشار غیرفعال است'}
-      </div>
-      <div className="staff-case-form">
-        <div className="staff-case-field">
-          <label htmlFor="provider-status">وضعیت اتصال درگاه</label>
-          <input
-            id="provider-status"
-            readOnly
-            value="اطلاعات درگاه در قرارداد مدیریتی ارائه نشده است"
-          />
+      <dl className="staff-provider-facts">
+        <div>
+          <dt>درگاه</dt>
+          <dd>نام درگاه گزارش نشده است</dd>
         </div>
-        <p className="field-help">
-          برای مشاهدهٔ سفارش و نتیجهٔ ارائهٔ خدمت، عملیات پرداخت را باز کنید. تغییر درگاه و کلید
-          محرمانه در این پنل در دسترس نیست.
-        </p>
-      </div>
+        <div>
+          <dt>وضعیت اتصال</dt>
+          <dd>وضعیت اتصال گزارش نشده است</dd>
+        </div>
+        <div>
+          <dt>پذیرش پرداخت در این انتشار</dt>
+          <dd>{currentRelease.paymentsEnabled ? 'فعال' : 'غیرفعال'}</dd>
+        </div>
+      </dl>
       <div className="staff-primary-action">
         <Button asChild>
           <Link href="/admin/finance">مشاهدهٔ عملیات پرداخت</Link>

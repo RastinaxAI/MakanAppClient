@@ -38,10 +38,6 @@
   .login-form-wrap {
     max-width: 410px;
   }
-  .filter-bar > select,
-  .filters-extra {
-    display: none;
-  }
 }
 @media (max-width: 640px) {
   h1 {

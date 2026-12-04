@@ -1,13 +1,9 @@
 'use client';
-import { useI18n, useInterfaceCopy } from '@/content/i18n';
+import { useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/ui/classes';
 
 import { ScopedSearchAction } from '@/components/ui/scoped-search';
 import { useMediaQuery } from '@/components/hooks/use-media-query';
-import {
-  SectionMenuContext,
-  SectionMenuTrigger,
-} from '@/components/navigation/section-menu-trigger';
 import { sectionLayout } from './section-layout';
 import { SectionNavigation } from './section-navigation';
 import { BrandMark } from '@/components/ui/brand';
@@ -32,6 +28,8 @@ import s from './shell.module.css';
 import frameStyles from '@/components/layout/frame.module.css';
 import { usePersonal, usePersonalApi } from './provider';
 import { useWorkspaceSnapshot } from './workspace-snapshot';
+import { accountInboxQuery } from './messaging/queries';
+import { useQueryClient } from '@tanstack/react-query';
 import dynamic from 'next/dynamic';
 const SchoolContextPicker = dynamic(
   () => import('./workspaces').then((module) => module.SchoolContextPicker),
@@ -164,7 +162,8 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
   const { preferences, toggle, isDesktop } = useSidebarLayout();
   const heading = usePageHeading();
   const backTarget = usePageBackTarget();
-  const { session, changing } = usePersonal();
+  const { session, changing, call } = usePersonal();
+  const cache = useQueryClient();
   const pathname = usePathname();
   const search = useSearchParams();
   const mainScroll = useRef<HTMLElement | null>(null);
@@ -220,7 +219,8 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
     window.addEventListener('makan:workspace-picker', open);
     return () => window.removeEventListener('makan:workspace-picker', open);
   }, []);
-  const spaces = useWorkspaceSnapshot();
+  const showWorkspaceContext = !messagingHeaderOwned || picker;
+  const spaces = useWorkspaceSnapshot(showWorkspaceContext);
   const active = spaces.data?.workspaces.find(
     (w) => w.membershipId === session.context.membershipId && w.role === session.context.activeRole,
   );
@@ -237,6 +237,7 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
     '/api/v1/guardian/children',
     {
       enabled:
+        showWorkspaceContext &&
         session.context.activeRole === 'Parent' && session.context.workspaceType === 'Organization',
     },
   );
@@ -255,19 +256,12 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
           )
         ? 'account'
         : null;
-  const [sectionOpen, setSectionOpen] = useState(false);
-  const sectionOrigin = useRef<HTMLButtonElement | null>(null);
-  const panelVisible = useMediaQuery('(min-width: 768px)');
+  const mobile = useMediaQuery('(max-width: 767px)');
   const layout = sectionLayout(
     pathname,
     search,
     session.context.workspaceType === 'Organization' ? session.context.activeRole : null,
   );
-  const { t: translate } = useI18n();
-  const menuPath = pathname + '?' + search.toString();
-  useEffect(() => {
-    setSectionOpen(false);
-  }, [menuPath, session.revision, panelVisible]);
   const home = pathname === '/personal' || pathname === '/personal/education';
   const assistantRoot = pathname === '/personal/assistant' || pathname === '/personal/ai';
   const peerRoot = isPrimaryNavigationPage(pathname);
@@ -331,292 +325,263 @@ function PersonalShellContent({ children }: { children: ReactNode }) {
   const headerContext = assistantRoot
     ? uiText.text_e3ca4bcedb43
     : `${workspaceTitle}${uiText.text_78887da22764} ${session.context.activeRole ? label(session.context.activeRole) : uiText.text_d034f3bcfe7f}${selectedChild ? ` · ${selectedChild.displayName}` : ''}`;
+  function prepareInbox() {
+    void cache.prefetchInfiniteQuery(
+      accountInboxQuery(session.user.id, 'All', '', (path, signal) => call(path, { signal })),
+    );
+  }
   return (
-    <SectionMenuContext.Provider
-      value={
-        contextArea && !panelVisible
-          ? (event) => {
-              sectionOrigin.current = event.currentTarget;
-              setSectionOpen(true);
-            }
-          : null
+    <div
+      className={uiClass(
+        s.shell +
+          ' rx-root' +
+          (pathname.startsWith('/personal/messages')
+            ? ` ${messengerTheme.theme} ${messengerTheme.shell}`
+            : ''),
+      )}
+      data-reference-shell
+      style={
+        layout
+          ? ({ '--section-body-width': layout.width + 'px' } as import('react').CSSProperties)
+          : undefined
+      }
+      data-section-dock={
+        assistantRoot && ['history', 'sources'].includes(search.get('view') ?? '')
+          ? 'false'
+          : layout
+            ? String(layout.dock)
+            : undefined
+      }
+      data-client-shell
+      data-context-panel={contextArea || undefined}
+      data-main-collapsed={!preferences.mainExpanded || undefined}
+      data-page-heading-active={!!heading || undefined}
+      data-area={
+        educationLayout
+          ? 'education'
+          : pathname.startsWith('/personal/profile') || pathname === '/personal/workspaces'
+            ? 'profile'
+            : pathname.startsWith('/personal/settings')
+              ? 'settings'
+              : undefined
+      }
+      data-focused={isFocusedPage(pathname) || undefined}
+      data-keep-navigation={
+        isMessageRoom(pathname) ||
+        /^\/personal\/(messages(?:\/new|\/invitations)?|contacts|profile|workspaces|settings(?:\/messaging)?|subscription)$/.test(
+          pathname,
+        ) ||
+        (pathname.startsWith('/personal/extracurricular') &&
+          pathname !== '/personal/extracurricular/requests/new') ||
+        /^\/personal\/education\/(?:assignments|exams|schedule|classes\/[0-9a-f-]{36}(?:\/members)?)$/.test(
+          pathname,
+        ) ||
+        undefined
+      }
+      data-messaging={messageLayout || undefined}
+      data-chat-open={isMessageRoom(pathname) || undefined}
+      data-messaging-page={messagingPage || undefined}
+      data-messaging-header-owned={messagingHeaderOwned || undefined}
+      data-assistant={
+        pathname.startsWith('/personal/assistant') || pathname === '/personal/ai' || undefined
       }
     >
-      <div
-        className={uiClass(
-          s.shell +
-            ' rx-root' +
-            (pathname.startsWith('/personal/messages')
-              ? ` ${messengerTheme.theme} ${messengerTheme.shell}`
-              : ''),
-        )}
-        data-reference-shell
-        style={
-          layout
-            ? ({ '--section-body-width': layout.width + 'px' } as import('react').CSSProperties)
-            : undefined
-        }
-        data-section-dock={
-          assistantRoot && search.get('view') === 'history'
-            ? 'false'
-            : layout
-              ? String(layout.dock)
-              : undefined
-        }
-        data-client-shell
-        data-context-panel={contextArea || undefined}
-        data-main-collapsed={!preferences.mainExpanded || undefined}
-        data-page-heading-active={!!heading || undefined}
-        data-area={
-          educationLayout
-            ? 'education'
-            : pathname.startsWith('/personal/profile') || pathname === '/personal/workspaces'
-              ? 'profile'
-              : pathname.startsWith('/personal/settings')
-                ? 'settings'
-                : undefined
-        }
-        data-focused={isFocusedPage(pathname) || undefined}
-        data-keep-navigation={
-          isMessageRoom(pathname) ||
-          /^\/personal\/(messages(?:\/new|\/invitations)?|contacts|profile|workspaces|settings(?:\/messaging)?|subscription)$/.test(
-            pathname,
-          ) ||
-          (pathname.startsWith('/personal/extracurricular') &&
-            pathname !== '/personal/extracurricular/requests/new') ||
-          /^\/personal\/education\/(?:assignments|exams|schedule|classes\/[0-9a-f-]{36}(?:\/members)?)$/.test(
-            pathname,
-          ) ||
-          undefined
-        }
-        data-messaging={messageLayout || undefined}
-        data-chat-open={isMessageRoom(pathname) || undefined}
-        data-messaging-page={messagingPage || undefined}
-        data-messaging-header-owned={messagingHeaderOwned || undefined}
-        data-assistant={
-          pathname.startsWith('/personal/assistant') || pathname === '/personal/ai' || undefined
-        }
-      >
-        <a className={uiClass('skip-link')} href="#personal-content">
-          {uiText.text_05508133d927}
-        </a>
-        <aside className={uiClass(s.sidebar)} id="personal-main-navigation">
-          <div className={s.brandRow}>
-            <Link className={s.brand} href="/personal/profile" aria-label={uiText.brand_name}>
-              <BrandMark size={36} />
-              <span>{uiText.brand_name}</span>
-            </Link>
-            <DesktopSidebarToggle
-              pane="main-header"
-              controls="personal-main-navigation"
-              expanded={preferences.mainExpanded}
-              label={
-                preferences.mainExpanded ? uiText.v104Ui.collapseMain : uiText.v104Ui.expandMain
-              }
-              onToggle={() => toggle('mainExpanded')}
-              collapsedIcon={<BrandMark size={36} />}
-            />
-          </div>
-          <AppNavigation presentation="sidebar" compact={isDesktop && !preferences.mainExpanded} />
-        </aside>
-        {contextArea && (
-          <Dialog open={sectionOpen && !panelVisible} onOpenChange={setSectionOpen}>
-            <DialogContent
-              variant="section-menu"
-              title={
-                contextArea === 'school'
-                  ? workspaceTitle
-                  : contextArea === 'extra'
-                    ? translate('nav.extra')
-                    : translate('nav.profile')
-              }
-              onCloseAutoFocus={(event) => {
-                const node = sectionOrigin.current;
-                if (node?.isConnected && node.getClientRects().length) {
-                  event.preventDefault();
-                  node.focus();
-                }
-              }}
-            >
-              <SectionNavigation
-                area={contextArea}
-                compact
-                onFollow={() => setSectionOpen(false)}
-              />
-            </DialogContent>
-          </Dialog>
-        )}
-        {contextArea && <ClientWorkspacePanel area={contextArea} className={s.contextPane} />}
-        <div ref={setWorkspace} className={uiClass(s.workspace)}>
-          <WorkspaceDialogContainer.Provider value={workspace}>
-            <header
-              className={uiClass(s.header, frameStyles.webHeader)}
-              data-web-page-header="page"
-            >
-              <SectionMenuTrigger />
-              <Dialog open={picker} onOpenChange={setPicker}>
-                {peerRoot ? (
-                  <DialogTrigger asChild>
-                    <button
-                      className={uiClass(s.context, frameStyles.mobileOnly)}
-                      aria-label={
-                        uiText.text_4fdfc489ee16 +
-                        workspaceTitle +
-                        uiText.text_6eccd825a0c4 +
-                        (session.context.activeRole
-                          ? label(session.context.activeRole)
-                          : uiText.text_1313fa70e766)
-                      }
-                    >
-                      <ChevronDown size={20} />
-                    </button>
-                  </DialogTrigger>
-                ) : (
-                  <ContextBackLink
-                    className={uiClass(s.context, frameStyles.webHeaderBack)}
-                    href={backTarget}
-                    aria-label={uiText.common_back}
-                  >
-                    <ChevronRight size={20} />
-                  </ContextBackLink>
-                )}
-                <DialogContent
-                  title={uiText.v6Ui.schoolPicker}
-                  onCloseAutoFocus={(event) => {
-                    const target = pickerTrigger.current;
-                    pickerTrigger.current = null;
-                    if (target?.isConnected) {
-                      event.preventDefault();
-                      target.focus();
+      <a className={uiClass('skip-link')} href="#personal-content">
+        {uiText.text_05508133d927}
+      </a>
+      <aside className={uiClass(s.sidebar)} id="personal-main-navigation">
+        <div className={s.brandRow}>
+          <Link className={s.brand} href="/personal/profile" aria-label={uiText.brand_name}>
+            <BrandMark size={36} />
+            <span>{uiText.brand_name}</span>
+          </Link>
+          <DesktopSidebarToggle
+            pane="main-header"
+            controls="personal-main-navigation"
+            expanded={preferences.mainExpanded}
+            label={preferences.mainExpanded ? uiText.v104Ui.collapseMain : uiText.v104Ui.expandMain}
+            onToggle={() => toggle('mainExpanded')}
+            collapsedIcon={<BrandMark size={36} />}
+          />
+        </div>
+        <AppNavigation
+          presentation="sidebar"
+          compact={isDesktop && !preferences.mainExpanded}
+          onOpenMessages={prepareInbox}
+        />
+      </aside>
+      {contextArea && <ClientWorkspacePanel area={contextArea} className={s.contextPane} />}
+      <div ref={setWorkspace} className={uiClass(s.workspace)}>
+        <WorkspaceDialogContainer.Provider value={workspace}>
+          <header className={uiClass(s.header, frameStyles.webHeader)} data-web-page-header="page">
+            <Dialog open={picker} onOpenChange={setPicker}>
+              {peerRoot ? (
+                <DialogTrigger asChild>
+                  <button
+                    className={uiClass(s.context, frameStyles.mobileOnly)}
+                    aria-label={
+                      uiText.text_4fdfc489ee16 +
+                      workspaceTitle +
+                      uiText.text_6eccd825a0c4 +
+                      (session.context.activeRole
+                        ? label(session.context.activeRole)
+                        : uiText.text_1313fa70e766)
                     }
-                  }}
-                >
-                  <SchoolContextPicker onSelected={() => setPicker(false)} />
-                </DialogContent>
-              </Dialog>
-              {peerRoot && (
+                  >
+                    <ChevronDown size={20} />
+                  </button>
+                </DialogTrigger>
+              ) : (
                 <ContextBackLink
-                  className={uiClass(s.context, frameStyles.webHeaderBack, frameStyles.webOnly)}
-                  href={pathname}
+                  className={uiClass(s.context, frameStyles.webHeaderBack)}
+                  href={backTarget}
                   aria-label={uiText.common_back}
                 >
                   <ChevronRight size={20} />
                 </ContextBackLink>
               )}
-              <div className={uiClass(s.headerTitle, frameStyles.webHeaderCopy)}>
-                <HeaderHeading
-                  className={uiClass(s.pageTitle, frameStyles.webHeaderTitle)}
-                  aria-label={headerTitle}
-                >
-                  {heading ? (
-                    heading.title
-                  ) : home ? (
-                    <button
-                      className={uiClass(s.titleSwitch)}
-                      onClick={openPicker}
-                      aria-label={[headerTitle, headerContext, uiText.text_ea58c94d0d26].join(' ')}
-                    >
-                      <span>{uiText.navigation_education}</span>
-                      <span
-                        className={uiClass(s.headerSubtitle, frameStyles.webHeaderContext)}
-                        data-web-header-context
-                      >
-                        {headerContext}
-                      </span>
-                    </button>
-                  ) : assistantRoot ? (
-                    uiText.navigation_assistant
-                  ) : (
-                    pageTitle
-                  )}
-                </HeaderHeading>
-                {(!home || heading) && (
-                  <p
-                    className={uiClass(s.headerSubtitle, frameStyles.webHeaderContext)}
-                    data-web-header-context
-                  >
-                    {headerContext}
-                  </p>
-                )}
-              </div>
-              <div className={uiClass(s.headerEnd)}>
-                {heading?.action && <div className={uiClass(s.pageAction)}>{heading.action}</div>}
-                {pathname === '/personal/profile' && (
-                  <Button asChild size="icon" variant="ghost">
-                    <Link
-                      href="/personal/profile/preferences"
-                      aria-label={uiText.text_8aa6893911d9}
-                    >
-                      <Settings size={21} />
-                    </Link>
-                  </Button>
-                )}
-                {homeSearchScope &&
-                (homeSearchScope !== 'school' ||
-                  session.context.workspaceType === 'Organization') ? (
-                  <ScopedSearchAction scope={homeSearchScope} />
-                ) : educationLayout && !homeSearchScope ? (
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    aria-label={uiText.text_589d5004f227}
-                    onClick={() => window.dispatchEvent(new Event('makan:education-sections'))}
-                  >
-                    <MoreHorizontal size={20} aria-hidden="true" />
-                  </Button>
-                ) : null}
-                {!messageLayout && (
-                  <Button
-                    asChild
-                    size="icon"
-                    variant="ghost"
-                    className={heading?.action ? frameStyles.webOnly : undefined}
-                  >
-                    <Link aria-label={uiText.text_9f2a436a61f3} href="/personal/notifications">
-                      <Bell size={20} />
-                    </Link>
-                  </Button>
-                )}
-              </div>
-            </header>
-            <main
-              ref={mainScroll}
-              className={uiClass(
-                `${s.main} ${messageLayout ? s.messageMain : ''} ${messagingPage && !messageLayout ? s.messagingPageMain : ''} ${pathname.startsWith('/personal/assistant') || pathname === '/personal/ai' ? s.assistantMain : ''}`,
-              )}
-              id="personal-content"
-              aria-busy={(educationLayout && changing) || undefined}
-            >
-              <ProductContext.Provider
-                value={{
-                  title: educationLayout ? workspaceTitle : uiText.brand_name,
-                  role: educationLayout ? domainRole : '',
-                  memoryKey: educationLayout ? session.revision : 'account',
+              <DialogContent
+                title={uiText.v6Ui.schoolPicker}
+                onCloseAutoFocus={(event) => {
+                  const target = pickerTrigger.current;
+                  pickerTrigger.current = null;
+                  if (target?.isConnected) {
+                    event.preventDefault();
+                    target.focus();
+                  }
                 }}
               >
-                {educationLayout && changing ? (
-                  <LoadingSkeleton />
-                ) : (
-                  <div
-                    key={educationLayout ? session.revision : 'account'}
-                    className={s.contentScope}
-                  >
-                    {children}
-                  </div>
-                )}
-              </ProductContext.Provider>
-            </main>
-            {heading?.action && (
-              <footer className={uiClass('v5-shell-actions rx-bottom-actions')}>
-                {heading.action}
-              </footer>
+                <SchoolContextPicker onSelected={() => setPicker(false)} />
+              </DialogContent>
+            </Dialog>
+            {peerRoot && (
+              <ContextBackLink
+                className={uiClass(s.context, frameStyles.webHeaderBack, frameStyles.webOnly)}
+                href={pathname}
+                aria-label={uiText.common_back}
+              >
+                <ChevronRight size={20} />
+              </ContextBackLink>
             )}
-            <div className={uiClass(s.mobileNav)}>
-              <AppNavigation presentation="dock" />
+            <div className={uiClass(s.headerTitle, frameStyles.webHeaderCopy)}>
+              <HeaderHeading
+                className={uiClass(s.pageTitle, frameStyles.webHeaderTitle)}
+                aria-label={headerTitle}
+              >
+                {heading ? (
+                  heading.title
+                ) : home ? (
+                  <button
+                    className={uiClass(s.titleSwitch)}
+                    onClick={openPicker}
+                    aria-label={[headerTitle, headerContext, uiText.text_ea58c94d0d26].join(' ')}
+                  >
+                    <span>{uiText.navigation_education}</span>
+                    <span
+                      className={uiClass(s.headerSubtitle, frameStyles.webHeaderContext)}
+                      data-web-header-context
+                    >
+                      {headerContext}
+                    </span>
+                  </button>
+                ) : assistantRoot ? (
+                  uiText.navigation_assistant
+                ) : (
+                  pageTitle
+                )}
+              </HeaderHeading>
+              {(!home || heading) && (
+                <p
+                  className={uiClass(s.headerSubtitle, frameStyles.webHeaderContext)}
+                  data-web-header-context
+                >
+                  {headerContext}
+                </p>
+              )}
             </div>
-          </WorkspaceDialogContainer.Provider>
-        </div>
+            <div className={uiClass(s.headerEnd)}>
+              {heading?.action && <div className={uiClass(s.pageAction)}>{heading.action}</div>}
+              {pathname === '/personal/profile' && (
+                <Button asChild size="icon" variant="ghost">
+                  <Link href="/personal/profile/preferences" aria-label={uiText.text_8aa6893911d9}>
+                    <Settings size={21} />
+                  </Link>
+                </Button>
+              )}
+              {homeSearchScope &&
+              (homeSearchScope !== 'school' || session.context.workspaceType === 'Organization') ? (
+                <ScopedSearchAction scope={homeSearchScope} />
+              ) : educationLayout && !homeSearchScope ? (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label={uiText.text_589d5004f227}
+                  onClick={() => window.dispatchEvent(new Event('makan:education-sections'))}
+                >
+                  <MoreHorizontal size={20} aria-hidden="true" />
+                </Button>
+              ) : null}
+              {!messageLayout && (
+                <Button
+                  asChild
+                  size="icon"
+                  variant="ghost"
+                  className={heading?.action ? frameStyles.webOnly : undefined}
+                >
+                  <Link aria-label={uiText.text_9f2a436a61f3} href="/personal/notifications">
+                    <Bell size={20} />
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </header>
+          <main
+            ref={mainScroll}
+            className={uiClass(
+              `${s.main} ${messageLayout ? s.messageMain : ''} ${messagingPage && !messageLayout ? s.messagingPageMain : ''} ${pathname.startsWith('/personal/assistant') || pathname === '/personal/ai' ? s.assistantMain : ''}`,
+            )}
+            id="personal-content"
+            aria-busy={(educationLayout && changing) || undefined}
+          >
+            <ProductContext.Provider
+              value={{
+                title: educationLayout ? workspaceTitle : uiText.brand_name,
+                role: educationLayout ? domainRole : '',
+                memoryKey: educationLayout ? session.revision : 'account',
+                mobileShortcuts:
+                  mobile &&
+                  contextArea &&
+                  (home ||
+                    pathname === '/personal/education/overview' ||
+                    pathname === '/personal/extracurricular' ||
+                    /^\/personal\/extracurricular\/classes\/[\da-f-]{36}$/i.test(pathname) ||
+                    pathname === '/personal/profile/edit') ? (
+                    <SectionNavigation area={contextArea} compact mobileHome />
+                  ) : undefined,
+              }}
+            >
+              {educationLayout && changing ? (
+                <LoadingSkeleton />
+              ) : (
+                <div
+                  key={educationLayout ? session.revision : 'account'}
+                  className={s.contentScope}
+                >
+                  {children}
+                </div>
+              )}
+            </ProductContext.Provider>
+          </main>
+          {heading?.action && (
+            <footer className={uiClass('v5-shell-actions rx-bottom-actions')}>
+              {heading.action}
+            </footer>
+          )}
+          <div className={uiClass(s.mobileNav)}>
+            <AppNavigation presentation="dock" onOpenMessages={prepareInbox} />
+          </div>
+        </WorkspaceDialogContainer.Provider>
       </div>
-    </SectionMenuContext.Provider>
+    </div>
   );
 }

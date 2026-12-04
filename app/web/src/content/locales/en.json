@@ -138,6 +138,9 @@
     "enter": "Open class"
   },
   "messages": {
+    "sourceSavedSeparately": "File saved to My sources. Select a ready source to use it in this message.",
+    "addAnotherFile": "Add another file",
+    "removeSourceFromMessage": "Remove source from message",
     "title": "Conversations",
     "search": "Search conversations",
     "compose": "New message",
@@ -204,6 +207,10 @@
     "sourceStatus": "Source status",
     "preparingSource": "Preparing source",
     "processingSourceHint": "{{name}} · You can return to the conversation and check again later.",
+    "returnToAnswer": "Back to answer",
+    "sourceAttached": "Source attached to the question.",
+    "sourceSavedWhileProcessing": "The file is saved in My sources and is being processed. You can add it to your question once it is ready.",
+    "previousSources": "Existing sources",
     "returnToChat": "Back to conversation"
   },
   "profile": {
@@ -437,6 +444,7 @@
     "assistantThreads": "Assistant conversations",
     "threadSearch": "Search conversation titles",
     "recent": "Recent",
+    "selectSources": "Quick source selection for this conversation",
     "mySources": "My sources",
     "assistantContext": "Assistant context",
     "personalPlan": "Your personal subscription",

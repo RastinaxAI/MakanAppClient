@@ -139,9 +139,9 @@ export function MessagingPage() {
         endpoint="/api/admin/v1/messaging/conversations"
         statusEnum="ConversationStatus"
         columns={[
-          { key: 'conversationId', title: 'شناسه گفتگو' },
-          { key: 'type', title: 'نوع' },
+          { key: 'type', title: 'نوع گفتگو', sub: 'scope' },
           { key: 'scope', title: 'محدوده' },
+          { key: 'conversationId', title: 'شناسه گفتگو' },
           { key: 'organization.name', title: 'سازمان' },
           { key: 'visibility', title: 'نمایانی' },
           { key: 'status', title: 'وضعیت' },

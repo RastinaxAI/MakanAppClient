@@ -29,7 +29,10 @@ for (const theme of ['light', 'dark']) {
       const more = page.getByRole('button', { name: 'بیشترِ فهرست پیام‌ها', exact: true });
       await more.click();
       await expect(page.getByRole('dialog').locator('.v5-list strong')).toHaveText([
+        'دعوت‌ها و درخواست‌ها',
         'جستجو',
+        'نخوانده',
+        'رسمی',
         'پیام‌های ذخیره‌شده',
         'بایگانی',
         'پوشه‌ها',
@@ -37,10 +40,10 @@ for (const theme of ['light', 'dark']) {
       ]);
       await page.keyboard.press('Escape');
       await expect(more).toBeFocused();
-      await page.getByRole('link', { name: 'پیام جدید', exact: true }).click();
+      await inbox.locator('[data-panel-action=compose]').click();
       await expect(page.getByRole('heading', { name: 'پیام جدید', exact: true })).toBeVisible();
-      await expect(page.getByRole('link', { name: 'گروه جدید', exact: true })).toBeVisible();
-      await page.getByRole('link', { name: 'بازگشت', exact: true }).click();
+      await expect(page.getByRole('link', { name: /گروه جدید/ })).toBeVisible();
+      await page.getByRole('banner').locator('[aria-label="بازگشت"]:visible').click();
       await mkdir(reviewPath('output/review/telegram-messenger'), { recursive: true });
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({
@@ -57,13 +60,14 @@ for (const theme of ['light', 'dark']) {
       if (theme === 'light' && width === 390) await captureExactState(page, ['MK-36']);
       const ownBox = await outgoing.boundingBox(),
         peerBox = await incoming.boundingBox();
-      // Live V10: outgoing is right, incoming left; Persian content retains RTL reading.
-      expect(ownBox!.x).toBeGreaterThan(peerBox!.x);
+      // MSG-04 places acknowledged outgoing messages on the left in the RTL room.
+      expect(ownBox!.x).toBeLessThan(peerBox!.x);
       expect(await outgoing.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
         'rgba(0, 0, 0, 0)',
       );
       const room = page.locator('[data-message-room]');
       expect(await room.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe('none');
+      await expect(incoming.locator('..')).toHaveCSS('background-image', /learning-pattern\.svg/);
       const send = page.getByRole('button', { name: 'ارسال پیام', exact: true });
       const sendBox = await send.boundingBox();
       expect(sendBox!.y + sendBox!.height).toBeLessThanOrEqual(height);
@@ -119,58 +123,91 @@ for (const theme of ['light', 'dark']) {
   }
 }
 
-test('chat survives live resizing and attachment failure retains both file and caption', async ({
-  page,
-  context,
-  request,
-}) => {
-  await request.post(fixture + '/__test__/design');
-  await login(context, 'Student', false);
-  await page.goto('/personal/messages/' + ids.chat);
-  const input = page.getByRole('textbox', { name: 'متن پیام', exact: true });
-  await input.fill('توضیح حفظ‌شدهٔ فایل');
-  for (const width of [390, 767, 768, 834, 1024, 1440, 390]) {
+for (const width of [320, 390]) {
+  test(`chat at ${width}px keeps both files and the edited caption after the second upload fails`, async ({
+    page,
+    context,
+    request,
+  }) => {
+    await request.post(fixture + '/__test__/design');
+    await login(context, 'Student', false);
     await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ colorScheme: width === 320 ? 'light' : 'dark' });
+    await page.goto('/personal/messages/' + ids.chat);
+    const input = page.getByRole('textbox', { name: 'متن پیام', exact: true });
+    await input.fill('توضیح حفظ‌شدهٔ فایل');
+    for (const resized of [767, 768, 834, 1024, 1440, width]) {
+      await page.setViewportSize({ width: resized, height: 844 });
+      await expect(input).toHaveValue('توضیح حفظ‌شدهٔ فایل');
+      const box = await input.boundingBox();
+      expect(box!.y + box!.height).toBeLessThanOrEqual(844);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+    }
+    await page.getByRole('button', { name: 'افزودن پیوست' }).click();
+    const picker = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'فایل از دستگاه', exact: true }).click();
+    await (
+      await picker
+    ).setFiles({
+      name: 'برگه.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\nfixture-only\n%%EOF'),
+    });
+    const dialog = page.getByRole('dialog', { name: 'ارسال پیوست', exact: true });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('textbox')).toHaveValue('توضیح حفظ‌شدهٔ فایل');
+    const editedCaption = 'توضیح ویرایش‌شده در پیش‌نمایش';
+    await dialog.getByRole('textbox').fill(editedCaption);
+    const nextFile = page.waitForEvent('filechooser');
+    await dialog.getByRole('button', { name: 'افزودن فایل دیگر', exact: true }).click();
+    await (
+      await nextFile
+    ).setFiles({
+      name: 'تمرین.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4'),
+    });
+    await expect(dialog.getByRole('button', { name: 'ارسال ۲ پیوست', exact: true })).toBeVisible();
+    await expect(dialog.getByRole('textbox')).toHaveValue(editedCaption);
+    let uploadAttempt = 0;
+    await page.route('**/api/client/files?**', (route) => {
+      if (route.request().method() === 'POST' && ++uploadAttempt === 2)
+        return route.fulfill({ status: 503, json: { code: 'SERVICE_UNAVAILABLE' } });
+      return route.continue();
+    });
+    await dialog.getByRole('button', { name: 'ارسال ۲ پیوست', exact: true }).click();
+    await expect(dialog.getByRole('alert')).toBeVisible();
+    expect(uploadAttempt).toBe(2);
+    await expect(dialog.getByText('برگه.pdf', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('تمرین.pdf', { exact: true })).toBeVisible();
+    await expect(dialog.getByRole('textbox')).toHaveValue(editedCaption);
+    await page.screenshot({
+      path: reviewPath(`output/review/telegram-messenger/upload-error-${width}.png`),
+    });
+
+    await dialog.getByRole('button', { name: /حذف.*تمرین/ }).click();
+    await expect(dialog.getByRole('alert')).toHaveCount(0);
+    await expect(dialog.getByText('برگه.pdf', { exact: true })).toBeVisible();
+    await expect(dialog.getByRole('textbox')).toHaveValue(editedCaption);
+    await dialog.getByRole('button', { name: /حذف.*برگه/ }).click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'افزودن پیوست' })).toBeFocused();
     await expect(input).toHaveValue('توضیح حفظ‌شدهٔ فایل');
-    const box = await input.boundingBox();
-    expect(box!.y + box!.height).toBeLessThanOrEqual(844);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-      true,
-    );
-  }
-  await page.getByRole('button', { name: 'افزودن پیوست' }).click();
-  const picker = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'فایل از دستگاه', exact: true }).click();
-  await (
-    await picker
-  ).setFiles({
-    name: 'برگه.pdf',
-    mimeType: 'application/pdf',
-    buffer: Buffer.from('%PDF-1.4\nfixture-only\n%%EOF'),
+    await page.getByRole('button', { name: 'افزودن پیوست' }).click();
+    const replacement = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'فایل از دستگاه', exact: true }).click();
+    await (
+      await replacement
+    ).setFiles({
+      name: 'پیوست جایگزین.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4'),
+    });
+    await expect(dialog.getByRole('textbox')).toHaveValue(editedCaption);
   });
-  const dialog = page.getByRole('dialog', { name: 'ارسال پیوست', exact: true });
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('textbox')).toHaveValue('توضیح حفظ‌شدهٔ فایل');
-  await captureExactState(page, ['MK-237']);
-  expect(
-    await dialog
-      .getByRole('button', { name: 'ارسال ۱ پیوست', exact: true })
-      .evaluate((el) => getComputedStyle(el).backgroundColor),
-  ).toBe('rgb(24, 92, 177)'); // Current QZj8BRcu2q5Z5RodsZPyXg action token, #185CB1.
-  await request.post(fixture + '/__test__/fault', {
-    data: { path: '/api/v1/files', method: 'POST', status: 503 },
-  });
-  await dialog.getByRole('button', { name: /ارسال/ }).last().click();
-  await expect(dialog.getByRole('alert')).toBeVisible();
-  await expect(dialog.getByText('برگه.pdf', { exact: true })).toBeVisible();
-  await expect(dialog.getByRole('textbox')).toHaveValue('توضیح حفظ‌شدهٔ فایل');
-  await page.screenshot({
-    path: reviewPath('output/review/telegram-messenger/upload-error-mobile.png'),
-  });
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'افزودن پیوست' })).toBeFocused();
-  await expect(input).toHaveValue('توضیح حفظ‌شدهٔ فایل');
-});
+}
 
 test('message context menu replies to the selected message and returns focus to the composer', async ({
   page,

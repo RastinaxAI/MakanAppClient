@@ -190,24 +190,6 @@
 .search-input input {
   padding-inline-start: 38px;
 }
-.filter-bar > select {
-  width: auto;
-  min-width: 125px;
-}
-.filters-extra {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  min-width: 0;
-}
-.filters-extra > div {
-  min-width: 155px;
-  max-width: 200px;
-}
-.filters-extra .field-title,
-.filters-extra .field-help {
-  display: none;
-}
 .filters-mobile-trigger {
   display: inline-flex;
 }

@@ -287,8 +287,9 @@ for (const [status, foreignOwner] of [
       if (foreignOwner) value.ownerUserId = '00000000-0000-4000-8000-000000009999';
       await route.fulfill({ response, status, json: value });
     });
+    await openAssistantContext(page);
     await page
-      .locator('[data-ui="composer"]')
+      .locator('[data-assistant-context-panel]:visible')
       .getByRole('button', { name: v103Ui.addSource, exact: true })
       .click();
     const dialog = page.getByRole('dialog', { name: v103Ui.addSource, exact: true });

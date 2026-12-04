@@ -88,8 +88,10 @@ test('staff rows preserve fields and expandable details across phone and desktop
   await noPageOverflow(page);
 });
 
-for (const width of [320, 768, 1024]) {
-  test(`navigation drawer is usable and closes on navigation at ${width}px`, async ({ page }) => {
+for (const width of [320, 390, 768, 820, 1024]) {
+  test(`navigation drawer opens on the right and closes on navigation at ${width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 900 });
     await login(page);
     const menu = page.getByRole('button', { name: 'باز کردن منو', exact: true });
@@ -97,6 +99,10 @@ for (const width of [320, 768, 1024]) {
     await menu.click();
     const dialog = page.getByRole('dialog', { name: 'منوی مدیریت' });
     await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveCSS('direction', 'rtl');
+    await expect(dialog).toHaveCSS('text-align', 'start');
+    const bounds = await dialog.boundingBox();
+    expect(bounds!.x + bounds!.width).toBeCloseTo(width);
     expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await dialog.locator('.staff-more>summary').click();
     await dialog.getByRole('link', { name: 'کاربران', exact: true }).click();

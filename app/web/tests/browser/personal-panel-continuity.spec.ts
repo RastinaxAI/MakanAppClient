@@ -1,6 +1,11 @@
 import { test, expect, login, settleLayout } from './test';
 import type { Locator } from '@playwright/test';
+import { v103Ui } from '../../src/content/fa';
 import fa from '../../src/content/locales/fa.json';
+
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: 'wait' });
+});
 
 async function bounds(node: Locator) {
   await settleLayout(node);
@@ -45,6 +50,23 @@ test('school and profile keep the same panel and content edges across client nav
   const identity = page.locator('[data-client-context-panel=account] [data-profile-summary]');
   const profileIdentity = await bounds(identity);
   const profileWidth = (await bounds(shell)).width;
+  const account = page.locator('[data-client-context-panel=account]');
+  const edit = account.locator('[data-menu-item=editProfile]');
+  const menu = account.locator('[data-menu-item]');
+  const menuKeys = () =>
+    menu.evaluateAll((items) => items.map((item) => item.getAttribute('data-menu-item')));
+  const profileKeys = await menuKeys();
+  const editBox = await bounds(edit);
+  await edit.click();
+  await expect(page).toHaveURL(/\/personal\/profile\/edit$/);
+  for (const refresh of [false, true]) {
+    if (refresh) await page.reload();
+    await expect(edit).toHaveAttribute('aria-current', 'page');
+    expect(await bounds(identity)).toEqual(profileIdentity);
+    expect(await bounds(edit)).toEqual(editBox);
+    expect(await menuKeys()).toEqual(profileKeys);
+    expect((await bounds(shell)).width).toEqual(profileWidth);
+  }
   await page.locator('[data-client-context-panel=account] [data-menu-item=workspaces]').click();
   await expect(page).toHaveURL(/\/personal\/workspaces$/);
   expect(await bounds(identity)).toEqual(profileIdentity);
@@ -70,6 +92,35 @@ test('mobile profile and workspace selection keep the account identity and theme
   expect(await bounds(theme)).toEqual(control);
 });
 
+test('inline mobile navigation preserves profile shortcuts in the editor and provides a labeled class request', async ({
+  context,
+  page,
+}) => {
+  await login(context);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/personal/profile');
+  const shortcuts = page.locator('[data-section-navigation=account]:visible');
+  const rows = shortcuts.locator('[data-menu-item]');
+  const keys = () =>
+    rows.evaluateAll((items) => items.map((item) => item.getAttribute('data-menu-item')));
+  await expect(shortcuts.locator('[data-menu-item=editProfile]')).toBeVisible();
+  const before = await keys();
+  expect(before).toContain('editProfile');
+  await shortcuts.locator('[data-menu-item=editProfile]').click();
+  await expect(page).toHaveURL(/\/personal\/profile\/edit$/);
+  await expect(page.locator('[data-navigation-presentation=dock]:visible')).toBeInViewport();
+  await expect(shortcuts.locator('[data-menu-item=editProfile]')).toBeVisible();
+  expect(await keys()).toEqual(before);
+  await page.goto('/personal/extracurricular');
+  const extra = page.locator('[data-section-navigation=extra]:visible');
+  await expect(extra.locator('[data-panel-action]')).toHaveCount(0);
+  const create = extra.locator('[data-menu-item=createRequest]');
+  await create.scrollIntoViewIfNeeded();
+  await expect(create).toBeInViewport();
+  await create.click();
+  await expect(page).toHaveURL(/requests\/new\?step=details/);
+});
+
 test('panel shortcuts stay at the bottom when sources open or extracurricular tabs change', async ({
   page,
   context,
@@ -78,14 +129,13 @@ test('panel shortcuts stay at the bottom when sources open or extracurricular ta
   await page.setViewportSize({ width: 1440, height: 720 });
   await page.goto('/personal/assistant');
   const sidebar = page.locator('[data-assistant-context-panel]:visible');
-  const sources = sidebar.getByRole('button', { name: fa.client.mySources });
+  const sources = sidebar.getByRole('button', { name: fa.client.selectSources });
   const status = sidebar.getByRole('button', { name: fa.client.serviceStatus });
   const anchor = await bounds(status);
   expect(anchor.y + anchor.height).toBeGreaterThan(720 - 85);
   await sources.click();
   await expect(sidebar.locator('[data-assistant-source-list]')).toBeVisible();
   expect(await bounds(status)).toEqual(anchor);
-  await sources.click();
   await sidebar.getByRole('button', { name: fa.client.allThreads }).click();
   await expect(page.locator('[data-assistant-history-page]')).toBeVisible();
   expect(await bounds(status)).toEqual(anchor);
@@ -95,8 +145,10 @@ test('panel shortcuts stay at the bottom when sources open or extracurricular ta
   await expect(page.getByPlaceholder(fa.client.threadSearch)).toHaveCount(1);
   await page.goto('/personal/extracurricular');
   const extra = page.locator('[data-client-context-panel=extra]');
-  const create = await bounds(extra.locator('[data-panel-action=createRequest]'));
-  expect(Math.abs(create.x - (await bounds(extra)).x - 16)).toBeLessThan(2);
+  await expect(page.locator('[data-panel-action=createRequest]')).toHaveCount(0);
+  const create = extra.locator('a[href*="/requests/new"]');
+  await expect(create).toHaveCount(1);
+  await expect(create).toBeInViewport();
   const archived = extra.getByRole('link', { name: fa.client.archivedClasses });
   const footer = await bounds(archived);
   expect(footer.y + footer.height).toBeGreaterThan(720 - 85);
@@ -108,6 +160,34 @@ test('panel shortcuts stay at the bottom when sources open or extracurricular ta
   await expect(archived).toHaveAttribute('aria-current', 'page');
   expect(await bounds(archived)).toEqual(footer);
 });
+
+for (const width of [390, 1440]) {
+  test(
+    'assistant source shortcut opens the full catalog, preserves the draft and supports direct entry at ' +
+      width,
+    async ({ page, context }) => {
+      await login(context);
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/personal/assistant');
+      const draft = page.locator('form[data-ui="composer"] textarea');
+      await draft.fill('پرسش دربارهٔ درس امروز');
+      const panel = page.locator('[data-assistant-context-panel]:visible');
+      if (width < 768)
+        await page.getByRole('button', { name: v103Ui.openContext, exact: true }).click();
+      await panel.getByRole('button', { name: fa.client.mySources, exact: true }).click();
+      const catalog = page.locator('main [data-assistant-sources-page]');
+      await expect(page).toHaveURL(/view=sources/);
+      await expect(catalog.locator('[data-source-list]')).toBeVisible();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect(draft).toBeHidden();
+      await page.goBack();
+      await expect(draft).toHaveValue('پرسش دربارهٔ درس امروز');
+      await page.goForward();
+      await page.reload();
+      await expect(catalog.locator('[data-source-list]')).toBeVisible();
+    },
+  );
+}
 
 test('assistant history offers the actual catalog for an account without a plan on mobile', async ({
   page,

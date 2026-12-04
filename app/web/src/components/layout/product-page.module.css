@@ -28,11 +28,6 @@
   width: 44px;
   height: 44px;
 }
-@media (max-width: 767px) {
-  :global([data-section-menu-trigger]) ~ .leadingSpace {
-    display: none;
-  }
-}
 .headerTools {
   margin-inline-start: auto;
   display: flex;

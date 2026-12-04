@@ -222,9 +222,11 @@ export function MuteAction({
 export function PresenceIndicator({
   userId,
   variant = 'marker',
+  fallbackLabel,
 }: {
   userId: string;
   variant?: 'marker' | 'label';
+  fallbackLabel?: string;
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForPresenceIndicator2);
 
@@ -277,7 +279,9 @@ export function PresenceIndicator({
           ? uiText.messengerPdf.recently
           : detail?.state === 'Offline'
             ? uiText.messagingWorkflow.offline
-            : '';
+            : variant === 'label'
+              ? (fallbackLabel ?? '')
+              : '';
   const shown = variant === 'label' ? detail?.state : state;
   return (
     <span
@@ -285,7 +289,7 @@ export function PresenceIndicator({
       className={variant === 'label' ? t.presenceLabel : t.presence}
       data-presence-state={shown ?? ''}
       role={shown ? (variant === 'label' ? 'status' : 'img') : undefined}
-      aria-hidden={!shown}
+      aria-hidden={!shown && !(variant === 'label' && label)}
       title={variant === 'label' ? label : undefined}
       aria-label={
         variant === 'label'

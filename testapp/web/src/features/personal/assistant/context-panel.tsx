@@ -2,7 +2,7 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import { useId, useRef, type ReactNode } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { SquarePen, Files, Layers, Info, ChevronLeft } from '@/components/ui/icons';
+import { SquarePen, Files, Layers, Info, ChevronDown, ChevronLeft } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import { Input } from '@/components/ui/input';
@@ -43,6 +43,7 @@ type Props = {
   collapseControl?: ReactNode;
   history: ReturnType<typeof useAssistantHistory>;
   historyPage: boolean;
+  sourcesPage: boolean;
   conversationId: string | null;
   onHistorySelect: (id: string) => void;
 };
@@ -65,6 +66,7 @@ export function AssistantContextPanel({
   collapseControl,
   history,
   historyPage,
+  sourcesPage,
   conversationId,
   onHistorySelect,
 }: Props) {
@@ -95,11 +97,16 @@ export function AssistantContextPanel({
             disabled={disabled}
             onSelect={onHistorySelect}
           />
-          <Button variant="ghost" className={s.shortcut} onClick={onAllHistory}>
-            <span>{copy('client.allThreads')}</span>
-            <ChevronLeft size={18} />
-          </Button>
         </section>
+        <Button
+          variant="ghost"
+          className={s.shortcut}
+          onClick={onAllHistory}
+          aria-current={historyPage ? 'page' : undefined}
+        >
+          <span>{copy('client.allThreads')}</span>
+          <ChevronLeft size={18} />
+        </Button>
         <section
           className={s.sources}
           id={choicesId}
@@ -234,18 +241,30 @@ export function AssistantContextPanel({
         )}
       </div>
       <div className={s.shortcuts}>
-        <Button
-          variant="ghost"
-          className={s.shortcut}
-          onClick={onSourceChoices}
-          data-source-toggle
-          aria-controls={choicesId}
-          aria-expanded={sourceChoicesOpen}
-        >
-          <Files size={23} />
-          <span>{copy('client.mySources')}</span>
-          <ChevronLeft size={18} />
-        </Button>
+        <div className={s.sourceActions}>
+          <Button
+            variant="ghost"
+            className={s.shortcut}
+            onClick={onBrowse}
+            aria-current={sourcesPage ? 'page' : undefined}
+          >
+            <Files size={23} />
+            <span>{copy('client.mySources')}</span>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className={s.quickSelect}
+            onClick={onSourceChoices}
+            data-source-toggle
+            aria-controls={choicesId}
+            aria-expanded={sourceChoicesOpen}
+            aria-label={copy('client.selectSources')}
+            title={copy('client.selectSources')}
+          >
+            <ChevronDown size={18} />
+          </Button>
+        </div>
         <Button variant="ghost" className={s.shortcut} onClick={onOptions}>
           <Layers size={23} />
           <span>{copy('client.assistantContext')}</span>

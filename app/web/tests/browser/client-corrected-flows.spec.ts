@@ -104,10 +104,10 @@ for (const [width, height] of [
         await expect.poll(() => new URL(page.url()).pathname).toBe(href);
         await expect(destination).toHaveAttribute('aria-current', 'page');
         const positions = await destination.evaluate((link) => ({
-          icon: link.querySelector('svg')!.getBoundingClientRect().bottom,
+          icon: link.firstElementChild!.getBoundingClientRect().bottom,
           label: link.lastElementChild!.getBoundingClientRect().top,
         }));
-        expect(positions.label).toBeGreaterThanOrEqual(positions.icon - 1);
+        expect(positions.label - positions.icon).toBeCloseTo(3, 0);
       }
       await nav.locator('a[href="/personal/messages"]').click();
       const list = page.locator('[data-chat-list]:visible').first();
@@ -139,7 +139,8 @@ for (const [width, height] of [
       expect(upper!.width).toBe(52);
       expect(lower!.height).toBe(52);
       const pane = (await list.boundingBox())!;
-      expect(Math.abs(upper!.x - pane.x - 16)).toBeLessThan(2);
+      expect(pane.x + pane.width - upper!.x - upper!.width).toBeCloseTo(16, 0);
+      expect(pane.y + pane.height - lower!.y - lower!.height).toBeCloseTo(16, 0);
       expect(lower!.x).toBe(upper!.x);
       expect(lower!.y - upper!.y - upper!.height).toBe(8);
       const scroll = list.locator('[data-inbox-scroll]');
@@ -206,7 +207,8 @@ test('two acknowledged assistant conversations keep their own questions, replies
   await expect(page.locator('[data-assistant-history-turn=assistant]')).toContainText(
     'پاسخ واقعی قرارداد',
   );
-  await banner.getByRole('button', { name: v102Ui.history, exact: true }).click();
+  await page.goBack();
+  await expect(page).toHaveURL(/view=history/);
   await page.reload();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(recent.locator('[data-recent-id]').first()).toHaveAttribute(

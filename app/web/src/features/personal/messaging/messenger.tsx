@@ -6,6 +6,7 @@ import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
 import { PanelActions, PanelAction } from '@/components/ui/panel-actions';
+import { FigmaIcon } from '@/components/ui/figma-icon';
 import { Button } from '@/components/ui/button';
 import { ContextBackLink } from '@/components/navigation/page-back';
 import { useMediaQuery } from '@/components/hooks/use-media-query';
@@ -25,9 +26,7 @@ import {
   FolderOpen,
   ChevronRight,
   ChevronLeft,
-  ContactRound,
   Mail,
-  SquarePen,
   Bell,
 } from '@/components/ui/icons';
 import { MoreHorizontal, BellOff, Pin, Search } from './messenger-icons';
@@ -54,7 +53,9 @@ import { useMessagingLive } from './live';
 import { useConversationSelection } from './selection';
 import s from './messenger.module.css';
 import t from './messaging-theme.module.css';
-import { conversationTitle } from './model';
+import { conversationTitle, messageTime } from './model';
+import { isManagedConversation } from './summary';
+import { accountInboxQuery, conversationHistoryQuery } from './queries';
 import { OfficialBadge } from './official';
 import { PresenceIndicator } from './conversation-controls';
 import { MessagingInvitationsAction } from './received-invitations';
@@ -111,15 +112,6 @@ const filterLabels = {
   Archived: uiText.text_332d2faea0e2,
   Saved: uiText.text_7d24bb2778c3,
 } as const;
-function shortTime(value: string | null) {
-  return value
-    ? new Intl.DateTimeFormat('fa-IR', {
-        timeZone: 'Asia/Tehran',
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(new Date(value))
-    : '';
-}
 export function Messenger({
   conversationId,
   sidebarOnly = false,
@@ -141,6 +133,8 @@ function ContextMessenger({
   const { t: copy } = useI18n();
   const { last, remember } = useConversationSelection();
   const wide = useMediaQuery('(min-width:820px)');
+  const roomSidebarVisible = useMediaQuery('(min-width:768px)');
+  const showInbox = sidebarOnly || !conversationId || roomSidebarVisible;
   const live = useMessagingLive();
   const { session, call } = usePersonal(),
     router = useRouter(),
@@ -154,9 +148,9 @@ function ContextMessenger({
       : search.get('view') === 'official'
         ? 'official'
         : 'all';
-  const q = (search.get('q') ?? '').slice(0, 100),
-    pageSize = 30;
+  const q = (search.get('q') ?? '').slice(0, 100);
   const searchMode =
+    showInbox &&
     !sidebarOnly &&
     (search.get('search') === '1' || (!!q && !search.has('filter') && !search.has('view')));
   const searchTarget: MessageSearchTab = [
@@ -169,15 +163,15 @@ function ContextMessenger({
   ].includes(search.get('searchIn') ?? '')
     ? (search.get('searchIn') as MessageSearchTab)
     : 'people';
-  const showConversations = !searchMode;
+  const showConversations = showInbox && !searchMode;
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const folders = usePersonalApi<components['schemas']['ChatFolderResult'][]>(
     '/api/v1/messaging/folders',
-    { scope: 'account', enabled: showConversations },
+    { scope: 'account', enabled: showConversations && optionsOpen },
   );
   const folderRail = useScrollRail({ horizontalOnly: true });
   const cache = useQueryClient();
   const [requestedPages, setRequestedPages] = useState(1);
-  const [optionsOpen, setOptionsOpen] = useState(false);
   const [localSearchOpen, setLocalSearchOpen] = useState(false);
   useEffect(() => setRequestedPages(1), [filter, q]);
   const [draft, setDraft] = useState(q),
@@ -186,38 +180,19 @@ function ContextMessenger({
   const routeParams = new URLSearchParams({ filter });
   if (view !== 'all') routeParams.set('view', view);
   if (q) routeParams.set('q', q);
+  const inboxQuery = accountInboxQuery(session.user.id, filter, q, (path, signal) =>
+    call(path, { signal }),
+  );
   const inbox = useInfiniteQuery({
-    queryKey: ['personal', session.user.id, 'account', '/api/v1/conversations/account', filter, q],
-    initialPageParam: null as string | null,
-    queryFn: async ({ pageParam, signal }) => {
-      const params = new URLSearchParams({ Filter: filter, Limit: String(pageSize) });
-      if (q) params.set('Search', q);
-      if (pageParam) params.set('Cursor', pageParam);
-      const result = await call<components['schemas']['AccountInboxPageResult']>(
-        '/api/v1/conversations/account?' + params,
-        { signal },
-      );
-      if (result.hasMore && (!result.nextCursor || result.nextCursor === pageParam))
-        throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
-      return result;
-    },
-    getNextPageParam: (last) => (last.hasMore ? (last.nextCursor ?? undefined) : undefined),
+    ...inboxQuery,
     refetchInterval: 5000,
-    retry: false,
     enabled: showConversations,
   });
   function retryInbox() {
     if (inbox.error instanceof ApiError && [400, 409].includes(inbox.error.status)) {
       setRequestedPages(1);
       void cache.resetQueries({
-        queryKey: [
-          'personal',
-          session.user.id,
-          'account',
-          '/api/v1/conversations/account',
-          filter,
-          q,
-        ],
+        queryKey: inboxQuery.queryKey,
         exact: true,
       });
     } else void inbox.refetch();
@@ -226,6 +201,7 @@ function ContextMessenger({
   // until that page is actually cached; never cancel an active refresh to append it.
   useEffect(() => {
     if (
+      showConversations &&
       !inbox.isFetching &&
       !inbox.isError &&
       inbox.hasNextPage &&
@@ -233,7 +209,7 @@ function ContextMessenger({
       inbox.data.pages.length < requestedPages
     )
       void inbox.fetchNextPage({ cancelRefetch: false });
-  }, [inbox, requestedPages]);
+  }, [inbox, requestedPages, showConversations]);
   const allRows = useMemo(() => flattenAccountInbox(inbox.data?.pages ?? []), [inbox.data]);
   const unavailable = useCallback((id: string) => {
     setHidden((previous) => (previous.has(id) ? previous : new Set([...previous, id])));
@@ -268,11 +244,15 @@ function ContextMessenger({
     params.set('search', '1');
     router.push(pathname + '?' + params, { scroll: false });
   }
-  const rows = filterAccountInbox(
-    allRows.filter(
-      (row) => !hidden.has(row.conversationId) && (filter === 'Archived' || !row.isArchived),
-    ),
-    view,
+  const rows = useMemo(
+    () =>
+      filterAccountInbox(
+        allRows.filter(
+          (row) => !hidden.has(row.conversationId) && (filter === 'Archived' || !row.isArchived),
+        ),
+        view,
+      ),
+    [allRows, filter, hidden, view],
   );
   const keepCachedInbox =
     !!inbox.data &&
@@ -294,7 +274,9 @@ function ContextMessenger({
           : remembered
         : undefined));
   const compactSidebar = sidebarOnly || !!displayId || (wide && !searchMode);
-  const selected = allRows.find((row) => row.conversationId === displayId);
+  const selected = keepCachedInbox
+    ? allRows.find((row) => row.conversationId === displayId)
+    : undefined;
   useEffect(() => {
     if (conversationId && allRows.some((row) => row.conversationId === conversationId))
       remember(conversationId);
@@ -302,7 +284,10 @@ function ContextMessenger({
   const listStyle = inboxStyle;
   const listScroll = useRef<HTMLDivElement>(null);
   const fixedControls = useRef<HTMLDivElement>(null);
-  useScrollMemory(listScroll, `inbox:${filter}:${view}:${q}:${searchMode}:${compactSidebar}`);
+  useScrollMemory(
+    listScroll,
+    showInbox ? `inbox:${filter}:${view}:${q}:${searchMode}:${compactSidebar}` : 'room',
+  );
   useEffect(() => {
     const scroll = listScroll.current,
       controls = fixedControls.current;
@@ -323,7 +308,7 @@ function ContextMessenger({
       scroll.style.removeProperty('--inbox-controls-height');
       scroll.removeAttribute('data-inbox-controls-static');
     };
-  }, [compactSidebar, searchMode]);
+  }, [compactSidebar, searchMode, showInbox]);
   const filterRow = useRef<HTMLElement>(null);
   const lastPreset = useRef<string | undefined>(undefined);
   useEffect(() => {
@@ -335,11 +320,22 @@ function ContextMessenger({
       rail.querySelector<HTMLElement>(`[data-filter-key="${key}"][aria-pressed="true"]`) ??
       rail.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (selected) revealScrollRailItem(rail, selected);
-  }, [filter, view, searchMode, searchTarget, compactSidebar]);
+  }, [filter, view, searchMode, searchTarget, compactSidebar, showInbox]);
+  function prepareConversation(row: components['schemas']['ConversationSummaryResult']) {
+    void import('./conversation-room').catch(() => {});
+    // Managed and official rooms still resolve access before reading their history.
+    if (row.scope !== 'Personal' || isManagedConversation(row.type) || row.isOfficial || row.official)
+      return;
+    void cache.prefetchInfiniteQuery(
+      conversationHistoryQuery(session.user.id, 'account', row.conversationId, null, (path, signal) =>
+        call(path, { signal, scope: 'account' }),
+      ),
+    );
+  }
   const returnPath = pathname + (search.size ? '?' + search : '');
   const from = new URLSearchParams({ from: returnPath });
   const newMessageHref = '/personal/messages/new?kind=direct&' + from;
-  const listTools = (
+  const listTools = showConversations && (
     <div className={inboxStyle.tools} data-inbox-tools>
       <Dialog open={optionsOpen} onOpenChange={setOptionsOpen}>
         <DialogTrigger asChild>
@@ -356,6 +352,7 @@ function ContextMessenger({
           title={uiText.liveFigmaMessaging.inboxOptions}
           scenario="UPD71-MSG-INBOX-MORE"
         >
+          {folders.isError && <ErrorState error={folders.error} onRetry={() => void folders.refetch()} />}
           <DataList>
             <DataRow
               title={copy('messages.invites')}
@@ -432,18 +429,18 @@ function ContextMessenger({
     </div>
   );
   const compose = !searchMode && (
-    <PanelActions overlay>
+    <PanelActions overlay="right">
       <PanelAction
         id="contacts"
         href={'/personal/contacts?' + from}
-        icon={<ContactRound size={22} aria-hidden="true" />}
+        icon={<FigmaIcon name="inbox-contacts" size={24} />}
         label={copy('client.contacts')}
         secondary
       />
       <PanelAction
         id="compose"
         href={newMessageHref}
-        icon={<SquarePen size={22} aria-hidden="true" />}
+        icon={<FigmaIcon name="inbox-compose" size={24} />}
         label={copy('client.newConversation')}
       />
     </PanelActions>
@@ -454,7 +451,7 @@ function ContextMessenger({
     { key: 'Group', label: copy('client.groupChat') },
     { key: 'Channel', label: copy('client.channelChat') },
   ];
-  const inboxControls = (
+  const inboxControls = showInbox && (
     <>
       <div className={inboxStyle.scroll} ref={listScroll} data-inbox-scroll>
         <div className={inboxStyle.fixedControls} ref={fixedControls}>
@@ -637,9 +634,6 @@ function ContextMessenger({
           </div>
         </div>
         <div className={uiClass(listStyle.list)}>
-          {showConversations && folders.isError && (
-            <ErrorState error={folders.error} onRetry={() => void folders.refetch()} />
-          )}
           {searchMode && <MessengerSearchResults query={q} tab={searchTarget} />}
           {showConversations && inbox.isError && keepCachedInbox && (
             <ErrorState error={inbox.error} onRetry={retryInbox} />
@@ -665,9 +659,10 @@ function ContextMessenger({
                   key={row.conversationId}
                   row={row}
                   href={'/personal/messages/' + row.conversationId + '?' + routeParams}
+                  onNavigate={() => prepareConversation(row)}
                   selected={row.conversationId === displayId}
                   time={
-                    row.lastMessageAtUtc ? <time>{shortTime(row.lastMessageAtUtc)}</time> : null
+                    row.lastMessageAtUtc ? <time>{messageTime(row.lastMessageAtUtc)}</time> : null
                   }
                   status={
                     row.unreadCount > 0 ? (
@@ -847,17 +842,21 @@ function ContextMessenger({
         data-messenger
         data-messenger-workspace
       >
-        <section
-          className={`${s.sidebar} ${inboxStyle.panePadding}`}
-          data-chat-list
-          aria-label={uiText.text_bf3af9311de4}
-        >
-          {inboxControls}
-        </section>
+        {showInbox && (
+          <section
+            className={`${s.sidebar} ${inboxStyle.panePadding}`}
+            data-chat-list
+            aria-label={uiText.text_bf3af9311de4}
+          >
+            {inboxControls}
+          </section>
+        )}
         <ConversationRoom
           key={displayId}
           id={displayId}
           summary={selected}
+          summaryUpdatedAt={selected ? inbox.dataUpdatedAt : undefined}
+          followSummary={!showInbox}
           onUnavailable={unavailable}
           onAvailable={available}
         />

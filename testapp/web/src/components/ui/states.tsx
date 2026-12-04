@@ -121,12 +121,14 @@ export function EmptyFolderState({ className, ...props }: ComponentProps<'sectio
 }
 export function ErrorState({
   error,
+  description,
   onRetry,
   onRefresh,
   staleDataAt,
   busy = false,
 }: {
   error: unknown;
+  description?: string;
   onRetry?: () => void;
   onRefresh?: () => void;
   staleDataAt?: string;
@@ -196,7 +198,7 @@ export function ErrorState({
                 err.problem.code === 'NETWORK_ERROR' ? 'system.offlineTitle' : 'system.errorTitle',
               )}
       </h3>
-      <p>{err.message}</p>
+      <p>{description ?? err.message}</p>
       {!!fields.length && (
         <ul>
           {fields.map((message) => (

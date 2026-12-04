@@ -1,6 +1,5 @@
 'use client';
 import { useInterfaceCopy } from '@/content/i18n';
-import { SectionMenuTrigger } from '@/components/navigation/section-menu-trigger';
 import { uiClass } from '@/components/ui/classes';
 
 import { buttonClass } from '@/components/ui/button';
@@ -49,7 +48,12 @@ const interfaceCopyForProductPage = {
   v5Product: defaultInterfaceCopy.v5Product,
 };
 
-export const ProductContext = createContext<{ title: string; role: string; memoryKey?: string }>({
+export const ProductContext = createContext<{
+  title: string;
+  role: string;
+  memoryKey?: string;
+  mobileShortcuts?: ReactNode;
+}>({
   title: '',
   role: '',
 });
@@ -229,7 +233,6 @@ export function ProductPage({
             data-web-page-header={personalPage ? 'page' : undefined}
             role="banner"
           >
-            <SectionMenuTrigger />
             {showBack &&
               (onBack && showBack ? (
                 <button
@@ -330,6 +333,7 @@ export function ProductPage({
           <div className={uiClass('rx-workspace')} data-with-context={showContext || undefined}>
             <div className={uiClass('rx-body-grid')}>
               {children}
+              {personalPage && place.mobileShortcuts}
               {tools && menuTools && (
                 <div className={uiClass('stack')} data-page-actions>
                   {menuTools}

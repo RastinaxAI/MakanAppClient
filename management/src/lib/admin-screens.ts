@@ -40,7 +40,7 @@ export const adminScreens = [
   {
     id: 'ADM-05',
     section: 'messaging',
-    title: 'سلامت و همگام‌سازی فضاهای رسمی',
+    title: 'سلامت فضاهای رسمی',
     description: 'اطلاعات مجاز فضاهای رسمی',
     nodes: ['6:57842', '6:57966', '6:58090'],
   },
@@ -68,7 +68,7 @@ export const adminScreens = [
   {
     id: 'ADM-09',
     section: 'moderation',
-    title: 'رسیدگی به گزارش تخلف',
+    title: 'گزارش‌های تخلف',
     description: 'پرونده‌های رسیدگی و بررسی رسانه',
     nodes: ['6:58933', '6:59050', '6:59167'],
   },
@@ -97,7 +97,7 @@ export const adminScreens = [
   {
     id: 'ADM-13',
     section: 'library',
-    title: 'کتابخانه و تخصیص منبع مرکزی',
+    title: 'کتابخانهٔ منابع مرکزی',
     description: 'منابع و نسخه‌های مجاز کتابخانه',
     nodes: ['6:60031', '6:60148', '6:60265'],
   },
@@ -112,6 +112,7 @@ export const adminScreens = [
     id: 'ADM-15',
     section: 'organizations',
     title: 'آموزشگاه‌ها و کلاس‌های مستقل',
+    toolbarTitle: 'مدیریت مستقل پلتفرم',
     description: 'فهرست و وضعیت فعالیت',
     nodes: ['6:60579', '6:60694', '6:60809'],
   },

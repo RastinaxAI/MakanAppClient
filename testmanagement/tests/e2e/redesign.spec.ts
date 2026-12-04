@@ -116,12 +116,17 @@ test('date filters use a local date picker and preserve the selected time after 
   await page.getByRole('button', { name: 'نمایش فیلترهای بیشتر', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'فیلترهای فهرست' });
   await dialog.getByLabel('از زمان', { exact: true }).fill('2026-10-30T10:15');
+  await dialog.getByLabel('ترتیب نتایج').selectOption('asc');
   const expected = await page.evaluate(() => new Date('2026-10-30T10:15').toISOString());
   await dialog.getByRole('button', { name: 'اعمال فیلتر', exact: true }).click();
   await expect.poll(() => new URL(page.url()).searchParams.get('fromUtc')).toBe(expected);
+  expect(new URL(page.url()).searchParams.get('sortDirection')).toBe('asc');
   await page.reload();
   await page.getByRole('button', { name: 'نمایش فیلترهای بیشتر', exact: true }).click();
   await expect(page.getByRole('dialog').getByLabel('از زمان', { exact: true })).toHaveValue(
     '2026-10-30T10:15',
   );
+  await expect(page.getByRole('dialog').getByLabel('ترتیب نتایج')).toHaveValue('asc');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'نمایش فیلترهای بیشتر' })).toBeFocused();
 });

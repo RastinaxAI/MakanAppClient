@@ -1,3 +1,4 @@
+import { ApiError } from '@/lib/api/errors';
 import type { components } from '@/generated/api/schema';
 type S = components['schemas'];
 export type OfficialPair = S['OfficialSpacesPairResult'];
@@ -111,4 +112,18 @@ export function academicActivityHref(card: NonNullable<S['AcademicActivityCardRe
     return `/personal/education/classes/${encodeURIComponent(card.classId)}?tab=sessions`;
   const area = { Lesson: 'lessons', Assignment: 'assignments', Exam: 'exams' }[card.kind];
   return `/personal/education/${area}/${encodeURIComponent(card.sourceId)}`;
+}
+
+export function isMissingOfficialConversation(error: unknown) {
+  return (
+    error instanceof ApiError &&
+    error.status === 404 &&
+    error.problem.code === 'CONVERSATION_NOT_FOUND'
+  );
+}
+
+export function officialSpacePoll(error: unknown) {
+  return isMissingOfficialConversation(error) || (error instanceof ApiError && error.status === 403)
+    ? false
+    : 10000;
 }

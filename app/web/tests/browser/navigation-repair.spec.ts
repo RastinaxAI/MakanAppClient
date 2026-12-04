@@ -1,4 +1,5 @@
-import { test, expect, login, fixture, origin } from './test';
+import { test, expect, login, fixture, origin, schoolSections, settleLayout } from './test';
+import { parentChildButton } from './parent-controls';
 import * as fa from '../../src/content/fa';
 import { v7Ui, v4_more, unsavedNavigation, text_69c1e5b1fe20 } from '../../src/content/fa';
 import {
@@ -6,6 +7,8 @@ import {
   openAssistantContext,
   closeAssistantContext,
   assistantTools,
+  openAssistantChat,
+  openAssistantPrompts,
 } from './assistant-controls';
 import type { Page } from '@playwright/test';
 const sourceId = '00000000-0000-4000-8000-000000001500';
@@ -209,12 +212,12 @@ test('assistant context and prompts change inline, preserve the draft, and retai
     await openAssistantContext(page);
     await expect(page.locator('[data-assistant-source-list]')).toBeVisible();
     await closeAssistantContext(page);
-    await page.getByRole('button', { name: fa.v103Ui.prompts, exact: true }).click();
+    await openAssistantPrompts(page);
     expect(new URL(page.url()).pathname).toBe('/personal/assistant');
     await expect(page.locator('[data-assistant-prompts]')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await noOverflow(page);
-    await page.getByRole('button', { name: fa.v103Ui.backToChat, exact: true }).click();
+    await openAssistantChat(page);
     await expect(input).toHaveValue('پیش‌نویس فارسی Latin 2026');
     await expect(page.getByRole('banner')).toHaveCount(1);
     await noOverflow(page);
@@ -249,13 +252,19 @@ test('a source opened from the assistant returns to the exact workspace after re
   const start = page.url();
   await openAssistantContext(page);
   await page.getByRole('button', { name: fa.v103Ui.browseSources, exact: true }).click();
+  const listUrl = page.url();
   await page
     .locator(`[data-assistant-resources] a[href="/personal/resources/${sourceId}"]`)
     .click();
   await expect(page).toHaveURL(new RegExp('/personal/resources/' + sourceId + '$'));
   await page.reload();
-  await expect(back(page)).toHaveAttribute('href', new URL(start).pathname + new URL(start).search);
+  await expect(back(page)).toHaveAttribute(
+    'href',
+    new URL(listUrl).pathname + new URL(listUrl).search,
+  );
   await back(page).click();
+  await expect(page.locator('[data-assistant-sources-page]')).toBeVisible();
+  await page.getByRole('banner').getByRole('button', { name: 'بازگشت', exact: true }).click();
   await expect(page).toHaveURL(start);
   await expect(input).toHaveValue('پرسش هنگام بررسی جزئیات منبع');
   await openAssistantContext(page);
@@ -285,9 +294,9 @@ test('opening assistant context and prompts during a response retains its owner 
   await openAssistantContext(page);
   await expect(page.locator('[data-assistant-source-list]')).toBeVisible();
   await closeAssistantContext(page);
-  await page.getByRole('button', { name: fa.v103Ui.prompts, exact: true }).click();
+  await openAssistantPrompts(page);
   await expect(page.locator('[data-assistant-prompts]')).toBeVisible();
-  await page.getByRole('button', { name: fa.v103Ui.backToChat, exact: true }).click();
+  await openAssistantChat(page);
   await expect(page.locator('[data-assistant-result]')).toBeVisible();
   const state = await (await request.get(fixture + '/__test__/state')).json();
   expect(
@@ -302,8 +311,15 @@ for (const role of ['Student', 'Teacher', 'Parent', 'Manager'])
   test(`school header has no overflow menu and keeps real navigation for ${role}`, async ({
     page,
     context,
+    request,
   }) => {
+    if (role === 'Parent') await request.post(fixture + '/__test__/parent-case', { data: {} });
     await login(context, role);
+    if (role === 'Parent') {
+      await page.goto('/personal/education?view=children');
+      await parentChildButton(page, '00000000-0000-4000-8000-000000000501').click();
+      await expect(page).toHaveURL(/view=program/);
+    }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/personal/education');
     await expect(
@@ -317,10 +333,13 @@ for (const role of ['Student', 'Teacher', 'Parent', 'Manager'])
     ).toHaveCount(0);
     const nav = page.getByRole('navigation', { name: v7Ui.quickAccess, exact: true });
     await expect(nav).toBeVisible();
-    await expect(nav.locator('a[href="/personal/education/invitations"]')).toBeVisible();
-    const search = nav.locator('a[href="/personal/education/search"]');
+    const search = page.getByRole('banner').locator('[data-scoped-search-trigger="school"]');
     await expect(search).toBeVisible();
-    await expect(search).toHaveAccessibleName(/جستجو.*آموزشگاه/);
+    await expect(search).toHaveAccessibleName(/جست.*آموزشگاه/);
+    await search.click();
+    await expect(page.getByRole('dialog').getByRole('textbox')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(search).toBeFocused();
     await noOverflow(page);
     await page.setViewportSize({ width: 320, height: 568 });
     await expect(page.locator('html')).toHaveAttribute('data-reading', 'standard');
@@ -338,7 +357,8 @@ for (const role of ['Student', 'Teacher', 'Parent', 'Manager'])
             boxes[i].bottom <= boxes[j].top + 1 ||
             boxes[j].bottom <= boxes[i].top + 1,
         ).toBe(true);
-    const invitations = nav.locator('a[href="/personal/education/invitations"]');
+    const sections = await schoolSections(page, '/personal/education/invitations');
+    const invitations = sections.locator('a[href="/personal/education/invitations"]');
     await invitations.scrollIntoViewIfNeeded();
     await expect(invitations).toBeInViewport();
     await noOverflow(page);
@@ -359,19 +379,20 @@ test('assistant panels retain header geometry, navigation, selected sources and 
   await input.fill('متن محفوظ میان نماها Latin 2026');
   for (const width of [320, 390, 768, 834, 1024, 1440]) {
     await page.setViewportSize({ width, height: 844 });
-    // Wait for the responsive navigation transition before comparing view changes.
+    const banner = page.getByRole('banner');
+    await settleLayout(banner);
+    const pane = await page.locator('[data-assistant-workspace]').boundingBox();
+    expect(pane).not.toBeNull();
     await expect
-      .poll(async () => Math.round((await page.getByRole('banner').boundingBox())!.width))
-      .toBe(
-        width - (width >= 1100 ? 292 + 312 : width >= 820 ? 136 + 268 : width >= 600 ? 136 : 24),
-      );
+      .poll(async () => Math.round((await banner.boundingBox())!.width))
+      .toBe(Math.round(pane!.width));
     const initial = (await page.getByRole('banner').boundingBox())!;
     await openAssistantContext(page);
     const selected = page.getByRole('checkbox', { name: /^منبع شخصی آزمایشی، sample.pdf$/ });
     await selected.check();
     await expect(selected).toBeChecked();
     await closeAssistantContext(page);
-    await page.getByRole('button', { name: fa.v103Ui.prompts, exact: true }).click();
+    await openAssistantPrompts(page);
     const prompts = (await page.locator('[data-assistant-prompts]').boundingBox())!;
     const header = (await page.getByRole('banner').boundingBox())!;
     expect(Math.abs(header.x - initial.x)).toBeLessThan(2);
@@ -379,7 +400,7 @@ test('assistant panels retain header geometry, navigation, selected sources and 
     expect(Math.abs(header.width - initial.width)).toBeLessThan(2);
     expect(prompts.x).toBeGreaterThanOrEqual(0);
     expect(prompts.x + prompts.width).toBeLessThanOrEqual(width + 1);
-    await page.getByRole('button', { name: fa.v103Ui.backToChat, exact: true }).click();
+    await openAssistantChat(page);
     await openAssistantContext(page);
     await expect(selected).toBeChecked();
     await closeAssistantContext(page);
@@ -430,7 +451,7 @@ test('inbox menu shares the time row without covering its text; message menus fa
       await expect(options).toBeVisible();
       const bubble = (await content.boundingBox())!,
         control = (await options.boundingBox())!;
-      if (direction === 'outgoing')
+      if (direction === 'incoming')
         expect(control.x + control.width).toBeLessThanOrEqual(bubble.x + 1);
       else expect(control.x).toBeGreaterThanOrEqual(bubble.x + bubble.width - 1);
       await options.click();
@@ -658,6 +679,7 @@ for (const state of ['Online', 'Offline', 'Hidden'])
     if (state === 'Hidden') {
       await expect(identity.locator('[data-presence-state="Hidden"]')).toHaveCount(0);
       await expect(identity.locator('time')).toHaveCount(0);
+      await expect(identity.getByText(fa.text_8f421b73047d, { exact: true })).toBeVisible();
     } else if (state === 'Online')
       await expect(identity.getByRole('status')).toHaveText(fa.messengerPdf.online);
     else {

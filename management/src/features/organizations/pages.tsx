@@ -22,6 +22,7 @@ import Link from '@/components/ui/app-link';
 import { CommercialSummary } from '@/features/commerce/commercial-contracts';
 import { ActionConfirmation } from '@/components/ui/action-confirmation';
 import { currentRelease } from '@/lib/current-release';
+import { adminListEndpoints } from '@/lib/admin-screens';
 export const organizationColumns: ListColumn[] = [
   { key: 'name', title: 'سازمان', link: (r) => '/admin/organizations/' + r.id },
   { key: 'status', title: 'وضعیت' },
@@ -34,6 +35,7 @@ export const organizationColumns: ListColumn[] = [
   { key: 'createdAtUtc', title: 'تاریخ ایجاد' },
 ];
 export function OrganizationsPage() {
+  const { can } = useAccess();
   return (
     <>
       <PageHeader title="سازمان‌ها" description="مدیریت سازمان‌ها، اعضا و وضعیت فعالیت آن‌ها" />
@@ -43,6 +45,13 @@ export function OrganizationsPage() {
         statusEnum="OrganizationStatus"
         title="فهرست سازمان‌ها"
         primaryActionLabel="پروندهٔ آموزشگاه"
+        headingAction={
+          adminListEndpoints['/admin/personal-classes'].some((endpoint) => can(endpoint)) && (
+            <Link className="text-link" href="/admin/personal-classes">
+              کلاس‌های مستقل
+            </Link>
+          )
+        }
       />
       <details className="operational-details staff-module-tools">
         <summary>راه‌اندازی و مدیریت سازمان</summary>

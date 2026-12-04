@@ -20,12 +20,10 @@ export function RequestsPage({ initialKind = 'school' }: { initialKind?: 'school
     <>
       <PageHeader title="صف درخواست‌های پلتفرم" description="نمای کارشناس · بررسی درخواست‌ها" />
       <ListView
-        compactFilters
-        context={
-          <div className="staff-queue-kind staff-context">
-            <label htmlFor="queue-kind">نوع درخواست</label>
+        headingAction={
+          <div className="staff-queue-kind">
             <select
-              id="queue-kind"
+              aria-label="نوع درخواست"
               value={kind}
               onChange={(e) => {
                 const next = new URLSearchParams(search);

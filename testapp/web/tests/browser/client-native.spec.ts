@@ -73,7 +73,7 @@ test('the profile panel filters live settings links and the assistant exposes it
   await page.goto('/personal/assistant');
   const draft = page.locator('form[data-ui="composer"] textarea');
   await draft.fill('پیش‌نویس من');
-  const sources = page.getByRole('button', { name: fa.client.mySources, exact: true });
+  const sources = page.getByRole('button', { name: fa.client.selectSources, exact: true });
   await expect(sources).toHaveAttribute('aria-expanded', 'false');
   await sources.click();
   await expect(page.locator('[data-assistant-source-list]:visible')).toHaveCount(1);

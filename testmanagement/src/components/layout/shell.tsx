@@ -104,8 +104,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const navigation = (sheet = false) => (
     <>
       <div className="staff-nav-heading">
-        <strong>مدیریت مستقل پلتفرم</strong>
-        {!sheet && <GlobalSearch />}
+        {!sheet && <strong>مدیریت مستقل پلتفرم</strong>}
+        <GlobalSearch
+          showLabel={sheet}
+          keyboardShortcut={sheet || !menu}
+          onNavigate={sheet ? () => setMenu(false) : undefined}
+        />
       </div>
       <button
         className="staff-identity"
@@ -144,6 +148,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         {menu && (
           <DialogContent
             title="منوی مدیریت"
+            description="بخش مورد نظر را انتخاب کنید."
             side
             className="staff-navigation-sheet"
             onCloseAutoFocus={(e) => {
@@ -195,7 +200,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
           >
             <AdminArrowRight size={22} />
           </Link>
-          <strong>{screen?.title ?? extendedAdminTitles[parts[2]] ?? 'مدیریت پلتفرم ماکان'}</strong>
+          <strong>
+            {screen && 'toolbarTitle' in screen
+              ? screen.toolbarTitle
+              : (screen?.title ?? extendedAdminTitles[parts[2]] ?? 'مدیریت پلتفرم ماکان')}
+          </strong>
           <Button
             ref={trigger}
             className="staff-toolbar-action"

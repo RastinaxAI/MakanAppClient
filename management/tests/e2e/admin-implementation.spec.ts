@@ -3,7 +3,8 @@ import fs from 'node:fs/promises';
 const id = '00000000-0000-4000-8000-000000000001',
   other = '00000000-0000-4000-8000-000000000099';
 const root = '/api/admin/v1/school-applications';
-const folder = 'reports/admin-redesign-20261203/actual';
+const reportFolder = 'reports/admin-redesign-20261204';
+const folder = reportFolder + '/actual';
 async function control(data: Record<string, unknown>) {
   expect(
     (
@@ -50,6 +51,80 @@ async function openSchoolDecision(page: Page, decision: string, reason: string) 
   return page.getByRole('dialog');
 }
 test.beforeEach(() => control({ reset: true }));
+
+test('queue search is directly usable at all frame sizes and keeps the current local page', async ({
+  page,
+}) => {
+  await control({ schoolRecords: records() });
+  await login(page);
+  for (const width of [1440, 820, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/admin/requests?kind=school&page=2&pageSize=1');
+    const main = page.getByRole('main');
+    const search = main.getByRole('textbox', { name: 'جست‌وجو در این صفحه', exact: true });
+    await expect(search).toBeVisible();
+    await expect(main.getByRole('link', { name: /آموزشگاه دوم سپهر/ })).toBeVisible();
+    await search.fill('دوم');
+    await search.press('Enter');
+    await expect(page).toHaveURL(/[?&]q=/);
+    expect(new URL(page.url()).searchParams.get('page')).toBe('2');
+    await expect(main.locator('.staff-record')).toHaveCount(1);
+    await expect(search).toHaveValue('دوم');
+    await fits(page);
+    const inputBox = await search.boundingBox();
+    const submitBox = await main
+      .getByRole('button', { name: 'اعمال فیلتر', exact: true })
+      .boundingBox();
+    expect(submitBox!.x).toBeGreaterThanOrEqual(inputBox!.x + inputBox!.width - 1);
+    await search.fill('ناشناخته');
+    await main.getByRole('button', { name: 'اعمال فیلتر', exact: true }).click();
+    await expect(main.getByRole('heading', { name: 'نتیجه‌ای پیدا نشد' })).toBeVisible();
+    await page.goBack();
+    await expect(search).toHaveValue('دوم');
+    await main.getByRole('combobox', { name: 'نوع درخواست' }).selectOption('personal');
+    await expect(page).toHaveURL(/kind=personal/);
+    await expect(search).toHaveValue('');
+    await expect(main.getByRole('heading', { name: 'درخواست‌های کلاس مستقل' })).toBeVisible();
+  }
+  expect(
+    (await inspect()).readQueries
+      .filter((p: string) => p.startsWith(root + '?'))
+      .every((p: string) => !new URLSearchParams(p.split('?')[1]).has('q')),
+  ).toBe(true);
+});
+
+test('dashboard retries a failed counter in place and the mobile menu opens global search', async ({
+  page,
+}) => {
+  await control({
+    schoolRecords: records(),
+    failPath: root,
+    failMethod: 'GET',
+    status: 503,
+    code: 'DEPENDENCY_UNAVAILABLE',
+    errorOnce: true,
+  });
+  await login(page);
+  const entry = page.locator('.staff-dashboard-entry').filter({ hasText: 'درخواست‌های آموزشگاه' });
+  await entry.getByRole('button', { name: 'دریافت دوبارهٔ درخواست‌های آموزشگاه' }).click();
+  await expect(entry).toContainText('۲ مورد');
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'باز کردن منو' }).click();
+  const menu = page.getByRole('dialog', { name: 'منوی مدیریت' });
+  const button = menu.getByRole('button', { name: 'جست‌وجوی سازمان یا کاربر' });
+  await button.click();
+  const dialog = page.getByRole('dialog', { name: 'پیدا کردن سازمان یا کاربر' });
+  await expect(dialog.getByRole('textbox')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'باز کردن منو' })).toBeFocused();
+  await page.keyboard.press('Control+k');
+  await expect(dialog.getByRole('textbox')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'باز کردن منو' })).toBeFocused();
+});
 
 test('two independent cases preserve filtered queue, selection, page, scroll, audit and browser back', async ({
   page,
@@ -208,6 +283,22 @@ test('all 15 ADM routes and active extensions render at their Figma dimensions w
       await ready(page);
       await fits(page);
       await expect(page.locator('main [role="alert"]')).toHaveCount(0);
+      if (name === 'ADM-06') {
+        await expect(page.locator('main dt')).toHaveText([
+          'درگاه',
+          'وضعیت اتصال',
+          'پذیرش پرداخت در این انتشار',
+        ]);
+        await expect(page.getByRole('link', { name: 'مشاهدهٔ عملیات پرداخت' })).toHaveAttribute(
+          'href',
+          '/admin/finance',
+        );
+      }
+      if (name === 'ADM-15') {
+        await expect(
+          page.getByRole('main').getByRole('link', { name: 'کلاس‌های مستقل' }),
+        ).toHaveAttribute('href', '/admin/personal-classes');
+      }
       await page.screenshot({ path: folder + '/' + name + '-' + size + '.png' });
       geometry.push({
         scene: name,
@@ -225,6 +316,7 @@ test('all 15 ADM routes and active extensions render at their Figma dimensions w
             context: box('.staff-context'),
             row: box('.staff-dashboard-row,.staff-record-main'),
             field: box('.staff-case-field'),
+            providerFact: box('.staff-provider-facts > div'),
             action: box('.staff-primary-action .button'),
           };
         }),
@@ -246,6 +338,13 @@ test('all 15 ADM routes and active extensions render at their Figma dimensions w
     expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(
       true,
     );
+    const modal = await dialog.boundingBox();
+    expect(modal?.width).toBe(size === 'mobile' ? 358 : 416);
+    const confirmButton = await dialog.locator('button[type="submit"]').boundingBox();
+    const cancelButton = await dialog.getByRole('button', { name: 'انصراف' }).boundingBox();
+    expect(confirmButton?.width).toBe(modal!.width - 48);
+    expect(confirmButton?.height).toBe(44);
+    expect(cancelButton?.y).toBe(confirmButton!.y + 52);
     await page.screenshot({ path: folder + '/decision-' + size + '.png' });
     await dialog.getByRole('button', { name: 'بستن', exact: true }).click();
   }
@@ -278,25 +377,35 @@ test('all 15 ADM routes and active extensions render at their Figma dimensions w
     size: string;
     measurements: Record<string, { x: number; y: number; width: number; height: number } | null>;
   }[]) {
-    if (!['ADM-01', 'ADM-02', 'ADM-03', 'ADM-04'].includes(entry.scene)) continue;
     const view =
       entry.size === 'desktop'
-        ? { width: 780, x: 158, footer: 894 }
+        ? { width: 780, sidebar: 344, footer: 894 }
         : entry.size === 'tablet'
-          ? { width: 512, x: 24, footer: 958 }
-          : { width: 358, x: 16, footer: 778 };
+          ? { width: 512, sidebar: 260, footer: 958 }
+          : { width: 358, sidebar: 0, footer: 778 };
     const form = ['ADM-03', 'ADM-04'].includes(entry.scene);
-    expect(entry.measurements.toolbar?.height).toBe(60);
-    expect(entry.measurements.main?.width).toBe(form && entry.size !== 'mobile' ? 456 : view.width);
-    expect(entry.measurements.action?.y).toBe(view.footer);
-    expect(entry.measurements.action?.height).toBe(44);
-    if (form) expect(entry.measurements.field?.y).toBe(211);
-    else expect(entry.measurements.row?.y).toBe(entry.scene === 'ADM-01' ? 245 : 265);
+    const narrow = ['ADM-06', 'ADM-12', 'ADM-15'].includes(entry.scene);
+    const expectedWidth = Math.min(view.width, form ? 456 : narrow ? 560 : 780);
+    const frame = entry.scene + ' ' + entry.size;
+    expect(entry.measurements.toolbar?.height, frame).toBe(60);
+    expect(entry.measurements.sidebar?.width ?? 0, frame).toBe(view.sidebar);
+    expect(entry.measurements.main?.width, frame).toBe(expectedWidth);
+    if (form) expect(entry.measurements.field?.y, frame).toBe(211);
+    if (entry.scene === 'ADM-06') {
+      expect(entry.measurements.providerFact?.y, frame).toBe(205);
+      expect(entry.measurements.providerFact?.height, frame).toBe(58);
+    }
+    if (entry.scene === 'ADM-15') expect(entry.measurements.row?.height, frame).toBe(68);
+    if (!form && !['ADM-06', 'ADM-10'].includes(entry.scene)) {
+      const rowTop = entry.scene === 'ADM-01' ? 245 : entry.scene === 'ADM-12' ? 211 : 265;
+      expect(entry.measurements.row?.y, frame).toBe(rowTop);
+    }
+    if (['ADM-01', 'ADM-02', 'ADM-03', 'ADM-04', 'ADM-06', 'ADM-15'].includes(entry.scene)) {
+      expect(entry.measurements.action?.y, frame).toBe(view.footer);
+      expect(entry.measurements.action?.height, frame).toBe(44);
+    }
   }
-  await fs.writeFile(
-    'reports/admin-redesign-20261203/geometry.json',
-    JSON.stringify(geometry, null, 2),
-  );
+  await fs.writeFile(reportFolder + '/geometry.json', JSON.stringify(geometry, null, 2));
   expect(errors).toEqual([]);
 });
 

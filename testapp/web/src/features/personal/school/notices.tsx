@@ -1,5 +1,6 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { isMissingOfficialConversation, officialSpacePoll } from '../messaging/official-model';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import Link from 'next/link';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Megaphone, ShieldCheck, Plus, Paperclip } from '@/components/ui/icons';
@@ -38,12 +39,13 @@ function canPublish(pair: OfficialPair) {
 }
 export function SchoolNotices({ compose = false }: { compose?: boolean }) {
   const { v7Ui: t } = useInterfaceCopy(interfaceCopyForSchoolNotices);
+  const { t: translate } = useI18n();
 
   const { session } = usePersonal();
   const permitted = session.context.workspaceType === 'Organization';
   const q = usePersonalApi<OfficialPair>('/api/v1/organization/official-spaces', {
     enabled: permitted,
-    poll: 10000,
+    poll: officialSpacePoll,
   });
   const pair = q.data;
   const bound = !!pair && matchesSchool(pair, session.context.organizationId);
@@ -59,7 +61,15 @@ export function SchoolNotices({ compose = false }: { compose?: boolean }) {
       ) : q.isPending ? (
         <LoadingSkeleton />
       ) : q.isError ? (
-        <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+        <ErrorState
+          error={q.error}
+          description={
+            isMissingOfficialConversation(q.error)
+              ? translate('client.boardUnavailable')
+              : undefined
+          }
+          onRetry={() => void q.refetch()}
+        />
       ) : !bound ? (
         <ErrorState error={new ApiError(502, { code: 'CONTRACT_MISMATCH' })} />
       ) : !readableOfficialEndpoint(pair, 'Channel') ? (

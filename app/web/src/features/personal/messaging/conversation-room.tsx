@@ -59,11 +59,13 @@ import {
   canWriteConversation,
   conversationRoleLabels,
   conversationTitle,
+  messageTime,
   mediaRestricted,
   visibleReply,
 } from './model';
 import { personalMessageQueue, type QueuedMessage } from './outbox';
 import { findConversationSummary, isManagedConversation } from './summary';
+import { conversationHistoryQuery } from './queries';
 import { OfficialBadge, useOfficialConversationAccess } from './official';
 import { AcademicActivity } from './academic-activity';
 import { ConversationActions, ScheduledSendButton } from './conversation-actions';
@@ -158,16 +160,6 @@ const interfaceCopyForCreationReceipt2 = {
 type Summary = components['schemas']['ConversationSummaryResult'];
 type Message = components['schemas']['ConversationMessageResult'];
 
-function shortTime(value: string | null) {
-  return value
-    ? new Intl.DateTimeFormat('fa-IR', {
-        timeZone: 'Asia/Tehran',
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(new Date(value))
-    : '';
-}
-
 function ConversationRoomState({
   children,
   back = '/personal/messages',
@@ -193,11 +185,15 @@ function ConversationRoomState({
 export function ConversationRoom({
   id,
   summary,
+  summaryUpdatedAt,
+  followSummary,
   onUnavailable,
   onAvailable,
 }: {
   id: string;
   summary: Summary | undefined;
+  summaryUpdatedAt?: number;
+  followSummary: boolean;
   onUnavailable: (id: string) => void;
   onAvailable: (id: string) => void;
 }) {
@@ -211,10 +207,14 @@ export function ConversationRoom({
     // The lookup still revalidates when the row disappears; message access is
     // independently enforced by the existing history and mutation requests.
     initialData: summary,
-    enabled: !summary,
+    initialDataUpdatedAt: summaryUpdatedAt,
+    enabled: followSummary || !summary,
     retry: false,
   });
-  const resolved = summary ?? lookup.data;
+  const inboxSummary = followSummary ? undefined : summary;
+  const denied =
+    lookup.error instanceof ApiError && [401, 403, 404].includes(lookup.error.status);
+  const resolved = inboxSummary ?? (denied ? undefined : (lookup.data ?? summary));
   if (resolved && conversationNeedsWorkspace(resolved, session.context))
     return <ConversationWorkspaceNotice id={id} summary={resolved} />;
   if (changing && resolved?.scope === 'Organization')
@@ -333,23 +333,11 @@ function ResolvedConversationRoom({
     if (enabled) return subscribe(id);
   }, [enabled, id, subscribe]);
   const history = useInfiniteQuery({
-    queryKey: ['personal', session.user.id, cacheScope, 'messages', id, focusSequence],
-    initialPageParam: focusSequence ? focusSequence + 1 : (null as number | null),
-    queryFn: ({ pageParam, signal }) =>
-      call<components['schemas']['ConversationMessagePageResult']>(
-        '/api/v1/conversations/' +
-          id +
-          '/messages?' +
-          new URLSearchParams({
-            limit: '30',
-            ...(pageParam === null ? {} : { beforeSequence: String(pageParam) }),
-          }),
-        { signal },
-      ),
-    getNextPageParam: (last) => last.nextBeforeSequence ?? undefined,
+    ...conversationHistoryQuery(session.user.id, cacheScope, id, focusSequence, (path, signal) =>
+      call(path, { signal }),
+    ),
     enabled,
     refetchInterval: 5000,
-    retry: false,
   });
   const reads = usePersonalApi<components['schemas']['ConversationPeerReadStateResult']>(
     '/api/v1/conversations/' + id + '/read-states',
@@ -856,18 +844,24 @@ function ResolvedConversationRoom({
                   <bdi dir="auto">{name}</bdi>
                 </h1>
                 {conversation.type === 'Direct' && summary.otherParticipant && (
-                  <PresenceIndicator userId={summary.otherParticipant.userId} variant="label" />
+                  <PresenceIndicator
+                    userId={summary.otherParticipant.userId}
+                    variant="label"
+                    fallbackLabel={uiText.text_8f421b73047d}
+                  />
                 )}
                 <OfficialBadge summary={summary} />
-                <span className={uiClass(s.identitySubtitle)}>
-                  {conversation.type === 'Direct'
-                    ? uiText.text_8f421b73047d
-                    : conversation.type === 'Saved'
-                      ? uiText.text_c8d071ed9a9d
-                      : conversation.type === 'Channel'
-                        ? uiText.text_2db356b462dd
-                        : uiText.text_774668d4acc7}
-                </span>
+                {(conversation.type !== 'Direct' || !summary.otherParticipant) && (
+                  <span className={uiClass(s.identitySubtitle)}>
+                    {conversation.type === 'Direct'
+                      ? uiText.text_8f421b73047d
+                      : conversation.type === 'Saved'
+                        ? uiText.text_c8d071ed9a9d
+                        : conversation.type === 'Channel'
+                          ? uiText.text_2db356b462dd
+                          : uiText.text_774668d4acc7}
+                  </span>
+                )}
               </div>
             </Link>
             <ConversationActions
@@ -1018,7 +1012,7 @@ function ResolvedConversationRoom({
                       meta={
                         <div className={uiClass(s.messageMeta)}>
                           <time title={date(message.sentAtUtc, true)}>
-                            {shortTime(message.sentAtUtc)}
+                            {messageTime(message.sentAtUtc)}
                             {message.isEdited ? uiText.text_d1260a2bc5bc : ''}
                           </time>
                           {own &&
@@ -1140,7 +1134,7 @@ function ResolvedConversationRoom({
                     <AttachmentSummary attachments={item.attachments} />
                     <div className={uiClass(s.messageMeta)}>
                       <time title={date(item.receipt.sentAtUtc, true)}>
-                        {shortTime(item.receipt.sentAtUtc)}
+                        {messageTime(item.receipt.sentAtUtc)}
                       </time>
                       <Check size={15} aria-label={uiText.text_d2bf2d21c42a} />
                     </div>
@@ -1170,7 +1164,7 @@ function ResolvedConversationRoom({
                       )}
                     {sending === message.id ? (
                       <div className={uiClass(s.messageMeta)}>
-                        <time>{shortTime(message.createdAt)}</time>
+                        <time>{messageTime(message.createdAt)}</time>
                         <Clock size={14} aria-label={uiText.text_53bf8bd91a86} />
                       </div>
                     ) : message.errorCode !== 'MESSAGE_SAFETY_REVIEW_REQUIRED' ||

@@ -480,7 +480,11 @@ export function SourceCatalog({
                         type="checkbox"
                         aria-label={uiText.text_390a9cb6ef20 + source.title}
                         disabled={
-                          selection.disabled || query.isError || !sourceAiSelectable(source)
+                          selection.disabled ||
+                          query.isError ||
+                          !sourceAiSelectable(source) ||
+                          (selection.items.length >= 32 &&
+                            !selection.items.some((item) => item.id === source.sourceId))
                         }
                         checked={
                           sourceAiSelectable(source) &&
@@ -959,6 +963,23 @@ function SourceUpload({
   );
   const actionPresented = useSceneFormAction(action, !source && !embedded);
   const dialogActionPresented = useDialogFormAction(action, embedded);
+  const fileField = (
+    <label className={uiClass(s.field)}>
+      {uiText.text_a69eb3885a5b}
+      <NativeInput
+        type="file"
+        onChange={(e) => {
+          const next = e.target.files?.[0];
+          if (!next) return;
+          if (embedded && (!title.trim() || title === file?.name.slice(0, 200))) {
+            setTitle(next.name.slice(0, 200));
+          }
+          setFile(next);
+          setAsset(undefined);
+        }}
+      />
+    </label>
+  );
   return (
     <section
       className={uiClass(source ? 'card ' + catalogStyle.panel : catalogStyle.upload)}
@@ -974,6 +995,7 @@ function SourceUpload({
         }}
       >
         <fieldset disabled={busy || !!frozen || !!versionExpected}>
+          {embedded && kind === 'file' && fileField}
           <label className={uiClass(s.field)}>
             {uiText.text_e3a6d4896346}
             <NativeInput value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
@@ -1004,16 +1026,7 @@ function SourceUpload({
               />
             </label>
           ) : (
-            <label className={uiClass(s.field)}>
-              {uiText.text_a69eb3885a5b}
-              <NativeInput
-                type="file"
-                onChange={(e) => {
-                  setFile(e.target.files?.[0]);
-                  setAsset(undefined);
-                }}
-              />
-            </label>
+            !embedded && fileField
           )}
           <label className={uiClass(s.field)}>
             {uiText.text_dc267e54e1df}

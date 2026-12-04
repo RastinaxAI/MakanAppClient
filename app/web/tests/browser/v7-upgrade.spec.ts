@@ -159,12 +159,17 @@ test('citation preview rechecks access on every open and restores focus to the c
     .locator('[data-assistant-result]')
     .getByRole('button', { name: /^منبع شخصی آزمایشی نسخه/ });
   await citation.click();
-  const dialog = page.getByRole('dialog', { name: t.citationTitle, exact: true });
+  const dialog = page.getByRole('dialog', { name: 'منبع شخصی آزمایشی', exact: true });
+  await expect(dialog).toHaveAttribute('data-workspace-page', 'true');
   await expect(dialog.locator('[data-citation-source]')).toBeVisible();
   await expect(dialog.getByRole('link', { name: t.openSource, exact: true })).toHaveAttribute(
     'href',
     '/personal/resources/' + sourceId,
   );
+  await dialog.getByRole('button', { name: 'بازگشت به پاسخ', exact: true }).click();
+  await expect(citation).toBeFocused();
+  await citation.click();
+  await expect(dialog.locator('blockquote')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(citation).toBeFocused();
   await request.post(fixture + '/__test__/fault', {

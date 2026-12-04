@@ -6,7 +6,6 @@ import { SectionNavigation, type ClientArea as Area } from './section-navigation
 import { useI18n } from '@/content/i18n';
 import { useMediaQuery } from '@/components/hooks/use-media-query';
 import { ActivityRow } from '@/components/ui/activity-row';
-import { PanelActions, PanelAction } from '@/components/ui/panel-actions';
 import { Button } from '@/components/ui/button';
 import { ScopedSearchAction } from '@/components/ui/scoped-search';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
@@ -326,14 +325,6 @@ function ExtraPanel() {
           ]}
         />
       </div>
-      <PanelActions>
-        <PanelAction
-          id="createRequest"
-          label={t('extra.request')}
-          href={create}
-          icon={<GraduationCap size={22} aria-hidden="true" />}
-        />
-      </PanelActions>
     </>
   );
 }

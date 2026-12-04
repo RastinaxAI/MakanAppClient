@@ -4,9 +4,9 @@ import { uiClass } from '@/components/ui/classes';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { School, Layers, Sparkles, MessagesSquare, UserRound } from '@/components/ui/icons';
+import { FigmaIcon } from '@/components/ui/figma-icon';
 import { activeNavigation, navigation } from '@/config/navigation';
 
 import s from './app-navigation.module.css';
@@ -16,11 +16,11 @@ import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForAppNavigation = { text_049e4c61b067: defaultInterfaceCopy.text_049e4c61b067 };
 
 const icons = {
-  education: School,
-  extracurricular: Layers,
-  assistant: Sparkles,
-  messages: MessagesSquare,
-  profile: UserRound,
+  education: 'tab-school',
+  extracurricular: 'tab-extra',
+  assistant: 'tab-assistant',
+  messages: 'tab-messages',
+  profile: 'tab-profile',
 } as const;
 
 /** One set of destinations, glyphs and selected states for every application surface. */
@@ -28,10 +28,12 @@ export function AppNavigation({
   presentation = 'adaptive',
   activeHref,
   compact = false,
+  onOpenMessages,
 }: {
   presentation?: 'sidebar' | 'dock' | 'adaptive';
   activeHref?: string;
   compact?: boolean;
+  onOpenMessages: () => void;
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForAppNavigation);
 
@@ -73,7 +75,6 @@ export function AppNavigation({
         aria-label={uiText.text_049e4c61b067}
         data-app-navigation
         data-navigation-presentation={presentation}
-        style={{ '--navigation-icon-size': `${tokens.layout.navIcon}px` } as CSSProperties}
       >
         {navigation.map((item) => {
           const label = t(
@@ -87,13 +88,13 @@ export function AppNavigation({
                     ? 'nav.messages'
                     : 'nav.profile',
           );
-          const NavigationIcon = icons[item.icon];
           const href = item.href;
           return (
             <Link
               key={item.href}
               href={href}
               prefetch={false}
+              onNavigate={item.icon === 'messages' && current !== href ? onOpenMessages : undefined}
               onClick={(event) => {
                 if (
                   item.href === '/personal/assistant' &&
@@ -128,7 +129,7 @@ export function AppNavigation({
               data-navigation-target={href}
             >
               <span className={uiClass(s.glyph)} aria-hidden="true">
-                <NavigationIcon size={tokens.layout.navIcon} aria-hidden="true" />
+                <FigmaIcon name={icons[item.icon]} size={tokens.layout.navIcon} monochrome />
               </span>
               <span className={uiClass(s.label)}>{label}</span>
             </Link>

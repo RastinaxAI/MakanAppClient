@@ -4,7 +4,10 @@ export async function openAssistantChat(page: Page) {
   if (new URL(page.url()).pathname.endsWith('/studio'))
     await page.goto('/personal/assistant?view=chat');
   const query = new URL(page.url()).searchParams;
-  if (['prompts', 'history'].includes(query.get('view') ?? '') || query.get('tab') === 'outputs') {
+  if (
+    ['prompts', 'history', 'sources'].includes(query.get('view') ?? '') ||
+    query.get('tab') === 'outputs'
+  ) {
     await page
       .locator('[data-web-page-header=assistant]')
       .getByRole('button', { name: 'بازگشت', exact: true })
@@ -51,4 +54,12 @@ export async function openAssistantContext(page: Page) {
 export async function closeAssistantContext(page: Page) {
   const close = page.getByRole('button', { name: v103Ui.closeContext, exact: true });
   if (await close.isVisible()) await close.click();
+}
+export async function openAssistantPrompts(page: Page) {
+  await openAssistantContext(page);
+  await page
+    .locator('[data-assistant-context-panel]:visible')
+    .getByRole('button', { name: v103Ui.prompts, exact: true })
+    .click();
+  await expect(page.locator('[data-assistant-prompts]')).toBeVisible();
 }

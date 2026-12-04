@@ -34,6 +34,9 @@ export function getClientState(id: string): Promise<ClientState | null> {
 async function loadClientState(id: string): Promise<ClientState | null> {
   const session = await readSession(id);
   if (!session) return null;
+  const shared = isSessionRead(id);
+  // The first access-context check must initialize the session under a writer lock.
+  if (shared && !session.contextSignature) throw new ExclusiveSessionRequired();
   async function read<T>(path: string, schema: string): Promise<T> {
     const latest = await readSession(id);
     if (!latest) throw new ApiError(401);
@@ -58,7 +61,7 @@ async function loadClientState(id: string): Promise<ClientState | null> {
     read<components['schemas']['AccessContext']>('/api/v1/workspaces/current', 'AccessContext');
   // Shared readers cannot rotate credentials. A refresh upgrades to the exclusive
   // path; that path keeps credential-dependent reads sequential.
-  const [user, context] = isSessionRead(id)
+  const [user, context] = shared
     ? await Promise.all([readUser(), readContext()])
     : [await readUser(), await readContext()];
   if (!session.userId || user.id.toLowerCase() !== session.userId.toLowerCase())
@@ -71,7 +74,7 @@ async function loadClientState(id: string): Promise<ClientState | null> {
   const changed = !!latest.contextSignature && latest.contextSignature !== signature;
   const revision = changed ? crypto.randomUUID() : latest.revision;
   if (latest.contextSignature !== signature) {
-    if (isSessionRead(id)) throw new ExclusiveSessionRequired();
+    if (shared) throw new ExclusiveSessionRequired();
     await writeSession(id, { ...latest, contextSignature: signature, revision });
   }
   return { user, context, revision };

@@ -29,7 +29,6 @@ import {
   FileText,
   Mic,
   Paperclip,
-  Plus,
   Play,
   Pause,
   Send,
@@ -309,7 +308,8 @@ export function AttachmentPicker({
     abort = useRef<AbortController | null>(null),
     alive = useRef(true),
     running = useRef(false),
-    previews = useRef(new Set<string>());
+    previews = useRef(new Set<string>()),
+    captionSeed = useRef<string | undefined>(undefined);
   function changePicker(next: boolean) {
     if (next) {
       setPickerRoom(trigger.current?.closest<HTMLElement>('[data-message-room]') ?? null);
@@ -336,6 +336,13 @@ export function AttachmentPicker({
         previous.map((item) => (item.key === key ? { ...item, ...update } : item)),
       );
   }
+  function showPreview() {
+    if (!items.length && !open && captionSeed.current !== caption) {
+      captionSeed.current = caption;
+      setText(caption);
+    }
+    setOpen(true);
+  }
   function choose(input: HTMLInputElement) {
     if (disabled || running.current) return;
     const files = [...(input.files ?? [])];
@@ -350,9 +357,8 @@ export function AttachmentPicker({
       return { key: crypto.randomUUID(), file: selected, preview, phase: 'selected' as const };
     });
     setItems((previous) => [...previous, ...next]);
-    setText(caption);
     setError('');
-    setOpen(true);
+    showPreview();
   }
   function remove(item: DraftFile) {
     if (item.preview) {
@@ -360,6 +366,7 @@ export function AttachmentPicker({
       previews.current.delete(item.preview);
     }
     setItems((previous) => previous.filter((row) => row.key !== item.key));
+    if (item.error && !items.some((row) => row.key !== item.key && row.error)) setError('');
   }
   async function submit() {
     if (running.current || disabled || !items.length) return;
@@ -440,6 +447,7 @@ export function AttachmentPicker({
             previews.current.delete(item.preview);
           }
         setItems([]);
+        captionSeed.current = undefined;
         setText('');
         setOpen(false);
       }
@@ -496,7 +504,7 @@ export function AttachmentPicker({
             aria-label={uiText.text_01eac8227680}
             disabled={(disabled && !toolsEnabled) || busy}
           >
-            <Plus size={23} />
+            <Paperclip size={22} />
             {items.length > 0 && <b>{new Intl.NumberFormat('fa-IR').format(items.length)}</b>}
           </button>
         </Sheet.Trigger>
@@ -751,6 +759,15 @@ export function AttachmentPicker({
                 </article>
               ))}
             </div>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy || disabled}
+              onClick={() => chooseFile(file)}
+            >
+              <Paperclip size={18} />
+              {copy('messages.addAnotherFile')}
+            </Button>
             <label className={uiClass(s.caption)}>
               {uiText.text_eaca3b73fa59}
               <NativeTextarea
@@ -819,9 +836,8 @@ export function AttachmentPicker({
               ...previous,
               { key: crypto.randomUUID(), file: recorded, phase: 'selected' },
             ]);
-            setText(caption);
             setRecording(false);
-            setOpen(true);
+            showPreview();
           }}
         />
       )}

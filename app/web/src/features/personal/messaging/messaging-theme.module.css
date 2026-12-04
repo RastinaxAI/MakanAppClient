@@ -4,8 +4,6 @@
   --msg-body: var(--text);
   --chat-header: var(--surface);
   --detail-action: var(--surface);
-  --chat-background: var(--chat-canvas);
-  --chat-wallpaper: none;
   --chat-selected: var(--primary-soft);
   --chat-badge-text: var(--on-primary);
   color: var(--text);

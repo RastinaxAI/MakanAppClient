@@ -80,6 +80,14 @@ it('upgrades changed context to exclusive access, rotates revision and never wri
   expect(mocks.write).toHaveBeenCalledTimes(1);
   expect(stored.contextSignature).toBe(contextSignature(context));
 });
+it('initializes a new session context without repeating the two upstream reads', async () => {
+  delete stored.contextSignature;
+  const result = await withSessionRead('new-state', () => getClientState('new-state'));
+  expect(result?.revision).toBe('initial');
+  expect(stored.contextSignature).toBe(contextSignature(context));
+  expect(mocks.fetch).toHaveBeenCalledTimes(2);
+  expect(mocks.write).toHaveBeenCalledTimes(1);
+});
 it('does not share sessions or accept an identity/context mismatch', async () => {
   mocks.fetch.mockImplementation(async (_id, _session, path) => ({
     response: Response.json(

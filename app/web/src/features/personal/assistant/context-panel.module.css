@@ -364,3 +364,36 @@ button.source {
   padding: 12px;
   color: var(--muted);
 }
+
+.sourceActions {
+  display: flex;
+  align-items: stretch;
+  border-block-end: 1px solid var(--line);
+}
+.sourceActions .shortcut:global(.button) {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  border: 0;
+}
+.quickSelect:global(.button) {
+  flex: none;
+  align-self: center;
+  margin-inline-end: 4px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.quickSelect[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.shortcut[aria-current='page'] {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.historyScope {
+  margin: 0;
+  padding: 12px 12px 0;
+  font-size: var(--caption-font-size);
+  color: var(--muted);
+}

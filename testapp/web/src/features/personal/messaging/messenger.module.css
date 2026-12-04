@@ -129,9 +129,6 @@
 .roomCrumb {
   display: none;
 }
-.room[data-conversation-type='Direct'] .identitySubtitle {
-  display: none;
-}
 .scope {
   display: flex;
   flex: none;
@@ -150,6 +147,7 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
+  background: var(--soft) url('/messaging/learning-pattern.svg') repeat left top;
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding-block: 16px;
@@ -217,14 +215,17 @@
 }
 .dayDivider {
   align-self: center;
+  min-width: 64px;
   width: fit-content;
+  min-height: 30px;
+  justify-content: center;
   margin: 0;
-  color: var(--muted);
-  font-size: calc(11px * var(--text-scale, 1));
-  background: transparent;
+  color: var(--primary);
+  font-size: calc(12px * var(--text-scale, 1));
+  background: var(--primary-soft);
   border: 0;
-  border-radius: 0;
-  padding: 4px 0;
+  border-radius: 12px;
+  padding: 4px 12px;
   line-height: 20px;
 }
 .unreadDivider::before,
@@ -246,7 +247,7 @@
   position: relative;
   display: flex;
   align-items: flex-end;
-  align-self: flex-end;
+  align-self: flex-start;
   width: fit-content;
   max-width: min(72cqw, calc(100% - 36px));
   min-width: 0;
@@ -262,7 +263,7 @@
   line-height: var(--body-line-height);
 }
 .own {
-  align-self: flex-start;
+  align-self: flex-end;
   color: var(--chat-outgoing-text);
 }
 .messageContent {
@@ -359,12 +360,12 @@
 .bubble:not([data-message-origin='System']) > .messageOptions {
   position: absolute;
   bottom: 0;
-  inset-inline-start: auto;
-  inset-inline-end: calc(100% + 4px);
-}
-.own:not([data-message-origin='System']) > .messageOptions {
   inset-inline-start: calc(100% + 4px);
   inset-inline-end: auto;
+}
+.own:not([data-message-origin='System']) > .messageOptions {
+  inset-inline-start: auto;
+  inset-inline-end: calc(100% + 4px);
 }
 .bubble:hover .messageOptions,
 .bubble:focus-within .messageOptions {

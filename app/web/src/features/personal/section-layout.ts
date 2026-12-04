@@ -68,6 +68,7 @@ export function sectionLayout(
     return { width: ['edit', 'invite'].includes(action) ? 456 : 560, dock: page === 'join' };
   }
   if (area === 'profile' || area === 'workspaces' || area === 'settings') {
+    if (area === 'profile' && page === 'edit') return { width: 560, dock: true };
     if (area === 'workspaces' || (!page && (area === 'profile' || area === 'settings')))
       return { width: 560, dock: true };
     return {

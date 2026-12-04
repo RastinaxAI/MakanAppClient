@@ -1,5 +1,5 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import { assistantAnswerText } from './model';
 import { uiClass } from '@/components/ui/classes';
 import Link from 'next/link';
@@ -12,6 +12,7 @@ import { BookOpen, ChevronLeft } from '@/components/ui/icons';
 import { useEffect, useState } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import appearance from './workspace.module.css';
 import { FigmaIcon } from '@/components/ui/figma-icon';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { usePersonal } from '../provider';
@@ -83,6 +84,7 @@ function Records({ value, title, schema }: { value: unknown; title: string; sche
 }
 export function AssistantCitation({ citation: c }: { citation: Citation }) {
   const { aiIntegration: t, v7Ui } = useInterfaceCopy(interfaceCopyForAssistantCitation1);
+  const { t: translate } = useI18n();
 
   const [open, setOpen] = useState(false);
   const { session } = usePersonal();
@@ -111,7 +113,14 @@ export function AssistantCitation({ citation: c }: { citation: Citation }) {
         </span>
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent title={v7Ui.citationTitle}>
+        <DialogContent
+          title={c.title || v7Ui.citationTitle}
+          scenario="AST-11"
+          variant="workspace-page"
+          footer={
+            <Button onClick={() => setOpen(false)}>{translate('assistant.returnToAnswer')}</Button>
+          }
+        >
           {open && (
             <CitationSource
               key={session.user.id + ':' + session.revision + ':' + c.sourceId + ':' + c.version}
@@ -155,9 +164,9 @@ function CitationSource({ citation }: { citation: Citation }) {
       </p>
     );
   return (
-    <div className={uiClass('v5-native-form')} data-citation-source>
-      <h3 dir="auto">{source.title}</h3>
-      <p className={uiClass('policy')}>
+    <div className={appearance.citationReader} data-citation-source>
+      <h2 dir="auto">{source.title}</h2>
+      <p className={appearance.citationMeta}>
         {t.version} {number(citation.version)}
         {citation.pageStart !== null && (
           <>
@@ -168,20 +177,19 @@ function CitationSource({ citation }: { citation: Citation }) {
             )}
           </>
         )}
-        {citation.sectionTitle && <> · {citation.sectionTitle}</>}
       </p>
-      {citation.quotePreview ? (
-        <blockquote dir="auto">{citation.quotePreview}</blockquote>
-      ) : (
-        <p>{v7Ui.noQuotePreview}</p>
-      )}
-      <p className={uiClass('policy')}>{v7Ui.citationPrivacy}</p>
-      <Button asChild>
-        <Link href={'/personal/resources/' + citation.sourceId}>
-          <BookOpen size={20} />
+      <article className={appearance.citationCard}>
+        <h3 dir="auto">{citation.sectionTitle || v7Ui.citationTitle}</h3>
+        {citation.quotePreview ? (
+          <blockquote dir="auto">{citation.quotePreview}</blockquote>
+        ) : (
+          <p>{v7Ui.noQuotePreview}</p>
+        )}
+        <Link href={'/personal/resources/' + citation.sourceId} title={v7Ui.citationPrivacy}>
+          <BookOpen size={18} aria-hidden="true" />
           {v7Ui.openSource}
         </Link>
-      </Button>
+      </article>
     </div>
   );
 }

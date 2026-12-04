@@ -1,5 +1,5 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/ui/classes';
 
 import * as uiText from '@/content/fa';
@@ -9,7 +9,12 @@ import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingSkeleton } from '@/components/ui/states';
 import { ApiError } from '@/lib/api/errors';
 import { usePersonal, usePersonalApi } from '../provider';
-import { readableOfficialEndpoint, type OfficialPair } from '../messaging/official-model';
+import {
+  isMissingOfficialConversation,
+  officialSpacePoll,
+  readableOfficialEndpoint,
+  type OfficialPair,
+} from '../messaging/official-model';
 import s from './official-spaces.module.css';
 import { DataList, DataRow } from '@/components/ui/data-list';
 import * as defaultInterfaceCopy from '@/content/fa';
@@ -43,12 +48,13 @@ export function OfficialSpaces({
   presentation?: 'cards' | 'rows';
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForOfficialSpaces);
+  const { t: translate } = useI18n();
 
   const { session } = usePersonal();
   const path = classId
     ? `/api/v1/organization/classes/${classId}/official-spaces`
     : '/api/v1/organization/official-spaces';
-  const q = usePersonalApi<OfficialPair>(path, { poll: 10000 });
+  const q = usePersonalApi<OfficialPair>(path, { poll: officialSpacePoll });
   const title = classId ? uiText.text_42fb54edaf34 : uiText.text_cf55a848d0e2;
   if (q.isPending)
     return (
@@ -59,7 +65,15 @@ export function OfficialSpaces({
   if (q.isError)
     return (
       <section className={uiClass(s.panel)} aria-label={title}>
-        <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+        <ErrorState
+          error={q.error}
+          description={
+            !classId && isMissingOfficialConversation(q.error)
+              ? translate('client.boardUnavailable')
+              : undefined
+          }
+          onRetry={() => void q.refetch()}
+        />
       </section>
     );
   const pair = q.data;

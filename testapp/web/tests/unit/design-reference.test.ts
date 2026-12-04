@@ -49,7 +49,7 @@ describe('current responsive reference integrity', () => {
     expect(supplied.responsiveV5.minimumInputHeight).toBe(48);
   });
   it('keeps independent icon size and touch target tokens', () => {
-    expect(tokens.layout.navIcon).toBe(24);
+    expect(tokens.layout.navIcon).toBe(22);
     expect(tokens.layout.icon).toBe(20);
     expect(tokens.layout.touchTarget).toBeGreaterThanOrEqual(44);
     expect(tokens.light.brand).toBe('#185CB1');

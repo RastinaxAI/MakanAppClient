@@ -1,6 +1,16 @@
 import * as uiText from '@/content/fa';
 import type { components } from '@/generated/api/schema';
 export type Conversation = components['schemas']['ManagedConversationResult'];
+const messageTimeFormatter = new Intl.DateTimeFormat('fa-IR', {
+  timeZone: 'Asia/Tehran',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+export function messageTime(value: string | null) {
+  return value ? messageTimeFormatter.format(new Date(value)) : '';
+}
+
 // Server capabilities are authoritative. Profile age and school role do not grant access.
 export function canAttachConversation(conversation: Conversation, userId: string) {
   return canWriteConversation(conversation, userId);

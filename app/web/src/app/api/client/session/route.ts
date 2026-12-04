@@ -3,6 +3,7 @@ import { CLIENT_COOKIE, clientSessionId, getClientState } from '@/lib/server/cli
 import {
   withSessionRead,
   withSessionLock,
+  readSession,
   recordSessionActivity,
   cookieOptions,
 } from '@/lib/server/session';
@@ -15,8 +16,19 @@ export async function POST(request: Request) {
   const id = await clientSessionId();
   if (!id) return problem(401);
   try {
+    // Validate with the shared read path so identity and context can load in
+    // parallel. Credential rotation and context updates still take the writer lock.
+    const verified = await withSessionRead(id, () => getClientState(id));
+    if (!verified) return problem(401);
     return await withSessionLock(id, async () => {
-      const state = await getClientState(id);
+      // Another tab can switch workspaces or sign out between the two locks.
+      const current = await readSession(id);
+      if (!current) return problem(401);
+      const state =
+        current.revision === verified.revision &&
+        current.userId?.toLowerCase() === verified.user.id.toLowerCase()
+          ? verified
+          : await getClientState(id);
       if (!state) return problem(401);
       const session = await recordSessionActivity(id);
       if (!session) return problem(401);

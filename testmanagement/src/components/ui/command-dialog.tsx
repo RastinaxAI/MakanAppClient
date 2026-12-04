@@ -19,7 +19,7 @@ import { EntityPicker, PlanVersionPicker, referenceKind } from './entity-picker'
 type CommandProps = {
   title: string;
   triggerLabel?: string;
-  primary?: boolean;
+  reviewConfirmation?: boolean;
   path: string;
   method?: string;
   defaults?: Record<string, unknown>;
@@ -60,14 +60,18 @@ export function CommandDialog(props: CommandProps) {
       <DialogTrigger asChild>
         <Button
           size="sm"
-          variant={props.danger ? 'destructive' : props.primary ? 'default' : 'outline'}
+          variant={props.danger ? 'destructive' : props.reviewConfirmation ? 'default' : 'outline'}
           disabled={props.disabled}
         >
           {props.triggerLabel ?? props.title}
         </Button>
       </DialogTrigger>
       {open && (
-        <DialogContent title={props.title} description={props.description}>
+        <DialogContent
+          title={props.title}
+          description={props.description}
+          className={props.reviewConfirmation ? 'staff-decision-dialog' : undefined}
+        >
           <CommandForm
             key={key}
             {...props}
@@ -82,6 +86,7 @@ export function CommandDialog(props: CommandProps) {
 }
 function CommandForm({
   title,
+  reviewConfirmation,
   path,
   method = 'POST',
   defaults = {},
@@ -274,6 +279,11 @@ function CommandForm({
         </div>
       </>
     );
+  const cancel = (
+    <Button type="button" variant={reviewConfirmation ? 'outline' : 'ghost'} onClick={close}>
+      انصراف
+    </Button>
+  );
   return (
     <form className="form-grid" onSubmit={form.handleSubmit(submit)} noValidate>
       {preview}
@@ -514,9 +524,7 @@ function CommandForm({
         <p className="field-help">شناسه این درخواست هنگام تکرار در همین فرم ثابت می‌ماند.</p>
       )}
       <div className="form-actions">
-        <Button type="button" variant="ghost" onClick={close}>
-          انصراف
-        </Button>
+        {!reviewConfirmation && cancel}
         <Button
           type="submit"
           disabled={
@@ -533,6 +541,7 @@ function CommandForm({
               ? `انتظار ${Math.ceil((waitUntil - tick) / 1000)} ثانیه`
               : title}
         </Button>
+        {reviewConfirmation && cancel}
       </div>
     </form>
   );

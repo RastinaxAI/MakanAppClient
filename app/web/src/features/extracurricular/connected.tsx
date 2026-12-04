@@ -172,7 +172,13 @@ export function ExtracurricularHome() {
         typeof v === 'string' &&
         [uiText.text_15270886eadd, uiText.text_740e6f513649, uiText.text_512b7d535f79].includes(v),
     );
-  const items = (query.data?.items ?? []).filter(
+  const staleClasses =
+    query.isError &&
+    !!query.data &&
+    query.error instanceof ApiError &&
+    (query.error.status === 0 || query.error.status >= 500);
+  const visibleClasses = query.isSuccess || staleClasses ? query.data : undefined;
+  const items = (visibleClasses?.items ?? []).filter(
     (value) =>
       (params.get('filter') !== 'archived' || value.archived) &&
       value.title.includes(search.trim()) &&
@@ -246,7 +252,7 @@ export function ExtracurricularHome() {
         maxLength={200}
         classHref={query.isSuccess && items[0] ? base + '/classes/' + items[0].id : undefined}
       >
-        {!!query.data?.items.length && (
+        {!!visibleClasses?.items.length && (
           <div
             className={appearance.filters}
             data-ui="filters"
@@ -298,16 +304,18 @@ export function ExtracurricularHome() {
           </>
         )}
       </ScopedSearchPanel>
-      <ConnectionNotice
-        cached={!!query.data}
-        error={query.isError}
-        onRetry={() => void query.refetch()}
-      />
+      {query.isError ? (
+        <ErrorState
+          error={query.error}
+          staleDataAt={staleClasses ? new Date(query.dataUpdatedAt).toISOString() : undefined}
+          onRetry={() => void query.refetch()}
+        />
+      ) : (
+        <ConnectionNotice cached={!!query.data} onRetry={() => void query.refetch()} />
+      )}
       {query.isPending ? (
         <LoadingSkeleton />
-      ) : query.isError && !query.data ? (
-        <ErrorState error={query.error} onRetry={() => void query.refetch()} />
-      ) : (
+      ) : !visibleClasses ? null : (
         <>
           <PageLead
             className={appearance.lead}
@@ -323,7 +331,7 @@ export function ExtracurricularHome() {
               <h3>
                 {search
                   ? uiText.text_4a9ad5d23452
-                  : query.data?.items.length
+                  : visibleClasses?.items.length
                     ? uiText.text_00d537cc94bc
                     : uiText.v5Product.extraEmptyTitle}
               </h3>
@@ -432,7 +440,7 @@ export function ExtracurricularHome() {
               />
             </DataList>
           }
-          {!query.data?.items.length && (
+          {!visibleClasses?.items.length && (
             <section className={uiClass('card flex')}>
               <Link2 size={24} />
               <div className={uiClass('grow')}>
