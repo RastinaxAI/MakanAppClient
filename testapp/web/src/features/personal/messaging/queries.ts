@@ -1,7 +1,8 @@
-import { infiniteQueryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import type { components } from '@/generated/api/schema';
 import { ApiError } from '@/lib/api/errors';
 import type { InboxFilter } from './inbox-model';
+import { findConversationSummary, type ConversationSummary } from './summary';
 
 type InboxPage = components['schemas']['AccountInboxPageResult'];
 type HistoryPage = components['schemas']['ConversationMessagePageResult'];
@@ -53,6 +54,18 @@ export function conversationHistoryQuery(
         signal,
       ),
     getNextPageParam: (last) => last.nextBeforeSequence ?? undefined,
+    retry: false,
+  });
+}
+
+export function conversationSummaryQuery(
+  userId: string,
+  id: string,
+  read: Read<ConversationSummary>,
+) {
+  return queryOptions({
+    queryKey: ['personal', userId, 'account', 'conversation-summary', id],
+    queryFn: ({ signal }) => findConversationSummary(id, (path) => read(path, signal), signal),
     retry: false,
   });
 }

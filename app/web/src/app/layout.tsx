@@ -11,6 +11,7 @@ import fields from '@/components/ui/field.module.css';
 import { RootProviders } from '@/components/providers';
 import { cookies } from 'next/headers';
 import { locales, resolveLocale } from '@/content/translate';
+import { runtimeConfigRequest, runtimeConfigUrl } from '@/config/runtime';
 const vazirmatn = localFont({
   src: '../../public/fonts/makan-reference/Vazirmatn.woff2',
   weight: '100 900',
@@ -58,6 +59,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script data-cy-bootstrap suppressHydrationWarning>
           {'/* Cypress bootstrap marker. */'}
         </script>
+        <script
+          id="makan-runtime-config-bootstrap"
+          dangerouslySetInnerHTML={{
+            __html: `(()=>{try{const controller=new AbortController();const response=fetch(${JSON.stringify(runtimeConfigUrl)},{...${JSON.stringify(runtimeConfigRequest)},signal:controller.signal});response.catch(()=>{});window.makanRuntimeConfigLoad={controller,response};}catch{}})();`,
+          }}
+        />
         <script
           id="makan-theme-bootstrap"
           dangerouslySetInnerHTML={{

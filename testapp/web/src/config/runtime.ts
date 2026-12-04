@@ -8,6 +8,14 @@ export type RuntimeConfig = Readonly<{
   deploymentId: string;
 }>;
 export const deploymentStorageKey = 'makan:runtime-deployment';
+export const runtimeConfigUrl = '/app-config.json';
+export const runtimeConfigRequest = {
+  cache: 'no-store',
+  credentials: 'omit',
+  redirect: 'error',
+  headers: { Accept: 'application/json' },
+} as const satisfies RequestInit;
+
 export class RuntimeConfigError extends Error {
   constructor(
     public readonly code: 'CONFIG_UNAVAILABLE' | 'CONFIG_INVALID',
@@ -65,13 +73,7 @@ export async function loadRuntimeConfig({
   const requestId = crypto.randomUUID();
   let response: Response;
   try {
-    response = await fetchImpl('/app-config.json', {
-      cache: 'no-store',
-      credentials: 'omit',
-      redirect: 'error',
-      signal,
-      headers: { Accept: 'application/json' },
-    });
+    response = await fetchImpl(runtimeConfigUrl, { ...runtimeConfigRequest, signal });
   } catch (error) {
     if (signal.aborted) throw error;
     throw new RuntimeConfigError('CONFIG_UNAVAILABLE', requestId);

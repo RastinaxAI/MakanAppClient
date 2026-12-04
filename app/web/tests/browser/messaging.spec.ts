@@ -79,7 +79,7 @@ for (const [width, theme, type] of [
       type === 'pdf'
         ? Buffer.from('%PDF-1.7\n1 0 obj<</Type/Catalog>>endobj\n%%EOF')
         : type === 'png'
-          ? await readFile('public/messaging/classic-wallpaper.png')
+          ? await readFile('tests/fixtures/classic-wallpaper.png')
           : Buffer.from(
               await page.evaluate(() => {
                 const c = document.createElement('canvas');

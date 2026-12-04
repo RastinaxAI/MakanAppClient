@@ -55,7 +55,7 @@ import s from './messenger.module.css';
 import t from './messaging-theme.module.css';
 import { conversationTitle, messageTime } from './model';
 import { isManagedConversation } from './summary';
-import { accountInboxQuery, conversationHistoryQuery } from './queries';
+import { accountInboxQuery, conversationHistoryQuery, conversationSummaryQuery } from './queries';
 import { OfficialBadge } from './official';
 import { PresenceIndicator } from './conversation-controls';
 import { MessagingInvitationsAction } from './received-invitations';
@@ -277,6 +277,15 @@ function ContextMessenger({
   const selected = keepCachedInbox
     ? allRows.find((row) => row.conversationId === displayId)
     : undefined;
+  useEffect(() => {
+    if (!displayId || selected) return;
+    // Deep links have no inbox row yet. Share the read with the room as its code loads.
+    void cache.prefetchQuery(
+      conversationSummaryQuery(session.user.id, displayId, (path, signal) =>
+        call(path, { signal }),
+      ),
+    );
+  }, [cache, call, displayId, selected, session.user.id]);
   useEffect(() => {
     if (conversationId && allRows.some((row) => row.conversationId === conversationId))
       remember(conversationId);

@@ -10,6 +10,13 @@ import {
 } from '@/config/runtime';
 import { Button } from '@/components/ui/button';
 import s from './runtime-bootstrap.module.css';
+
+declare global {
+  interface Window {
+    makanRuntimeConfigLoad?: { controller: AbortController; response: Promise<Response> };
+  }
+}
+
 type State =
   | { kind: 'loading' }
   | { kind: 'ready'; config: RuntimeConfig }
@@ -20,11 +27,19 @@ export function RuntimeBootstrap({ children }: { children: ReactNode }) {
   const [attempt, retry] = useState(0);
   const [state, setState] = useState<State>({ kind: 'loading' });
   useEffect(() => {
-    const controller = new AbortController();
+    // The document starts the same public request while the application loads.
+    // Consume it once. Retry and storage changes use a fresh request.
+    const initial = window.makanRuntimeConfigLoad;
+    delete window.makanRuntimeConfigLoad;
+    const controller = initial?.controller ?? new AbortController();
     const timer = setTimeout(() => controller.abort(new Error('Configuration timed out')), 10000);
     let active = true;
     setState({ kind: 'loading' });
-    void loadRuntimeConfig({ signal: controller.signal, appOrigin: location.origin })
+    void loadRuntimeConfig({
+      signal: controller.signal,
+      appOrigin: location.origin,
+      fetchImpl: initial ? () => initial.response : undefined,
+    })
       .then(async (config) => {
         let session: Storage | undefined, persistent: Storage | undefined;
         try {

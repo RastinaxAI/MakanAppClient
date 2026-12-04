@@ -21,6 +21,8 @@ config/**
 !config/network.json
 !public/
 !public/**
+# Older deployments may still have the former wallpaper. Browser tests use the fixture copy.
+public/messaging/classic-wallpaper.png
 !scripts/
 scripts/**
 !scripts/docker-start.mjs

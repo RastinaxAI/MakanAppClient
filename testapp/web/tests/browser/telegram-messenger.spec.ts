@@ -328,7 +328,7 @@ test('photo video and file reach the other fixture account and download with ide
       {
         name: 'photo.png',
         mimeType: 'image/png',
-        buffer: await readFile('public/messaging/classic-wallpaper.png'),
+        buffer: await readFile('tests/fixtures/classic-wallpaper.png'),
       },
       {
         name: 'video.mp4',

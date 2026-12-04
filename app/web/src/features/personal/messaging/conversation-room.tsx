@@ -64,8 +64,8 @@ import {
   visibleReply,
 } from './model';
 import { personalMessageQueue, type QueuedMessage } from './outbox';
-import { findConversationSummary, isManagedConversation } from './summary';
-import { conversationHistoryQuery } from './queries';
+import { isManagedConversation } from './summary';
+import { conversationHistoryQuery, conversationSummaryQuery } from './queries';
 import { OfficialBadge, useOfficialConversationAccess } from './official';
 import { AcademicActivity } from './academic-activity';
 import { ConversationActions, ScheduledSendButton } from './conversation-actions';
@@ -199,9 +199,7 @@ export function ConversationRoom({
 }) {
   const { session, call, changing } = usePersonal();
   const lookup = useQuery({
-    queryKey: ['personal', session.user.id, 'account', 'conversation-summary', id],
-    queryFn: ({ signal }) =>
-      findConversationSummary(id, (path) => call<Summary>(path, { signal }), signal),
+    ...conversationSummaryQuery(session.user.id, id, (path, signal) => call(path, { signal })),
     // Seed the account-scoped lookup with the summary already received from the
     // inbox. Changing its filter must not unmount the room and lose a reply.
     // The lookup still revalidates when the row disappears; message access is
@@ -209,7 +207,6 @@ export function ConversationRoom({
     initialData: summary,
     initialDataUpdatedAt: summaryUpdatedAt,
     enabled: followSummary || !summary,
-    retry: false,
   });
   const inboxSummary = followSummary ? undefined : summary;
   const denied =

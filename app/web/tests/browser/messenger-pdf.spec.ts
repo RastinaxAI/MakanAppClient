@@ -744,7 +744,7 @@ for (const theme of ['light', 'dark'])
       {
         name: 'تصویر آزمون.png',
         mimeType: 'image/png',
-        buffer: await readFile('public/messaging/classic-wallpaper.png'),
+        buffer: await readFile('tests/fixtures/classic-wallpaper.png'),
       },
       {
         name: 'ویدئو آزمون.mp4',

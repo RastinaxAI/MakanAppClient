@@ -5,6 +5,40 @@ const foldersPath = '/api/client/backend/api/v1/messaging/folders';
 const roomPath = '/personal/messages/' + ids.chat;
 const historyPath = '/api/client/backend/api/v1/conversations/' + ids.chat + '/messages';
 
+test('the public config starts while inbox scripts are still downloading', async ({
+  context,
+  page,
+  request,
+}) => {
+  await request.post(fixture + '/__test__/design');
+  await login(context, 'Student', false);
+  const paths: string[] = [];
+  page.on('request', (pending) => paths.push(new URL(pending.url()).pathname));
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/_next/static/**/*.js', async (route) => {
+    await held;
+    await route.continue();
+  });
+  try {
+    const config = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === '/app-config.json' && response.ok(),
+      { timeout: 5000 },
+    );
+    await Promise.all([page.goto('/personal/messages', { waitUntil: 'commit' }), config]);
+    expect(paths).not.toContain('/api/client/session');
+    expect(paths).not.toContain(inboxPath);
+  } finally {
+    release();
+  }
+  await expect(
+    page.getByLabel('فهرست گفتگوها').getByText('مریم رضایی', { exact: true }),
+  ).toBeVisible();
+  expect(paths.filter((path) => path === '/app-config.json')).toHaveLength(1);
+});
+
 test('a mobile room loads its history and starts sidebar reads only when visible', async ({
   context,
   page,
