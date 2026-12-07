@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { operationFor, operationKey, validator } from '@/lib/api/contract';
+import { operationFor, operationKey, resolve, validator } from '@/lib/api/contract';
 import {
   checkOrigin,
   problem,
@@ -79,7 +79,7 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
       const templateParts = op.path.split('/');
       for (const param of op.parameters.filter((p) => p.in === 'path')) {
         const value = path.split('/')[templateParts.indexOf('{' + param.name + '}')];
-        const input = ['integer', 'number'].includes(param.schema.type ?? '')
+        const input = ['integer', 'number'].includes(resolve(param.schema).type ?? '')
           ? Number(value)
           : value;
         if (!validator(param.schema).safeParse(input).success)
@@ -107,10 +107,13 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
       for (const [key, value] of inputUrl.searchParams) {
         const definition = op.parameters.find((p) => p.in === 'query' && p.name === key);
         if (!definition || query.has(key)) return problem(400, 'UNKNOWN_QUERY_PARAMETER');
+        const type = resolve(definition.schema).type;
         const parsedValue =
-          definition.schema.type === 'integer' || definition.schema.type === 'number'
-            ? Number(value)
-            : definition.schema.type === 'boolean'
+          type === 'integer' || type === 'number'
+            ? value.trim()
+              ? Number(value)
+              : value
+            : type === 'boolean'
               ? value === 'true'
                 ? true
                 : value === 'false'

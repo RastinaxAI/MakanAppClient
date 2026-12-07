@@ -172,7 +172,14 @@ def validate_client_build_inputs(files):
                     raise ValueError("Missing client build input: " + folder + "/" + name)
 
 
-def make_package(root, output):
+def sha256sum(source):
+    digest = hashlib.sha256()
+    for block in iter(lambda: source.read(1024 * 1024), b""):
+        digest.update(block)
+    return digest.hexdigest()
+
+
+def make_package(root, output, image_archive=None):
     records, contents = {}, {}
     for name, path in input_files(root):
         body = path.read_bytes()
@@ -188,6 +195,11 @@ def make_package(root, output):
         commit, dirty = "source", True
     manifest = {"format": 1, "commit": commit, "dirty": dirty,
                 "created_at": datetime.now(timezone.utc).isoformat(), "files": records}
+    if image_archive is not None:
+        if dirty:
+            raise ValueError("Commit the exact sources used for the image build before packaging the archive.")
+        with image_archive.open("rb") as source:
+            manifest["image_archive_sha256"] = sha256sum(source)
     contents[MANIFEST] = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode()
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w:gz", compresslevel=6) as archive:
@@ -222,6 +234,8 @@ def make_package(root, output):
     print(f"\nUpload this file to the frontend server and run it there.\n"
           f"Fresh server: sudo bash {name} --fresh --server-ip PUBLIC_IPV4\n"
           f"Existing installation: sudo bash {name}", flush=True)
+    if image_archive is not None:
+        print(f"Prebuilt upgrade: sudo bash {name} --images {shlex.quote(image_archive.name)}", flush=True)
     return output
 
 
@@ -367,12 +381,40 @@ def publish_fresh_sources(target, manifest, files, server_ip, server_ipv6, env_f
     print(f"[MakanApp] Installed revision {manifest['commit']} sources at {target}", flush=True)
 
 
+def load_prebuilt_images(archive, checksum, stage, env_file):
+    if not checksum:
+        raise ValueError("This release has no matching image archive. Use the script packaged with the images.")
+    environment = dict(os.environ)
+    for key in ("DOCKER_CONTEXT", "COMPOSE_FILE", "COMPOSE_PROFILES", "COMPOSE_PROJECT_NAME"):
+        environment.pop(key, None)
+    docker = ["docker", "--host", environment.get("MAKAN_DOCKER_HOST", "unix:///var/run/docker.sock")]
+    with archive.open("rb") as source:
+        if sha256sum(source) != checksum:
+            raise ValueError("Image archive checksum failed. Upload the archive packaged with this release.")
+        source.seek(0)
+        expected = set(subprocess.check_output(
+            docker + ["compose", "--env-file", str(env_file), "-f", str(stage / "compose.production.yaml"),
+                      "--profile", "tools", "config", "--images"],
+            env=environment, text=True,
+        ).split())
+        print("\n[MakanApp] Loading the verified image archive", flush=True)
+        result = subprocess.run(docker + ["image", "load"], stdin=source, stdout=subprocess.PIPE,
+                                env=environment, text=True, check=True)
+    prefix = "Loaded image: "
+    loaded = {line.removeprefix(prefix) for line in result.stdout.splitlines() if line.startswith(prefix)}
+    if not expected or not expected <= loaded:
+        raise ValueError("Image archive is missing deployment images: " + ", ".join(sorted(expected - loaded)))
+    print(result.stdout, end="", flush=True)
+
+
 def install_bundle(bundle, checksum, target, wait_for_lock=DEFAULT_LOCK_WAIT, *,
-                   server_ip=None, server_ipv6=None):
+                   server_ip=None, server_ipv6=None, image_archive=None):
     manifest, files = read_bundle(bundle, checksum)
     target = target.resolve()
     env_file = Path(os.environ.get("MAKAN_ENV_FILE", str(target / ".env.production"))).resolve()
     fresh = server_ip is not None
+    if fresh and image_archive is not None:
+        raise ValueError("The --images option upgrades an existing deployment. Use the fresh-install instructions in DEPLOYMENT.fa.md.")
     if not fresh and (not target.is_dir() or not (target / "deploy.sh").is_file() or not env_file.is_file()):
         raise ValueError(f"Existing installation/credentials not found at {target}. Set --directory and MAKAN_ENV_FILE to the original paths; no new keys were created.")
     destination_checks(target, files)
@@ -396,6 +438,8 @@ def install_bundle(bundle, checksum, target, wait_for_lock=DEFAULT_LOCK_WAIT, *,
                 subprocess.run([sys.executable, str(stage / "deployment/config.py"), "validate", "--env-file", str(env_file)], check=True)
                 acquire_lock(deployment_lock, deadline, "Another deployment/backup/operator command is running.")
                 destination_checks(target, files)
+                if image_archive is not None:
+                    load_prebuilt_images(image_archive, manifest.get("image_archive_sha256"), stage, env_file)
                 stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
                 backup_root = work / "source-backups"
                 backup_root.mkdir(mode=0o700, exist_ok=True)
@@ -405,6 +449,8 @@ def install_bundle(bundle, checksum, target, wait_for_lock=DEFAULT_LOCK_WAIT, *,
                 replace_sources(target, stage, backup, files)
         environment = dict(os.environ, MAKAN_ENV_FILE=str(env_file))
         environment.pop("MAKAN_SKIP_BUILD", None)
+        if image_archive is not None:
+            environment["MAKAN_SKIP_BUILD"] = "1"
         environment.pop(LOCK_FD_ENV, None)
         pass_fds = ()
         if LOCK_FD_ENV.encode() in files["deploy.sh"]:
@@ -431,10 +477,12 @@ def main():
     package = commands.add_parser("package")
     package.add_argument("--root", type=Path, required=True)
     package.add_argument("--output", type=Path)
+    package.add_argument("--images", type=Path, help="Bind the prebuilt image archive for this commit")
     install = commands.add_parser("install")
     install.add_argument("bundle", type=Path)
     install.add_argument("--sha256", required=True)
     install.add_argument("--directory", type=Path, default=Path("/opt/makanapp"))
+    install.add_argument("--images", type=Path, help="Upgrade with the image archive packaged for this release")
     install.add_argument("--fresh", action="store_true", help="Install on an empty frontend server")
     install.add_argument("--server-ip", metavar="PUBLIC_IPV4", help="Public IPv4 of the new frontend server")
     install.add_argument("--server-ipv6", metavar="PUBLIC_IPV6", help="Optional public IPv6 for a fresh installation")
@@ -444,14 +492,14 @@ def main():
     try:
         if args.command == "package":
             root = args.root.resolve()
-            make_package(root, (args.output or root / "release/makanapp-upgrade.sh").resolve())
+            make_package(root, (args.output or root / "release/makanapp-upgrade.sh").resolve(), args.images)
             return 0
         if args.wait_for_lock < 0:
             parser.error("--wait-for-lock must be zero or a positive number of seconds")
         if args.fresh != (args.server_ip is not None) or (args.server_ipv6 is not None and not args.fresh):
             parser.error("--fresh and --server-ip must be supplied together")
         return install_bundle(args.bundle, args.sha256, args.directory, args.wait_for_lock,
-                              server_ip=args.server_ip, server_ipv6=args.server_ipv6)
+                              server_ip=args.server_ip, server_ipv6=args.server_ipv6, image_archive=args.images)
     except KeyboardInterrupt:
         print("\n[MakanApp] Upgrade interrupted.", file=sys.stderr)
         return 130

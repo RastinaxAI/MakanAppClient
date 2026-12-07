@@ -51,6 +51,14 @@ test('main messenger search discovers permitted usernames and starts the same pe
 }) => {
   await request.post(fixture + '/__test__/design');
   const before = await login(context);
+  await page.route(
+    '**/api/client/backend/api/v1/people/00000000-0000-4000-8000-000000000102',
+    async (route) => {
+      const response = await route.fetch();
+      const profile = await response.json();
+      await route.fulfill({ response, json: { ...profile, canStartDirect: false } });
+    },
+  );
   await page.goto('/personal/messages');
   await page.getByRole('button', { name: copy.v71Ui.inboxMore, exact: true }).click();
   await page.getByRole('dialog').getByRole('link', { name: 'جستجو', exact: true }).click();
@@ -80,6 +88,11 @@ test('main messenger search discovers permitted usernames and starts the same pe
         r.path === '/api/v1/conversations/direct' && r.method === 'POST',
     ).body,
   ).toEqual({ targetUserId: '00000000-0000-4000-8000-000000000102', scope: 'Personal' });
+  expect(
+    state.requests.some(
+      (r: { path: string; method: string }) => r.path === '/api/v1/contacts' && r.method === 'POST',
+    ),
+  ).toBe(false);
 });
 
 test('an official view retains the server cursor and does not claim an empty result before later pages', async ({

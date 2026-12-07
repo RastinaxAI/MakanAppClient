@@ -28,7 +28,8 @@ usage() {
 Usage: bash deploy.sh [command]
   up           Install missing prerequisites, check DNS/API, build and deploy (default)
   update       Rebuild and deploy using existing credentials; never create replacement keys
-  package      Build release/makanapp-upgrade.sh on your computer; Docker is not required
+  package      Build release/makanapp-upgrade.sh on your computer
+               Optional: --images PATH binds an archive built from the same commit
   install      Install Docker Engine and Compose on Ubuntu/Debian
   init         Generate or validate persistent keys; never replace an existing env file
                New server: --server-ip PUBLIC_IPV4 [--server-ipv6 PUBLIC_IPV6]
@@ -63,12 +64,12 @@ case "$COMMAND" in
   up|update|package|install|init|check|verify|status|logs|backup|clean|down|admin|sms|sms-otp|landing-login) ;;
   *) usage; die "Unknown command: $COMMAND" ;;
 esac
-if [[ "$COMMAND" != init && "$COMMAND" != logs && "$COMMAND" != clean && $# -gt 0 ]]; then
+if [[ "$COMMAND" != init && "$COMMAND" != logs && "$COMMAND" != clean && "$COMMAND" != package && $# -gt 0 ]]; then
   die 'Unexpected arguments. Use bash deploy.sh help.'
 fi
 if [[ "$COMMAND" == package ]]; then
   command -v python3 >/dev/null || die 'Packaging requires Python 3 on your computer.'
-  python3 "$ROOT/deployment/upgrade.py" package --root "$ROOT"
+  python3 "$ROOT/deployment/upgrade.py" package --root "$ROOT" "$@"
   exit 0
 fi
 

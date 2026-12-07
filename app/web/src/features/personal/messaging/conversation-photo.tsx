@@ -38,7 +38,7 @@ export function ConversationAvatar({
   className = '',
 }: {
   id: string;
-  photo?: S['ConversationPhotoResult'];
+  photo?: S['ConversationPhotoResult'] | null;
   name: string;
   className?: string;
 }) {

@@ -190,10 +190,10 @@ export function fixtureBackend(port = 3457) {
             ]),
           );
         for (const [role, data] of Object.entries(body.dashboards ?? {})) {
-          if (data.nextSession) data.nextSession = make('DashboardSessionItem2', data.nextSession);
+          if (data.nextSession) data.nextSession = make('DashboardSessionItem', data.nextSession);
           if (data.nearestAssignmentDeadline)
             data.nearestAssignmentDeadline = make(
-              'DashboardAssignmentItem2',
+              'DashboardAssignmentItem',
               data.nearestAssignmentDeadline,
             );
           if (data.upcomingExams)

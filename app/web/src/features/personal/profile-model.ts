@@ -28,7 +28,7 @@ export function profilePatch(values: {
     displayName: values.displayName.trim() || null,
     username: values.username.trim(),
     ...(values.dateOfBirth ? { dateOfBirth: values.dateOfBirth } : {}),
-    ...(values.bio !== undefined ? { bio: values.bio.trim() || null } : {}),
+    ...(values.bio !== undefined ? { bio: values.bio.trim() } : {}),
   };
 }
 export function localToday() {

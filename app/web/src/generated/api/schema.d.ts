@@ -1544,6 +1544,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * شروع یا بازیابی Direct سراسریِ همان دو حساب
+         * @description نشست و حساب معتبر لازم است؛ نقش، مدرسه، سازمان، کلاس، رابطهٔ آموزشی، اشتراک، مخاطب ذخیره‌شده و آنلاین‌بودن گیرنده پیش‌شرط نیستند. Scope معتبر Personal یا Organization در این عملیات به Personal با OrganizationId=null هدایت می‌شود. رکورد سازمانی قدیمی تبدیل یا ادغام نمی‌شود و تاریخچه/ACL آن محفوظ است. زوج Personal یکتا و تکرار/رقابت درخواست‌ها همان گفتگو را برمی‌گرداند. Block هر دو جهت، Privacy انتخابی مخاطب، وضعیت حساب و Safety ارسال مستقل باقی می‌مانند.
+         */
         post: operations["post_api_v1_conversations_direct"];
         delete?: never;
         options?: never;
@@ -5845,6 +5849,8 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {string} */
+        AcademicPeriodStatus: "Active" | "Closed";
         SchoolPageOfAcademicPeriodResult: {
             /** Format: date-time */
             dataAsOfUtc: string;
@@ -5868,8 +5874,6 @@ export interface components {
             endDate: string;
             status: components["schemas"]["AcademicPeriodStatus"];
         };
-        /** @enum {string} */
-        AcademicPeriodStatus: "Active" | "Closed";
         MakanProblemDetails: {
             type?: string;
             title?: string;
@@ -5948,16 +5952,11 @@ export interface components {
             kind: components["schemas"]["ContactMutationKind"];
             /** Format: int64 */
             expectedServerVersion: number | null;
-            /** @default null */
-            savedName: string | null;
-            /** @default null */
-            phones: string[] | null;
+            savedName?: string | null;
+            phones?: string[] | null;
             nameOrigin?: components["schemas"]["ContactNameOrigin"];
-            /**
-             * Format: uuid
-             * @default null
-             */
-            linkedAccountUserId: string | null;
+            /** Format: uuid */
+            linkedAccountUserId?: string | null;
         };
         /** @enum {string} */
         ContactMutationKind: "Upsert" | "Delete" | "LinkAccount";
@@ -5982,7 +5981,7 @@ export interface components {
         };
         ContactDeltaResult: {
             upserts: components["schemas"]["AddressBookEntryResult"][];
-            tombstones: unknown[];
+            tombstones: components["schemas"]["AddressBookEntryResult"][];
             nextCursor: string;
             /** Format: int64 */
             serverVersion: number;
@@ -6005,16 +6004,10 @@ export interface components {
         AiSourcePreflightCommand: {
             operation: components["schemas"]["AiSourceOperation"];
             selectedSourceIds: string[] | null;
-            /**
-             * Format: uuid
-             * @default null
-             */
-            classId: string | null;
-            /**
-             * Format: uuid
-             * @default null
-             */
-            assignmentId: string | null;
+            /** Format: uuid */
+            classId?: string | null;
+            /** Format: uuid */
+            assignmentId?: string | null;
         };
         /** @enum {string} */
         AiSourceOperation: "Chat" | "StudyPlan" | "HomeworkExplain" | "TeacherActivitySuggestions";
@@ -6041,30 +6034,21 @@ export interface components {
             selectedSourceIds?: string[] | null;
             /** Format: uuid */
             operationId?: string | null;
-            assistantProfile?: components["schemas"]["AiAssistantProfile"];
-            mode?: components["schemas"]["NullableOfAiChatMode"];
-            sourceIntent?: components["schemas"]["NullableOfAiSourceIntent"];
+            assistantProfile?: (null) | components["schemas"]["AiAssistantProfile"];
+            /** @enum {string|null} */
+            mode?: "General" | "Auto" | "SourcesOnly" | null;
+            /** @enum {string|null} */
+            sourceIntent?: "General" | "SourceFocused" | null;
             selectedSources?: components["schemas"]["KnowledgeSourceVersion"][] | null;
         };
         /** @description اختیاری و مستقل از Authorization؛ grade عدد صحیح سخت‌گیرانه، proficiency با حروف دقیق، goals حداکثر ۸ متن غیرخالی با سقف ۸۰ Unicode code point. null goals به آرایهٔ خالی wire تبدیل می‌شود. */
         AiAssistantProfile: {
-            /**
-             * Format: int32
-             * @default null
-             */
-            gradeLevel: number | null;
-            /**
-             * @default null
-             * @enum {string|null}
-             */
-            proficiency: "Beginner" | "Intermediate" | "Advanced" | null;
-            /** @default null */
-            goals: string[] | null;
-        } | null;
-        /** @enum {string|null} */
-        NullableOfAiChatMode: "General" | "Auto" | "SourcesOnly" | null;
-        /** @enum {string|null} */
-        NullableOfAiSourceIntent: "General" | "SourceFocused" | null;
+            /** Format: int32 */
+            gradeLevel?: number | null;
+            /** @enum {string|null} */
+            proficiency?: "Beginner" | "Intermediate" | "Advanced" | null;
+            goals?: string[] | null;
+        };
         KnowledgeSourceVersion: {
             /** Format: uuid */
             sourceId: string;
@@ -6077,7 +6061,7 @@ export interface components {
             conversationId: string | null;
             answer: components["schemas"]["AiMessage"];
             insights: components["schemas"]["AiInsight"][];
-            risks: unknown[];
+            risks: components["schemas"]["AiInsight"][];
             recommendations: components["schemas"]["AiRecommendation"][];
             sources: components["schemas"]["AiSourceReference"][];
             provenance?: components["schemas"]["AiChatProvenance"];
@@ -6110,8 +6094,7 @@ export interface components {
         };
         AiChatProvenance: {
             kind: components["schemas"]["AiChatProvenanceKind"];
-            /** @default null */
-            reason: string | null;
+            reason?: string | null;
         };
         /** @enum {string} */
         AiChatProvenanceKind: "General" | "GeneralFallback" | "KnowledgeRag";
@@ -6134,8 +6117,8 @@ export interface components {
             correlationId: string | null;
             summary: string;
             strengths: components["schemas"]["AiInsight"][];
-            weaknesses: unknown[];
-            risks: unknown[];
+            weaknesses: components["schemas"]["AiInsight"][];
+            risks: components["schemas"]["AiInsight"][];
             recommendations: components["schemas"]["AiRecommendation"][];
             sources: components["schemas"]["AiSourceReference"][];
             metadata: components["schemas"]["AiResponseMetadata"];
@@ -6232,8 +6215,8 @@ export interface components {
             correlationId: string | null;
             summary: string;
             strengths: components["schemas"]["AiInsight"][];
-            attentionAreas: unknown[];
-            risks: unknown[];
+            attentionAreas: components["schemas"]["AiInsight"][];
+            risks: components["schemas"]["AiInsight"][];
             recommendations: components["schemas"]["AiRecommendation"][];
             sources: components["schemas"]["AiSourceReference"][];
             metadata: components["schemas"]["AiResponseMetadata"];
@@ -6303,7 +6286,7 @@ export interface components {
             maxScore: number;
             assignmentRowVersion: string;
             versionRowVersion: string;
-            classRef?: components["schemas"]["AcademicClassRefDto"];
+            classRef?: (null) | components["schemas"]["AcademicClassRefDto"];
             attachmentFileIds?: string[];
         };
         /** @enum {string} */
@@ -6312,7 +6295,7 @@ export interface components {
             kind: components["schemas"]["AcademicClassKind"];
             /** Format: uuid */
             classId: string;
-        } | null;
+        };
         /** @enum {string} */
         AcademicClassKind: "OrganizationClass" | "PersonalClass";
         CreateAssignmentDraftCommand: {
@@ -6333,8 +6316,7 @@ export interface components {
              * @description حداکثر دو رقم اعشار؛ سقف واقعی نمرهٔ ارزیابی از AssignmentVersion یا QuestionVersion تثبیت‌شده گرفته می‌شود، نه مقدار جهانی ۲۰.
              */
             maxScore: number;
-            /** @default null */
-            attachmentFileIds: string[] | null;
+            attachmentFileIds?: string[] | null;
         };
         UpdateAssignmentDraftCommand: {
             /** @description محدودیت طول پس از Trim اعمال می‌شود؛ فیلد اجباری نباید فقط whitespace باشد. */
@@ -6364,8 +6346,7 @@ export interface components {
              * @description Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.
              */
             expectedVersionRowVersion: string;
-            /** @default null */
-            attachmentFileIds: string[] | null;
+            attachmentFileIds?: string[] | null;
         };
         PublishAssignmentCommand: {
             /**
@@ -6383,7 +6364,7 @@ export interface components {
             assignment: components["schemas"]["AssignmentResult"];
             /** Format: int32 */
             recipientCount: number;
-            publicationReceipt?: components["schemas"]["AcademicPublicationReceipt"];
+            publicationReceipt?: (null) | components["schemas"]["AcademicPublicationReceipt"];
         };
         AcademicPublicationReceipt: {
             /** Format: uuid */
@@ -6396,7 +6377,7 @@ export interface components {
             /** Format: int32 */
             sourceRevision: number;
             deliveryState: string;
-        } | null;
+        };
         /** @enum {string} */
         AcademicActivityKind: "Lesson" | "Assignment" | "Exam" | "Session";
         AssistantContextResult: {
@@ -6405,7 +6386,8 @@ export interface components {
             organizationId: string | null;
             /** Format: uuid */
             membershipId: string | null;
-            role: components["schemas"]["NullableOfOrganizationRole"];
+            /** @enum {string|null} */
+            role: "Student" | "Teacher" | "Parent" | "Manager" | null;
             /** Format: uuid */
             subjectOrganizationPersonId: string | null;
             /** Format: uuid */
@@ -6418,36 +6400,20 @@ export interface components {
         };
         /** @enum {string} */
         AssistantDataContextKind: "Personal" | "Organization" | "OrganizationClass";
-        /** @enum {string|null} */
-        NullableOfOrganizationRole: "Student" | "Teacher" | "Parent" | "Manager" | null;
         SelectAssistantContextCommand: {
             kind: components["schemas"]["AssistantDataContextKind"];
             /** Format: uuid */
             clientOperationId: string;
-            /**
-             * Format: uuid
-             * @default null
-             */
-            membershipId: string | null;
-            role?: components["schemas"]["NullableOfOrganizationRole2"];
-            /**
-             * Format: uuid
-             * @default null
-             */
-            subjectOrganizationPersonId: string | null;
-            /**
-             * Format: uuid
-             * @default null
-             */
-            classId: string | null;
-            /** @default null */
-            expectedVersion: string | null;
+            /** Format: uuid */
+            membershipId?: string | null;
+            /** @enum {string|null} */
+            role?: "Student" | "Teacher" | "Parent" | "Manager" | null;
+            /** Format: uuid */
+            subjectOrganizationPersonId?: string | null;
+            /** Format: uuid */
+            classId?: string | null;
+            expectedVersion?: string | null;
         };
-        /**
-         * @default null
-         * @enum {string|null}
-         */
-        NullableOfOrganizationRole2: "Student" | "Teacher" | "Parent" | "Manager" | null;
         RequestOtpCommand: {
             phoneNumber: string;
         };
@@ -6464,8 +6430,7 @@ export interface components {
             challengeId: string;
             phoneNumber: string;
             code: string;
-            /** @default null */
-            deviceName: string | null;
+            deviceName?: string | null;
         };
         VerifyOtpResult: {
             accessToken: string;
@@ -6486,22 +6451,17 @@ export interface components {
             lastName: string | null;
             displayName: string | null;
             username: string | null;
-            /**
-             * Format: date
-             * @default null
-             */
-            dateOfBirth: string | null;
-            profilePhoto?: components["schemas"]["ProfilePhotoResult"];
-            /** @default null */
-            bio: string | null;
+            /** Format: date */
+            dateOfBirth?: string | null;
+            profilePhoto?: (null) | components["schemas"]["ProfilePhotoResult"];
+            bio?: string | null;
         };
-        /** @default null */
         ProfilePhotoResult: {
             /** Format: uuid */
             fileAssetId: string;
             contentType: string;
             downloadUrl?: string | null;
-        } | null;
+        };
         RefreshSessionCommand: {
             refreshToken: string;
         };
@@ -6559,6 +6519,8 @@ export interface components {
         };
         /** @enum {string} */
         ClassStatus: "Draft" | "Active" | "Completed" | "Archived";
+        /** @enum {string} */
+        EnrollmentStatus: "Active" | "Completed" | "Withdrawn";
         SchoolPageOfClassLearnerResult: {
             /** Format: date-time */
             dataAsOfUtc: string;
@@ -6581,7 +6543,7 @@ export interface components {
             userId: string | null;
             displayName: string;
             username: string | null;
-            profilePhoto: components["schemas"]["ProfilePhotoResult2"];
+            profilePhoto: (null) | components["schemas"]["ProfilePhotoResult"];
             status: components["schemas"]["EnrollmentStatus"];
             /** Format: date-time */
             enrolledAtUtc: string;
@@ -6589,14 +6551,8 @@ export interface components {
             endedAtUtc: string | null;
             version: string;
         };
-        ProfilePhotoResult2: {
-            /** Format: uuid */
-            fileAssetId: string;
-            contentType: string;
-            downloadUrl?: string | null;
-        } | null;
         /** @enum {string} */
-        EnrollmentStatus: "Active" | "Completed" | "Withdrawn";
+        TeacherAssignmentStatus: "Active" | "Ended";
         SchoolPageOfClassTeacherResult: {
             /** Format: date-time */
             dataAsOfUtc: string;
@@ -6619,7 +6575,7 @@ export interface components {
             personId: string | null;
             displayName: string;
             username: string | null;
-            profilePhoto: components["schemas"]["ProfilePhotoResult2"];
+            profilePhoto: (null) | components["schemas"]["ProfilePhotoResult"];
             status: components["schemas"]["TeacherAssignmentStatus"];
             /** Format: date-time */
             assignedAtUtc: string;
@@ -6627,8 +6583,6 @@ export interface components {
             endedAtUtc: string | null;
             version: string;
         };
-        /** @enum {string} */
-        TeacherAssignmentStatus: "Active" | "Ended";
         AssignTeacherCommand: {
             /** Format: uuid */
             teacherMembershipId: string;
@@ -6689,12 +6643,7 @@ export interface components {
         };
         EndEnrollmentCommand: {
             finalStatus: components["schemas"]["EnrollmentStatus"];
-            /**
-             * Format: byte
-             * @description Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.
-             * @default null
-             */
-            expectedVersion: string | null;
+            expectedVersion?: string | null;
         };
         EndTeacherAssignmentCommand: {
             /**
@@ -6702,7 +6651,7 @@ export interface components {
              * @description Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.
              */
             expectedVersion: string;
-        } | null;
+        };
         SchoolPageOfClassLessonResult: {
             /** Format: date-time */
             dataAsOfUtc: string;
@@ -6742,7 +6691,7 @@ export interface components {
             attachments: components["schemas"]["LessonAttachmentResult"][];
             /** @default false */
             replayed: boolean;
-            publicationReceipt?: components["schemas"]["AcademicPublicationReceipt"];
+            publicationReceipt?: (null) | components["schemas"]["AcademicPublicationReceipt"];
         };
         /** @enum {string} */
         LessonStatus: "Draft" | "Published";
@@ -6783,7 +6732,7 @@ export interface components {
             /** Format: uuid */
             organizationId: string;
             state: components["schemas"]["CommerceSummaryState"];
-            subscription: components["schemas"]["CommerceSubscriptionDto"];
+            subscription: (null) | components["schemas"]["CommerceSubscriptionDto"];
             entitlements: components["schemas"]["CommerceEntitlementDto"][];
             quotas: components["schemas"]["CommerceQuotaDto"][];
             /** Format: date-time */
@@ -6814,7 +6763,7 @@ export interface components {
             startsAtUtc: string;
             /** Format: date-time */
             endsAtUtc: string | null;
-        } | null;
+        };
         /** @enum {string} */
         SubscriptionStatus: "Pending" | "Active" | "Expired" | "Cancelled" | "Scheduled";
         CommerceEntitlementDto: {
@@ -6860,7 +6809,8 @@ export interface components {
             /** Format: date-time */
             paidAtUtc: string | null;
             fulfillmentState: components["schemas"]["OrderFulfillmentState"];
-            latestPaymentStatus: components["schemas"]["NullableOfPaymentAttemptStatus"];
+            /** @enum {string|null} */
+            latestPaymentStatus: "Created" | "Initiating" | "PendingVerification" | "Succeeded" | "Failed" | "Unknown" | null;
             /** Format: double */
             priceToman?: number;
             displayCurrency?: string | null;
@@ -6869,19 +6819,14 @@ export interface components {
         OrderStatus: "PendingPayment" | "Paid" | "Cancelled";
         /** @enum {string} */
         OrderFulfillmentState: "NotStarted" | "SubscriptionActivationPending" | "SubscriptionActivated" | "ProvisioningPending" | "ProvisioningCompleted" | "ProvisioningNeedsAttention";
-        /** @enum {string|null} */
-        NullableOfPaymentAttemptStatus: "Created" | "Initiating" | "PendingVerification" | "Succeeded" | "Failed" | "Unknown" | null;
         CreateOrderCommand: {
             /** Format: uuid */
             planVersionId: string;
             /** Format: uuid */
             clientOperationId: string;
             purpose?: components["schemas"]["CommercialOrderPurpose"];
-            /**
-             * Format: uuid
-             * @default null
-             */
-            subscriptionId: string | null;
+            /** Format: uuid */
+            subscriptionId?: string | null;
             /** Format: uuid */
             schoolApplicationId?: string | null;
             /** Format: int64 */
@@ -6954,7 +6899,7 @@ export interface components {
             replayed: boolean;
         };
         CommercialQuoteDto: {
-            purpose: components["schemas"]["CommercialOrderPurpose2"];
+            purpose: components["schemas"]["CommercialOrderPurpose"];
             /** Format: uuid */
             planVersionId: string;
             /** Format: uuid */
@@ -6977,8 +6922,6 @@ export interface components {
             previewOnly?: boolean;
             startsUponVerifiedPayment?: boolean;
         };
-        /** @enum {string} */
-        CommercialOrderPurpose2: "Purchase" | "Renewal" | "Upgrade";
         CommercialQuotaDto: {
             key: components["schemas"]["QuotaKey"];
             kind: components["schemas"]["QuotaKind"];
@@ -7081,20 +7024,13 @@ export interface components {
         SubscriptionDisplayState: "NoSubscription" | "PendingPayment" | "Active" | "QuotaWarning" | "QuotaExceeded" | "GracePeriod" | "Expired" | "ScheduledDowngrade" | "LegacyPendingContract";
         AiQuotaPreflightCommand: {
             contextType: components["schemas"]["CommerceContextType"];
-            /**
-             * Format: uuid
-             * @default null
-             */
-            contextId: string | null;
-            payer?: components["schemas"]["NullableOfAiPayerSelection"];
+            /** Format: uuid */
+            contextId?: string | null;
+            /** @enum {string|null} */
+            payer?: "Individual" | "Organization" | "FreeTrial" | null;
         };
         /** @enum {string} */
         CommerceContextType: "Personal" | "PersonalClass" | "Organization";
-        /**
-         * @default null
-         * @enum {string|null}
-         */
-        NullableOfAiPayerSelection: "Individual" | "Organization" | "FreeTrial" | null;
         AiQuotaPreflightDto: {
             payer: components["schemas"]["AiPayerSelection"];
             ownerType: components["schemas"]["SubscriptionOwnerType"];
@@ -7183,9 +7119,8 @@ export interface components {
             isSavedContact: boolean;
             isFavorite: boolean;
             canStartDirect: boolean;
-            profilePhoto?: components["schemas"]["ProfilePhotoResult"];
-            /** @default null */
-            bio: string | null;
+            profilePhoto?: (null) | components["schemas"]["ProfilePhotoResult"];
+            bio?: string | null;
         };
         SaveUserContactCommand: {
             /** Format: uuid */
@@ -7239,18 +7174,14 @@ export interface components {
             /** Format: uuid */
             clientMessageId: string;
             title: string;
-            mode: components["schemas"]["NullableOfConversationChecklistMode"];
+            /** @enum {string|null} */
+            mode: "Personal" | "Collaborative" | null;
             items: components["schemas"]["ChecklistItemInput"][];
-            /**
-             * Format: uuid
-             * @default null
-             */
-            topicId: string | null;
+            /** Format: uuid */
+            topicId?: string | null;
             /** @default false */
             isSilent: boolean;
         };
-        /** @enum {string|null} */
-        NullableOfConversationChecklistMode: "Personal" | "Collaborative" | null;
         ChecklistItemInput: {
             /** Format: uuid */
             itemId: string;
@@ -7298,15 +7229,15 @@ export interface components {
         };
         UpdateConversationChecklistCommand: {
             title: string;
-            mode: components["schemas"]["NullableOfConversationChecklistMode"];
+            /** @enum {string|null} */
+            mode: "Personal" | "Collaborative" | null;
             items: components["schemas"]["ChecklistItemInput"][];
             expectedVersion: string;
         };
         SetChecklistItemCommand: {
             isChecked: boolean | null;
             expectedDefinitionVersion: string;
-            /** @default null */
-            expectedStateVersion: string | null;
+            expectedStateVersion?: string | null;
         };
         ConversationInvitationResult: {
             /** Format: uuid */
@@ -7371,7 +7302,7 @@ export interface components {
             /** Format: uuid */
             conversationId: string;
             alreadyMember: boolean;
-            joinRequest: components["schemas"]["ConversationJoinRequestResult"];
+            joinRequest: (null) | components["schemas"]["ConversationJoinRequestResult"];
         };
         ConversationJoinRequestResult: {
             /** Format: uuid */
@@ -7386,26 +7317,12 @@ export interface components {
             /** Format: date-time */
             expiresAtUtc: string;
             version: string;
-        } | null;
+        };
         /** @enum {string} */
         ConversationJoinRequestStatus: "Pending" | "Approved" | "Rejected" | "Cancelled" | "Expired";
         ConversationJoinRequestPageResult: {
-            items: components["schemas"]["ConversationJoinRequestResult2"][];
+            items: components["schemas"]["ConversationJoinRequestResult"][];
             hasMore: boolean;
-        };
-        ConversationJoinRequestResult2: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            conversationId: string;
-            /** Format: uuid */
-            userId: string;
-            status: components["schemas"]["ConversationJoinRequestStatus"];
-            /** Format: date-time */
-            createdAtUtc: string;
-            /** Format: date-time */
-            expiresAtUtc: string;
-            version: string;
         };
         CompleteJoinRequestCommand: {
             expectedVersion: string;
@@ -7413,7 +7330,7 @@ export interface components {
         ConversationPhotoMutationResult: {
             /** Format: uuid */
             conversationId: string;
-            photo: components["schemas"]["ConversationPhotoResult"];
+            photo: (null) | components["schemas"]["ConversationPhotoResult"];
             version: string;
         };
         ConversationPhotoResult: {
@@ -7421,7 +7338,7 @@ export interface components {
             fileAssetId: string;
             contentType: string;
             downloadUrl?: string | null;
-        } | null;
+        };
         ProblemDetails: {
             type?: string | null;
             title?: string | null;
@@ -7444,18 +7361,11 @@ export interface components {
             isAnonymous: boolean | null;
             /** @default false */
             isQuiz: boolean;
-            /**
-             * Format: int32
-             * @default null
-             */
-            correctOptionNumber: number | null;
-            /** @default null */
-            explanation: string | null;
-            /**
-             * Format: uuid
-             * @default null
-             */
-            topicId: string | null;
+            /** Format: int32 */
+            correctOptionNumber?: number | null;
+            explanation?: string | null;
+            /** Format: uuid */
+            topicId?: string | null;
             /** @default false */
             isSilent: boolean;
         };
@@ -7494,8 +7404,7 @@ export interface components {
         };
         VoteConversationPollCommand: {
             optionNumbers: number[];
-            /** @default null */
-            expectedVoteVersion: string | null;
+            expectedVoteVersion?: string | null;
         };
         CloseConversationPollCommand: {
             expectedVersion: string;
@@ -7515,7 +7424,7 @@ export interface components {
             userId: string;
             username: string;
             displayName: string;
-            profilePhoto?: components["schemas"]["ProfilePhotoResult"];
+            profilePhoto?: (null) | components["schemas"]["ProfilePhotoResult"];
         };
         /** @enum {string} */
         ConversationListFilter: "All" | "Direct" | "Group" | "Channel" | "Unread" | "Archived" | "Saved";
@@ -7532,7 +7441,7 @@ export interface components {
             /** Format: uuid */
             organizationId: string | null;
             title: string | null;
-            otherParticipant: components["schemas"]["SafeMessagingIdentityResult2"];
+            otherParticipant: (null) | components["schemas"]["SafeMessagingIdentityResult"];
             lastMessagePreview: string | null;
             /** Format: date-time */
             lastMessageAtUtc: string | null;
@@ -7553,30 +7462,23 @@ export interface components {
             mutedUntilUtc: string | null;
             isPinned: boolean;
             isManuallyUnread: boolean;
-            organization: components["schemas"]["ConversationOrganizationBadgeResult"];
-            official?: components["schemas"]["OfficialSpaceMetadata"];
+            organization: (null) | components["schemas"]["ConversationOrganizationBadgeResult"];
+            official?: (null) | components["schemas"]["OfficialSpaceMetadata"];
             isOfficial?: boolean;
             effectiveCapabilities?: components["schemas"]["ConversationEffectiveCapabilities"];
-            photo?: components["schemas"]["ConversationPhotoResult"];
+            photo?: (null) | components["schemas"]["ConversationPhotoResult"];
         };
         /** @enum {string} */
         ConversationType: "Direct" | "Group" | "Channel" | "Saved";
         /** @enum {string} */
         ConversationScope: "Personal" | "Organization";
-        SafeMessagingIdentityResult2: {
-            /** Format: uuid */
-            userId: string;
-            username: string;
-            displayName: string;
-            profilePhoto?: components["schemas"]["ProfilePhotoResult"];
-        } | null;
         /** @enum {string} */
         ConversationMuteMode: "None" | "Permanent" | "Until";
         ConversationOrganizationBadgeResult: {
             /** Format: uuid */
             organizationId: string;
             organizationName: string;
-        } | null;
+        };
         OfficialSpaceMetadata: {
             sourceKind: components["schemas"]["OfficialSourceKind"];
             /** Format: uuid */
@@ -7586,7 +7488,7 @@ export interface components {
             purpose: components["schemas"]["ConversationType"];
             displayLabel: string;
             version: string;
-        } | null;
+        };
         /** @enum {string} */
         OfficialSourceKind: "Organization" | "Class" | "PersonalClass";
         ConversationEffectiveCapabilities: {
@@ -7632,22 +7534,14 @@ export interface components {
             title: string;
             description: string | null;
             initialParticipantUserIds: string[] | null;
-            visibility?: components["schemas"]["ConversationVisibility2"];
-            groupHistoryPolicy?: components["schemas"]["GroupHistoryPolicy2"];
-            memberCapabilities?: components["schemas"]["NullableOfGroupMemberCapability"];
+            visibility?: components["schemas"]["ConversationVisibility"];
+            groupHistoryPolicy?: components["schemas"]["GroupHistoryPolicy"];
+            memberCapabilities?: string | null;
         };
-        /**
-         * @default Private
-         * @enum {string}
-         */
-        ConversationVisibility2: "Private" | "Public";
-        /**
-         * @default FullHistory
-         * @enum {string}
-         */
-        GroupHistoryPolicy2: "FullHistory" | "FromJoin";
-        /** @default null */
-        NullableOfGroupMemberCapability: string | null;
+        /** @enum {string} */
+        ConversationVisibility: "Private" | "Public";
+        /** @enum {string} */
+        GroupHistoryPolicy: "FullHistory" | "FromJoin";
         ManagedConversationResult: {
             /** Format: uuid */
             conversationId: string;
@@ -7671,14 +7565,10 @@ export interface components {
             alreadyExisted: boolean;
             initialTargets?: components["schemas"]["ConversationInitialTargetResult"][];
             effectiveCapabilities?: components["schemas"]["ConversationEffectiveCapabilities"];
-            photo?: components["schemas"]["ConversationPhotoResult"];
+            photo?: (null) | components["schemas"]["ConversationPhotoResult"];
         };
         /** @enum {string} */
         ConversationManagementPolicy: "None" | "UserManaged" | "SystemManagedAcademic";
-        /** @enum {string} */
-        ConversationVisibility: "Private" | "Public";
-        /** @enum {string} */
-        GroupHistoryPolicy: "FullHistory" | "FromJoin";
         /** @enum {string} */
         ConversationStatus: "Active" | "Archived";
         ConversationParticipantResult: {
@@ -7738,11 +7628,6 @@ export interface components {
             createdAtUtc: string;
             alreadyExisted: boolean;
         };
-        /**
-         * @default All
-         * @enum {string}
-         */
-        ConversationListFilter2: "All" | "Direct" | "Group" | "Channel" | "Unread" | "Archived" | "Saved";
         ConversationMessagePageResult: {
             messages: components["schemas"]["ConversationMessageResult"][];
             /** Format: int64 */
@@ -7760,7 +7645,8 @@ export interface components {
             clientMessageId: string;
             /** Format: int64 */
             sequence: number;
-            kind: components["schemas"]["NullableOfMessageKind"];
+            /** @enum {string|null} */
+            kind: "Text" | "Image" | "Video" | "Voice" | "File" | "ContactCard" | "Poll" | "Checklist" | null;
             text: string | null;
             /** Format: date-time */
             sentAtUtc: string;
@@ -7770,36 +7656,32 @@ export interface components {
             deletedAtUtc: string | null;
             isEdited: boolean;
             isDeleted: boolean;
-            reply: components["schemas"]["MessageReplySummaryResult"];
+            reply: (null) | components["schemas"]["MessageReplySummaryResult"];
             isForwarded: boolean;
             reactions: components["schemas"]["MessageReactionSummaryResult"][];
             mentions: components["schemas"]["SafeMessagingIdentityResult"][];
             attachments: components["schemas"]["MessageAttachmentResult"][];
-            contactCard: components["schemas"]["ContactCardResult"];
+            contactCard: (null) | components["schemas"]["ContactCardResult"];
             isPinned: boolean;
             version: string;
-            /**
-             * Format: uuid
-             * @default null
-             */
-            topicId: string | null;
+            /** Format: uuid */
+            topicId?: string | null;
             /** @default false */
             isSilent: boolean;
             originKind?: string;
-            academicActivity?: components["schemas"]["AcademicActivityCardResult"];
+            academicActivity?: (null) | components["schemas"]["AcademicActivityCardResult"];
         };
-        /** @enum {string|null} */
-        NullableOfMessageKind: "Text" | "Image" | "Video" | "Voice" | "File" | "ContactCard" | "Poll" | "Checklist" | null;
         MessageReplySummaryResult: {
             /** Format: uuid */
             messageId: string;
             /** Format: uuid */
             senderUserId: string | null;
-            kind: components["schemas"]["NullableOfMessageKind"];
+            /** @enum {string|null} */
+            kind: "Text" | "Image" | "Video" | "Voice" | "File" | "ContactCard" | "Poll" | "Checklist" | null;
             text: string | null;
             isDeleted: boolean;
             isUnavailable: boolean;
-        } | null;
+        };
         MessageReactionSummaryResult: {
             reaction: components["schemas"]["MessageReactionType"];
             /** Format: int32 */
@@ -7824,7 +7706,7 @@ export interface components {
             userId: string;
             username: string;
             displayName: string;
-        } | null;
+        };
         AcademicActivityCardResult: {
             /** Format: uuid */
             eventId: string;
@@ -7856,11 +7738,10 @@ export interface components {
             availableUntilUtc: string | null;
             state: string;
             isActionable: boolean;
-            sessionAction?: components["schemas"]["NullableOfSessionActivityAction"];
-            classRef?: components["schemas"]["AcademicClassRefDto"];
-        } | null;
-        /** @enum {string|null} */
-        NullableOfSessionActivityAction: "Scheduled" | "Rescheduled" | "Cancelled" | "Completed" | null;
+            /** @enum {string|null} */
+            sessionAction?: "Scheduled" | "Rescheduled" | "Cancelled" | "Completed" | null;
+            classRef?: (null) | components["schemas"]["AcademicClassRefDto"];
+        };
         SendMessageCommand: {
             /** Format: uuid */
             clientMessageId?: string;
@@ -7897,11 +7778,8 @@ export interface components {
             destinationConversationId: string;
             /** Format: uuid */
             clientMessageId: string;
-            /**
-             * Format: uuid
-             * @default null
-             */
-            destinationTopicId: string | null;
+            /** Format: uuid */
+            destinationTopicId?: string | null;
             /** @default false */
             isSilent: boolean;
         };
@@ -7963,10 +7841,8 @@ export interface components {
         };
         ChangeConversationMemberRoleCommand: {
             role: components["schemas"]["ConversationParticipantRole"];
-            adminPermissions?: components["schemas"]["ConversationAdminPermission2"];
+            adminPermissions?: components["schemas"]["ConversationAdminPermission"];
         };
-        /** @default None */
-        ConversationAdminPermission2: string;
         UpdateConversationSettingsCommand: {
             visibility: components["schemas"]["ConversationVisibility"];
             groupHistoryPolicy: components["schemas"]["GroupHistoryPolicy"];
@@ -8026,6 +7902,8 @@ export interface components {
             status: components["schemas"]["ConversationTopicStatus"];
             expectedVersion: string;
         };
+        /** @enum {string} */
+        CourseStatus: "Active" | "Archived";
         SchoolPageOfCourseResult: {
             /** Format: date-time */
             dataAsOfUtc: string;
@@ -8045,8 +7923,6 @@ export interface components {
             title: string;
             status: components["schemas"]["CourseStatus"];
         };
-        /** @enum {string} */
-        CourseStatus: "Active" | "Archived";
         CreateCourseCommand: {
             title: string;
         };
@@ -8056,8 +7932,8 @@ export interface components {
             /** Format: uuid */
             organizationId: string;
             audience: components["schemas"]["DashboardAudience"];
-            nextSession: components["schemas"]["DashboardSessionItem"];
-            nearestAssignmentDeadline: components["schemas"]["DashboardAssignmentItem"];
+            nextSession: (null) | components["schemas"]["DashboardSessionItem"];
+            nearestAssignmentDeadline: (null) | components["schemas"]["DashboardAssignmentItem"];
             recentReleasedFeedback: components["schemas"]["StudentReleasedAssignmentItem"][];
             upcomingExams: components["schemas"]["DashboardExamItem"][];
             attendanceSummary: components["schemas"]["DashboardAttendanceSummary"];
@@ -8080,7 +7956,7 @@ export interface components {
             timeZoneId: string;
             meetingUrl: string | null;
             status: components["schemas"]["SessionStatus"];
-        } | null;
+        };
         /** @enum {string} */
         SessionStatus: "Scheduled" | "Cancelled" | "Completed";
         DashboardAssignmentItem: {
@@ -8096,7 +7972,7 @@ export interface components {
             dueAtUtc: string;
             allowLateSubmission: boolean;
             status: components["schemas"]["StudentAssignmentActionStatus"];
-        } | null;
+        };
         /** @enum {string} */
         StudentAssignmentActionStatus: "NotStarted" | "Draft" | "Submitted" | "SubmittedLate" | "Graded";
         StudentReleasedAssignmentItem: {
@@ -8128,8 +8004,10 @@ export interface components {
             availableUntilUtc: string;
             /** Format: int32 */
             durationMinutes: number;
-            latestAttemptStatus: components["schemas"]["NullableOfExamAttemptStatus"];
-            resultReleaseStatus: components["schemas"]["NullableOfExamResultReleaseStatus"];
+            /** @enum {string|null} */
+            latestAttemptStatus: "InProgress" | "Expired" | "Finalized" | null;
+            /** @enum {string|null} */
+            resultReleaseStatus: "AwaitingGrading" | "AwaitingRelease" | "Released" | null;
             /** Format: double */
             releasedScore: number | null;
             /** Format: double */
@@ -8137,10 +8015,6 @@ export interface components {
             /** Format: date-time */
             releasedAtUtc: string | null;
         };
-        /** @enum {string|null} */
-        NullableOfExamAttemptStatus: "InProgress" | "Expired" | "Finalized" | null;
-        /** @enum {string|null} */
-        NullableOfExamResultReleaseStatus: "AwaitingGrading" | "AwaitingRelease" | "Released" | null;
         DashboardAttendanceSummary: {
             /** Format: int32 */
             eligibleSessionCount: number;
@@ -8163,9 +8037,9 @@ export interface components {
             /** Format: uuid */
             organizationId: string;
             audience: components["schemas"]["DashboardAudience"];
-            selectedLearner: components["schemas"]["DashboardLearner"];
-            upcomingSessions: components["schemas"]["DashboardSessionItem2"][];
-            assignments: components["schemas"]["DashboardAssignmentItem2"][];
+            selectedLearner: (null) | components["schemas"]["DashboardLearner"];
+            upcomingSessions: components["schemas"]["DashboardSessionItem"][];
+            assignments: components["schemas"]["DashboardAssignmentItem"][];
             releasedAssignmentResults: components["schemas"]["ParentReleasedAssignmentItem"][];
             exams: components["schemas"]["DashboardExamItem"][];
             attendanceSummary: components["schemas"]["DashboardAttendanceSummary"];
@@ -8176,35 +8050,6 @@ export interface components {
             /** Format: uuid */
             learnerOrganizationPersonId: string;
             displayName: string;
-        } | null;
-        DashboardSessionItem2: {
-            /** Format: uuid */
-            sessionId: string;
-            /** Format: uuid */
-            classId: string;
-            classTitle: string;
-            title: string;
-            /** Format: date-time */
-            startUtc: string;
-            /** Format: date-time */
-            endUtc: string;
-            timeZoneId: string;
-            meetingUrl: string | null;
-            status: components["schemas"]["SessionStatus"];
-        };
-        DashboardAssignmentItem2: {
-            /** Format: uuid */
-            assignmentId: string;
-            /** Format: uuid */
-            assignmentVersionId: string;
-            /** Format: uuid */
-            classId: string;
-            classTitle: string;
-            title: string;
-            /** Format: date-time */
-            dueAtUtc: string;
-            allowLateSubmission: boolean;
-            status: components["schemas"]["StudentAssignmentActionStatus"];
         };
         ParentReleasedAssignmentItem: {
             /** Format: uuid */
@@ -8227,7 +8072,7 @@ export interface components {
             organizationId: string;
             audience: components["schemas"]["DashboardAudience"];
             assignedClasses: components["schemas"]["DashboardClassItem"][];
-            upcomingSessions: components["schemas"]["DashboardSessionItem2"][];
+            upcomingSessions: components["schemas"]["DashboardSessionItem"][];
             attendancePending: components["schemas"]["DashboardAttendancePendingItem"][];
             assignmentGradingQueue: components["schemas"]["AssignmentGradingQueueSummary"];
             examGradingQueue: components["schemas"]["ExamGradingQueueSummary"];
@@ -8285,8 +8130,8 @@ export interface components {
             audience: components["schemas"]["DashboardAudience"];
             operationalCounts: components["schemas"]["ManagerOperationalCounts"];
             onboarding: components["schemas"]["ManagerOnboardingChecklist"];
-            upcomingSessions: components["schemas"]["DashboardSessionItem2"][];
-            sessionsMissingMeetingLink: unknown[];
+            upcomingSessions: components["schemas"]["DashboardSessionItem"][];
+            sessionsMissingMeetingLink: components["schemas"]["DashboardSessionItem"][];
             attendancePending: components["schemas"]["DashboardAttendancePendingItem"][];
             /** Format: int32 */
             pendingInvitationCount: number;
@@ -8311,6 +8156,10 @@ export interface components {
         };
         /** @enum {string} */
         EducationalSourceScope: "Personal" | "Class" | "Organization" | "Library";
+        /** @enum {string} */
+        EducationalSourceStatus: "Active" | "Inactive" | "Archived";
+        /** @enum {string} */
+        EducationalSourceType: "Document" | "Image";
         SourcePage: {
             /** Format: int32 */
             page: number;
@@ -8349,7 +8198,7 @@ export interface components {
             sourceReady: boolean;
             aiReady: boolean;
             capabilities: components["schemas"]["SourceCapabilities"];
-            file: components["schemas"]["SourceFileMetadata"];
+            file: (null) | components["schemas"]["SourceFileMetadata"];
             /** Format: uuid */
             createdByUserId: string;
             /** Format: date-time */
@@ -8363,11 +8212,7 @@ export interface components {
             aiUnavailableReason?: string | null;
         };
         /** @enum {string} */
-        EducationalSourceStatus: "Active" | "Inactive" | "Archived";
-        /** @enum {string} */
         SourceVisibility: "Hidden" | "Public";
-        /** @enum {string} */
-        EducationalSourceType: "Document" | "Image";
         /** @enum {string} */
         SourcePublicationStatus: "Draft" | "Published";
         /** @enum {string} */
@@ -8392,7 +8237,7 @@ export interface components {
             /** Format: int64 */
             sizeBytes: number;
             status: string;
-        } | null;
+        };
         CreateEducationalSourceCommand: {
             /** Format: uuid */
             clientOperationId: string;
@@ -8428,6 +8273,8 @@ export interface components {
             expectedVersion: string;
             reason: string;
         };
+        /** @enum {string} */
+        EvaluationReviewStatus: "AwaitingEvaluation" | "Draft" | "Released" | "CorrectionDraft";
         AcademicPageOfEvaluationQueueItemResult: {
             items: components["schemas"]["EvaluationQueueItemResult"][];
             /** Format: int32 */
@@ -8463,13 +8310,6 @@ export interface components {
             /** Format: double */
             score: number | null;
         };
-        /** @enum {string} */
-        EvaluationReviewStatus: "AwaitingEvaluation" | "Draft" | "Released" | "CorrectionDraft";
-        /**
-         * @default OrganizationClass
-         * @enum {string}
-         */
-        AcademicClassKind2: "OrganizationClass" | "PersonalClass";
         SubmissionForEvaluationResult: {
             /** Format: uuid */
             submissionAttemptId: string;
@@ -8546,10 +8386,6 @@ export interface components {
             guardianVisibleFeedback: string | null;
             /** @description محدودیت طول پس از Trim اعمال می‌شود؛ فیلد اجباری نباید فقط whitespace باشد. */
             teacherPrivateNote: string | null;
-            /**
-             * Format: byte
-             * @description Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.
-             */
             expectedRowVersion: string | null;
         };
         ReleaseEvaluationCommand: {
@@ -8632,6 +8468,8 @@ export interface components {
             /** Format: date-time */
             releasedAtUtc: string;
         };
+        /** @enum {string} */
+        ExamGradingQueueStatus: "AwaitingGrading" | "Draft" | "ReadyForRelease" | "Released" | "CorrectionDraft";
         AcademicPageOfExamGradingQueueItemDto: {
             items: components["schemas"]["ExamGradingQueueItemDto"][];
             /** Format: int32 */
@@ -8665,8 +8503,6 @@ export interface components {
             gradeRevisionNumber: number | null;
             requiresManualReview: boolean;
         };
-        /** @enum {string} */
-        ExamGradingQueueStatus: "AwaitingGrading" | "Draft" | "ReadyForRelease" | "Released" | "CorrectionDraft";
         ExamGradeDto: {
             /** Format: uuid */
             examGradeRevisionId: string;
@@ -8934,8 +8770,8 @@ export interface components {
             publishedAtUtc: string | null;
             versionRowVersion: string;
             questions: components["schemas"]["ExamEditorQuestionDto"][];
-            classRef?: components["schemas"]["AcademicClassRefDto"];
-            publicationReceipt?: components["schemas"]["AcademicPublicationReceipt"];
+            classRef?: (null) | components["schemas"]["AcademicClassRefDto"];
+            publicationReceipt?: (null) | components["schemas"]["AcademicPublicationReceipt"];
         };
         /** @enum {string} */
         ExamStatus: "Draft" | "Published";
@@ -8952,7 +8788,7 @@ export interface components {
             score: number;
             options: components["schemas"]["ExamEditorOptionDto"][];
             rowVersion: string;
-            attachmentPolicy?: components["schemas"]["ExamQuestionAttachmentPolicyDto"];
+            attachmentPolicy?: (null) | components["schemas"]["ExamQuestionAttachmentPolicyDto"];
         };
         ExamEditorOptionDto: {
             /** Format: uuid */
@@ -8970,7 +8806,7 @@ export interface components {
             maximumCount: number | null;
             /** Format: int64 */
             maximumTotalBytes: number | null;
-        } | null;
+        };
         StudentExamSummary: {
             /** Format: uuid */
             id: string;
@@ -8985,7 +8821,7 @@ export interface components {
             description: string | null;
             publicationState: components["schemas"]["ExamVersionStatus"];
             rules: components["schemas"]["StudentExamRules"];
-            classRef?: components["schemas"]["AcademicClassRefDto"];
+            classRef?: (null) | components["schemas"]["AcademicClassRefDto"];
         };
         StudentExamRules: {
             /** Format: date-time */
@@ -9053,7 +8889,7 @@ export interface components {
              * @description Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.
              */
             expectedVersionRowVersion: string;
-            attachmentPolicy?: components["schemas"]["ExamQuestionAttachmentPolicyCommand"];
+            attachmentPolicy?: (null) | components["schemas"]["ExamQuestionAttachmentPolicyCommand"];
         };
         ExamQuestionOptionCommand: {
             /** Format: int32 */
@@ -9062,7 +8898,6 @@ export interface components {
             text: string;
             isCorrect: boolean;
         };
-        /** @default null */
         ExamQuestionAttachmentPolicyCommand: {
             attachmentsAllowed: boolean;
             textRequired: boolean;
@@ -9072,7 +8907,7 @@ export interface components {
             maximumCount: number | null;
             /** Format: int64 */
             maximumTotalBytes: number | null;
-        } | null;
+        };
         DeleteExamQuestionCommand: {
             /**
              * Format: byte
@@ -9108,7 +8943,7 @@ export interface components {
              * @description Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.
              */
             expectedQuestionRowVersion: string;
-            attachmentPolicy?: components["schemas"]["ExamQuestionAttachmentPolicyCommand"];
+            attachmentPolicy?: (null) | components["schemas"]["ExamQuestionAttachmentPolicyCommand"];
         };
         StudentSafeExamPreview: {
             exam: components["schemas"]["StudentExamSummary"];
@@ -9124,7 +8959,7 @@ export interface components {
             /** Format: double */
             score: number;
             options: components["schemas"]["StudentSafeExamOption"][];
-            attachmentPolicy?: components["schemas"]["ExamQuestionAttachmentPolicyDto"];
+            attachmentPolicy?: (null) | components["schemas"]["ExamQuestionAttachmentPolicyDto"];
         };
         StudentSafeExamOption: {
             /** Format: uuid */
@@ -9196,7 +9031,7 @@ export interface components {
             /** Format: double */
             score: number;
             options: components["schemas"]["StudentExamAttemptOptionDto"][];
-            attachmentPolicy?: components["schemas"]["ExamQuestionAttachmentPolicyDto"];
+            attachmentPolicy?: (null) | components["schemas"]["ExamQuestionAttachmentPolicyDto"];
         };
         StudentExamAttemptOptionDto: {
             /** Format: uuid */
@@ -9359,6 +9194,10 @@ export interface components {
         };
         /** @enum {string} */
         MediaReviewState: "NotRequested" | "PendingReview" | "Approved" | "Rejected";
+        /** @enum {string} */
+        WorkspaceType: "Personal" | "Organization";
+        /** Format: binary */
+        IFormFile: string;
         FileAssetResult: {
             /** Format: uuid */
             id: string;
@@ -9411,12 +9250,11 @@ export interface components {
             organizationId: string | null;
             /** Format: uuid */
             membershipId: string | null;
-            activeRole: components["schemas"]["NullableOfOrganizationRole"];
+            /** @enum {string|null} */
+            activeRole: "Student" | "Teacher" | "Parent" | "Manager" | null;
             /** Format: uuid */
             subjectOrganizationPersonId: string | null;
         };
-        /** @enum {string} */
-        WorkspaceType: "Personal" | "Organization";
         GuardianRelationSummaryResult: {
             /** Format: uuid */
             relationId: string;
@@ -9444,20 +9282,12 @@ export interface components {
             status: components["schemas"]["InvitationStatus"];
             /** Format: date-time */
             expiresAtUtc: string;
-            /**
-             * Format: uuid
-             * @default null
-             */
-            organizationPersonId: string | null;
-            /** @default null */
-            organizationPersonDisplayName: string | null;
-            /**
-             * Format: uuid
-             * @default null
-             */
-            guardianLearnerOrganizationPersonId: string | null;
-            /** @default null */
-            guardianLearnerDisplayName: string | null;
+            /** Format: uuid */
+            organizationPersonId?: string | null;
+            organizationPersonDisplayName?: string | null;
+            /** Format: uuid */
+            guardianLearnerOrganizationPersonId?: string | null;
+            guardianLearnerDisplayName?: string | null;
             requiresPersonLinkConsent?: boolean;
             requiresGuardianConsent?: boolean;
             nextAction?: string | null;
@@ -9471,7 +9301,7 @@ export interface components {
             confirmPersonLink: boolean;
             /** @default false */
             confirmGuardianRelation: boolean;
-        } | null;
+        };
         AcceptInvitationResult: {
             /** Format: uuid */
             invitationId: string;
@@ -9484,16 +9314,10 @@ export interface components {
             roleAssignmentId: string;
             role: components["schemas"]["OrganizationRole"];
             alreadyAccepted: boolean;
-            /**
-             * Format: uuid
-             * @default null
-             */
-            organizationPersonId: string | null;
-            /**
-             * Format: uuid
-             * @default null
-             */
-            guardianRelationId: string | null;
+            /** Format: uuid */
+            organizationPersonId?: string | null;
+            /** Format: uuid */
+            guardianRelationId?: string | null;
         };
         DeclineInvitationResult: {
             /** Format: uuid */
@@ -9505,7 +9329,8 @@ export interface components {
             clientOperationId: string;
             expectedVersion: string;
             reason: string;
-            payer?: components["schemas"]["NullableOfAiPayerSelection"];
+            /** @enum {string|null} */
+            payer?: "Individual" | "Organization" | "FreeTrial" | null;
         };
         KnowledgeProcessingStatus: {
             /** Format: uuid */
@@ -9516,13 +9341,9 @@ export interface components {
             state: "NotIngested" | "Queued" | "Extracting" | "OCR" | "Normalizing" | "Chunking" | "Embedding" | "Indexing" | "Ready" | "ExtractFailed" | "OcrFailed" | "ChunkFailed" | "EmbeddingFailed" | "IndexFailed" | "Superseded" | "Deleted" | "ReindexRequired";
             /** Format: date-time */
             updatedAtUtc: string;
-            /**
-             * Format: date-time
-             * @default null
-             */
-            readyAtUtc: string | null;
-            /** @default null */
-            failureCode: string | null;
+            /** Format: date-time */
+            readyAtUtc?: string | null;
+            failureCode?: string | null;
             /** @default false */
             retryable: boolean;
         };
@@ -9540,14 +9361,9 @@ export interface components {
             includeQuotePreview: boolean;
             /** @default fa */
             language: string;
-            payer?: components["schemas"]["NullableOfAiPayerSelection2"];
+            /** @enum {string|null} */
+            payer?: "Individual" | "Organization" | "FreeTrial" | null;
         };
-        /**
-         * @description در Unmetered اختیاری و فقط برای سازگاری enum است؛ پرداخت، Subscription، سهمیه و انتخاب Payer لازم نیست.
-         * @default null
-         * @enum {string|null}
-         */
-        NullableOfAiPayerSelection2: "Individual" | "Organization" | "FreeTrial" | null;
         KnowledgeRetrieveResponse: {
             requestId: string;
             correlationId: string;
@@ -9573,7 +9389,7 @@ export interface components {
             status: "Ok" | "InsufficientEvidence";
             answer: string;
             claims: components["schemas"]["KnowledgeRagClaim"][];
-            citations: unknown[];
+            citations: components["schemas"]["KnowledgeCitation"][];
         };
         KnowledgeRagClaim: {
             text: string;
@@ -9639,11 +9455,8 @@ export interface components {
             /** Format: uuid */
             conversationId: string;
             included: boolean;
-            /**
-             * Format: int32
-             * @default null
-             */
-            pinOrder: number | null;
+            /** Format: int32 */
+            pinOrder?: number | null;
         };
         SaveChatFolderCommand: {
             name: string;
@@ -9662,30 +9475,22 @@ export interface components {
             groupInvitesAudience: components["schemas"]["PrivacyAudience"];
             isExplicit: boolean;
             version: string | null;
-            onlineAudience?: components["schemas"]["PrivacyAudience2"];
-            lastSeenAudience?: components["schemas"]["PrivacyAudience2"];
+            onlineAudience?: components["schemas"]["PrivacyAudience"];
+            lastSeenAudience?: components["schemas"]["PrivacyAudience"];
         };
         /** @enum {string} */
         PrivacyAudience: "Everyone" | "Contacts" | "Nobody";
-        /**
-         * @default Contacts
-         * @enum {string}
-         */
-        PrivacyAudience2: "Everyone" | "Contacts" | "Nobody";
         UpdateMessagingPrivacyCommand: {
             directMessagesAudience: components["schemas"]["PrivacyAudience"];
             phoneNumberVisibilityAudience: components["schemas"]["PrivacyAudience"];
             phoneNumberDiscoveryAudience: components["schemas"]["PrivacyAudience"];
             groupInvitesAudience: components["schemas"]["PrivacyAudience"];
             expectedVersion: string | null;
-            onlineAudience?: components["schemas"]["NullableOfPrivacyAudience"];
-            lastSeenAudience?: components["schemas"]["NullableOfPrivacyAudience"];
+            /** @enum {string|null} */
+            onlineAudience?: "Everyone" | "Contacts" | "Nobody" | null;
+            /** @enum {string|null} */
+            lastSeenAudience?: "Everyone" | "Contacts" | "Nobody" | null;
         };
-        /**
-         * @default null
-         * @enum {string|null}
-         */
-        NullableOfPrivacyAudience: "Everyone" | "Contacts" | "Nobody" | null;
         UserBlockResult: {
             /** Format: uuid */
             blockId: string;
@@ -9738,8 +9543,7 @@ export interface components {
             endpoint: string;
             p256dh: string;
             auth: string;
-            /** @default null */
-            expectedVersion: string | null;
+            expectedVersion?: string | null;
         };
         PushDeviceRegistrationResult: {
             /** Format: uuid */
@@ -9749,8 +9553,7 @@ export interface components {
             createdAtUtc: string;
             /** Format: date-time */
             lastSeenAtUtc: string;
-            /** @default null */
-            version: string | null;
+            version?: string | null;
         };
         NotificationPreferenceItem: {
             scope: components["schemas"]["NotificationPreferenceScope"];
@@ -9797,6 +9600,8 @@ export interface components {
             /** Format: uuid */
             requiredOrganizationId: string | null;
         };
+        /** @enum {string} */
+        NotificationCategory: "Educational" | "Communication" | "AccountSystem";
         NotificationPage: {
             items: components["schemas"]["NotificationItem"][];
             /** Format: int32 */
@@ -9824,8 +9629,6 @@ export interface components {
             readAtUtc: string | null;
         };
         /** @enum {string} */
-        NotificationCategory: "Educational" | "Communication" | "AccountSystem";
-        /** @enum {string} */
         NotificationType: "AssignmentPublished" | "AssignmentGradeReleased" | "ExamPublished" | "ExamGradeReleased" | "MessageReceived" | "MessageReply" | "MessageMention" | "OrganizationInvitation" | "MembershipChanged" | "OrderPaid" | "SupportUpdated" | "SchoolApplicationUpdated" | "ConversationInvitation" | "ConversationJoinRequestUpdated" | "PersonalClassRequestUpdated" | "PersonalClassInvitation" | "PersonalClassJoinRequestUpdated" | "PersonalClassManagerTransferUpdated" | "PersonalClassMembershipChanged" | "PersonalClassStateChanged";
         /** @enum {string} */
         NotificationResourceType: "Assignment" | "SubmissionAttempt" | "Exam" | "ExamAttempt" | "Conversation" | "OrganizationInvitation" | "Membership" | "Order" | "SupportTicket" | "SchoolApplication" | "ConversationInvitation" | "ConversationJoinRequest" | "PersonalClassRequest" | "PersonalClassInvitation" | "PersonalClassJoinRequest" | "PersonalClassManagerTransfer" | "PersonalClassMembership" | "PersonalClass";
@@ -9844,7 +9647,7 @@ export interface components {
             conversationId: string | null;
             state: string;
             capabilities: components["schemas"]["OfficialSpaceCapabilities"];
-            official: components["schemas"]["OfficialSpaceMetadata"];
+            official: (null) | components["schemas"]["OfficialSpaceMetadata"];
             /** Format: int32 */
             attemptCount: number;
             lastFailureCategory: string | null;
@@ -9870,6 +9673,8 @@ export interface components {
         };
         /** @enum {string} */
         AcademicActivityDeliveryState: "Pending" | "Delivered" | "Superseded";
+        /** @enum {string} */
+        MembershipStatus: "Active" | "Suspended" | "Ended";
         SchoolPageOfSchoolMemberResult: {
             /** Format: date-time */
             dataAsOfUtc: string;
@@ -9890,7 +9695,7 @@ export interface components {
             organizationPersonId: string | null;
             displayName: string;
             username: string | null;
-            profilePhoto: components["schemas"]["ProfilePhotoResult2"];
+            profilePhoto: (null) | components["schemas"]["ProfilePhotoResult"];
             /** Format: uuid */
             membershipId: string;
             membershipStatus: components["schemas"]["MembershipStatus"];
@@ -9898,8 +9703,6 @@ export interface components {
             roleAssignments: components["schemas"]["SchoolRoleAssignmentResult"][];
             version: string;
         };
-        /** @enum {string} */
-        MembershipStatus: "Active" | "Suspended" | "Ended";
         SchoolRoleAssignmentResult: {
             /** Format: uuid */
             roleAssignmentId: string;
@@ -10119,7 +9922,7 @@ export interface components {
             settlementReference: string | null;
             /** Format: date-time */
             providerPaidAtUtc: string | null;
-            purpose: components["schemas"]["CommercialOrderPurpose2"];
+            purpose: components["schemas"]["CommercialOrderPurpose"];
             /** Format: date-time */
             billingAnchorUtc: string | null;
             /** Format: int32 */
@@ -10139,21 +9942,8 @@ export interface components {
         };
         PeopleResolveResult: {
             isDiscoverable: boolean;
-            profile: components["schemas"]["MessagingPublicProfileResult2"];
+            profile: (null) | components["schemas"]["MessagingPublicProfileResult"];
         };
-        MessagingPublicProfileResult2: {
-            /** Format: uuid */
-            userId: string;
-            username: string;
-            displayName: string;
-            phoneNumber: string | null;
-            isSavedContact: boolean;
-            isFavorite: boolean;
-            canStartDirect: boolean;
-            profilePhoto?: components["schemas"]["ProfilePhotoResult"];
-            /** @default null */
-            bio: string | null;
-        } | null;
         PresenceResult: {
             /** Format: uuid */
             userId: string;
@@ -10177,10 +9967,6 @@ export interface components {
              * @description Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.
              */
             expectedMembershipVersion: string;
-            /**
-             * Format: byte
-             * @description Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.
-             */
             expectedGrantVersion: string | null;
             /** @description محدودیت طول پس از Trim اعمال می‌شود؛ فیلد اجباری نباید فقط whitespace باشد. */
             reason: string;
@@ -10292,13 +10078,11 @@ export interface components {
              * @description UUID غیرخالیِ قصد عملیات؛ در retry همان شناسه و همان payload را نگه دارید؛ payload متفاوت conflict دارد.
              */
             clientOperationId: string;
-            localRoles?: components["schemas"]["PersonalClassLocalRoles2"];
-            delegatedCapabilities?: components["schemas"]["PersonalClassDelegatedCapabilities2"];
+            localRoles?: components["schemas"]["PersonalClassLocalRoles"];
+            delegatedCapabilities?: components["schemas"]["PersonalClassDelegatedCapabilities"];
         };
-        /** @default Learner */
-        PersonalClassLocalRoles2: string;
-        /** @default None */
-        PersonalClassDelegatedCapabilities2: string;
+        PersonalClassLocalRoles: string;
+        PersonalClassDelegatedCapabilities: string;
         PersonalClassInvitationDto: {
             /** Format: uuid */
             id: string;
@@ -10310,7 +10094,7 @@ export interface components {
             expiresAtUtc: string;
             accepted: boolean;
             classTitle?: string | null;
-            inviter?: components["schemas"]["PersonalClassInviterIdentity"];
+            inviter?: (null) | components["schemas"]["PersonalClassInviterIdentity"];
             status?: string;
             version?: string;
             localRoles?: components["schemas"]["PersonalClassLocalRoles"];
@@ -10321,9 +10105,7 @@ export interface components {
             userId: string;
             displayName: string;
             username: string | null;
-        } | null;
-        PersonalClassLocalRoles: string;
-        PersonalClassDelegatedCapabilities: string;
+        };
         PersonalClassParticipantDto: {
             /** Format: uuid */
             id: string;
@@ -10523,9 +10305,10 @@ export interface components {
             expectedVersion: string;
             /** @description محدودیت طول پس از Trim اعمال می‌شود؛ فیلد اجباری نباید فقط whitespace باشد. */
             reason: string;
-            /** @default null */
-            approvedPlanSha256: string | null;
+            approvedPlanSha256?: string | null;
         };
+        /** @enum {string} */
+        PersonalClassRequestStatus: "Draft" | "Submitted" | "UnderReview" | "NeedsChanges" | "Approved" | "Rejected" | "Cancelled";
         PersonalClassPageOfPersonalClassRequestDto: {
             items: components["schemas"]["PersonalClassRequestDto"][];
             /** Format: int32 */
@@ -10555,7 +10338,7 @@ export interface components {
             /** Format: uuid */
             finalManagerUserId: string | null;
             capabilities: components["schemas"]["PersonalClassRequestCapabilities"];
-            progress?: components["schemas"]["PersonalClassFormationProgress"];
+            progress?: (null) | components["schemas"]["PersonalClassFormationProgress"];
         };
         PersonalClassRequestInput: {
             /** @description محدودیت طول پس از Trim اعمال می‌شود؛ فیلد اجباری نباید فقط whitespace باشد. */
@@ -10571,8 +10354,6 @@ export interface components {
             /** Format: uuid */
             suggestedTeacherUserId: string | null;
         };
-        /** @enum {string} */
-        PersonalClassRequestStatus: "Draft" | "Submitted" | "UnderReview" | "NeedsChanges" | "Approved" | "Rejected" | "Cancelled";
         PersonalClassRequestCapabilities: {
             canEdit: boolean;
             canSubmit: boolean;
@@ -10584,7 +10365,7 @@ export interface components {
             managerAccepted: boolean;
             groupState: string;
             channelState: string;
-        } | null;
+        };
         CreatePersonalClassRequestCommand: {
             /**
              * Format: uuid
@@ -10650,24 +10431,14 @@ export interface components {
             /** Format: uuid */
             fileAssetId: string;
         };
-        ProfilePhotoResult3: {
-            /** Format: uuid */
-            fileAssetId: string;
-            contentType: string;
-            downloadUrl?: string | null;
-        };
         CompleteProfileCommand: {
             firstName: string;
             lastName: string;
             displayName: string | null;
             username: string;
-            /**
-             * Format: date
-             * @default null
-             */
-            dateOfBirth: string | null;
-            /** @default null */
-            bio: string | null;
+            /** Format: date */
+            dateOfBirth?: string | null;
+            bio?: string | null;
         };
         AccountChangePageResult: {
             changes: components["schemas"]["AccountChangeResult"][];
@@ -10676,18 +10447,15 @@ export interface components {
             watermark: string;
             epoch: string;
             contextRevision: string;
-            /**
-             * Format: int32
-             * @default null
-             */
-            retryAfterMilliseconds: number | null;
+            /** Format: int32 */
+            retryAfterMilliseconds?: number | null;
         };
         AccountChangeResult: {
             /** Format: uuid */
             eventId: string;
             streamVersion: string;
-            conversation: components["schemas"]["MessagingRealtimeNotification"];
-            invalidation: components["schemas"]["RealtimeInvalidation"];
+            conversation: (null) | components["schemas"]["MessagingRealtimeNotification"];
+            invalidation: (null) | components["schemas"]["RealtimeInvalidation"];
         };
         MessagingRealtimeNotification: {
             /** Format: uuid */
@@ -10701,14 +10469,10 @@ export interface components {
             occurredAtUtc: string;
             /** Format: int32 */
             payloadVersion: number;
-            /**
-             * Format: int64
-             * @default null
-             */
-            peerReadThroughSequence: number | null;
-            /** @default null */
-            contextRevision: string | null;
-        } | null;
+            /** Format: int64 */
+            peerReadThroughSequence?: number | null;
+            contextRevision?: string | null;
+        };
         /** @enum {string} */
         MessagingChangeType: "MessageCreated" | "MessageEdited" | "MessageDeleted" | "ReactionChanged" | "PinChanged" | "ParticipantChanged" | "ConversationChanged" | "ReadCursorAdvanced" | "DeliveryCursorAdvanced" | "MessageHiddenForUser" | "ConversationUserStateChanged" | "PeerReadStateChanged" | "TopicChanged" | "PollChanged" | "ChecklistChanged";
         RealtimeInvalidation: {
@@ -10726,64 +10490,36 @@ export interface components {
              * @default 1
              */
             payloadVersion: number;
-            /** @default null */
-            traceId: string | null;
-        } | null;
+            traceId?: string | null;
+        };
         CreateReportExportCommand: {
             reportType: components["schemas"]["ReportExportType"];
             format: components["schemas"]["ReportExportFormat"];
-            filters: components["schemas"]["ReportExportFilters"];
-            /**
-             * Format: uuid
-             * @default null
-             */
-            clientOperationId: string | null;
+            filters: (null) | components["schemas"]["ReportExportFilters"];
+            /** Format: uuid */
+            clientOperationId?: string | null;
         };
         /** @enum {string} */
         ReportExportType: "StudentAttendance" | "StudentAssignments" | "StudentExams" | "StudentGrades" | "ParentChildAttendance" | "ParentChildAssignments" | "ParentChildExams" | "TeacherClassAttendance" | "TeacherAssignmentGrading" | "TeacherExamGrading" | "ManagerEnrollments" | "ManagerAttendance" | "ManagerAssessments" | "ManagerTeacherWorkload";
         /** @enum {string} */
         ReportExportFormat: "Csv";
         ReportExportFilters: {
-            /**
-             * Format: date-time
-             * @default null
-             */
-            fromUtc: string | null;
-            /**
-             * Format: date-time
-             * @default null
-             */
-            toUtc: string | null;
-            /**
-             * Format: uuid
-             * @default null
-             */
-            classId: string | null;
-            /** @default null */
-            sort: string | null;
-            /**
-             * Format: uuid
-             * @default null
-             */
-            courseId: string | null;
-            /**
-             * Format: uuid
-             * @default null
-             */
-            academicPeriodId: string | null;
-            enrollmentStatus?: components["schemas"]["NullableOfEnrollmentStatus"];
-            assessmentKind?: components["schemas"]["NullableOfReportExportAssessmentKind"];
-        } | null;
-        /**
-         * @default null
-         * @enum {string|null}
-         */
-        NullableOfEnrollmentStatus: "Active" | "Completed" | "Withdrawn" | null;
-        /**
-         * @default null
-         * @enum {string|null}
-         */
-        NullableOfReportExportAssessmentKind: "Assignment" | "Exam" | null;
+            /** Format: date-time */
+            fromUtc?: string | null;
+            /** Format: date-time */
+            toUtc?: string | null;
+            /** Format: uuid */
+            classId?: string | null;
+            sort?: string | null;
+            /** Format: uuid */
+            courseId?: string | null;
+            /** Format: uuid */
+            academicPeriodId?: string | null;
+            /** @enum {string|null} */
+            enrollmentStatus?: "Active" | "Completed" | "Withdrawn" | null;
+            /** @enum {string|null} */
+            assessmentKind?: "Assignment" | "Exam" | null;
+        };
         ReportExportJobResult: {
             /** Format: uuid */
             jobId: string;
@@ -10878,7 +10614,8 @@ export interface components {
             dueAtUtc: string;
             /** Format: double */
             maximumScore: number;
-            submissionStatus: components["schemas"]["NullableOfSubmissionAttemptStatus"];
+            /** @enum {string|null} */
+            submissionStatus: "Draft" | "Submitted" | null;
             /** Format: date-time */
             submittedAtUtc: string | null;
             isLate: boolean | null;
@@ -10888,8 +10625,6 @@ export interface components {
             /** Format: date-time */
             releasedAtUtc: string | null;
         };
-        /** @enum {string|null} */
-        NullableOfSubmissionAttemptStatus: "Draft" | "Submitted" | null;
         ReportPageOfStudentExamReportItem: {
             /** Format: date-time */
             dataAsOfUtc: string;
@@ -10922,7 +10657,8 @@ export interface components {
             maximumScore: number;
             /** Format: int32 */
             attemptCount: number;
-            latestAttemptStatus: components["schemas"]["NullableOfExamAttemptStatus"];
+            /** @enum {string|null} */
+            latestAttemptStatus: "InProgress" | "Expired" | "Finalized" | null;
             /** Format: date-time */
             latestStartedAtUtc: string | null;
             /** Format: date-time */
@@ -11016,7 +10752,8 @@ export interface components {
             dueAtUtc: string;
             /** Format: double */
             maximumScore: number;
-            submissionStatus: components["schemas"]["NullableOfSubmissionAttemptStatus"];
+            /** @enum {string|null} */
+            submissionStatus: "Draft" | "Submitted" | null;
             /** Format: date-time */
             submittedAtUtc: string | null;
             isLate: boolean | null;
@@ -11056,7 +10793,8 @@ export interface components {
             maximumScore: number;
             /** Format: int32 */
             attemptCount: number;
-            latestAttemptStatus: components["schemas"]["NullableOfExamAttemptStatus"];
+            /** @enum {string|null} */
+            latestAttemptStatus: "InProgress" | "Expired" | "Finalized" | null;
             /** Format: date-time */
             latestFinalizedAtUtc: string | null;
             /** Format: double */
@@ -11122,19 +10860,19 @@ export interface components {
             learnerDisplayName: string;
             /** Format: uuid */
             submissionAttemptId: string | null;
-            submissionStatus: components["schemas"]["NullableOfSubmissionAttemptStatus"];
+            /** @enum {string|null} */
+            submissionStatus: "Draft" | "Submitted" | null;
             /** Format: date-time */
             submittedAtUtc: string | null;
             isLate: boolean | null;
             /** Format: double */
             currentScore: number | null;
-            evaluationStatus: components["schemas"]["NullableOfEvaluationRevisionStatus"];
+            /** @enum {string|null} */
+            evaluationStatus: "Draft" | "Released" | "Superseded" | null;
             isReleased: boolean;
             /** Format: date-time */
             releasedAtUtc?: string | null;
         };
-        /** @enum {string|null} */
-        NullableOfEvaluationRevisionStatus: "Draft" | "Released" | "Superseded" | null;
         ReportPageOfTeacherExamReportItem: {
             /** Format: date-time */
             dataAsOfUtc: string;
@@ -11163,18 +10901,18 @@ export interface components {
             learnerDisplayName: string;
             /** Format: uuid */
             examAttemptId: string | null;
-            attemptStatus: components["schemas"]["NullableOfExamAttemptStatus"];
+            /** @enum {string|null} */
+            attemptStatus: "InProgress" | "Expired" | "Finalized" | null;
             /** Format: date-time */
             finalizedAtUtc: string | null;
             /** Format: double */
             currentScore: number | null;
-            gradeStatus: components["schemas"]["NullableOfExamGradeRevisionStatus"];
+            /** @enum {string|null} */
+            gradeStatus: "Draft" | "ReadyForRelease" | "Released" | "Superseded" | null;
             isReleased: boolean;
             /** Format: date-time */
             releasedAtUtc?: string | null;
         };
-        /** @enum {string|null} */
-        NullableOfExamGradeRevisionStatus: "Draft" | "ReadyForRelease" | "Released" | "Superseded" | null;
         TeacherLearnerOverviewDto: {
             /** Format: date-time */
             dataAsOfUtc: string;
@@ -11276,6 +11014,8 @@ export interface components {
             /** Format: double */
             recordedAbsencePercentage: number | null;
         };
+        /** @enum {string} */
+        DetailedReportAssessmentKind: "Assignment" | "Exam";
         ReportPageOfManagerAssessmentReportItem: {
             /** Format: date-time */
             dataAsOfUtc: string;
@@ -11311,8 +11051,6 @@ export interface components {
             /** Format: int32 */
             pendingGradingCount: number;
         };
-        /** @enum {string} */
-        DetailedReportAssessmentKind: "Assignment" | "Exam";
         ManagerClassPerformanceDto: {
             /** Format: date-time */
             dataAsOfUtc: string;
@@ -11382,7 +11120,7 @@ export interface components {
             /** Format: date-time */
             completedAtUtc: string | null;
             rowVersion: string;
-            publicationReceipt?: components["schemas"]["AcademicPublicationReceipt"];
+            publicationReceipt?: (null) | components["schemas"]["AcademicPublicationReceipt"];
         };
         CreateScheduleRuleCommand: {
             localDayOfWeek: components["schemas"]["DayOfWeek"];
@@ -11521,6 +11259,8 @@ export interface components {
             /** Format: date-time */
             publishedAtUtc: string;
         };
+        /** @enum {string} */
+        SchoolApplicationStatus: "Draft" | "Submitted" | "UnderReview" | "NeedsChanges" | "Rejected" | "Approved" | "Cancelled";
         SchoolApplicationPage: {
             items: components["schemas"]["SchoolApplicationResult"][];
             /** Format: int32 */
@@ -11554,7 +11294,7 @@ export interface components {
             nextAction?: string;
             /** Format: uuid */
             applicantUserId?: string | null;
-            progress?: components["schemas"]["SchoolApplicationProgress"];
+            progress?: (null) | components["schemas"]["SchoolApplicationProgress"];
             /** Format: uuid */
             proposedInitialManagerUserId?: string;
             /** Format: uuid */
@@ -11566,8 +11306,6 @@ export interface components {
         };
         /** @enum {string} */
         SchoolApplicationKind: "LegalOrganization" | "IndividualTeacher";
-        /** @enum {string} */
-        SchoolApplicationStatus: "Draft" | "Submitted" | "UnderReview" | "NeedsChanges" | "Rejected" | "Approved" | "Cancelled";
         SchoolApplicationDraftData: {
             schoolName: string | null;
             legalEntityName: string | null;
@@ -11625,14 +11363,13 @@ export interface components {
             /** Format: date-time */
             managerInvitationExpiresAtUtc?: string | null;
             failureCode?: string | null;
-        } | null;
+        };
         CreateSchoolApplicationCommand: {
             /** Format: uuid */
             clientOperationId: string;
             kind: components["schemas"]["SchoolApplicationKind"];
             data: components["schemas"]["SchoolApplicationDraftData"];
-            /** @default null */
-            documents: components["schemas"]["SchoolDocumentInput"][] | null;
+            documents?: components["schemas"]["SchoolDocumentInput"][] | null;
         };
         UpdateSchoolApplicationCommand: {
             /** Format: uuid */
@@ -11640,28 +11377,19 @@ export interface components {
             /** Format: int64 */
             expectedVersion: number;
             data: components["schemas"]["SchoolApplicationDraftData"];
-            /** @default null */
-            documents: components["schemas"]["SchoolDocumentInput"][] | null;
+            documents?: components["schemas"]["SchoolDocumentInput"][] | null;
         };
         SchoolApplicationActionCommand: {
             /** Format: uuid */
             clientOperationId: string;
             /** Format: int64 */
             expectedVersion: number;
-            /** @default null */
-            applicantFeedback: string | null;
-            decision?: components["schemas"]["NullableOfSchoolApplicationStatus"];
-            /**
-             * Format: uuid
-             * @default null
-             */
-            initialManagerUserId: string | null;
+            applicantFeedback?: string | null;
+            /** @enum {string|null} */
+            decision?: "Draft" | "Submitted" | "UnderReview" | "NeedsChanges" | "Rejected" | "Approved" | "Cancelled" | null;
+            /** Format: uuid */
+            initialManagerUserId?: string | null;
         };
-        /**
-         * @default null
-         * @enum {string|null}
-         */
-        NullableOfSchoolApplicationStatus: "Draft" | "Submitted" | "UnderReview" | "NeedsChanges" | "Rejected" | "Approved" | "Cancelled" | null;
         SchoolApplicationHistoryPage: {
             items: components["schemas"]["SchoolApplicationHistoryResult"][];
             /** Format: int32 */
@@ -11758,6 +11486,8 @@ export interface components {
             learnerOrganizationPersonId: string;
             reason: string;
         };
+        /** @enum {string} */
+        SchoolInvitationType: "Membership" | "PersonLink" | "GuardianLink";
         SchoolPageOfSchoolSentInvitationDto: {
             /** Format: date-time */
             dataAsOfUtc: string;
@@ -11792,8 +11522,6 @@ export interface components {
             version: string;
             allowedActions: string[];
         };
-        /** @enum {string} */
-        SchoolInvitationType: "Membership" | "PersonLink" | "GuardianLink";
         CreateSessionCommand: {
             title: string;
             /** Format: date-time */
@@ -11899,7 +11627,7 @@ export interface components {
             submittedAtUtc: string | null;
             isLate: boolean;
             rowVersion: string;
-            classRef?: components["schemas"]["AcademicClassRefDto"];
+            classRef?: (null) | components["schemas"]["AcademicClassRefDto"];
             /** Format: uuid */
             personalClassMembershipId?: string | null;
         };
@@ -11945,6 +11673,8 @@ export interface components {
             status: components["schemas"]["SubmissionAttemptStatus"];
             rowVersion: string;
         };
+        /** @enum {string} */
+        SupportTicketStatus: "Open" | "InProgress" | "WaitingForUser" | "WaitingForSupport" | "Resolved";
         SupportTicketPage: {
             items: components["schemas"]["SupportTicketResult"][];
             /** Format: int32 */
@@ -11973,14 +11703,9 @@ export interface components {
             messages: components["schemas"]["SupportMessageResult"][];
             /** @default false */
             hasMoreMessages: boolean;
-            /**
-             * Format: int64
-             * @default null
-             */
-            nextMessageVersion: number | null;
+            /** Format: int64 */
+            nextMessageVersion?: number | null;
         };
-        /** @enum {string} */
-        SupportTicketStatus: "Open" | "InProgress" | "WaitingForUser" | "WaitingForSupport" | "Resolved";
         SupportMessageResult: {
             /** Format: uuid */
             id: string;
@@ -11998,8 +11723,7 @@ export interface components {
             subject: string;
             category: string;
             body: string;
-            /** @default null */
-            fileAssetIds: string[] | null;
+            fileAssetIds?: string[] | null;
         };
         ReplySupportTicketCommand: {
             /** Format: uuid */
@@ -12007,8 +11731,7 @@ export interface components {
             /** Format: int64 */
             expectedVersion: number;
             body: string;
-            /** @default null */
-            fileAssetIds: string[] | null;
+            fileAssetIds?: string[] | null;
         };
         WorkspaceResult: {
             workspaceType: components["schemas"]["WorkspaceType"];
@@ -12017,28 +11740,27 @@ export interface components {
             organizationName: string | null;
             /** Format: uuid */
             membershipId: string | null;
-            role: components["schemas"]["NullableOfOrganizationRole"];
+            /** @enum {string|null} */
+            role: "Student" | "Teacher" | "Parent" | "Manager" | null;
             displayName: string;
             status: string;
-            membershipStatus?: components["schemas"]["NullableOfMembershipStatus"];
-            roleStatus?: components["schemas"]["NullableOfRoleAssignmentStatus"];
-            organizationStatus?: components["schemas"]["NullableOfOrganizationStatus"];
+            /** @enum {string|null} */
+            membershipStatus?: "Active" | "Suspended" | "Ended" | null;
+            /** @enum {string|null} */
+            roleStatus?: "Active" | "Ended" | null;
+            /** @enum {string|null} */
+            organizationStatus?: "Active" | "Suspended" | null;
             isEffective?: boolean;
             canEnter?: boolean;
             isVisible?: boolean | null;
             hasEffectiveEducationalRole?: boolean;
         };
-        /** @enum {string|null} */
-        NullableOfMembershipStatus: "Active" | "Suspended" | "Ended" | null;
-        /** @enum {string|null} */
-        NullableOfRoleAssignmentStatus: "Active" | "Ended" | null;
-        /** @enum {string|null} */
-        NullableOfOrganizationStatus: "Active" | "Suspended" | null;
         SelectWorkspaceCommand: {
             workspaceType: components["schemas"]["WorkspaceType"];
             /** Format: uuid */
             membershipId: string | null;
-            role: components["schemas"]["NullableOfOrganizationRole"];
+            /** @enum {string|null} */
+            role: "Student" | "Teacher" | "Parent" | "Manager" | null;
         };
         WorkspaceSnapshotResult: {
             version: string;
@@ -12071,7 +11793,7 @@ export interface operations {
                  * @example 50
                  */
                 PageSize?: number;
-                status?: string;
+                status?: components["schemas"]["AcademicPeriodStatus"];
             };
             header?: never;
             path?: never;
@@ -14984,7 +14706,7 @@ export interface operations {
                  * @example 50
                  */
                 PageSize?: number;
-                status?: string;
+                status?: components["schemas"]["EnrollmentStatus"];
             };
             header?: never;
             path: {
@@ -15204,7 +14926,7 @@ export interface operations {
                  * @example 50
                  */
                 PageSize?: number;
-                status?: string;
+                status?: components["schemas"]["TeacherAssignmentStatus"];
             };
             header?: never;
             path: {
@@ -16102,9 +15824,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["EndTeacherAssignmentCommand"];
-                "text/json": components["schemas"]["EndTeacherAssignmentCommand"];
-                "application/*+json": components["schemas"]["EndTeacherAssignmentCommand"];
+                "application/json": (null) | components["schemas"]["EndTeacherAssignmentCommand"];
+                "text/json": (null) | components["schemas"]["EndTeacherAssignmentCommand"];
+                "application/*+json": (null) | components["schemas"]["EndTeacherAssignmentCommand"];
             };
         };
         responses: {
@@ -19950,9 +19672,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/plain": components["schemas"]["ConversationJoinRequestResult2"];
-                    "application/json": components["schemas"]["ConversationJoinRequestResult2"];
-                    "text/json": components["schemas"]["ConversationJoinRequestResult2"];
+                    "text/plain": components["schemas"]["ConversationJoinRequestResult"];
+                    "application/json": components["schemas"]["ConversationJoinRequestResult"];
+                    "text/json": components["schemas"]["ConversationJoinRequestResult"];
                 };
             };
             /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
@@ -19998,9 +19720,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/plain": components["schemas"]["ConversationJoinRequestResult2"];
-                    "application/json": components["schemas"]["ConversationJoinRequestResult2"];
-                    "text/json": components["schemas"]["ConversationJoinRequestResult2"];
+                    "text/plain": components["schemas"]["ConversationJoinRequestResult"];
+                    "application/json": components["schemas"]["ConversationJoinRequestResult"];
+                    "text/json": components["schemas"]["ConversationJoinRequestResult"];
                 };
             };
             /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
@@ -20421,7 +20143,7 @@ export interface operations {
     get_api_v1_conversations_by_conversationId_messages_by_messageId_poll_voters: {
         parameters: {
             query?: {
-                optionNumber?: number;
+                optionNumber?: number | null;
                 page?: number;
                 pageSize?: number;
             };
@@ -20844,12 +20566,12 @@ export interface operations {
     get_api_v1_conversations: {
         parameters: {
             query?: {
-                filter?: components["schemas"]["ConversationListFilter2"];
+                filter?: components["schemas"]["ConversationListFilter"];
                 page?: number;
                 pageSize?: number;
                 q?: string;
                 folderId?: string;
-                scope?: string;
+                scope?: components["schemas"]["ConversationScope"];
             };
             header?: never;
             path?: never;
@@ -20933,8 +20655,8 @@ export interface operations {
     get_api_v1_conversations_by_conversationId_messages: {
         parameters: {
             query?: {
-                beforeSequence?: number;
-                limit?: number;
+                beforeSequence?: number | null;
+                limit?: number | null;
                 topicId?: string;
             };
             header?: never;
@@ -21330,9 +21052,9 @@ export interface operations {
     get_api_v1_conversations_by_conversationId_media: {
         parameters: {
             query?: {
-                kind?: string;
-                beforeSequence?: number;
-                limit?: number;
+                kind?: components["schemas"]["MessageKind"];
+                beforeSequence?: number | null;
+                limit?: number | null;
             };
             header?: never;
             path: {
@@ -22237,7 +21959,7 @@ export interface operations {
                  * @example 50
                  */
                 PageSize?: number;
-                status?: string;
+                status?: components["schemas"]["CourseStatus"];
             };
             header?: never;
             path?: never;
@@ -22723,8 +22445,8 @@ export interface operations {
                 Search?: string;
                 Page?: number;
                 PageSize?: number;
-                Status?: string;
-                SourceType?: string;
+                Status?: components["schemas"]["EducationalSourceStatus"];
+                SourceType?: components["schemas"]["EducationalSourceType"];
             };
             header?: never;
             path?: never;
@@ -22812,7 +22534,7 @@ export interface operations {
     get_api_v1_sources_by_id: {
         parameters: {
             query?: {
-                revision?: number;
+                revision?: number | null;
             };
             header?: never;
             path: {
@@ -22856,7 +22578,7 @@ export interface operations {
     get_api_v1_sources_by_id_processing: {
         parameters: {
             query?: {
-                revision?: number;
+                revision?: number | null;
             };
             header?: never;
             path: {
@@ -23142,11 +22864,11 @@ export interface operations {
             query?: {
                 AssignmentId?: string;
                 ClassId?: string;
-                ReviewStatus?: string;
+                ReviewStatus?: components["schemas"]["EvaluationReviewStatus"];
                 IsLate?: boolean;
                 ClassKind?: components["schemas"]["AcademicClassKind"];
-                Page?: number;
-                PageSize?: number;
+                Page?: number | null;
+                PageSize?: number | null;
             };
             header?: never;
             path?: never;
@@ -23280,11 +23002,11 @@ export interface operations {
             query?: {
                 assignmentId?: string;
                 classId?: string;
-                reviewStatus?: string;
+                reviewStatus?: components["schemas"]["EvaluationReviewStatus"];
                 isLate?: boolean;
-                classKind?: components["schemas"]["AcademicClassKind2"];
-                page?: number;
-                pageSize?: number;
+                classKind?: components["schemas"]["AcademicClassKind"];
+                page?: number | null;
+                pageSize?: number | null;
             };
             header?: never;
             path?: never;
@@ -24359,9 +24081,9 @@ export interface operations {
         parameters: {
             query?: {
                 ClassId?: string;
-                Status?: string;
-                Page?: number;
-                PageSize?: number;
+                Status?: components["schemas"]["ExamGradingQueueStatus"];
+                Page?: number | null;
+                PageSize?: number | null;
             };
             header?: never;
             path: {
@@ -24496,9 +24218,9 @@ export interface operations {
         parameters: {
             query?: {
                 classId?: string;
-                status?: string;
-                page?: number;
-                pageSize?: number;
+                status?: components["schemas"]["ExamGradingQueueStatus"];
+                page?: number | null;
+                pageSize?: number | null;
             };
             header?: never;
             path: {
@@ -28416,7 +28138,7 @@ export interface operations {
             query?: {
                 ClientOperationId?: string;
                 WriteLeaseVersion?: number;
-                ExpectedRevisionNumber?: number;
+                ExpectedRevisionNumber?: number | null;
             };
             header?: never;
             path: {
@@ -28996,7 +28718,7 @@ export interface operations {
     post_api_v1_files: {
         parameters: {
             query?: {
-                workspaceScope?: string;
+                workspaceScope?: components["schemas"]["WorkspaceType"];
             };
             header?: never;
             path?: never;
@@ -29009,7 +28731,7 @@ export interface operations {
                      * Format: binary
                      * @description بخش File اجباری است؛ سقف هر فایل از Storage می‌آید و محدودیت تعداد/حجم پاسخ از policy فعالیت نیز بررسی می‌شود.
                      */
-                    File: string;
+                    File: string & components["schemas"]["IFormFile"];
                     /** Format: uuid */
                     PersonalClassId?: string;
                 };
@@ -29471,21 +29193,21 @@ export interface operations {
                  *       "confirmGuardianRelation": true
                  *     }
                  */
-                "application/json": components["schemas"]["AcceptInvitationCommand"];
+                "application/json": (null) | components["schemas"]["AcceptInvitationCommand"];
                 /**
                  * @example {
                  *       "confirmPersonLink": false,
                  *       "confirmGuardianRelation": true
                  *     }
                  */
-                "text/json": components["schemas"]["AcceptInvitationCommand"];
+                "text/json": (null) | components["schemas"]["AcceptInvitationCommand"];
                 /**
                  * @example {
                  *       "confirmPersonLink": false,
                  *       "confirmGuardianRelation": true
                  *     }
                  */
-                "application/*+json": components["schemas"]["AcceptInvitationCommand"];
+                "application/*+json": (null) | components["schemas"]["AcceptInvitationCommand"];
             };
         };
         responses: {
@@ -30457,16 +30179,16 @@ export interface operations {
                 q?: string;
                 conversationId?: string;
                 senderUserId?: string;
-                kind?: string;
+                kind?: components["schemas"]["MessageKind"];
                 fromUtc?: string;
                 toUtc?: string;
                 cursor?: string;
-                limit?: number;
+                limit?: number | null;
                 savedLabel?: string;
                 hasAttachment?: boolean;
                 hasLinks?: boolean;
                 topicId?: string;
-                scope?: string;
+                scope?: components["schemas"]["ConversationScope"];
             };
             header?: never;
             path?: never;
@@ -31194,7 +30916,7 @@ export interface operations {
                 Page?: number;
                 PageSize?: number;
                 UnreadOnly?: boolean;
-                Category?: string;
+                Category?: components["schemas"]["NotificationCategory"];
                 OrganizationId?: string;
             };
             header?: never;
@@ -31407,7 +31129,7 @@ export interface operations {
                 kind?: components["schemas"]["AcademicActivityKind"];
                 sourceVersionId?: string;
                 /** @description اختیاری؛ در نبود مقدار، جدیدترین رویداد ثبت‌شدهٔ همان منبع مجاز خوانده می‌شود. از publicationReceipt مقدار دقیق را بگیرید؛ GET هیچ رویدادی نمی‌سازد. */
-                revision?: number;
+                revision?: number | null;
             };
             header?: never;
             path: {
@@ -31471,8 +31193,8 @@ export interface operations {
             query?: {
                 /** @description جست‌وجوی trimشده تا ۱۰۰ نویسه؛ فقط در محدودهٔ مجاز */
                 Search?: string;
-                Role?: string;
-                Status?: string;
+                Role?: components["schemas"]["OrganizationRole"];
+                Status?: components["schemas"]["MembershipStatus"];
                 /**
                  * @description صفحه از ۱؛ حداکثر 100000
                  * @example 1
@@ -36605,7 +36327,7 @@ export interface operations {
     get_api_v1_personal_class_requests: {
         parameters: {
             query?: {
-                status?: string;
+                status?: components["schemas"]["PersonalClassRequestStatus"];
                 page?: number;
                 pageSize?: number;
             };
@@ -37519,9 +37241,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/plain": components["schemas"]["ProfilePhotoResult3"];
-                    "application/json": components["schemas"]["ProfilePhotoResult3"];
-                    "text/json": components["schemas"]["ProfilePhotoResult3"];
+                    "text/plain": components["schemas"]["ProfilePhotoResult"];
+                    "application/json": components["schemas"]["ProfilePhotoResult"];
+                    "text/json": components["schemas"]["ProfilePhotoResult"];
                 };
             };
             /** @description ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات. */
@@ -37725,7 +37447,7 @@ export interface operations {
             query?: {
                 cursor?: string;
                 limit?: number;
-                scope?: string;
+                scope?: components["schemas"]["ConversationScope"];
             };
             header?: never;
             path?: never;
@@ -38473,7 +38195,7 @@ export interface operations {
             query?: {
                 CourseId?: string;
                 AcademicPeriodId?: string;
-                Status?: string;
+                Status?: components["schemas"]["EnrollmentStatus"];
                 PageNumber?: number;
                 PageSize?: number;
                 FromUtc?: string;
@@ -38570,7 +38292,7 @@ export interface operations {
             query?: {
                 CourseId?: string;
                 AcademicPeriodId?: string;
-                Kind?: string;
+                Kind?: components["schemas"]["DetailedReportAssessmentKind"];
                 PageNumber?: number;
                 PageSize?: number;
                 FromUtc?: string;
@@ -39468,7 +39190,7 @@ export interface operations {
     get_api_v1_school_applications: {
         parameters: {
             query?: {
-                status?: string;
+                status?: components["schemas"]["SchoolApplicationStatus"];
                 page?: number;
                 pageSize?: number;
             };
@@ -39558,7 +39280,7 @@ export interface operations {
     get_api_v1_school_applications_by_id: {
         parameters: {
             query?: {
-                revision?: number;
+                revision?: number | null;
             };
             header?: never;
             path: {
@@ -43216,7 +42938,7 @@ export interface operations {
     get_api_v1_support_tickets: {
         parameters: {
             query?: {
-                status?: string;
+                status?: components["schemas"]["SupportTicketStatus"];
                 page?: number;
                 pageSize?: number;
             };

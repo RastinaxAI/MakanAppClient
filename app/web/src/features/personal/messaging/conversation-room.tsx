@@ -65,7 +65,7 @@ import {
 } from './model';
 import { personalMessageQueue, type QueuedMessage } from './outbox';
 import { isManagedConversation } from './summary';
-import { conversationHistoryQuery, conversationSummaryQuery } from './queries';
+import { conversationHistoryQuery, conversationSummaryQuery, messageFocusSequence } from './queries';
 import { OfficialBadge, useOfficialConversationAccess } from './official';
 import { AcademicActivity } from './academic-activity';
 import { ConversationActions, ScheduledSendButton } from './conversation-actions';
@@ -269,9 +269,7 @@ function ResolvedConversationRoom({
   }
   const managed = isManagedConversation(summary.type);
   const params = useSearchParams();
-  const requestedSequence = Number(params.get('sequence'));
-  const focusSequence =
-    Number.isSafeInteger(requestedSequence) && requestedSequence > 0 ? requestedSequence : null;
+  const focusSequence = messageFocusSequence(params.get('sequence'));
   const focusId = params.get('message');
   const back = safeAuthReturnPath(params.get('from')) ?? '/personal/messages?list=1';
   const inlineWorkspace = usePathname() === '/personal/messages';

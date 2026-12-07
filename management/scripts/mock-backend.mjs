@@ -21,6 +21,7 @@ function sample(input, depth = 0) {
   if (!input || depth > 12) return null;
   const s = input.$ref ? schemas[input.$ref.split('/').pop()] : input;
   if (s.nullable) return null;
+  if (s.oneOf) return sample(s.oneOf[0], depth + 1);
   if (s.enum) return s.enum[0];
   if (s.type === 'object')
     return Object.fromEntries(

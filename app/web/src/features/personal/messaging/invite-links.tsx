@@ -419,7 +419,7 @@ export function ConversationInviteLinks({ value }: { value: S['ManagedConversati
     </>
   );
 }
-function requestLabel(item: S['ConversationJoinRequestResult2']) {
+function requestLabel(item: S['ConversationJoinRequestResult']) {
   return item.status === 'Pending'
     ? uiText.text_e81c80fd6d5f
     : item.status === 'Approved'
@@ -436,7 +436,7 @@ function JoinRequests({ value }: { value: S['ManagedConversationResult'] }) {
   const { call, session } = usePersonal(),
     cache = useQueryClient();
   const [page, setPage] = useState(1),
-    [selected, setSelected] = useState<S['ConversationJoinRequestResult2']>();
+    [selected, setSelected] = useState<S['ConversationJoinRequestResult']>();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>();
   const lock = useRef(false);
@@ -473,7 +473,7 @@ function JoinRequests({ value }: { value: S['ManagedConversationResult'] }) {
     setBusy(true);
     setError(undefined);
     try {
-      const result = await call<S['ConversationJoinRequestResult2']>(
+      const result = await call<S['ConversationJoinRequestResult']>(
         `/api/v1/messaging/join-requests/${selected.id}/${action}`,
         { method: 'POST', body: JSON.stringify({ expectedVersion: selected.version }) },
       );
@@ -589,7 +589,7 @@ function JoinRequestRow({
   item,
   onOpen,
 }: {
-  item: S['ConversationJoinRequestResult2'];
+  item: S['ConversationJoinRequestResult'];
   onOpen: () => void;
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForJoinRequestRow2);
@@ -606,13 +606,13 @@ function JoinRequestRow({
     />
   );
 }
-function JoinRequestIdentity({ item }: { item: S['ConversationJoinRequestResult2'] }) {
+function JoinRequestIdentity({ item }: { item: S['ConversationJoinRequestResult'] }) {
   const uiText = useInterfaceCopy(interfaceCopyForJoinRequestIdentity3);
 
   const name = useJoinRequestName(item);
   return <h3>{name || uiText.text_2abca77097a6}</h3>;
 }
-function useJoinRequestName(item: S['ConversationJoinRequestResult2']) {
+function useJoinRequestName(item: S['ConversationJoinRequestResult']) {
   const { session } = usePersonal();
   const profile = usePersonalApi<S['MessagingPublicProfileResult']>(
     '/api/v1/people/' + item.userId,

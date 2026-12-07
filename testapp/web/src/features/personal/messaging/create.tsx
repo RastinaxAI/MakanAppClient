@@ -644,7 +644,7 @@ function NewMessage() {
     (action) => action === 'CreateDirect' || action === 'CreateDirectWithAuthorizedRelationship',
   );
   async function start(profile: components['schemas']['MessagingPublicProfileResult']) {
-    if (lock.current || !canStart || !profile.canStartDirect) return;
+    if (lock.current || !canStart) return;
     lock.current = true;
     setBusy(true);
     setError(undefined);
@@ -782,7 +782,7 @@ function NewMessage() {
                                 className={d.recipientAvatar}
                               />
                             }
-                            disabled={busy || !canStart || !row.profile.canStartDirect}
+                            disabled={busy || !canStart}
                             onClick={() => void start(row.profile)}
                           />
                         ))}

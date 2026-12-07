@@ -396,7 +396,7 @@ function AssignmentPublish({
                     }),
                   },
                 );
-                setReceipt(result.publicationReceipt);
+                setReceipt(result.publicationReceipt ?? undefined);
                 await refresh();
                 return true;
               }}

@@ -2,7 +2,7 @@ import type { components } from '@/generated/api/schema';
 export function matchesAcademicResource(
   value: {
     organizationId?: string | null;
-    classRef?: components['schemas']['AcademicClassRefDto'];
+    classRef?: components['schemas']['AcademicClassRefDto'] | null;
   },
   organizationId: string | null,
   personalClassId?: string,

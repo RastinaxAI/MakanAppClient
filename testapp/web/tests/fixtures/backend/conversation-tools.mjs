@@ -62,7 +62,7 @@ export function conversationToolsRoute({ state, auth, url, req, body, send }) {
       );
     let joinRequest = null;
     if (row.link.requiresApproval) {
-      joinRequest = make('ConversationJoinRequestResult2', {
+      joinRequest = make('ConversationJoinRequestResult', {
         id: randomUUID(),
         conversationId: v.conversationId,
         userId: auth.user.id,

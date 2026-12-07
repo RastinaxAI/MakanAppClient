@@ -15,7 +15,7 @@ const interfaceCopyForPublicationReceipt = {
 export function PublicationReceipt({
   value,
 }: {
-  value?: components['schemas']['AcademicPublicationReceipt'];
+  value?: components['schemas']['AcademicPublicationReceipt'] | null;
 }) {
   const uiText = useInterfaceCopy(interfaceCopyForPublicationReceipt);
 

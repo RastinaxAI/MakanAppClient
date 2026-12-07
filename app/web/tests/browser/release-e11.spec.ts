@@ -4,6 +4,27 @@ import { test, expect, login, fixture, ids, origin } from './test';
 const root = '/personal/education',
   attempt = '00000000-0000-4000-8000-000000000007',
   question = '00000000-0000-4000-8000-000000000008';
+
+test('malformed JSON never reaches invitation acceptance as a nullable command', async ({
+  context,
+  request,
+}) => {
+  const session = await login(context, 'Parent', false);
+  const path = '/api/v1/invitations/00000000-0000-4000-8000-000000001099/accept';
+  const rejection = await context.request.post('/api/client/backend' + path, {
+    headers: {
+      Origin: origin,
+      'X-Makan-Context': session.revision,
+      'Content-Type': 'application/json',
+    },
+    data: Buffer.from('{'),
+  });
+  expect(rejection.status()).toBe(400);
+  expect(await rejection.json()).toMatchObject({ code: 'REQUEST_INVALID' });
+  const recorded = (await (await request.get(fixture + '/__test__/state')).json()).requests;
+  expect(recorded.filter((entry: { path: string }) => entry.path === path)).toHaveLength(0);
+});
+
 test('background session checks do not cancel a foreground child selection', async ({
   page,
   context,

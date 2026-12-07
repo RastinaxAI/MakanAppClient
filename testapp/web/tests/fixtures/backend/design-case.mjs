@@ -77,7 +77,7 @@ export const referenceChild = () =>
     relationStatus: 'Active',
   });
 export function referenceDashboard(role, context) {
-  const next = make('DashboardSessionItem2', {
+  const next = make('DashboardSessionItem', {
     sessionId: id(300),
     classId: ids.class,
     classTitle: 'ریاضی نهم',
@@ -87,7 +87,7 @@ export function referenceDashboard(role, context) {
     meetingUrl: null,
     status: 'Scheduled',
   });
-  const task = make('DashboardAssignmentItem2', {
+  const task = make('DashboardAssignmentItem', {
     assignmentId: ids.assignment,
     assignmentVersionId: id(301),
     classId: ids.class,

@@ -86,7 +86,7 @@ function visitBrowser(value) {
 }
 visitBrowser(browserOperations);
 for (const name of [
-  'ProfilePhotoResult2',
+  'ProfilePhotoResult',
   'PhoneChangeResult',
   'CreateSupportTicketCommand',
   'ReplySupportTicketCommand',
@@ -109,6 +109,10 @@ await emit(
   JSON.stringify({ schemas: browserSchemas, operations }),
 );
 
+function schemaLabel(value, fallback) {
+  const reference = value?.$ref ?? value?.oneOf?.find((part) => part.$ref)?.$ref;
+  return reference?.split('/').pop() ?? value?.type ?? fallback;
+}
 const rows = operations.map(
   (o) =>
     '| `' +
@@ -116,9 +120,9 @@ const rows = operations.map(
     ' ' +
     o.path +
     '` | ' +
-    (o.body?.$ref?.split('/').pop() ?? '—') +
+    schemaLabel(o.body, '—') +
     ' | ' +
-    (o.response?.$ref?.split('/').pop() ?? o.response?.type ?? 'بدون JSON') +
+    schemaLabel(o.response, 'بدون JSON') +
     ' |',
 );
 await emit(

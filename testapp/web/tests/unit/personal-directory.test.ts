@@ -14,6 +14,11 @@ describe('migrated directory normalization', () => {
       username: null,
     });
   });
+  it('uses the explicit country code for exact international lookups', () =>
+    expect(resolvePersonInput('۰۰۴۴ ۷۹۱۱ ۱۲۳۴۵۶')).toEqual({
+      phoneNumber: '+447911123456',
+      username: null,
+    }));
   it('preserves the server username while removing only the leading @', () =>
     expect(resolvePersonInput(' @dev.Student ')).toEqual({
       username: 'dev.Student',

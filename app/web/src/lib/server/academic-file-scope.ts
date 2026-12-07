@@ -3,7 +3,7 @@ import { ApiError } from '@/lib/api/errors';
 import type { components } from '@/generated/api/schema';
 type S = components['schemas'];
 export function academicFileScope(
-  ref: S['AcademicClassRefDto'] | undefined,
+  ref: S['AcademicClassRefDto'] | null | undefined,
   organizationId: string | null,
 ) {
   if (ref?.kind === 'PersonalClass') return { organizationId: null, personalClassId: ref.classId };

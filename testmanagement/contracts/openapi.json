@@ -1,5 +1,5 @@
 {
-  "openapi": "3.0.1",
+  "openapi": "3.0.4",
   "info": {
     "title": "MakanApp.Api | v1",
     "version": "1.0.0"
@@ -51,8 +51,7 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": null
+              "$ref": "#/components/schemas/AcademicPeriodStatus"
             }
           }
         ],
@@ -1536,7 +1535,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "nullable": true
             }
           },
           {
@@ -7206,8 +7206,7 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": null
+              "$ref": "#/components/schemas/EnrollmentStatus"
             }
           }
         ],
@@ -7670,8 +7669,7 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": null
+              "$ref": "#/components/schemas/TeacherAssignmentStatus"
             }
           }
         ],
@@ -10018,17 +10016,47 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EndTeacherAssignmentCommand"
+                "oneOf": [
+                  {
+                    "enum": [
+                      null
+                    ],
+                    "nullable": true
+                  },
+                  {
+                    "$ref": "#/components/schemas/EndTeacherAssignmentCommand"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/EndTeacherAssignmentCommand"
+                "oneOf": [
+                  {
+                    "enum": [
+                      null
+                    ],
+                    "nullable": true
+                  },
+                  {
+                    "$ref": "#/components/schemas/EndTeacherAssignmentCommand"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/EndTeacherAssignmentCommand"
+                "oneOf": [
+                  {
+                    "enum": [
+                      null
+                    ],
+                    "nullable": true
+                  },
+                  {
+                    "$ref": "#/components/schemas/EndTeacherAssignmentCommand"
+                  }
+                ]
               }
             }
           }
@@ -15448,6 +15476,7 @@
             "name": "pageSize",
             "in": "query",
             "schema": {
+              "maximum": 50,
               "type": "integer",
               "format": "int32",
               "default": 20
@@ -15630,6 +15659,7 @@
             "name": "pageSize",
             "in": "query",
             "schema": {
+              "maximum": 50,
               "type": "integer",
               "format": "int32",
               "default": 20
@@ -17549,17 +17579,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConversationJoinRequestResult2"
+                  "$ref": "#/components/schemas/ConversationJoinRequestResult"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConversationJoinRequestResult2"
+                  "$ref": "#/components/schemas/ConversationJoinRequestResult"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConversationJoinRequestResult2"
+                  "$ref": "#/components/schemas/ConversationJoinRequestResult"
                 }
               }
             }
@@ -17642,17 +17672,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConversationJoinRequestResult2"
+                  "$ref": "#/components/schemas/ConversationJoinRequestResult"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConversationJoinRequestResult2"
+                  "$ref": "#/components/schemas/ConversationJoinRequestResult"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConversationJoinRequestResult2"
+                  "$ref": "#/components/schemas/ConversationJoinRequestResult"
                 }
               }
             }
@@ -17735,17 +17765,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConversationJoinRequestResult2"
+                  "$ref": "#/components/schemas/ConversationJoinRequestResult"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConversationJoinRequestResult2"
+                  "$ref": "#/components/schemas/ConversationJoinRequestResult"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConversationJoinRequestResult2"
+                  "$ref": "#/components/schemas/ConversationJoinRequestResult"
                 }
               }
             }
@@ -17805,14 +17835,14 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/ModerationCaseStatus"
             }
           },
           {
             "name": "priority",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/ModerationPriority"
             }
           },
           {
@@ -19258,7 +19288,7 @@
             "schema": {
               "type": "integer",
               "format": "int32",
-              "default": null
+              "nullable": true
             }
           },
           {
@@ -19847,6 +19877,8 @@
         "tags": [
           "Conversations"
         ],
+        "summary": "شروع یا بازیابی Direct سراسریِ همان دو حساب",
+        "description": "نشست و حساب معتبر لازم است؛ نقش، مدرسه، سازمان، کلاس، رابطهٔ آموزشی، اشتراک، مخاطب ذخیره‌شده و آنلاین‌بودن گیرنده پیش‌شرط نیستند. Scope معتبر Personal یا Organization در این عملیات به Personal با OrganizationId=null هدایت می‌شود. رکورد سازمانی قدیمی تبدیل یا ادغام نمی‌شود و تاریخچه/ACL آن محفوظ است. زوج Personal یکتا و تکرار/رقابت درخواست‌ها همان گفتگو را برمی‌گرداند. Block هر دو جهت، Privacy انتخابی مخاطب، وضعیت حساب و Safety ارسال مستقل باقی می‌مانند.",
         "operationId": "post_api_v1_conversations_direct",
         "requestBody": {
           "content": {
@@ -20037,7 +20069,7 @@
             "name": "filter",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/ConversationListFilter2"
+              "$ref": "#/components/schemas/ConversationListFilter"
             }
           },
           {
@@ -20062,8 +20094,7 @@
             "name": "q",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": null
+              "type": "string"
             }
           },
           {
@@ -20071,16 +20102,14 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "uuid",
-              "default": null
+              "format": "uuid"
             }
           },
           {
             "name": "scope",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": null
+              "$ref": "#/components/schemas/ConversationScope"
             }
           }
         ],
@@ -20235,7 +20264,7 @@
             "name": "type",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/ConversationType"
             }
           },
           {
@@ -20267,8 +20296,7 @@
             "name": "scope",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": null
+              "$ref": "#/components/schemas/ConversationScope"
             }
           }
         ],
@@ -20349,7 +20377,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int64"
+              "format": "int64",
+              "nullable": true
             }
           },
           {
@@ -20357,7 +20386,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "nullable": true
             }
           },
           {
@@ -21552,7 +21582,7 @@
             "name": "kind",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/MessageKind"
             }
           },
           {
@@ -21560,7 +21590,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int64"
+              "format": "int64",
+              "nullable": true
             }
           },
           {
@@ -21568,7 +21599,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "nullable": true
             }
           }
         ],
@@ -21656,7 +21688,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "nullable": true
             }
           }
         ],
@@ -23864,8 +23897,7 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": null
+              "$ref": "#/components/schemas/CourseStatus"
             }
           }
         ],
@@ -24929,14 +24961,14 @@
             "name": "Status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/EducationalSourceStatus"
             }
           },
           {
             "name": "SourceType",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/EducationalSourceType"
             }
           }
         ],
@@ -25097,7 +25129,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "nullable": true
             }
           }
         ],
@@ -25178,7 +25211,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "nullable": true
             }
           }
         ],
@@ -25724,7 +25758,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "nullable": true
             }
           }
         ],
@@ -25866,7 +25901,7 @@
             "name": "ReviewStatus",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/EvaluationReviewStatus"
             }
           },
           {
@@ -25888,7 +25923,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "nullable": true
             }
           },
           {
@@ -25896,7 +25932,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "nullable": true
             }
           }
         ],
@@ -26276,7 +26313,7 @@
             "name": "reviewStatus",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/EvaluationReviewStatus"
             }
           },
           {
@@ -26290,7 +26327,7 @@
             "name": "classKind",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/AcademicClassKind2"
+              "$ref": "#/components/schemas/AcademicClassKind"
             }
           },
           {
@@ -26301,7 +26338,8 @@
               "minimum": 1,
               "type": "integer",
               "format": "int32",
-              "default": 1
+              "default": 1,
+              "nullable": true
             }
           },
           {
@@ -26312,7 +26350,8 @@
               "minimum": 1,
               "type": "integer",
               "format": "int32",
-              "default": 25
+              "default": 25,
+              "nullable": true
             }
           }
         ],
@@ -29322,7 +29361,7 @@
             "name": "Status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/ExamGradingQueueStatus"
             }
           },
           {
@@ -29330,7 +29369,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "nullable": true
             }
           },
           {
@@ -29338,7 +29378,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "nullable": true
             }
           }
         ],
@@ -29719,7 +29760,7 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/ExamGradingQueueStatus"
             }
           },
           {
@@ -29730,7 +29771,8 @@
               "minimum": 1,
               "type": "integer",
               "format": "int32",
-              "default": 1
+              "default": 1,
+              "nullable": true
             }
           },
           {
@@ -29741,7 +29783,8 @@
               "minimum": 1,
               "type": "integer",
               "format": "int32",
-              "default": 25
+              "default": 25,
+              "nullable": true
             }
           }
         ],
@@ -40739,7 +40782,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "nullable": true
             }
           }
         ],
@@ -42294,7 +42338,7 @@
             "name": "workspaceScope",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/WorkspaceType"
             }
           }
         ],
@@ -42309,6 +42353,11 @@
                 "properties": {
                   "File": {
                     "type": "string",
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/IFormFile"
+                      }
+                    ],
                     "description": "بخش File اجباری است؛ سقف هر فایل از Storage می‌آید و محدودیت تعداد/حجم پاسخ از policy فعالیت نیز بررسی می‌شود.",
                     "format": "binary",
                     "x-max-file-size-bytes": 10485760,
@@ -43059,7 +43108,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AcceptInvitationCommand"
+                "oneOf": [
+                  {
+                    "enum": [
+                      null
+                    ],
+                    "nullable": true
+                  },
+                  {
+                    "$ref": "#/components/schemas/AcceptInvitationCommand"
+                  }
+                ]
               },
               "example": {
                 "confirmPersonLink": false,
@@ -43068,7 +43127,17 @@
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/AcceptInvitationCommand"
+                "oneOf": [
+                  {
+                    "enum": [
+                      null
+                    ],
+                    "nullable": true
+                  },
+                  {
+                    "$ref": "#/components/schemas/AcceptInvitationCommand"
+                  }
+                ]
               },
               "example": {
                 "confirmPersonLink": false,
@@ -43077,7 +43146,17 @@
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/AcceptInvitationCommand"
+                "oneOf": [
+                  {
+                    "enum": [
+                      null
+                    ],
+                    "nullable": true
+                  },
+                  {
+                    "$ref": "#/components/schemas/AcceptInvitationCommand"
+                  }
+                ]
               },
               "example": {
                 "confirmPersonLink": false,
@@ -44577,7 +44656,7 @@
             "name": "kind",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/MessageKind"
             }
           },
           {
@@ -44608,7 +44687,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "nullable": true
             }
           },
           {
@@ -44644,7 +44724,7 @@
             "name": "scope",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/ConversationScope"
             }
           }
         ],
@@ -46095,7 +46175,7 @@
             "name": "Category",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/NotificationCategory"
             }
           },
           {
@@ -46645,7 +46725,8 @@
             "schema": {
               "minimum": 1,
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "nullable": true
             }
           }
         ],
@@ -46761,14 +46842,14 @@
             "name": "Role",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/OrganizationRole"
             }
           },
           {
             "name": "Status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/MembershipStatus"
             }
           },
           {
@@ -48728,6 +48809,7 @@
             "name": "pageSize",
             "in": "query",
             "schema": {
+              "maximum": 50,
               "type": "integer",
               "format": "int32",
               "default": 20
@@ -48871,6 +48953,142 @@
           }
         ],
         "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/people/resolve-batch": {
+      "post": {
+        "tags": [
+          "People"
+        ],
+        "summary": "تطبیق دقیق و سراسریِ Batch مخاطبین با رضایت همان حساب و دستگاه",
+        "description": "HTTPS و نشست معتبر لازم‌اند. ۱ تا ۱۰۰ مخاطب، هرکدام ۱ تا ۵ شماره و شناسهٔ محلی یکتا تا ۱۰۰ نویسه؛ بدنه حداکثر ۶۴ KiB و مجموعاً ۶ درخواست در دقیقه برای حساب در همهٔ دستگاه‌ها. فقط تطبیق خواندنی است؛ شماره، نام گوشی، حساب یا مخاطب جدید ذخیره نمی‌شود. شماره‌های نامعتبر یا بیش از ۸۰ نویسه در invalidPhoneCount شمرده می‌شوند. ناموجود، Block، Privacy محدود و حساب نامعتبر همگی matches=[] می‌دهند. نمایش شماره مجوز جدا دارد و شماره در DTO این پاسخ نیست. کشور خارجی حدس زده نمی‌شود. تغییر/لغو رضایت حین Query نتیجهٔ قدیمی را رد می‌کند. Retry اثر نوشتن ندارد ولی Rate Limit مصرف می‌کند. ذخیرهٔ انتخابی از API موجود Contacts یا دفترچهٔ خصوصی انجام شود.",
+        "operationId": "post_api_v1_people_resolve_batch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolvePeopleBatchCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolvePeopleBatchCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolvePeopleBatchCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeopleBatchResolveResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeopleBatchResolveResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeopleBatchResolveResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Envelope نامعتبر؛ شمارهٔ نامعتبرِ داخل Envelope معتبر به‌تنهایی کل درخواست را رد نمی‌کند.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "PEOPLE_RESOLVE_INVALID",
+              "REQUEST_INVALID"
+            ]
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "رضایت جاری همان مالک/دستگاه لازم است؛ HTTP نیز مجاز نیست.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "ADDRESS_BOOK_CONSENT_REQUIRED",
+              "AUTH_FORBIDDEN"
+            ]
+          },
+          "413": {
+            "description": "اندازهٔ بدنه بیش از ۶۴ KiB است.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "REQUEST_TOO_LARGE"
+            ]
+          },
+          "429": {
+            "description": "پنجرهٔ حساب پر است؛ Retry-After رعایت شود.",
+            "headers": {
+              "Retry-After": {
+                "description": "حداقل انتظار برحسب ثانیه",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "MESSAGING_DISCOVERY_RATE_LIMITED"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session",
+        "x-max-request-bytes": 65536,
+        "x-account-requests-per-minute": 6
       }
     },
     "/api/v1/people/{userId}": {
@@ -59306,7 +59524,7 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/PersonalClassRequestStatus"
             }
           },
           {
@@ -61623,7 +61841,7 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/SubscriptionStatus"
             }
           },
           {
@@ -62581,7 +62799,7 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/ClassStatus"
             }
           },
           {
@@ -63195,7 +63413,7 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/OrderStatus"
             }
           },
           {
@@ -63879,14 +64097,14 @@
             "name": "Status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/EducationalSourceStatus"
             }
           },
           {
             "name": "SourceType",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/EducationalSourceType"
             }
           }
         ],
@@ -64059,28 +64277,28 @@
             "name": "type",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/ConversationType"
             }
           },
           {
             "name": "scope",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/ConversationScope"
             }
           },
           {
             "name": "visibility",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/ConversationVisibility"
             }
           },
           {
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/ConversationStatus"
             }
           },
           {
@@ -64173,14 +64391,14 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/ModerationCaseStatus"
             }
           },
           {
             "name": "priority",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/ModerationPriority"
             }
           },
           {
@@ -65158,7 +65376,7 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/OrganizationStatus"
             }
           },
           {
@@ -67065,7 +67283,7 @@
             "in": "query",
             "description": "نقش یا ترکیب نقش‌های معتبر با comma؛ None یا بیت ناشناخته برای فیلتر پذیرفته نمی‌شود.",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/PersonalClassLocalRoles"
             }
           },
           {
@@ -67353,7 +67571,7 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/PersonalClassRequestStatus"
             }
           },
           {
@@ -68468,7 +68686,11 @@
                 "Completed",
                 "NeedsAttention"
               ],
-              "type": "string"
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/PlatformProvisioningStatus"
+                }
+              ]
             }
           },
           {
@@ -68500,8 +68722,7 @@
             "schema": {
               "maxLength": 100,
               "minLength": 1,
-              "type": "string",
-              "default": null
+              "type": "string"
             }
           }
         ],
@@ -68891,7 +69112,7 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/UserAccountStatus"
             }
           },
           {
@@ -69608,17 +69829,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProfilePhotoResult3"
+                  "$ref": "#/components/schemas/ProfilePhotoResult"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProfilePhotoResult3"
+                  "$ref": "#/components/schemas/ProfilePhotoResult"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProfilePhotoResult3"
+                  "$ref": "#/components/schemas/ProfilePhotoResult"
                 }
               }
             }
@@ -69794,8 +70015,7 @@
             "name": "cursor",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": null
+              "type": "string"
             }
           },
           {
@@ -69990,8 +70210,7 @@
             "name": "cursor",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": null
+              "type": "string"
             }
           },
           {
@@ -70007,8 +70226,7 @@
             "name": "scope",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": null
+              "$ref": "#/components/schemas/ConversationScope"
             }
           }
         ],
@@ -71669,7 +71887,7 @@
             "name": "Status",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/EnrollmentStatus"
             }
           },
           {
@@ -71914,7 +72132,7 @@
             "name": "Kind",
             "in": "query",
             "schema": {
-              "type": "string"
+              "$ref": "#/components/schemas/DetailedReportAssessmentKind"
             }
           },
           {
@@ -73869,7 +74087,11 @@
                 "Exam",
                 "Session"
               ],
-              "type": "string"
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/AcademicActivityKind"
+                }
+              ]
             }
           },
           {
@@ -74009,7 +74231,11 @@
                 "Draft",
                 "Published"
               ],
-              "type": "string"
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ExamVersionStatus"
+                }
+              ]
             }
           },
           {
@@ -74484,8 +74710,7 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": null
+              "$ref": "#/components/schemas/SchoolApplicationStatus"
             }
           },
           {
@@ -74585,7 +74810,7 @@
             "schema": {
               "type": "integer",
               "format": "int32",
-              "default": null
+              "nullable": true
             }
           }
         ],
@@ -75211,8 +75436,7 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": null
+              "$ref": "#/components/schemas/SchoolApplicationStatus"
             }
           },
           {
@@ -75316,7 +75540,7 @@
             "schema": {
               "type": "integer",
               "format": "int32",
-              "default": null
+              "nullable": true
             }
           }
         ],
@@ -77140,7 +77364,11 @@
                 "Expired",
                 "Revoked"
               ],
-              "type": "string"
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/InvitationStatus"
+                }
+              ]
             }
           },
           {
@@ -77152,7 +77380,11 @@
                 "PersonLink",
                 "GuardianLink"
               ],
-              "type": "string"
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/SchoolInvitationType"
+                }
+              ]
             }
           },
           {
@@ -84514,8 +84746,7 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": null
+              "$ref": "#/components/schemas/SupportTicketStatus"
             }
           },
           {
@@ -84780,8 +85011,7 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": null
+              "$ref": "#/components/schemas/SupportTicketStatus"
             }
           },
           {
@@ -85677,56 +85907,6 @@
   },
   "components": {
     "schemas": {
-      "MakanProblemDetails": {
-        "required": [
-          "status",
-          "code",
-          "traceId",
-          "correlationId"
-        ],
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "status": {
-            "maximum": 599,
-            "minimum": 400,
-            "type": "integer"
-          },
-          "detail": {
-            "type": "string",
-            "nullable": true
-          },
-          "instance": {
-            "type": "string",
-            "nullable": true
-          },
-          "code": {
-            "type": "string",
-            "description": "کد پایدار ماشین‌خوان؛ متن detail را برای تصمیم برنامه parse نکنید."
-          },
-          "traceId": {
-            "type": "string"
-          },
-          "correlationId": {
-            "type": "string"
-          },
-          "errors": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "nullable": true
-          }
-        }
-      },
       "AbuseReportReason": {
         "enum": [
           "Harassment",
@@ -85877,13 +86057,30 @@
             "type": "boolean"
           },
           "sessionAction": {
-            "$ref": "#/components/schemas/NullableOfSessionActivityAction"
+            "enum": [
+              "Scheduled",
+              "Rescheduled",
+              "Cancelled",
+              "Completed",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "classRef": {
-            "$ref": "#/components/schemas/AcademicClassRefDto"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/AcademicClassRefDto"
+              }
+            ]
           }
-        },
-        "nullable": true
+        }
       },
       "AcademicActivityDeliveryResult": {
         "required": [
@@ -85989,14 +86186,6 @@
         ],
         "type": "string"
       },
-      "AcademicClassKind2": {
-        "enum": [
-          "OrganizationClass",
-          "PersonalClass"
-        ],
-        "type": "string",
-        "default": "OrganizationClass"
-      },
       "AcademicClassRefDto": {
         "required": [
           "kind",
@@ -86011,8 +86200,7 @@
             "type": "string",
             "format": "uuid"
           }
-        },
-        "nullable": true
+        }
       },
       "AcademicPageOfAssignmentResult": {
         "required": [
@@ -86287,8 +86475,7 @@
           "deliveryState": {
             "type": "string"
           }
-        },
-        "nullable": true
+        }
       },
       "AcceptInvitationCommand": {
         "type": "object",
@@ -86301,8 +86488,7 @@
             "type": "boolean",
             "default": false
           }
-        },
-        "nullable": true
+        }
       },
       "AcceptInvitationResult": {
         "required": [
@@ -86344,13 +86530,11 @@
           "organizationPersonId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           },
           "guardianRelationId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           }
         }
@@ -86394,7 +86578,15 @@
             "nullable": true
           },
           "activeRole": {
-            "$ref": "#/components/schemas/NullableOfOrganizationRole"
+            "enum": [
+              "Student",
+              "Teacher",
+              "Parent",
+              "Manager",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "subjectOrganizationPersonId": {
             "type": "string",
@@ -86438,7 +86630,6 @@
           "retryAfterMilliseconds": {
             "type": "integer",
             "format": "int32",
-            "default": null,
             "nullable": true
           }
         }
@@ -86460,10 +86651,30 @@
             "type": "string"
           },
           "conversation": {
-            "$ref": "#/components/schemas/MessagingRealtimeNotification"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/MessagingRealtimeNotification"
+              }
+            ]
           },
           "invalidation": {
-            "$ref": "#/components/schemas/RealtimeInvalidation"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/RealtimeInvalidation"
+              }
+            ]
           }
         }
       },
@@ -86710,7 +86921,17 @@
             "format": "byte"
           },
           "attachmentPolicy": {
-            "$ref": "#/components/schemas/ExamQuestionAttachmentPolicyCommand"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ExamQuestionAttachmentPolicyCommand"
+              }
+            ]
           }
         }
       },
@@ -86943,7 +87164,6 @@
             "minimum": 1,
             "type": "integer",
             "format": "int32",
-            "default": null,
             "nullable": true
           },
           "proficiency": {
@@ -86953,7 +87173,6 @@
               "Advanced"
             ],
             "type": "string",
-            "default": null,
             "nullable": true
           },
           "goals": {
@@ -86964,13 +87183,11 @@
               "minLength": 1,
               "type": "string"
             },
-            "default": null,
             "nullable": true
           }
         },
         "additionalProperties": false,
-        "description": "اختیاری و مستقل از Authorization؛ grade عدد صحیح سخت‌گیرانه، proficiency با حروف دقیق، goals حداکثر ۸ متن غیرخالی با سقف ۸۰ Unicode code point. null goals به آرایهٔ خالی wire تبدیل می‌شود.",
-        "nullable": true
+        "description": "اختیاری و مستقل از Authorization؛ grade عدد صحیح سخت‌گیرانه، proficiency با حروف دقیق، goals حداکثر ۸ متن غیرخالی با سقف ۸۰ Unicode code point. null goals به آرایهٔ خالی wire تبدیل می‌شود."
       },
       "AiAttentionArea": {
         "required": [
@@ -87001,6 +87218,14 @@
           }
         }
       },
+      "AiChatMode": {
+        "enum": [
+          "General",
+          "Auto",
+          "SourcesOnly"
+        ],
+        "type": "string"
+      },
       "AiChatProvenance": {
         "required": [
           "kind"
@@ -87012,7 +87237,6 @@
           },
           "reason": {
             "type": "string",
-            "default": null,
             "nullable": true
           }
         }
@@ -87060,7 +87284,9 @@
           },
           "risks": {
             "type": "array",
-            "items": {}
+            "items": {
+              "$ref": "#/components/schemas/AiInsight"
+            }
           },
           "recommendations": {
             "type": "array",
@@ -87408,11 +87634,17 @@
           "contextId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           },
           "payer": {
-            "$ref": "#/components/schemas/NullableOfAiPayerSelection"
+            "enum": [
+              "Individual",
+              "Organization",
+              "FreeTrial",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -87541,11 +87773,15 @@
           },
           "attentionAreas": {
             "type": "array",
-            "items": {}
+            "items": {
+              "$ref": "#/components/schemas/AiInsight"
+            }
           },
           "risks": {
             "type": "array",
-            "items": {}
+            "items": {
+              "$ref": "#/components/schemas/AiInsight"
+            }
           },
           "recommendations": {
             "type": "array",
@@ -87571,6 +87807,13 @@
           "Medium",
           "High",
           "Critical"
+        ],
+        "type": "string"
+      },
+      "AiSourceIntent": {
+        "enum": [
+          "General",
+          "SourceFocused"
         ],
         "type": "string"
       },
@@ -87604,13 +87847,11 @@
           "classId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           },
           "assignmentId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           }
         }
@@ -87715,11 +87956,15 @@
           },
           "weaknesses": {
             "type": "array",
-            "items": {}
+            "items": {
+              "$ref": "#/components/schemas/AiInsight"
+            }
           },
           "risks": {
             "type": "array",
-            "items": {}
+            "items": {
+              "$ref": "#/components/schemas/AiInsight"
+            }
           },
           "recommendations": {
             "type": "array",
@@ -87966,7 +88211,17 @@
             "type": "string"
           },
           "classRef": {
-            "$ref": "#/components/schemas/AcademicClassRefDto"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/AcademicClassRefDto"
+              }
+            ]
           },
           "attachmentFileIds": {
             "type": "array",
@@ -88027,7 +88282,15 @@
             "nullable": true
           },
           "role": {
-            "$ref": "#/components/schemas/NullableOfOrganizationRole"
+            "enum": [
+              "Student",
+              "Teacher",
+              "Parent",
+              "Manager",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "subjectOrganizationPersonId": {
             "type": "string",
@@ -88436,7 +88699,7 @@
             "$ref": "#/components/schemas/ConversationParticipantRole"
           },
           "adminPermissions": {
-            "$ref": "#/components/schemas/ConversationAdminPermission2"
+            "$ref": "#/components/schemas/ConversationAdminPermission"
           }
         }
       },
@@ -88628,7 +88891,17 @@
             "nullable": true
           },
           "profilePhoto": {
-            "$ref": "#/components/schemas/ProfilePhotoResult2"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ProfilePhotoResult"
+              }
+            ]
           },
           "status": {
             "$ref": "#/components/schemas/EnrollmentStatus"
@@ -88732,7 +89005,17 @@
             "default": false
           },
           "publicationReceipt": {
-            "$ref": "#/components/schemas/AcademicPublicationReceipt"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/AcademicPublicationReceipt"
+              }
+            ]
           }
         }
       },
@@ -88838,7 +89121,17 @@
             "nullable": true
           },
           "profilePhoto": {
-            "$ref": "#/components/schemas/ProfilePhotoResult2"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ProfilePhotoResult"
+              }
+            ]
           },
           "status": {
             "$ref": "#/components/schemas/TeacherAssignmentStatus"
@@ -88983,8 +89276,7 @@
             "format": "date-time",
             "nullable": true
           }
-        },
-        "nullable": true
+        }
       },
       "CommerceSummaryState": {
         "enum": [
@@ -89045,7 +89337,13 @@
             "type": "boolean"
           },
           "calendar": {
-            "$ref": "#/components/schemas/NullableOfBillingCalendar"
+            "enum": [
+              "Gregorian",
+              "Persian",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "saleTermsReference": {
             "type": "string",
@@ -89142,14 +89440,6 @@
         ],
         "type": "string",
         "default": "Purchase"
-      },
-      "CommercialOrderPurpose2": {
-        "enum": [
-          "Purchase",
-          "Renewal",
-          "Upgrade"
-        ],
-        "type": "string"
       },
       "CommercialPlanDto": {
         "required": [
@@ -89303,7 +89593,7 @@
         "type": "object",
         "properties": {
           "purpose": {
-            "$ref": "#/components/schemas/CommercialOrderPurpose2"
+            "$ref": "#/components/schemas/CommercialOrderPurpose"
           },
           "planVersionId": {
             "type": "string",
@@ -89669,12 +89959,10 @@
           "dateOfBirth": {
             "type": "string",
             "format": "date",
-            "default": null,
             "nullable": true
           },
           "bio": {
             "type": "string",
-            "default": null,
             "nullable": true
           }
         }
@@ -89711,6 +89999,48 @@
           }
         }
       },
+      "ContactAccountMatchResult": {
+        "required": [
+          "userId",
+          "username",
+          "displayName",
+          "isSavedContact",
+          "canStartDirect",
+          "profilePhoto"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "username": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "isSavedContact": {
+            "type": "boolean"
+          },
+          "canStartDirect": {
+            "type": "boolean"
+          },
+          "profilePhoto": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ProfilePhotoResult"
+              }
+            ]
+          }
+        }
+      },
       "ContactCardResult": {
         "required": [
           "userId",
@@ -89729,8 +90059,7 @@
           "displayName": {
             "type": "string"
           }
-        },
-        "nullable": true
+        }
       },
       "ContactDeltaResult": {
         "required": [
@@ -89750,7 +90079,9 @@
           },
           "tombstones": {
             "type": "array",
-            "items": {}
+            "items": {
+              "$ref": "#/components/schemas/AddressBookEntryResult"
+            }
           },
           "nextCursor": {
             "type": "string"
@@ -89798,6 +90129,53 @@
           }
         }
       },
+      "ContactDiscoveryItem": {
+        "required": [
+          "clientContactId",
+          "phoneNumbers"
+        ],
+        "type": "object",
+        "properties": {
+          "clientContactId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "description": "شناسهٔ محلی opaque و غیرخالی؛ نویسهٔ کنترلی مجاز نیست. نام مخاطب ارسال نشود."
+          },
+          "phoneNumbers": {
+            "maxItems": 5,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "شمارهٔ دقیق؛ Canonical مرکزی، ارقام فارسی/عربی و جداکننده‌ها. شمارهٔ نامعتبر، null یا بیش از ۸۰ نویسه جزو invalidPhoneCount است؛ در نتیجه چاپ نمی‌شود."
+          }
+        }
+      },
+      "ContactDiscoveryItemResult": {
+        "required": [
+          "clientContactId",
+          "matches",
+          "invalidPhoneCount"
+        ],
+        "type": "object",
+        "properties": {
+          "clientContactId": {
+            "type": "string"
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactAccountMatchResult"
+            }
+          },
+          "invalidPhoneCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ContactMutation": {
         "required": [
           "entryId",
@@ -89820,7 +90198,6 @@
           },
           "savedName": {
             "type": "string",
-            "default": null,
             "nullable": true
           },
           "phones": {
@@ -89828,7 +90205,6 @@
             "items": {
               "type": "string"
             },
-            "default": null,
             "nullable": true
           },
           "nameOrigin": {
@@ -89837,7 +90213,6 @@
           "linkedAccountUserId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           }
         }
@@ -89949,10 +90324,6 @@
       "ConversationAdminPermission": {
         "type": "string"
       },
-      "ConversationAdminPermission2": {
-        "type": "string",
-        "default": "None"
-      },
       "ConversationChangePageResult": {
         "required": [
           "changes",
@@ -90022,7 +90393,6 @@
           "peerReadThroughSequence": {
             "type": "integer",
             "format": "int64",
-            "default": null,
             "nullable": true
           }
         }
@@ -90304,7 +90674,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ConversationJoinRequestResult2"
+              "$ref": "#/components/schemas/ConversationJoinRequestResult"
             }
           },
           "hasMore": {
@@ -90313,47 +90683,6 @@
         }
       },
       "ConversationJoinRequestResult": {
-        "required": [
-          "id",
-          "conversationId",
-          "userId",
-          "status",
-          "createdAtUtc",
-          "expiresAtUtc",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "conversationId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "userId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "status": {
-            "$ref": "#/components/schemas/ConversationJoinRequestStatus"
-          },
-          "createdAtUtc": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "expiresAtUtc": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "version": {
-            "type": "string"
-          }
-        },
-        "nullable": true
-      },
-      "ConversationJoinRequestResult2": {
         "required": [
           "id",
           "conversationId",
@@ -90414,19 +90743,6 @@
           "Saved"
         ],
         "type": "string"
-      },
-      "ConversationListFilter2": {
-        "enum": [
-          "All",
-          "Direct",
-          "Group",
-          "Channel",
-          "Unread",
-          "Archived",
-          "Saved"
-        ],
-        "type": "string",
-        "default": "All"
       },
       "ConversationManagementPolicy": {
         "enum": [
@@ -90557,7 +90873,19 @@
             "format": "int64"
           },
           "kind": {
-            "$ref": "#/components/schemas/NullableOfMessageKind"
+            "enum": [
+              "Text",
+              "Image",
+              "Video",
+              "Voice",
+              "File",
+              "ContactCard",
+              "Poll",
+              "Checklist",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "text": {
             "type": "string",
@@ -90584,7 +90912,17 @@
             "type": "boolean"
           },
           "reply": {
-            "$ref": "#/components/schemas/MessageReplySummaryResult"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/MessageReplySummaryResult"
+              }
+            ]
           },
           "isForwarded": {
             "type": "boolean"
@@ -90608,7 +90946,17 @@
             }
           },
           "contactCard": {
-            "$ref": "#/components/schemas/ContactCardResult"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ContactCardResult"
+              }
+            ]
           },
           "isPinned": {
             "type": "boolean"
@@ -90619,7 +90967,6 @@
           "topicId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           },
           "isSilent": {
@@ -90630,7 +90977,17 @@
             "type": "string"
           },
           "academicActivity": {
-            "$ref": "#/components/schemas/AcademicActivityCardResult"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/AcademicActivityCardResult"
+              }
+            ]
           }
         }
       },
@@ -90656,8 +91013,7 @@
           "organizationName": {
             "type": "string"
           }
-        },
-        "nullable": true
+        }
       },
       "ConversationParticipantPageResult": {
         "required": [
@@ -90846,7 +91202,17 @@
             "format": "uuid"
           },
           "photo": {
-            "$ref": "#/components/schemas/ConversationPhotoResult"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ConversationPhotoResult"
+              }
+            ]
           },
           "version": {
             "type": "string"
@@ -90871,8 +91237,7 @@
             "type": "string",
             "nullable": true
           }
-        },
-        "nullable": true
+        }
       },
       "ConversationPinResult": {
         "required": [
@@ -91118,7 +91483,17 @@
             "nullable": true
           },
           "otherParticipant": {
-            "$ref": "#/components/schemas/SafeMessagingIdentityResult2"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/SafeMessagingIdentityResult"
+              }
+            ]
           },
           "lastMessagePreview": {
             "type": "string",
@@ -91171,10 +91546,30 @@
             "type": "boolean"
           },
           "organization": {
-            "$ref": "#/components/schemas/ConversationOrganizationBadgeResult"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ConversationOrganizationBadgeResult"
+              }
+            ]
           },
           "official": {
-            "$ref": "#/components/schemas/OfficialSpaceMetadata"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/OfficialSpaceMetadata"
+              }
+            ]
           },
           "isOfficial": {
             "type": "boolean"
@@ -91183,7 +91578,17 @@
             "$ref": "#/components/schemas/ConversationEffectiveCapabilities"
           },
           "photo": {
-            "$ref": "#/components/schemas/ConversationPhotoResult"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ConversationPhotoResult"
+              }
+            ]
           }
         }
       },
@@ -91326,14 +91731,6 @@
           "Public"
         ],
         "type": "string"
-      },
-      "ConversationVisibility2": {
-        "enum": [
-          "Private",
-          "Public"
-        ],
-        "type": "string",
-        "default": "Private"
       },
       "CorrectAttendanceCommand": {
         "required": [
@@ -91546,7 +91943,6 @@
               "type": "string",
               "format": "uuid"
             },
-            "default": null,
             "nullable": true
           }
         }
@@ -91644,7 +92040,13 @@
             "type": "string"
           },
           "mode": {
-            "$ref": "#/components/schemas/NullableOfConversationChecklistMode"
+            "enum": [
+              "Personal",
+              "Collaborative",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "items": {
             "type": "array",
@@ -91655,7 +92057,6 @@
           "topicId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           },
           "isSilent": {
@@ -91718,18 +92119,15 @@
           "correctOptionNumber": {
             "type": "integer",
             "format": "int32",
-            "default": null,
             "nullable": true
           },
           "explanation": {
             "type": "string",
-            "default": null,
             "nullable": true
           },
           "topicId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           },
           "isSilent": {
@@ -91947,13 +92345,14 @@
             "nullable": true
           },
           "visibility": {
-            "$ref": "#/components/schemas/ConversationVisibility2"
+            "$ref": "#/components/schemas/ConversationVisibility"
           },
           "groupHistoryPolicy": {
-            "$ref": "#/components/schemas/GroupHistoryPolicy2"
+            "$ref": "#/components/schemas/GroupHistoryPolicy"
           },
           "memberCapabilities": {
-            "$ref": "#/components/schemas/NullableOfGroupMemberCapability"
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -91997,7 +92396,6 @@
           "subscriptionId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           },
           "schoolApplicationId": {
@@ -92233,7 +92631,7 @@
             "type": "string"
           },
           "audience": {
-            "$ref": "#/components/schemas/SubscriptionOwnerType2"
+            "$ref": "#/components/schemas/SubscriptionOwnerType"
           }
         }
       },
@@ -92271,23 +92669,26 @@
             "type": "string"
           },
           "calendar": {
-            "$ref": "#/components/schemas/NullableOfBillingCalendar2"
+            "enum": [
+              "Gregorian",
+              "Persian",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "saleTermsReference": {
             "type": "string",
-            "default": null,
             "nullable": true
           },
           "warningPercent": {
             "type": "integer",
             "format": "int32",
-            "default": null,
             "nullable": true
           },
           "criticalWarningPercent": {
             "type": "integer",
             "format": "int32",
-            "default": null,
             "nullable": true
           },
           "explicitlyFree": {
@@ -92311,12 +92712,21 @@
             "$ref": "#/components/schemas/ReportExportFormat"
           },
           "filters": {
-            "$ref": "#/components/schemas/ReportExportFilters"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ReportExportFilters"
+              }
+            ]
           },
           "clientOperationId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           }
         }
@@ -92388,7 +92798,6 @@
             "items": {
               "$ref": "#/components/schemas/SchoolDocumentInput"
             },
-            "default": null,
             "nullable": true
           }
         }
@@ -92570,7 +92979,6 @@
               "type": "string",
               "format": "uuid"
             },
-            "default": null,
             "nullable": true
           }
         }
@@ -92622,64 +93030,28 @@
           "dateOfBirth": {
             "type": "string",
             "format": "date",
-            "default": null,
             "nullable": true
           },
           "profilePhoto": {
-            "$ref": "#/components/schemas/ProfilePhotoResult"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ProfilePhotoResult"
+              }
+            ]
           },
           "bio": {
             "type": "string",
-            "default": null,
             "nullable": true
           }
         }
       },
       "DashboardAssignmentItem": {
-        "required": [
-          "assignmentId",
-          "assignmentVersionId",
-          "classId",
-          "classTitle",
-          "title",
-          "dueAtUtc",
-          "allowLateSubmission",
-          "status"
-        ],
-        "type": "object",
-        "properties": {
-          "assignmentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "assignmentVersionId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "classId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "classTitle": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "dueAtUtc": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "allowLateSubmission": {
-            "type": "boolean"
-          },
-          "status": {
-            "$ref": "#/components/schemas/StudentAssignmentActionStatus"
-          }
-        },
-        "nullable": true
-      },
-      "DashboardAssignmentItem2": {
         "required": [
           "assignmentId",
           "assignmentVersionId",
@@ -92901,10 +93273,24 @@
             "format": "int32"
           },
           "latestAttemptStatus": {
-            "$ref": "#/components/schemas/NullableOfExamAttemptStatus"
+            "enum": [
+              "InProgress",
+              "Expired",
+              "Finalized",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "resultReleaseStatus": {
-            "$ref": "#/components/schemas/NullableOfExamResultReleaseStatus"
+            "enum": [
+              "AwaitingGrading",
+              "AwaitingRelease",
+              "Released",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "releasedScore": {
             "type": "number",
@@ -92937,59 +93323,9 @@
           "displayName": {
             "type": "string"
           }
-        },
-        "nullable": true
+        }
       },
       "DashboardSessionItem": {
-        "required": [
-          "sessionId",
-          "classId",
-          "classTitle",
-          "title",
-          "startUtc",
-          "endUtc",
-          "timeZoneId",
-          "meetingUrl",
-          "status"
-        ],
-        "type": "object",
-        "properties": {
-          "sessionId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "classId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "classTitle": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "startUtc": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "endUtc": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "timeZoneId": {
-            "type": "string"
-          },
-          "meetingUrl": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "$ref": "#/components/schemas/SessionStatus"
-          }
-        },
-        "nullable": true
-      },
-      "DashboardSessionItem2": {
         "required": [
           "sessionId",
           "classId",
@@ -93265,7 +93601,17 @@
             "nullable": true
           },
           "organization": {
-            "$ref": "#/components/schemas/ConversationOrganizationBadgeResult"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ConversationOrganizationBadgeResult"
+              }
+            ]
           },
           "isJoined": {
             "type": "boolean"
@@ -93417,7 +93763,17 @@
             "$ref": "#/components/schemas/SourceCapabilities"
           },
           "file": {
-            "$ref": "#/components/schemas/SourceFileMetadata"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/SourceFileMetadata"
+              }
+            ]
           },
           "createdByUserId": {
             "type": "string",
@@ -93484,9 +93840,6 @@
           },
           "expectedVersion": {
             "type": "string",
-            "description": "Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.",
-            "format": "byte",
-            "default": null,
             "nullable": true
           }
         }
@@ -93586,8 +93939,7 @@
             "description": "Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.",
             "format": "byte"
           }
-        },
-        "nullable": true
+        }
       },
       "EnrollLearnerCommand": {
         "required": [
@@ -93678,8 +94030,7 @@
           "isWeak": {
             "type": "boolean"
           }
-        },
-        "nullable": true
+        }
       },
       "EvaluationQueueItemResult": {
         "required": [
@@ -94023,10 +94374,30 @@
             }
           },
           "classRef": {
-            "$ref": "#/components/schemas/AcademicClassRefDto"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/AcademicClassRefDto"
+              }
+            ]
           },
           "publicationReceipt": {
-            "$ref": "#/components/schemas/AcademicPublicationReceipt"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/AcademicPublicationReceipt"
+              }
+            ]
           }
         }
       },
@@ -94095,7 +94466,17 @@
             "type": "string"
           },
           "attachmentPolicy": {
-            "$ref": "#/components/schemas/ExamQuestionAttachmentPolicyDto"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ExamQuestionAttachmentPolicyDto"
+              }
+            ]
           }
         }
       },
@@ -94494,9 +94875,7 @@
             "format": "int64",
             "nullable": true
           }
-        },
-        "default": null,
-        "nullable": true
+        }
       },
       "ExamQuestionAttachmentPolicyDto": {
         "required": [
@@ -94530,8 +94909,7 @@
             "format": "int64",
             "nullable": true
           }
-        },
-        "nullable": true
+        }
       },
       "ExamQuestionGradeDto": {
         "required": [
@@ -94896,7 +95274,17 @@
             "nullable": true
           },
           "entityTag": {
-            "$ref": "#/components/schemas/EntityTagHeaderValue"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/EntityTagHeaderValue"
+              }
+            ]
           },
           "enableRangeProcessing": {
             "type": "boolean"
@@ -94959,7 +95347,6 @@
           "pinOrder": {
             "type": "integer",
             "format": "int32",
-            "default": null,
             "nullable": true
           }
         }
@@ -94982,7 +95369,6 @@
           "destinationTopicId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           },
           "isSilent": {
@@ -95144,14 +95530,6 @@
         ],
         "type": "string"
       },
-      "GroupHistoryPolicy2": {
-        "enum": [
-          "FullHistory",
-          "FromJoin"
-        ],
-        "type": "string",
-        "default": "FullHistory"
-      },
       "GroupMemberCapability": {
         "type": "string"
       },
@@ -95273,6 +95651,10 @@
           }
         }
       },
+      "IFormFile": {
+        "type": "string",
+        "format": "binary"
+      },
       "InitiatePaymentCommand": {
         "required": [
           "clientOperationId"
@@ -95344,23 +95726,19 @@
           "organizationPersonId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           },
           "organizationPersonDisplayName": {
             "type": "string",
-            "default": null,
             "nullable": true
           },
           "guardianLearnerOrganizationPersonId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           },
           "guardianLearnerDisplayName": {
             "type": "string",
-            "default": null,
             "nullable": true
           },
           "requiresPersonLinkConsent": {
@@ -95419,7 +95797,17 @@
             "type": "boolean"
           },
           "joinRequest": {
-            "$ref": "#/components/schemas/ConversationJoinRequestResult"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ConversationJoinRequestResult"
+              }
+            ]
           }
         }
       },
@@ -95496,10 +95884,10 @@
             "format": "uuid"
           },
           "localRoles": {
-            "$ref": "#/components/schemas/PersonalClassLocalRoles2"
+            "$ref": "#/components/schemas/PersonalClassLocalRoles"
           },
           "delegatedCapabilities": {
-            "$ref": "#/components/schemas/PersonalClassDelegatedCapabilities2"
+            "$ref": "#/components/schemas/PersonalClassDelegatedCapabilities"
           }
         }
       },
@@ -95569,7 +95957,14 @@
             "type": "string"
           },
           "payer": {
-            "$ref": "#/components/schemas/NullableOfAiPayerSelection"
+            "enum": [
+              "Individual",
+              "Organization",
+              "FreeTrial",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -95619,12 +96014,10 @@
           "readyAtUtc": {
             "type": "string",
             "format": "date-time",
-            "default": null,
             "nullable": true
           },
           "failureCode": {
             "type": "string",
-            "default": null,
             "nullable": true
           },
           "retryable": {
@@ -95674,7 +96067,14 @@
             "default": "fa"
           },
           "payer": {
-            "$ref": "#/components/schemas/NullableOfAiPayerSelection2"
+            "enum": [
+              "Individual",
+              "Organization",
+              "FreeTrial",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -95731,7 +96131,9 @@
           },
           "citations": {
             "type": "array",
-            "items": {}
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeCitation"
+            }
           }
         }
       },
@@ -95862,6 +96264,56 @@
         ],
         "type": "string"
       },
+      "MakanProblemDetails": {
+        "required": [
+          "status",
+          "code",
+          "traceId",
+          "correlationId"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "maximum": 599,
+            "minimum": 400,
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "description": "کد پایدار ماشین‌خوان؛ متن detail را برای تصمیم برنامه parse نکنید."
+          },
+          "traceId": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "nullable": true
+          }
+        }
+      },
       "ManagedConversationResult": {
         "required": [
           "conversationId",
@@ -95951,7 +96403,17 @@
             "$ref": "#/components/schemas/ConversationEffectiveCapabilities"
           },
           "photo": {
-            "$ref": "#/components/schemas/ConversationPhotoResult"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ConversationPhotoResult"
+              }
+            ]
           }
         }
       },
@@ -96155,7 +96617,17 @@
             "$ref": "#/components/schemas/CommerceSummaryState"
           },
           "subscription": {
-            "$ref": "#/components/schemas/CommerceSubscriptionDto"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/CommerceSubscriptionDto"
+              }
+            ]
           },
           "entitlements": {
             "type": "array",
@@ -96229,12 +96701,14 @@
           "upcomingSessions": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DashboardSessionItem2"
+              "$ref": "#/components/schemas/DashboardSessionItem"
             }
           },
           "sessionsMissingMeetingLink": {
             "type": "array",
-            "items": {}
+            "items": {
+              "$ref": "#/components/schemas/DashboardSessionItem"
+            }
           },
           "attendancePending": {
             "type": "array",
@@ -96438,7 +96912,6 @@
           "assignedStaffUserId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           }
         }
@@ -96483,39 +96956,6 @@
             "nullable": true
           }
         }
-      },
-      "MediaReviewStatusResult2": {
-        "required": [
-          "fileAssetId",
-          "state",
-          "attachmentAllowed",
-          "reviewReference",
-          "reviewedAtUtc"
-        ],
-        "type": "object",
-        "properties": {
-          "fileAssetId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "state": {
-            "$ref": "#/components/schemas/MediaReviewState"
-          },
-          "attachmentAllowed": {
-            "type": "boolean"
-          },
-          "reviewReference": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "reviewedAtUtc": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          }
-        },
-        "nullable": true
       },
       "MemberRestrictionPageResult": {
         "required": [
@@ -96789,7 +97229,19 @@
             "nullable": true
           },
           "kind": {
-            "$ref": "#/components/schemas/NullableOfMessageKind"
+            "enum": [
+              "Text",
+              "Image",
+              "Video",
+              "Voice",
+              "File",
+              "ContactCard",
+              "Poll",
+              "Checklist",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "text": {
             "type": "string",
@@ -96801,8 +97253,7 @@
           "isUnavailable": {
             "type": "boolean"
           }
-        },
-        "nullable": true
+        }
       },
       "MessageSearchItemResult": {
         "required": [
@@ -96951,10 +97402,10 @@
             "nullable": true
           },
           "onlineAudience": {
-            "$ref": "#/components/schemas/PrivacyAudience2"
+            "$ref": "#/components/schemas/PrivacyAudience"
           },
           "lastSeenAudience": {
-            "$ref": "#/components/schemas/PrivacyAudience2"
+            "$ref": "#/components/schemas/PrivacyAudience"
           }
         }
       },
@@ -96994,60 +97445,23 @@
             "type": "boolean"
           },
           "profilePhoto": {
-            "$ref": "#/components/schemas/ProfilePhotoResult"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ProfilePhotoResult"
+              }
+            ]
           },
           "bio": {
             "type": "string",
-            "default": null,
             "nullable": true
           }
         }
-      },
-      "MessagingPublicProfileResult2": {
-        "required": [
-          "userId",
-          "username",
-          "displayName",
-          "phoneNumber",
-          "isSavedContact",
-          "isFavorite",
-          "canStartDirect"
-        ],
-        "type": "object",
-        "properties": {
-          "userId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "username": {
-            "type": "string"
-          },
-          "displayName": {
-            "type": "string"
-          },
-          "phoneNumber": {
-            "type": "string",
-            "nullable": true
-          },
-          "isSavedContact": {
-            "type": "boolean"
-          },
-          "isFavorite": {
-            "type": "boolean"
-          },
-          "canStartDirect": {
-            "type": "boolean"
-          },
-          "profilePhoto": {
-            "$ref": "#/components/schemas/ProfilePhotoResult"
-          },
-          "bio": {
-            "type": "string",
-            "default": null,
-            "nullable": true
-          }
-        },
-        "nullable": true
       },
       "MessagingRealtimeNotification": {
         "required": [
@@ -97090,16 +97504,13 @@
           "peerReadThroughSequence": {
             "type": "integer",
             "format": "int64",
-            "default": null,
             "nullable": true
           },
           "contextRevision": {
             "type": "string",
-            "default": null,
             "nullable": true
           }
-        },
-        "nullable": true
+        }
       },
       "MessagingStatusResult": {
         "required": [
@@ -97428,6 +97839,24 @@
         ],
         "type": "string"
       },
+      "NotificationDeliveryFailureReason": {
+        "enum": [
+          "SuppressedByPreference",
+          "NoDevice",
+          "NoSmsDestination",
+          "OrganizationAccessRevoked",
+          "DeviceRevoked",
+          "ProviderUnavailable",
+          "ProviderRejected",
+          "ProviderTimeout",
+          "InvalidRegistration",
+          "ProviderAuthenticationFailed",
+          "ProviderRateLimited",
+          "ProviderConfigurationInvalid",
+          "ResourceAccessRevoked"
+        ],
+        "type": "string"
+      },
       "NotificationDeliveryStatus": {
         "enum": [
           "Pending",
@@ -97709,296 +98138,6 @@
           }
         }
       },
-      "NullableOfAiChatMode": {
-        "enum": [
-          "General",
-          "Auto",
-          "SourcesOnly",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfAiPayerSelection": {
-        "enum": [
-          "Individual",
-          "Organization",
-          "FreeTrial",
-          null
-        ],
-        "type": "string",
-        "default": null,
-        "nullable": true
-      },
-      "NullableOfAiPayerSelection2": {
-        "enum": [
-          "Individual",
-          "Organization",
-          "FreeTrial",
-          null
-        ],
-        "type": "string",
-        "description": "در Unmetered اختیاری و فقط برای سازگاری enum است؛ پرداخت، Subscription، سهمیه و انتخاب Payer لازم نیست.",
-        "default": null,
-        "nullable": true
-      },
-      "NullableOfAiSourceIntent": {
-        "enum": [
-          "General",
-          "SourceFocused",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfBillingCalendar": {
-        "enum": [
-          "Gregorian",
-          "Persian",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfBillingCalendar2": {
-        "enum": [
-          "Gregorian",
-          "Persian",
-          null
-        ],
-        "type": "string",
-        "default": null,
-        "nullable": true
-      },
-      "NullableOfConversationChecklistMode": {
-        "enum": [
-          "Personal",
-          "Collaborative",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfCurrencyCode": {
-        "enum": [
-          "Irr",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfEnrollmentStatus": {
-        "enum": [
-          "Active",
-          "Completed",
-          "Withdrawn",
-          null
-        ],
-        "type": "string",
-        "default": null,
-        "nullable": true
-      },
-      "NullableOfEvaluationRevisionStatus": {
-        "enum": [
-          "Draft",
-          "Released",
-          "Superseded",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfExamAttemptStatus": {
-        "enum": [
-          "InProgress",
-          "Expired",
-          "Finalized",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfExamGradeRevisionStatus": {
-        "enum": [
-          "Draft",
-          "ReadyForRelease",
-          "Released",
-          "Superseded",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfExamResultReleaseStatus": {
-        "enum": [
-          "AwaitingGrading",
-          "AwaitingRelease",
-          "Released",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfGroupMemberCapability": {
-        "type": "string",
-        "default": null,
-        "nullable": true
-      },
-      "NullableOfMembershipStatus": {
-        "enum": [
-          "Active",
-          "Suspended",
-          "Ended",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfMessageKind": {
-        "enum": [
-          "Text",
-          "Image",
-          "Video",
-          "Voice",
-          "File",
-          "ContactCard",
-          "Poll",
-          "Checklist",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfNotificationDeliveryFailureReason": {
-        "enum": [
-          "SuppressedByPreference",
-          "NoDevice",
-          "NoSmsDestination",
-          "OrganizationAccessRevoked",
-          "DeviceRevoked",
-          "ProviderUnavailable",
-          "ProviderRejected",
-          "ProviderTimeout",
-          "InvalidRegistration",
-          "ProviderAuthenticationFailed",
-          "ProviderRateLimited",
-          "ProviderConfigurationInvalid",
-          "ResourceAccessRevoked",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfOrganizationRole": {
-        "enum": [
-          "Student",
-          "Teacher",
-          "Parent",
-          "Manager",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfOrganizationRole2": {
-        "enum": [
-          "Student",
-          "Teacher",
-          "Parent",
-          "Manager",
-          null
-        ],
-        "type": "string",
-        "default": null,
-        "nullable": true
-      },
-      "NullableOfOrganizationStatus": {
-        "enum": [
-          "Active",
-          "Suspended",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfPaymentAttemptStatus": {
-        "enum": [
-          "Created",
-          "Initiating",
-          "PendingVerification",
-          "Succeeded",
-          "Failed",
-          "Unknown",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfPrivacyAudience": {
-        "enum": [
-          "Everyone",
-          "Contacts",
-          "Nobody",
-          null
-        ],
-        "type": "string",
-        "default": null,
-        "nullable": true
-      },
-      "NullableOfReportExportAssessmentKind": {
-        "enum": [
-          "Assignment",
-          "Exam",
-          null
-        ],
-        "type": "string",
-        "default": null,
-        "nullable": true
-      },
-      "NullableOfRoleAssignmentStatus": {
-        "enum": [
-          "Active",
-          "Ended",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfSchoolApplicationStatus": {
-        "enum": [
-          "Draft",
-          "Submitted",
-          "UnderReview",
-          "NeedsChanges",
-          "Rejected",
-          "Approved",
-          "Cancelled",
-          null
-        ],
-        "type": "string",
-        "default": null,
-        "nullable": true
-      },
-      "NullableOfSessionActivityAction": {
-        "enum": [
-          "Scheduled",
-          "Rescheduled",
-          "Cancelled",
-          "Completed",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
-      "NullableOfSubmissionAttemptStatus": {
-        "enum": [
-          "Draft",
-          "Submitted",
-          null
-        ],
-        "type": "string",
-        "nullable": true
-      },
       "OfficialClassConversationResult": {
         "required": [
           "conversationId",
@@ -98076,7 +98215,17 @@
             "$ref": "#/components/schemas/OfficialSpaceCapabilities"
           },
           "official": {
-            "$ref": "#/components/schemas/OfficialSpaceMetadata"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/OfficialSpaceMetadata"
+              }
+            ]
           },
           "attemptCount": {
             "type": "integer",
@@ -98123,8 +98272,7 @@
           "version": {
             "type": "string"
           }
-        },
-        "nullable": true
+        }
       },
       "OfficialSpacesPairResult": {
         "required": [
@@ -98302,7 +98450,17 @@
             "$ref": "#/components/schemas/OrderFulfillmentState"
           },
           "latestPaymentStatus": {
-            "$ref": "#/components/schemas/NullableOfPaymentAttemptStatus"
+            "enum": [
+              "Created",
+              "Initiating",
+              "PendingVerification",
+              "Succeeded",
+              "Failed",
+              "Unknown",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "priceToman": {
             "type": "number",
@@ -98585,7 +98743,13 @@
             "format": "double"
           },
           "submissionStatus": {
-            "$ref": "#/components/schemas/NullableOfSubmissionAttemptStatus"
+            "enum": [
+              "Draft",
+              "Submitted",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "submittedAtUtc": {
             "type": "string",
@@ -98688,18 +98852,28 @@
             "$ref": "#/components/schemas/DashboardAudience"
           },
           "selectedLearner": {
-            "$ref": "#/components/schemas/DashboardLearner"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/DashboardLearner"
+              }
+            ]
           },
           "upcomingSessions": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DashboardSessionItem2"
+              "$ref": "#/components/schemas/DashboardSessionItem"
             }
           },
           "assignments": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DashboardAssignmentItem2"
+              "$ref": "#/components/schemas/DashboardAssignmentItem"
             }
           },
           "releasedAssignmentResults": {
@@ -98782,7 +98956,14 @@
             "format": "int32"
           },
           "latestAttemptStatus": {
-            "$ref": "#/components/schemas/NullableOfExamAttemptStatus"
+            "enum": [
+              "InProgress",
+              "Expired",
+              "Finalized",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "latestFinalizedAtUtc": {
             "type": "string",
@@ -99129,7 +99310,7 @@
             "nullable": true
           },
           "purpose": {
-            "$ref": "#/components/schemas/CommercialOrderPurpose2"
+            "$ref": "#/components/schemas/CommercialOrderPurpose"
           },
           "billingAnchorUtc": {
             "type": "string",
@@ -99162,6 +99343,20 @@
         ],
         "type": "string"
       },
+      "PeopleBatchResolveResult": {
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactDiscoveryItemResult"
+            }
+          }
+        }
+      },
       "PeopleResolveResult": {
         "required": [
           "isDiscoverable",
@@ -99173,7 +99368,17 @@
             "type": "boolean"
           },
           "profile": {
-            "$ref": "#/components/schemas/MessagingPublicProfileResult2"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/MessagingPublicProfileResult"
+              }
+            ]
           }
         }
       },
@@ -99404,10 +99609,6 @@
       "PersonalClassDelegatedCapabilities": {
         "type": "string"
       },
-      "PersonalClassDelegatedCapabilities2": {
-        "type": "string",
-        "default": "None"
-      },
       "PersonalClassDto": {
         "required": [
           "id",
@@ -99496,8 +99697,7 @@
           "channelState": {
             "type": "string"
           }
-        },
-        "nullable": true
+        }
       },
       "PersonalClassHistoryItem": {
         "required": [
@@ -99575,7 +99775,17 @@
             "nullable": true
           },
           "inviter": {
-            "$ref": "#/components/schemas/PersonalClassInviterIdentity"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/PersonalClassInviterIdentity"
+              }
+            ]
           },
           "status": {
             "type": "string"
@@ -99610,8 +99820,7 @@
             "type": "string",
             "nullable": true
           }
-        },
-        "nullable": true
+        }
       },
       "PersonalClassJoinDto": {
         "required": [
@@ -99676,10 +99885,6 @@
       },
       "PersonalClassLocalRoles": {
         "type": "string"
-      },
-      "PersonalClassLocalRoles2": {
-        "type": "string",
-        "default": "Learner"
       },
       "PersonalClassManagerTransferStatus": {
         "enum": [
@@ -100166,7 +100371,17 @@
             "$ref": "#/components/schemas/PersonalClassRequestCapabilities"
           },
           "progress": {
-            "$ref": "#/components/schemas/PersonalClassFormationProgress"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/PersonalClassFormationProgress"
+              }
+            ]
           }
         }
       },
@@ -100431,8 +100646,7 @@
             "type": "string",
             "nullable": true
           }
-        },
-        "nullable": true
+        }
       },
       "PlatformAdminHistoryReference": {
         "required": [
@@ -100861,7 +101075,17 @@
             "$ref": "#/components/schemas/ConversationScope"
           },
           "organization": {
-            "$ref": "#/components/schemas/PlatformOrganizationContext2"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/PlatformOrganizationContext"
+              }
+            ]
           },
           "visibility": {
             "$ref": "#/components/schemas/ConversationVisibility"
@@ -101402,7 +101626,6 @@
           "restrictedUntilUtc": {
             "type": "string",
             "format": "date-time",
-            "default": null,
             "nullable": true
           }
         }
@@ -101461,10 +101684,30 @@
             "nullable": true
           },
           "abuseReport": {
-            "$ref": "#/components/schemas/PlatformAbuseReportEvidence"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/PlatformAbuseReportEvidence"
+              }
+            ]
           },
           "safetyIncident": {
-            "$ref": "#/components/schemas/PlatformSafetyIncidentEvidence"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/PlatformSafetyIncidentEvidence"
+              }
+            ]
           },
           "attachments": {
             "type": "array",
@@ -101483,11 +101726,20 @@
             "items": {
               "$ref": "#/components/schemas/PlatformModerationContextMessage"
             },
-            "default": null,
             "nullable": true
           },
           "mediaReview": {
-            "$ref": "#/components/schemas/MediaReviewStatusResult2"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/MediaReviewStatusResult"
+              }
+            ]
           }
         }
       },
@@ -101515,7 +101767,17 @@
             "format": "uuid"
           },
           "organization": {
-            "$ref": "#/components/schemas/PlatformOrganizationContext2"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/PlatformOrganizationContext"
+              }
+            ]
           },
           "source": {
             "$ref": "#/components/schemas/ModerationCaseSource"
@@ -101677,7 +101939,24 @@
             "format": "int32"
           },
           "failureReason": {
-            "$ref": "#/components/schemas/NullableOfNotificationDeliveryFailureReason"
+            "enum": [
+              "SuppressedByPreference",
+              "NoDevice",
+              "NoSmsDestination",
+              "OrganizationAccessRevoked",
+              "DeviceRevoked",
+              "ProviderUnavailable",
+              "ProviderRejected",
+              "ProviderTimeout",
+              "InvalidRegistration",
+              "ProviderAuthenticationFailed",
+              "ProviderRateLimited",
+              "ProviderConfigurationInvalid",
+              "ResourceAccessRevoked",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "createdAtUtc": {
             "type": "string",
@@ -101769,7 +102048,17 @@
             "format": "uuid"
           },
           "organization": {
-            "$ref": "#/components/schemas/PlatformOrganizationContext2"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/PlatformOrganizationContext"
+              }
+            ]
           },
           "planVersionId": {
             "type": "string",
@@ -101806,7 +102095,17 @@
             }
           },
           "payment": {
-            "$ref": "#/components/schemas/PlatformPaymentItem"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/PlatformPaymentItem"
+              }
+            ]
           },
           "fulfillmentState": {
             "$ref": "#/components/schemas/OrderFulfillmentState"
@@ -101887,23 +102186,6 @@
           }
         }
       },
-      "PlatformOrganizationContext2": {
-        "required": [
-          "id",
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "nullable": true
-      },
       "PlatformOrganizationDetail": {
         "required": [
           "id",
@@ -101954,7 +102236,17 @@
             "$ref": "#/components/schemas/PlatformClassSummary"
           },
           "subscription": {
-            "$ref": "#/components/schemas/PlatformSubscriptionSummary"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/PlatformSubscriptionSummary"
+              }
+            ]
           },
           "activity": {
             "$ref": "#/components/schemas/PlatformOrganizationActivitySummary"
@@ -102044,7 +102336,17 @@
             }
           },
           "subscription": {
-            "$ref": "#/components/schemas/PlatformSubscriptionSummary"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/PlatformSubscriptionSummary"
+              }
+            ]
           },
           "createdAtUtc": {
             "type": "string",
@@ -102238,8 +102540,7 @@
             "format": "date-time",
             "nullable": true
           }
-        },
-        "nullable": true
+        }
       },
       "PlatformPersonalClassMembershipDto": {
         "required": [
@@ -102495,7 +102796,12 @@
             "nullable": true
           },
           "currency": {
-            "$ref": "#/components/schemas/NullableOfCurrencyCode"
+            "enum": [
+              "Irr",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "entitlements": {
             "type": "array",
@@ -102526,7 +102832,13 @@
             "type": "string"
           },
           "calendar": {
-            "$ref": "#/components/schemas/NullableOfBillingCalendar"
+            "enum": [
+              "Gregorian",
+              "Persian",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "saleTermsReference": {
             "type": "string",
@@ -102881,8 +103193,7 @@
             "type": "string",
             "nullable": true
           }
-        },
-        "nullable": true
+        }
       },
       "PlatformSessionRevocationResult": {
         "required": [
@@ -103053,8 +103364,7 @@
             "format": "date-time",
             "nullable": true
           }
-        },
-        "nullable": true
+        }
       },
       "PlatformSubscriptionUsageItem": {
         "required": [
@@ -103511,15 +103821,6 @@
         ],
         "type": "string"
       },
-      "PrivacyAudience2": {
-        "enum": [
-          "Everyone",
-          "Contacts",
-          "Nobody"
-        ],
-        "type": "string",
-        "default": "Contacts"
-      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -103547,49 +103848,6 @@
         }
       },
       "ProfilePhotoResult": {
-        "required": [
-          "fileAssetId",
-          "contentType"
-        ],
-        "type": "object",
-        "properties": {
-          "fileAssetId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "contentType": {
-            "type": "string"
-          },
-          "downloadUrl": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "default": null,
-        "nullable": true
-      },
-      "ProfilePhotoResult2": {
-        "required": [
-          "fileAssetId",
-          "contentType"
-        ],
-        "type": "object",
-        "properties": {
-          "fileAssetId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "contentType": {
-            "type": "string"
-          },
-          "downloadUrl": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "nullable": true
-      },
-      "ProfilePhotoResult3": {
         "required": [
           "fileAssetId",
           "contentType"
@@ -103686,7 +103944,17 @@
             "format": "int32"
           },
           "publicationReceipt": {
-            "$ref": "#/components/schemas/AcademicPublicationReceipt"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/AcademicPublicationReceipt"
+              }
+            ]
           }
         }
       },
@@ -103838,7 +104106,6 @@
           },
           "version": {
             "type": "string",
-            "default": null,
             "nullable": true
           }
         }
@@ -103909,11 +104176,9 @@
           },
           "traceId": {
             "type": "string",
-            "default": null,
             "nullable": true
           }
-        },
-        "nullable": true
+        }
       },
       "RecentContactPageResult": {
         "required": [
@@ -104086,17 +104351,14 @@
           },
           "p256dh": {
             "type": "string",
-            "default": null,
             "nullable": true
           },
           "auth": {
             "type": "string",
-            "default": null,
             "nullable": true
           },
           "expectedVersion": {
             "type": "string",
-            "default": null,
             "nullable": true
           }
         }
@@ -104120,7 +104382,6 @@
           },
           "expectedVersion": {
             "type": "string",
-            "default": null,
             "nullable": true
           }
         }
@@ -104179,7 +104440,6 @@
           },
           "approvedPlanSha256": {
             "type": "string",
-            "default": null,
             "nullable": true
           }
         }
@@ -104228,10 +104488,16 @@
               "type": "string",
               "format": "uuid"
             },
-            "default": null,
             "nullable": true
           }
         }
+      },
+      "ReportExportAssessmentKind": {
+        "enum": [
+          "Assignment",
+          "Exam"
+        ],
+        "type": "string"
       },
       "ReportExportFilters": {
         "type": "object",
@@ -104239,46 +104505,52 @@
           "fromUtc": {
             "type": "string",
             "format": "date-time",
-            "default": null,
             "nullable": true
           },
           "toUtc": {
             "type": "string",
             "format": "date-time",
-            "default": null,
             "nullable": true
           },
           "classId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           },
           "sort": {
             "type": "string",
-            "default": null,
             "nullable": true
           },
           "courseId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           },
           "academicPeriodId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           },
           "enrollmentStatus": {
-            "$ref": "#/components/schemas/NullableOfEnrollmentStatus"
+            "enum": [
+              "Active",
+              "Completed",
+              "Withdrawn",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "assessmentKind": {
-            "$ref": "#/components/schemas/NullableOfReportExportAssessmentKind"
+            "enum": [
+              "Assignment",
+              "Exam",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           }
-        },
-        "nullable": true
+        }
       },
       "ReportExportFormat": {
         "enum": [
@@ -104836,6 +105108,28 @@
           }
         }
       },
+      "ResolvePeopleBatchCommand": {
+        "required": [
+          "deviceId",
+          "contacts"
+        ],
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contacts": {
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactDiscoveryItem"
+            },
+            "description": "شناسه‌های clientContactId در همان درخواست یکتا باشند؛ ترتیب پاسخ مانند ورودی است."
+          }
+        }
+      },
       "ResolvePersonCommand": {
         "required": [
           "username",
@@ -104896,7 +105190,6 @@
           "finalManagerUserId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           }
         }
@@ -104949,33 +105242,19 @@
             "type": "string"
           },
           "profilePhoto": {
-            "$ref": "#/components/schemas/ProfilePhotoResult"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ProfilePhotoResult"
+              }
+            ]
           }
         }
-      },
-      "SafeMessagingIdentityResult2": {
-        "required": [
-          "userId",
-          "username",
-          "displayName"
-        ],
-        "type": "object",
-        "properties": {
-          "userId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "username": {
-            "type": "string"
-          },
-          "displayName": {
-            "type": "string"
-          },
-          "profilePhoto": {
-            "$ref": "#/components/schemas/ProfilePhotoResult"
-          }
-        },
-        "nullable": true
       },
       "SaveChatFolderCommand": {
         "required": [
@@ -105117,8 +105396,6 @@
           },
           "expectedRowVersion": {
             "type": "string",
-            "description": "Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.",
-            "format": "byte",
             "nullable": true
           }
         }
@@ -105477,16 +105754,25 @@
           },
           "applicantFeedback": {
             "type": "string",
-            "default": null,
             "nullable": true
           },
           "decision": {
-            "$ref": "#/components/schemas/NullableOfSchoolApplicationStatus"
+            "enum": [
+              "Draft",
+              "Submitted",
+              "UnderReview",
+              "NeedsChanges",
+              "Rejected",
+              "Approved",
+              "Cancelled",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "initialManagerUserId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           }
         }
@@ -105797,8 +106083,7 @@
             "type": "string",
             "nullable": true
           }
-        },
-        "nullable": true
+        }
       },
       "SchoolApplicationResult": {
         "required": [
@@ -105886,7 +106171,17 @@
             "nullable": true
           },
           "progress": {
-            "$ref": "#/components/schemas/SchoolApplicationProgress"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/SchoolApplicationProgress"
+              }
+            ]
           },
           "proposedInitialManagerUserId": {
             "type": "string",
@@ -106148,7 +106443,17 @@
             "nullable": true
           },
           "profilePhoto": {
-            "$ref": "#/components/schemas/ProfilePhotoResult2"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ProfilePhotoResult"
+              }
+            ]
           },
           "membershipId": {
             "type": "string",
@@ -106689,27 +106994,31 @@
           "membershipId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           },
           "role": {
-            "$ref": "#/components/schemas/NullableOfOrganizationRole2"
+            "enum": [
+              "Student",
+              "Teacher",
+              "Parent",
+              "Manager",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "subjectOrganizationPersonId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           },
           "classId": {
             "type": "string",
             "format": "uuid",
-            "default": null,
             "nullable": true
           },
           "expectedVersion": {
             "type": "string",
-            "default": null,
             "nullable": true
           }
         }
@@ -106731,7 +107040,15 @@
             "nullable": true
           },
           "role": {
-            "$ref": "#/components/schemas/NullableOfOrganizationRole"
+            "enum": [
+              "Student",
+              "Teacher",
+              "Parent",
+              "Manager",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -106767,13 +107084,36 @@
             "nullable": true
           },
           "assistantProfile": {
-            "$ref": "#/components/schemas/AiAssistantProfile"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/AiAssistantProfile"
+              }
+            ]
           },
           "mode": {
-            "$ref": "#/components/schemas/NullableOfAiChatMode"
+            "enum": [
+              "General",
+              "Auto",
+              "SourcesOnly",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "sourceIntent": {
-            "$ref": "#/components/schemas/NullableOfAiSourceIntent"
+            "enum": [
+              "General",
+              "SourceFocused",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "selectedSources": {
             "maxItems": 32,
@@ -106835,6 +107175,15 @@
             "type": "boolean"
           }
         }
+      },
+      "SessionActivityAction": {
+        "enum": [
+          "Scheduled",
+          "Rescheduled",
+          "Cancelled",
+          "Completed"
+        ],
+        "type": "string"
       },
       "SessionAttendanceResult": {
         "required": [
@@ -106940,7 +107289,17 @@
             "type": "string"
           },
           "publicationReceipt": {
-            "$ref": "#/components/schemas/AcademicPublicationReceipt"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/AcademicPublicationReceipt"
+              }
+            ]
           }
         }
       },
@@ -106979,7 +107338,6 @@
           },
           "expectedStateVersion": {
             "type": "string",
-            "default": null,
             "nullable": true
           }
         }
@@ -107096,8 +107454,6 @@
           },
           "expectedGrantVersion": {
             "type": "string",
-            "description": "Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.",
-            "format": "byte",
             "nullable": true
           },
           "reason": {
@@ -107186,8 +107542,7 @@
           "status": {
             "type": "string"
           }
-        },
-        "nullable": true
+        }
       },
       "SourceMutationCommand": {
         "required": [
@@ -107424,7 +107779,13 @@
             "format": "double"
           },
           "submissionStatus": {
-            "$ref": "#/components/schemas/NullableOfSubmissionAttemptStatus"
+            "enum": [
+              "Draft",
+              "Submitted",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "submittedAtUtc": {
             "type": "string",
@@ -107579,10 +107940,30 @@
             "$ref": "#/components/schemas/DashboardAudience"
           },
           "nextSession": {
-            "$ref": "#/components/schemas/DashboardSessionItem"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/DashboardSessionItem"
+              }
+            ]
           },
           "nearestAssignmentDeadline": {
-            "$ref": "#/components/schemas/DashboardAssignmentItem"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/DashboardAssignmentItem"
+              }
+            ]
           },
           "recentReleasedFeedback": {
             "type": "array",
@@ -107748,7 +108129,17 @@
             }
           },
           "attachmentPolicy": {
-            "$ref": "#/components/schemas/ExamQuestionAttachmentPolicyDto"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ExamQuestionAttachmentPolicyDto"
+              }
+            ]
           }
         }
       },
@@ -107858,7 +108249,14 @@
             "format": "int32"
           },
           "latestAttemptStatus": {
-            "$ref": "#/components/schemas/NullableOfExamAttemptStatus"
+            "enum": [
+              "InProgress",
+              "Expired",
+              "Finalized",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "latestStartedAtUtc": {
             "type": "string",
@@ -108034,7 +108432,17 @@
             "$ref": "#/components/schemas/StudentExamRules"
           },
           "classRef": {
-            "$ref": "#/components/schemas/AcademicClassRefDto"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/AcademicClassRefDto"
+              }
+            ]
           }
         }
       },
@@ -108250,7 +108658,17 @@
             }
           },
           "attachmentPolicy": {
-            "$ref": "#/components/schemas/ExamQuestionAttachmentPolicyDto"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ExamQuestionAttachmentPolicyDto"
+              }
+            ]
           }
         }
       },
@@ -108376,7 +108794,17 @@
             "type": "string"
           },
           "classRef": {
-            "$ref": "#/components/schemas/AcademicClassRefDto"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/AcademicClassRefDto"
+              }
+            ]
           },
           "personalClassMembershipId": {
             "type": "string",
@@ -108522,14 +108950,6 @@
           "Organization"
         ],
         "type": "string"
-      },
-      "SubscriptionOwnerType2": {
-        "enum": [
-          "Individual",
-          "Organization"
-        ],
-        "type": "string",
-        "default": "Organization"
       },
       "SubscriptionStatus": {
         "enum": [
@@ -108713,7 +109133,6 @@
           "nextMessageVersion": {
             "type": "integer",
             "format": "int64",
-            "default": null,
             "nullable": true
           }
         }
@@ -108784,7 +109203,13 @@
             "nullable": true
           },
           "submissionStatus": {
-            "$ref": "#/components/schemas/NullableOfSubmissionAttemptStatus"
+            "enum": [
+              "Draft",
+              "Submitted",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "submittedAtUtc": {
             "type": "string",
@@ -108801,7 +109226,14 @@
             "nullable": true
           },
           "evaluationStatus": {
-            "$ref": "#/components/schemas/NullableOfEvaluationRevisionStatus"
+            "enum": [
+              "Draft",
+              "Released",
+              "Superseded",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "isReleased": {
             "type": "boolean"
@@ -109003,7 +109435,7 @@
           "upcomingSessions": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DashboardSessionItem2"
+              "$ref": "#/components/schemas/DashboardSessionItem"
             }
           },
           "attendancePending": {
@@ -109075,7 +109507,14 @@
             "nullable": true
           },
           "attemptStatus": {
-            "$ref": "#/components/schemas/NullableOfExamAttemptStatus"
+            "enum": [
+              "InProgress",
+              "Expired",
+              "Finalized",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "finalizedAtUtc": {
             "type": "string",
@@ -109088,7 +109527,15 @@
             "nullable": true
           },
           "gradeStatus": {
-            "$ref": "#/components/schemas/NullableOfExamGradeRevisionStatus"
+            "enum": [
+              "Draft",
+              "ReadyForRelease",
+              "Released",
+              "Superseded",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "isReleased": {
             "type": "boolean"
@@ -109263,7 +109710,6 @@
               "type": "string",
               "format": "uuid"
             },
-            "default": null,
             "nullable": true
           }
         }
@@ -109381,7 +109827,13 @@
             "type": "string"
           },
           "mode": {
-            "$ref": "#/components/schemas/NullableOfConversationChecklistMode"
+            "enum": [
+              "Personal",
+              "Collaborative",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "items": {
             "type": "array",
@@ -109595,7 +110047,17 @@
             "format": "byte"
           },
           "attachmentPolicy": {
-            "$ref": "#/components/schemas/ExamQuestionAttachmentPolicyCommand"
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/ExamQuestionAttachmentPolicyCommand"
+              }
+            ]
           }
         }
       },
@@ -109626,10 +110088,24 @@
             "nullable": true
           },
           "onlineAudience": {
-            "$ref": "#/components/schemas/NullableOfPrivacyAudience"
+            "enum": [
+              "Everyone",
+              "Contacts",
+              "Nobody",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "lastSeenAudience": {
-            "$ref": "#/components/schemas/NullableOfPrivacyAudience"
+            "enum": [
+              "Everyone",
+              "Contacts",
+              "Nobody",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -109783,7 +110259,6 @@
             "items": {
               "$ref": "#/components/schemas/SchoolDocumentInput"
             },
-            "default": null,
             "nullable": true
           }
         }
@@ -110060,7 +110535,6 @@
           },
           "deviceName": {
             "type": "string",
-            "default": null,
             "nullable": true
           }
         }
@@ -110143,7 +110617,6 @@
           },
           "expectedVoteVersion": {
             "type": "string",
-            "default": null,
             "nullable": true
           }
         }
@@ -110194,7 +110667,15 @@
             "nullable": true
           },
           "role": {
-            "$ref": "#/components/schemas/NullableOfOrganizationRole"
+            "enum": [
+              "Student",
+              "Teacher",
+              "Parent",
+              "Manager",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "displayName": {
             "type": "string"
@@ -110203,13 +110684,32 @@
             "type": "string"
           },
           "membershipStatus": {
-            "$ref": "#/components/schemas/NullableOfMembershipStatus"
+            "enum": [
+              "Active",
+              "Suspended",
+              "Ended",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "roleStatus": {
-            "$ref": "#/components/schemas/NullableOfRoleAssignmentStatus"
+            "enum": [
+              "Active",
+              "Ended",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "organizationStatus": {
-            "$ref": "#/components/schemas/NullableOfOrganizationStatus"
+            "enum": [
+              "Active",
+              "Suspended",
+              null
+            ],
+            "type": "string",
+            "nullable": true
           },
           "isEffective": {
             "type": "boolean"
@@ -110343,6 +110843,9 @@
     },
     {
       "name": "Conversations"
+    },
+    {
+      "name": "Conversation Management"
     },
     {
       "name": "ConversationTopics"
@@ -110550,10 +111053,7 @@
     }
   ],
   "x-makan-snapshot": {
-    "date": "2026-12-04",
-    "origin": "http://94.184.32.84:8090",
-    "reviewedAdminGuide": "69cdbf6",
-    "referenceCommit": "69cdbf6fc1ff007bf6892e282233d771226019dd",
-    "deployedCommitVerified": false
+    "date": "2026-12-07",
+    "origin": "http://94.184.32.84:8090"
   }
 }

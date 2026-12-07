@@ -18,6 +18,7 @@ export const ids = {
 export function sample(schema) {
   if (schema.$ref) return sample(schemas[schema.$ref.split('/').at(-1)]);
   if (schema.nullable) return null;
+  if (schema.oneOf?.length) return sample(schema.oneOf[0]);
   if (schema.enum) return schema.enum[0];
   if (schema.type === 'object')
     return Object.fromEntries(

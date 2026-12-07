@@ -1,5 +1,10 @@
 import { test, expect, login, fixture, origin, ids, settleLayout } from './test';
-import { auth_verify, text_515ee981f4a0, v101Ui as t } from '../../src/content/fa';
+import {
+  auth_verify,
+  text_515ee981f4a0,
+  text_a2af9c4ab7db,
+  v101Ui as t,
+} from '../../src/content/fa';
 import { mkdir } from 'node:fs/promises';
 
 test('Unmetered handles an unset 204 context, sends without a billing choice and changes only the assistant context', async ({
@@ -93,6 +98,31 @@ test('phone change keeps the verified request on reload and an invalid OTP never
         row.path.endsWith('/verify') && row.path.includes('/phone-change/'),
     ),
   ).toHaveLength(2);
+});
+
+test('clearing an existing profile bio sends an empty string and persists after reload', async ({
+  context,
+  page,
+  request,
+}) => {
+  await login(context, 'Student', false);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const bio = page.getByRole('textbox', { name: t.bio, exact: true });
+  const save = page.getByRole('button', { name: text_a2af9c4ab7db, exact: true });
+  await page.goto('/personal/profile/edit');
+  await bio.fill('دربارهٔ من در حساب آزمایشی');
+  await save.click();
+  await expect(page).toHaveURL(/\/personal\/profile$/);
+  await page.goto('/personal/profile/edit');
+  await expect(bio).toHaveValue('دربارهٔ من در حساب آزمایشی');
+  await bio.fill('');
+  await save.click();
+  await expect(page).toHaveURL(/\/personal\/profile$/);
+  await page.goto('/personal/profile/edit');
+  await expect(bio).toHaveValue('');
+  const { requests } = await (await request.get(fixture + '/__test__/state')).json();
+  const updates = requests.filter((entry: { path: string }) => entry.path === '/api/v1/me/profile');
+  expect(updates.at(-1)?.body.bio).toBe('');
 });
 
 test('notifications reauthorize before navigating and a revoked target cannot open a stale resource', async ({

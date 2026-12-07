@@ -31,7 +31,7 @@ export function examAnswerPresent(
   );
 }
 export function examFileIssue(
-  policy: S['ExamQuestionAttachmentPolicyDto'],
+  policy: S['ExamQuestionAttachmentPolicyDto'] | null,
   file: { type: string; size: number },
   existing: S['AcademicAnswerAttachmentDto'][],
 ) {

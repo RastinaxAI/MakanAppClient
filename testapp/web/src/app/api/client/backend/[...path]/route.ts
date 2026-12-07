@@ -81,7 +81,15 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
       }
       let body: string | undefined;
       if (op.body) {
-        const parsed = validator(op.body).safeParse(await request.json().catch(() => null));
+        let value: unknown = null;
+        if (request.body) {
+          try {
+            value = await request.json();
+          } catch {
+            return problem(400, 'REQUEST_INVALID');
+          }
+        }
+        const parsed = validator(op.body).safeParse(value);
         if (!parsed.success)
           return NextResponse.json(
             { status: 400, code: 'VALIDATION_ERROR', errors: parsed.error.flatten().fieldErrors },

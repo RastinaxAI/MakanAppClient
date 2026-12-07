@@ -128,7 +128,7 @@ export function ExamAnswerFiles({
 }: {
   attemptId: string;
   questionId: string;
-  policy: S['ExamQuestionAttachmentPolicyDto'];
+  policy: S['ExamQuestionAttachmentPolicyDto'] | null;
   files: S['AcademicAnswerAttachmentDto'][];
   revision: number | null;
   lease?: S['ExamWriteLeaseDto'];

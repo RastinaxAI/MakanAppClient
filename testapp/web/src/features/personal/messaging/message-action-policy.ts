@@ -6,7 +6,7 @@ export function canForwardMessage(
     | {
         scope: S['ConversationScope'];
         isOfficial?: boolean;
-        official?: S['OfficialSpaceMetadata'];
+        official?: S['OfficialSpaceMetadata'] | null;
         managementPolicy?: S['ConversationManagementPolicy'];
       }
     | undefined,

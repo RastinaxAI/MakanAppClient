@@ -28,7 +28,7 @@ export function provisioningStages(item: Item) {
   ];
 }
 export function subscriptionReady(
-  subscription: components['schemas']['PlatformSubscriptionSummary'],
+  subscription: components['schemas']['PlatformOrganizationDetail']['subscription'],
   now = Date.now(),
 ) {
   return (

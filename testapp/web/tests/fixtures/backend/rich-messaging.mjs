@@ -60,7 +60,7 @@ export function seedRichMessaging(state, body = {}) {
         lastName,
         displayName: firstName + ' ' + lastName,
       });
-      return make('ConversationJoinRequestResult2', {
+      return make('ConversationJoinRequestResult', {
         id: id(5520 + index),
         conversationId: state.conversationDetail.conversationId,
         userId: id(user),

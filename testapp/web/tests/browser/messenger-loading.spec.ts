@@ -69,6 +69,54 @@ test('a mobile room loads its history and starts sidebar reads only when visible
   await expect(page.getByRole('link', { name: 'پوشه‌ها', exact: true })).toBeVisible();
 });
 
+test('a personal deep link loads its focused history while room scripts download', async ({
+  context,
+  page,
+  request,
+}) => {
+  await request.post(fixture + '/__test__/design');
+  await login(context, 'Student', false);
+  await page.setViewportSize({ width: 390, height: 844 });
+  let sessionLoaded = false;
+  const historyReads: URL[] = [];
+  page.on('response', (response) => {
+    if (new URL(response.url()).pathname === '/api/client/session' && response.ok())
+      sessionLoaded = true;
+  });
+  page.on('request', (pending) => {
+    const url = new URL(pending.url());
+    if (url.pathname === historyPath) historyReads.push(url);
+  });
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  // Isolate the initial read from independent live and replay refreshes.
+  await page.route(
+    (url) =>
+      url.pathname.startsWith('/api/client/hub') ||
+      url.pathname.startsWith('/api/client/backend/api/v1/realtime/'),
+    (route) => route.abort(),
+  );
+  await page.route('**/_next/static/**/*.js', async (route) => {
+    if (sessionLoaded) await held;
+    await route.continue();
+  });
+  const composer = page.getByRole('textbox', { name: 'متن پیام', exact: true });
+  try {
+    const history = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === historyPath && response.ok(),
+      { timeout: 5000 },
+    );
+    await Promise.all([page.goto(roomPath + '?sequence=3', { waitUntil: 'commit' }), history]);
+    await expect(composer).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(composer).toBeVisible();
+  expect(historyReads.map((url) => url.searchParams.get('beforeSequence'))).toEqual(['4']);
+});
+
 test('opening the inbox and a personal conversation starts data reads during navigation', async ({
   context,
   page,
@@ -99,7 +147,6 @@ test('opening the inbox and a personal conversation starts data reads during nav
       release();
     }
     await page.waitForURL(matchesPage);
-    await page.unroute(matchesPage);
   }
 
   await checkOverlap('/personal/messages', inboxPath, () =>

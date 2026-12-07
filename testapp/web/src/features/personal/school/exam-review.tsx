@@ -115,7 +115,7 @@ function ExamReview({ id }: { id: string }) {
                   }),
                 },
               );
-              setReceipt(result.publicationReceipt);
+              setReceipt(result.publicationReceipt ?? undefined);
               await q.refetch();
               return true;
             }}

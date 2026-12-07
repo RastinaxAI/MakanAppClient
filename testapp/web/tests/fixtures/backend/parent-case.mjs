@@ -56,7 +56,7 @@ export function parentCaseRoute({ state, auth, url, req, send }) {
           displayName: child.displayName,
         },
         upcomingSessions: [
-          make('DashboardSessionItem2', {
+          make('DashboardSessionItem', {
             sessionId: id(7110),
             classId: ids.class,
             classTitle: 'ریاضی دهم',
@@ -68,7 +68,7 @@ export function parentCaseRoute({ state, auth, url, req, send }) {
           }),
         ],
         assignments: [0, 1].map((index) =>
-          make('DashboardAssignmentItem2', {
+          make('DashboardAssignmentItem', {
             assignmentId: index ? id(7112) : ids.assignment,
             assignmentVersionId: id(7120 + index),
             classId: ids.class,

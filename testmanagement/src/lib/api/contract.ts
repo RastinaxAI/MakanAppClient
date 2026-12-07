@@ -7,7 +7,9 @@ type Schema = {
   type?: string;
   format?: string;
   nullable?: boolean;
-  enum?: string[];
+  enum?: (string | number | boolean | null)[];
+  oneOf?: Schema[];
+  allOf?: Schema[];
   required?: string[];
   properties?: Record<string, Schema>;
   additionalProperties?: Schema | boolean;
@@ -35,6 +37,9 @@ export const contract = raw as unknown as {
 export function resolve(schema: Schema): Schema {
   return schema.$ref ? (contract.schemas[schema.$ref.split('/').pop()!] ?? {}) : schema;
 }
+export function stringEnumValues(schema: Schema) {
+  return (resolve(schema).enum ?? []).filter((value): value is string => typeof value === 'string');
+}
 const cache = new Map<string, z.ZodType>();
 export function validator(input: Schema, utcField = false): z.ZodType {
   if (input.$ref) {
@@ -44,10 +49,11 @@ export function validator(input: Schema, utcField = false): z.ZodType {
       v = z.lazy(() => validator(resolve(input), utcField));
       cache.set(key, v);
     }
-    return v;
+    return input.nullable ? v.nullable() : v;
   }
   let result: z.ZodType = z.unknown();
-  if (input.enum) result = z.enum(input.enum as [string, ...string[]]);
+  if (input.oneOf) result = z.xor(input.oneOf.map((part) => validator(part, utcField)));
+  else if (input.enum) result = z.literal(input.enum);
   else if (input.type === 'object') {
     const shape: Record<string, z.ZodType> = {};
     for (const [name, s] of Object.entries(input.properties ?? {})) {
@@ -92,6 +98,7 @@ export function validator(input: Schema, utcField = false): z.ZodType {
     if (input.maximum !== undefined) number = number.max(input.maximum);
     result = number;
   } else if (input.type === 'boolean') result = z.boolean();
+  for (const part of input.allOf ?? []) result = z.intersection(result, validator(part, utcField));
   return input.nullable ? result.nullable() : result;
 }
 const matchers = contract.operations

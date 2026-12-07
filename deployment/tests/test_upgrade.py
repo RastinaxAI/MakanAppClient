@@ -148,6 +148,48 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
         self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
         self.assertFalse((self.target / ".deployment").exists())
 
+    def test_prebuilt_upgrade_loads_the_matching_archive_before_applying_sources(self):
+        archive = self.folder / "images.tar.zst"
+        archive.write_bytes(b"matching image archive")
+        launcher = self.source / "deploy.sh"
+        launcher.write_text(launcher.read_text().replace('[[ ! -v MAKAN_SKIP_BUILD ]]', '[[ "$MAKAN_SKIP_BUILD" == 1 ]]'))
+        with patch.object(upgrade.subprocess, "check_output", side_effect=["abc0123\n", ""]), redirect_stdout(io.StringIO()):
+            upgrade.make_package(self.source, self.bundle, archive)
+
+        binary = self.folder / "bin"
+        binary.mkdir()
+        docker = binary / "docker"
+        docker.write_text("""#!/bin/bash
+set -euo pipefail
+shift 2
+case "$1" in
+  compose) printf 'makan-platform-app:local\\nmakan-platform-edge:local\\n' ;;
+  image)
+    [[ "$2" == load && "$(cat)" == 'matching image archive' ]]
+    printf 'Loaded image: makan-platform-app:local\\n'
+    if [[ -z "${MAKAN_TEST_PARTIAL_IMAGE_ARCHIVE:-}" ]]; then
+      printf 'Loaded image: makan-platform-edge:local\\n'
+    fi ;;
+  *) exit 90 ;;
+esac
+""")
+        docker.chmod(0o700)
+        environment = {"PATH": str(binary) + os.pathsep + os.environ["PATH"]}
+        args = ("--images", str(archive))
+        mismatch = self.folder / "mismatched.tar.zst"
+        mismatch.write_bytes(b"different archive")
+        failed = self.install(environment, ("--images", str(mismatch)))
+        self.assertIn("Image archive checksum failed", failed.stderr)
+        partial = self.install(dict(environment, MAKAN_TEST_PARTIAL_IMAGE_ARCHIVE="1"), args)
+        self.assertIn("missing deployment images: makan-platform-edge:local", partial.stderr)
+        self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
+        self.assertFalse((self.target / "upgrade-invoked.txt").exists())
+
+        result = self.install(environment, args)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertTrue((self.target / "upgrade-invoked.txt").is_file())
+        self.assertEqual(self.credentials, self.env_file.read_bytes())
+
     def test_fresh_bundle_initializes_a_new_server_and_retries_with_the_same_credentials(self):
         self.pack_real_launcher()
         target = self.folder / "empty frontend server"

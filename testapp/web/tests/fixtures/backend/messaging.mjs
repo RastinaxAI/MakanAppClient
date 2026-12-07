@@ -184,7 +184,7 @@ export function messagingRoute({ state, url, body, auth, send, req }) {
       otherParticipant:
         state.chatKind === 'Saved'
           ? null
-          : make('SafeMessagingIdentityResult2', {
+          : make('SafeMessagingIdentityResult', {
               userId: auth.user.id === id(101) ? id(102) : id(101),
               displayName:
                 state.chatDisplayName ??

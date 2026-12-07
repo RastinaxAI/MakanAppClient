@@ -334,6 +334,8 @@ sudo bash ./deploy.sh down
 
 ### ادامهٔ نصب با imageهای آماده پس از خطای 403 در Docker Hub
 
+برای ارتقای نصب موجود، فرمان `makanapp-upgrade.sh --images` در [راهنمای آپدیت](UPGRADE.fa.md) سورس و آرشیو همان نسخه را با هم اعمال می‌کند. مراحل زیر برای ادامهٔ نصب تازه با سورس همان نسخه‌اند.
+
 اگر Docker نصب شده، کلیدهای تولید ساخته شده‌اند و خطا روی `load metadata` از `registry-1.docker.io` است، آرشیو `makanapp-images-amd64.tar.zst` را از کامپیوتر توسعه منتقل کنید. این آرشیو هشت image نسخهٔ نصب‌شده برای `linux/amd64` را دارد. سرور imageها را از فایل محلی می‌خواند و مراحل migration، اجرای سرویس‌ها و بررسی HTTPS را انجام می‌دهد. [راهنمای بارگذاری image در Docker](https://docs.docker.com/reference/cli/docker/image/load/)
 
 روی **کامپیوتر توسعه** اجرا کنید.

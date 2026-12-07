@@ -6,8 +6,8 @@
 
 ## اتصال فعال
 
-- بک‌اند: `http://94.184.32.84`
-- مستندات API: [Swagger](http://94.184.32.84/swagger/index.html)
+- بک‌اند `http://94.184.32.84`
+- [مستندات Swagger](http://94.184.32.84/swagger/index.html)
 - پنل سرور: [ورود مدیریت](https://management.makanapp.org/login)
 - ارتباط داخلی Nginx با برنامه: `127.0.0.1:3101`
 

@@ -44,6 +44,23 @@ describe('client-only schema contracts', () => {
     for (const id of ['not-id', '../user', 'd3700000000000000000000000000001'])
       expect(schema.safeParse({ ...user, id }).success).toBe(false);
   });
+  it('validates the NET10 nullable profile-photo reference and strips unknown nested fields', () => {
+    const identity = validator({ $ref: '#/components/schemas/SafeMessagingIdentityResult' });
+    const user = { userId: uuid, username: 'test.Student', displayName: 'Test Student' };
+    expect(identity.parse({ ...user, profilePhoto: null })).toEqual({
+      ...user,
+      profilePhoto: null,
+    });
+    expect(identity.safeParse({ ...user, profilePhoto: { fileAssetId: 'invalid' } }).success).toBe(
+      false,
+    );
+    expect(
+      identity.parse({
+        ...user,
+        profilePhoto: { fileAssetId: uuid, contentType: 'image/png', unknownField: 1 },
+      }),
+    ).toEqual({ ...user, profilePhoto: { fileAssetId: uuid, contentType: 'image/png' } });
+  });
   it('contains no platform routes in either the runtime or generated SDK', () => {
     expect(contract.operations.every((op) => !op.path.startsWith('/api/admin/'))).toBe(true);
     expect(readFileSync('src/generated/api/schema.d.ts', 'utf8')).not.toContain('/api/admin/');

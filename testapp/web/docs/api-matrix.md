@@ -184,7 +184,7 @@
 | `GET /api/v1/workspaces/me` | — | array |
 | `GET /api/v1/workspaces/snapshot` | — | WorkspaceSnapshotResult |
 | `PATCH /api/v1/academic/assignments/{assignmentId}` | UpdateAssignmentDraftCommand | AssignmentResult |
-| `PATCH /api/v1/academic/assignments/{assignmentId}/submission-policy` | — | AssignmentResult |
+| `PATCH /api/v1/academic/assignments/{assignmentId}/submission-policy` | object | AssignmentResult |
 | `PATCH /api/v1/academic/classes/{classId}` | UpdateClassSettingsCommand | ClassResult |
 | `PATCH /api/v1/academic/exam-attempts/{attemptId}/grading/questions/{attemptQuestionId}` | GradeExamQuestionCommand | ExamGradeDto |
 | `PATCH /api/v1/academic/exams/{examId}` | UpdateExamDraftCommand | ExamEditorDto |
@@ -299,8 +299,8 @@
 | `POST /api/v1/messaging/invitations/{invitationId}/accept` | — | ConversationInvitationResult |
 | `POST /api/v1/messaging/invitations/{invitationId}/decline` | — | ConversationInvitationResult |
 | `POST /api/v1/messaging/invite-links/redeem` | RedeemInviteLinkCommand | InviteLinkRedemptionResult |
-| `POST /api/v1/messaging/join-requests/{requestId}/approve` | CompleteJoinRequestCommand | ConversationJoinRequestResult2 |
-| `POST /api/v1/messaging/join-requests/{requestId}/reject` | CompleteJoinRequestCommand | ConversationJoinRequestResult2 |
+| `POST /api/v1/messaging/join-requests/{requestId}/approve` | CompleteJoinRequestCommand | ConversationJoinRequestResult |
+| `POST /api/v1/messaging/join-requests/{requestId}/reject` | CompleteJoinRequestCommand | ConversationJoinRequestResult |
 | `POST /api/v1/notifications/devices/web-push` | RegisterWebPushCommand | PushDeviceRegistrationResult |
 | `POST /api/v1/notifications/{notificationId}/read` | — | NotificationItem |
 | `POST /api/v1/organization/guardian-invitations/{invitationId}/revoke` | OnboardingStateCommand | SchoolGuardianInvitationResult |
@@ -359,7 +359,7 @@
 | `PUT /api/v1/conversations/{conversationId}/mute` | SetConversationMuteCommand | ConversationUserStateResult |
 | `PUT /api/v1/conversations/{conversationId}/photo` | SetConversationPhotoCommand | ConversationPhotoMutationResult |
 | `PUT /api/v1/conversations/{conversationId}/topics/{topicId}` | UpdateConversationTopicCommand | ConversationTopicResult |
-| `PUT /api/v1/me/profile-photo` | SetProfilePhotoCommand | ProfilePhotoResult3 |
+| `PUT /api/v1/me/profile-photo` | SetProfilePhotoCommand | ProfilePhotoResult |
 | `PUT /api/v1/messaging/folders/{folderId}` | SaveChatFolderCommand | ChatFolderResult |
 | `PUT /api/v1/messaging/privacy` | UpdateMessagingPrivacyCommand | MessagingPrivacySettingsResult |
 | `PUT /api/v1/notification-preferences/{category}` | UpdateNotificationPreferenceCommand | NotificationPreferenceItem |

@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/icons';
 import { useApi } from '@/lib/api/hooks';
 import { useAccess } from '@/features/access-context/provider';
-import { operationFor, resolve } from '@/lib/api/contract';
+import { operationFor, resolve, stringEnumValues } from '@/lib/api/contract';
 import { ApiError, isRecord } from '@/lib/api/errors';
 import { number, localDateTime, utcDateTime } from '@/lib/formatting';
 import { Value } from './data-view';
@@ -197,9 +197,14 @@ export function ListView({
   }, [signature, pathname, search, query.isSuccess, query.dataUpdatedAt]);
   if (!can(endpoint))
     return <ErrorState error={new ApiError(403, { code: 'PERMISSION_MAPPING_UNVERIFIED' })} />;
-  const statusValues = statusEnum
-    ? (resolve({ $ref: '#/components/schemas/' + statusEnum }).enum ?? [])
-    : [];
+  const statusSchema = operation?.parameters.find(
+    (p) => p.in === 'query' && p.name === statusName,
+  )?.schema;
+  const publishedStatuses = statusSchema ? stringEnumValues(statusSchema) : [];
+  const statusValues =
+    publishedStatuses.length || !statusEnum
+      ? publishedStatuses
+      : stringEnumValues({ $ref: '#/components/schemas/' + statusEnum });
   const extraNames = queryNames.filter(
     (k) =>
       ![
@@ -352,7 +357,11 @@ export function ListView({
                 </label>
               )}
               {extraNames.map((key) => {
-                const field = operation?.parameters.find((p) => p.name === key);
+                const definition = operation?.parameters.find(
+                  (p) => p.in === 'query' && p.name === key,
+                );
+                const schema = resolve(definition?.schema ?? {});
+                const choices = stringEnumValues(schema);
                 const kind = endpoint.startsWith('/api/admin/') ? referenceKind(key) : undefined;
                 if (kind)
                   return (
@@ -367,7 +376,16 @@ export function ListView({
                 return (
                   <label key={key}>
                     {filterLabels[key] ?? key}
-                    {field?.schema.type === 'boolean' ? (
+                    {choices.length > 0 ? (
+                      <select name={key} defaultValue={search.get(key) ?? ''}>
+                        <option value="">همه</option>
+                        {choices.map((value) => (
+                          <option key={value} value={value}>
+                            {label(value)}
+                          </option>
+                        ))}
+                      </select>
+                    ) : schema.type === 'boolean' ? (
                       <select name={key} defaultValue={search.get(key) ?? ''}>
                         <option value="">همه</option>
                         <option value="true">بله</option>
@@ -378,21 +396,21 @@ export function ListView({
                         name={key}
                         aria-label={filterLabels[key] ?? key}
                         type={
-                          field?.schema.format === 'date-time'
+                          schema.format === 'date-time'
                             ? 'datetime-local'
-                            : field?.schema.type === 'integer'
+                            : schema.type === 'integer'
                               ? 'number'
                               : 'text'
                         }
                         defaultValue={
-                          field?.schema.format === 'date-time'
+                          schema.format === 'date-time'
                             ? localDateTime(search.get(key))
                             : (search.get(key) ?? '')
                         }
                         dir={/Id|Utc/.test(key) ? 'ltr' : undefined}
                       />
                     )}
-                    {field?.schema.format === 'date-time' && (
+                    {schema.format === 'date-time' && (
                       <span className="field-help">به وقت دستگاه شما</span>
                     )}
                   </label>

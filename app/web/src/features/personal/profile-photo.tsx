@@ -48,7 +48,7 @@ export function ProfileAvatar({
   className = '',
   size,
 }: {
-  photo?: Photo;
+  photo?: Photo | null;
   name: string;
   className?: string;
   size?: number;

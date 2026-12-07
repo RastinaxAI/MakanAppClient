@@ -42,6 +42,9 @@ export const errorMessages: Record<number, string> = {
   504: 'زمان پاسخ‌گویی تمام شد. پیش از تکرار اقدام، نتیجه را بررسی کنید.',
 };
 const businessMessages: Record<string, string> = {
+  PLATFORM_ACCESS_DENIED: 'حساب شما مجوز لازم برای این بخش یا عملیات را ندارد.',
+  PLATFORM_REASON_REQUIRED: 'دلیل اقدام را وارد کنید.',
+  PLATFORM_QUERY_INVALID: 'مقادیر جست‌وجو، فیلترها یا ترتیب نتایج را بررسی کنید.',
   REAUTHENTICATED_REVIEW_ACTION:
     'نشست تمدید شد؛ اقدام شما تکرار نشده است. وضعیت جاری را بررسی و دوباره تصمیم بگیرید.',
   SUBMISSION_DEADLINE_PASSED:

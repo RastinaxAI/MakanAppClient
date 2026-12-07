@@ -35,7 +35,7 @@ describe('optional self-declared date-only birth date', () => {
     );
   });
   it('validates the new profile-photo response without pretending it is a full current user', () => {
-    const result = clientValidator({ $ref: '#/components/schemas/ProfilePhotoResult2' });
+    const result = clientValidator({ $ref: '#/components/schemas/ProfilePhotoResult' });
     expect(
       result.safeParse({
         fileAssetId: 'd3700000-0000-0000-0000-000000000001',

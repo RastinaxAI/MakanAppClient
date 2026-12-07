@@ -11,7 +11,7 @@ import { useAccess } from '@/features/access-context/provider';
 import { ApiError, isRecord } from '@/lib/api/errors';
 import type { components } from '@/generated/api/schema';
 import { ActionConfirmation } from '@/components/ui/action-confirmation';
-import { contract } from '@/lib/api/contract';
+import { contract, stringEnumValues } from '@/lib/api/contract';
 import { isMediaReviewAction } from '@/lib/moderation-policy';
 import { MediaReview } from './media-review';
 import { ModerationEvidence } from './evidence';
@@ -90,7 +90,7 @@ export function ModerationDetail({ id }: { id: string }) {
             title="ثبت اقدام"
             path={path + '/actions'}
             fieldChoices={{
-              action: (contract.schemas.ModerationActionType.enum ?? []).filter(
+              action: stringEnumValues(contract.schemas.ModerationActionType).filter(
                 (action) => !isMediaReviewAction(action),
               ),
             }}

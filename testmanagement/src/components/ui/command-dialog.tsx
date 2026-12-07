@@ -10,7 +10,7 @@ import { Button } from './button';
 import { DataView, fieldLabels } from './data-view';
 import { label } from './states';
 import { useAccess } from '@/features/access-context/provider';
-import { operationFor, resolve, validator } from '@/lib/api/contract';
+import { operationFor, resolve, stringEnumValues, validator } from '@/lib/api/contract';
 import { request } from '@/lib/api/client';
 import { ApiError, asApiError, hasHttpStatus, isRecord, retryDelay } from '@/lib/api/errors';
 import { ErrorDetails } from './error-details';
@@ -402,12 +402,8 @@ function CommandForm({
                       })}
                     >
                       {s.nullable && <option value="">بدون مقدار</option>}
-                      {s.enum
-                        .filter(
-                          (v) =>
-                            typeof v === 'string' &&
-                            (!fieldChoices?.[key] || fieldChoices[key].includes(v)),
-                        )
+                      {stringEnumValues(s)
+                        .filter((v) => !fieldChoices?.[key] || fieldChoices[key].includes(v))
                         .map((v) => (
                           <option value={v} key={v}>
                             {label(v)}
@@ -597,7 +593,7 @@ function ArrayEditor({
                   : (fieldLabels[key] ?? key)}
                 {field.enum ? (
                   <select {...form.register(p)}>
-                    {field.enum.map((v) => (
+                    {stringEnumValues(field).map((v) => (
                       <option key={v} value={v}>
                         {label(v)}
                       </option>

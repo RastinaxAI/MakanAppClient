@@ -8,6 +8,11 @@ type InboxPage = components['schemas']['AccountInboxPageResult'];
 type HistoryPage = components['schemas']['ConversationMessagePageResult'];
 type Read<T> = (path: string, signal: AbortSignal) => Promise<T>;
 
+export function messageFocusSequence(value: string | null) {
+  const sequence = Number(value);
+  return Number.isSafeInteger(sequence) && sequence > 0 ? sequence : null;
+}
+
 export function accountInboxQuery(
   userId: string,
   filter: InboxFilter,

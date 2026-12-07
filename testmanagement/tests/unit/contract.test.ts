@@ -129,6 +129,37 @@ describe('Live schema contracts', () => {
       }),
     ).toEqual(metadata);
   });
+  it('validates the NET10 nullable finance model and strips private fields inside a payment', () => {
+    const schema = validator(contract.schemas.PlatformOrderItem.properties!.payment);
+    const payment = {
+      paymentId: uuid,
+      paymentAttemptId: uuid,
+      provider: 'TestProvider',
+      maskedProviderReference: '***123',
+      amount: 10000,
+      currency: 'Irr',
+      paidAtUtc: '2026-12-07T10:00:00Z',
+    };
+    expect(schema.parse(null)).toBeNull();
+    expect(
+      schema.parse({ ...payment, providerReference: 'private', paymentUrl: 'private' }),
+    ).toEqual(payment);
+    expect(schema.safeParse({ ...payment, amount: '10000' }).success).toBe(false);
+    expect(schema.safeParse({ provider: 'TestProvider' }).success).toBe(false);
+  });
+  it('enforces NET10 enum query schemas and nullable business literals', () => {
+    const query = operationFor('GET', '/api/admin/v1/provisioning')!.parameters.find(
+      ({ name }) => name === 'status',
+    )!;
+    expect(validator(query.schema).parse('NeedsAttention')).toBe('NeedsAttention');
+    expect(validator(query.schema).safeParse('Pending').success).toBe(false);
+    const reason = validator(
+      contract.schemas.PlatformNotificationFailureItem.properties!.failureReason,
+    );
+    expect(reason.parse(null)).toBeNull();
+    expect(reason.parse('NoDevice')).toBe('NoDevice');
+    expect(reason.safeParse('UnknownReason').success).toBe(false);
+  });
   it('strips invented version headers/body fields and retains actual DELETE body', () => {
     expect(
       validator({ $ref: '#/components/schemas/PlatformUserStateCommand' }).parse({

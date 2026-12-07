@@ -55,7 +55,12 @@ import s from './messenger.module.css';
 import t from './messaging-theme.module.css';
 import { conversationTitle, messageTime } from './model';
 import { isManagedConversation } from './summary';
-import { accountInboxQuery, conversationHistoryQuery, conversationSummaryQuery } from './queries';
+import {
+  accountInboxQuery,
+  conversationHistoryQuery,
+  conversationSummaryQuery,
+  messageFocusSequence,
+} from './queries';
 import { OfficialBadge } from './official';
 import { PresenceIndicator } from './conversation-controls';
 import { MessagingInvitationsAction } from './received-invitations';
@@ -277,15 +282,35 @@ function ContextMessenger({
   const selected = keepCachedInbox
     ? allRows.find((row) => row.conversationId === displayId)
     : undefined;
+  const accountId = session.user.id;
+  const focusSequence = messageFocusSequence(search.get('sequence'));
+  const prefetchPersonalHistory = useCallback(
+    (row: components['schemas']['ConversationSummaryResult'], sequence: number | null) => {
+      // Managed and official rooms still resolve access before reading their history.
+      if (row.scope !== 'Personal' || isManagedConversation(row.type) || row.isOfficial || row.official)
+        return;
+      return cache.prefetchInfiniteQuery(
+        conversationHistoryQuery(accountId, 'account', row.conversationId, sequence, (path, signal) =>
+          call(path, { signal, scope: 'account' }),
+        ),
+      );
+    },
+    [accountId, cache, call],
+  );
   useEffect(() => {
     if (!displayId || selected) return;
-    // Deep links have no inbox row yet. Share the read with the room as its code loads.
-    void cache.prefetchQuery(
-      conversationSummaryQuery(session.user.id, displayId, (path, signal) =>
-        call(path, { signal }),
-      ),
-    );
-  }, [cache, call, displayId, selected, session.user.id]);
+    // A deep link can load personal history while the room's code downloads.
+    let active = true;
+    void cache
+      .fetchQuery(conversationSummaryQuery(accountId, displayId, (path, signal) => call(path, { signal })))
+      .then((row) => {
+        if (active) return prefetchPersonalHistory(row, focusSequence);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [accountId, cache, call, displayId, focusSequence, prefetchPersonalHistory, selected]);
   useEffect(() => {
     if (conversationId && allRows.some((row) => row.conversationId === conversationId))
       remember(conversationId);
@@ -332,14 +357,7 @@ function ContextMessenger({
   }, [filter, view, searchMode, searchTarget, compactSidebar, showInbox]);
   function prepareConversation(row: components['schemas']['ConversationSummaryResult']) {
     void import('./conversation-room').catch(() => {});
-    // Managed and official rooms still resolve access before reading their history.
-    if (row.scope !== 'Personal' || isManagedConversation(row.type) || row.isOfficial || row.official)
-      return;
-    void cache.prefetchInfiniteQuery(
-      conversationHistoryQuery(session.user.id, 'account', row.conversationId, null, (path, signal) =>
-        call(path, { signal, scope: 'account' }),
-      ),
-    );
+    void prefetchPersonalHistory(row, null);
   }
   const returnPath = pathname + (search.size ? '?' + search : '');
   const from = new URLSearchParams({ from: returnPath });

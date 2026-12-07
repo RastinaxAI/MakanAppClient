@@ -168,13 +168,7 @@ export function ContactsPage({
     setNotice('');
   }
   async function start(profile: Person) {
-    if (
-      lock.current ||
-      !canCreateDirect ||
-      !profile.canStartDirect ||
-      profile.userId === session.user.id
-    )
-      return;
+    if (lock.current || !canCreateDirect || profile.userId === session.user.id) return;
     lock.current = true;
     setBusy(true);
     setError(undefined);
@@ -299,8 +293,7 @@ export function ContactsPage({
                           '&from=' +
                           encodeURIComponent('/personal/messages?' + params),
                       );
-                    else if (fromInbox && row.profile.canStartDirect && canCreateDirect)
-                      void start(row.profile);
+                    else if (fromInbox && canCreateDirect) void start(row.profile);
                     else setDetail(row);
                     setError(undefined);
                   }}
@@ -442,12 +435,7 @@ export function ContactsPage({
               )
             )}
             <Button
-              disabled={
-                busy ||
-                !canCreateDirect ||
-                !selected.profile.canStartDirect ||
-                selected.profile.userId === session.user.id
-              }
+              disabled={busy || !canCreateDirect || selected.profile.userId === session.user.id}
               onClick={() => void start(selected.profile)}
             >
               <MessageCircle size={20} />

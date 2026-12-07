@@ -6,7 +6,9 @@ export type Schema = {
   type?: string;
   format?: string;
   nullable?: boolean;
-  enum?: string[];
+  enum?: (string | number | boolean | null)[];
+  oneOf?: Schema[];
+  allOf?: Schema[];
   required?: string[];
   properties?: Record<string, Schema>;
   additionalProperties?: Schema | boolean;
@@ -57,11 +59,14 @@ export function createContractRuntime(contract: ContractCatalog) {
         v = z.lazy(() => validator(resolve(input, schemas), utcField, schemas));
         cache.set(key, v);
       }
-      return v;
+      return input.nullable ? v.nullable() : v;
     }
     let result: z.ZodType = z.unknown();
-    if (input.enum) result = z.enum(input.enum as [string, ...string[]]);
-    else if (input.type === 'object') {
+    if (input.oneOf) {
+      result = z.xor(input.oneOf.map((part) => validator(part, utcField, schemas)));
+    } else if (input.enum) {
+      result = z.literal(input.enum);
+    } else if (input.type === 'object') {
       const shape: Record<string, z.ZodType> = {};
       for (const [name, s] of Object.entries(input.properties ?? {})) {
         let v = validator(s, name.endsWith('Utc'), schemas);
@@ -123,6 +128,8 @@ export function createContractRuntime(contract: ContractCatalog) {
           )
         : number;
     } else if (input.type === 'boolean') result = z.boolean();
+    for (const part of input.allOf ?? [])
+      result = z.intersection(result, validator(part, utcField, schemas));
     return input.nullable ? result.nullable() : result;
   }
   const matchers = [...contract.operations]

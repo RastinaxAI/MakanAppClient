@@ -71,7 +71,39 @@ test('metadata strips excess official flags and private fields rather than creat
   expect(data.items[0]).toHaveProperty('conversationId', id);
   for (const field of ['title', 'isOfficial', 'officialSpace', 'messages', 'attachments'])
     expect(data.items[0]).not.toHaveProperty(field);
-  await page.goto('/admin/messaging');
+  const invalid = await page.request.get(
+    '/api/backend/api/admin/v1/messaging/conversations?type=Invalid',
+    {
+      headers: { 'X-Makan-Context': revision },
+    },
+  );
+  expect(invalid.status()).toBe(400);
+  expect(await invalid.json()).toMatchObject({ code: 'INVALID_QUERY_PARAMETER' });
+  await page.goto('/admin/messaging?page=2');
+  await page.getByRole('button', { name: 'نمایش فیلترهای بیشتر' }).click();
+  const filters = page.getByRole('dialog', { name: 'فیلترهای فهرست' });
+  await filters.locator('select[name="type"]').selectOption('Group');
+  await filters.locator('select[name="visibility"]').selectOption('Private');
+  await filters.getByRole('button', { name: 'اعمال فیلتر' }).click();
+  await expect(page).toHaveURL(/[?&]type=Group/);
+  expect(new URL(page.url()).searchParams.get('visibility')).toBe('Private');
+  expect(new URL(page.url()).searchParams.has('page')).toBe(false);
+  const state = await (await fetch('http://127.0.0.1:4100/__inspect')).json();
+  expect(state.readQueries.some((query: string) => query.includes('type=Invalid'))).toBe(false);
+  await expect
+    .poll(async () => {
+      const snapshot = await (await fetch('http://127.0.0.1:4100/__inspect')).json();
+      return snapshot.readQueries.some((query: string) => {
+        if (!query.startsWith('/api/admin/v1/messaging/conversations?')) return false;
+        const params = new URLSearchParams(query.split('?')[1]);
+        return (
+          params.get('type') === 'Group' &&
+          params.get('visibility') === 'Private' &&
+          params.get('page') === '1'
+        );
+      });
+    })
+    .toBe(true);
   await page.getByText('دربارهٔ دسترسی به فضاها', { exact: true }).click();
   await expect(page.getByText(/مشاهده این فهرست، مجوز ورود به گفتگو/)).toBeVisible();
   await expect(page.getByText('PRIVATE_CONTENT_NOT_FOR_METADATA')).toHaveCount(0);
