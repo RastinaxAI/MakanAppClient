@@ -43,6 +43,8 @@ function named(name, props = {}) {
 let state;
 function reset() {
   state = {
+    otpExpiresInMs: 300000,
+    otpResendDelayMs: 2000,
     pushConfigured: true,
     pushDevices: [],
     notificationRead: false,
@@ -292,8 +294,8 @@ export function createMockBackend() {
     if (url.pathname === '/api/v1/auth/otp/challenges')
       return send(202, {
         challengeId: ids.user,
-        expiresAtUtc: new Date(Date.now() + 300000).toISOString(),
-        resendAvailableAtUtc: new Date(Date.now() + 2000).toISOString(),
+        expiresAtUtc: new Date(Date.now() + state.otpExpiresInMs).toISOString(),
+        resendAvailableAtUtc: new Date(Date.now() + state.otpResendDelayMs).toISOString(),
       });
     const tokens = () => ({
       accessToken: 'test-access-do-not-export',

@@ -1,21 +1,11 @@
 'use client';
-import { BrandMark } from '@/components/ui/brand';
-import { useEffect, useState } from 'react';
-import {
-  ArrowLeft,
-  ShieldCheck,
-  Building2,
-  GraduationCap,
-  Smartphone,
-  ArrowRight,
-} from '@/components/ui/icons';
+import { useEffect, useRef, useState, type ClipboardEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { InstallPanel } from '@/features/pwa/install';
 import { Button } from '@/components/ui/button';
 import { request } from '@/lib/api/client';
 import { ApiError, asApiError, retryDelay } from '@/lib/api/errors';
 import { ErrorDetails } from '@/components/ui/error-details';
-import { number } from '@/lib/formatting';
+import { latinDigits, number } from '@/lib/formatting';
 import type { components } from '@/generated/api/schema';
 import {
   mobilePattern,
@@ -25,6 +15,24 @@ import {
   normalizeMobile,
   normalizeCode,
 } from '@/lib/login-input';
+
+function pasteFormatted(
+  event: ClipboardEvent<HTMLInputElement>,
+  normalize: (value: string) => string,
+  update: (input: HTMLInputElement) => void,
+) {
+  const text = event.clipboardData.getData('text');
+  const formatted = normalize(text);
+  if (text === formatted) return;
+  event.preventDefault();
+  const input = event.currentTarget;
+  const start = input.selectionStart ?? input.value.length;
+  const end = input.selectionEnd ?? start;
+  const available = input.maxLength - (input.value.length - (end - start));
+  input.setRangeText(formatted.slice(0, Math.max(0, available)), start, end, 'end');
+  update(input);
+}
+
 export function LoginForm({ accessTesting = false }: { accessTesting?: boolean }) {
   const router = useRouter();
   const [accessNotice, setAccessNotice] = useState('');
@@ -38,6 +46,17 @@ export function LoginForm({ accessTesting = false }: { accessTesting?: boolean }
   const [phoneNumber, setPhoneNumber] = useState('');
   const [codeInput, setCodeInput] = useState('');
   const [fieldError, setFieldError] = useState<{ phone?: string; code?: string }>({});
+  const [selection, setSelection] = useState({ start: 0, end: 0 });
+  const phoneField = useRef<HTMLInputElement>(null);
+  const codeField = useRef<HTMLInputElement>(null);
+  const focusPhone = useRef(false);
+  useEffect(() => {
+    if (challenge) codeField.current?.focus();
+    else if (focusPhone.current) {
+      focusPhone.current = false;
+      phoneField.current?.focus();
+    }
+  }, [challenge]);
   useEffect(() => {
     const access = new URLSearchParams(window.location.search).get('access');
     if (access === 'owner-required')
@@ -54,6 +73,24 @@ export function LoginForm({ accessTesting = false }: { accessTesting?: boolean }
     ? Math.max(0, Math.ceil((Date.parse(challenge.expiresAtUtc) - now) / 1000))
     : 0;
   const resendAt = Math.max(rateUntil, challenge ? Date.parse(challenge.resendAvailableAtUtc) : 0);
+  const resendRemaining = Math.max(0, Math.ceil((resendAt - now) / 1000));
+  const resendTime =
+    number(Math.floor(resendRemaining / 60)).padStart(2, '۰') +
+    ':' +
+    number(resendRemaining % 60).padStart(2, '۰');
+  function updatePhone(input: HTMLInputElement) {
+    setPhoneNumber(input.value);
+    setFieldError({});
+  }
+  function trackSelection(input: HTMLInputElement) {
+    const start = input.selectionStart ?? input.value.length;
+    setSelection({ start, end: input.selectionEnd ?? start });
+  }
+  function updateCode(input: HTMLInputElement) {
+    setCodeInput(input.value);
+    trackSelection(input);
+    setFieldError({});
+  }
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || now < rateUntil || (challenge && remaining <= 0)) return;
@@ -80,9 +117,8 @@ export function LoginForm({ accessTesting = false }: { accessTesting?: boolean }
         );
         setChallenge(result);
         setNow(Date.now());
-        setTimeout(() => document.getElementById('otp-code')?.focus(), 50);
       } else {
-        await request<{ authenticated: true }>('/api/auth/verify', {
+        const result = await request<{ authenticated: true }>('/api/auth/verify', {
           method: 'POST',
           body: JSON.stringify({
             challengeId: challenge.challengeId,
@@ -91,6 +127,7 @@ export function LoginForm({ accessTesting = false }: { accessTesting?: boolean }
             deviceName: 'Makan Management Web',
           }),
         });
+        if (result?.authenticated !== true) throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
         router.replace('/admin');
       }
     } catch (e) {
@@ -107,7 +144,7 @@ export function LoginForm({ accessTesting = false }: { accessTesting?: boolean }
     }
   }
   async function resend() {
-    if (now < resendAt || busy) return;
+    if (!challenge || now < resendAt || busy) return;
     setBusy(true);
     setError(null);
     try {
@@ -125,6 +162,9 @@ export function LoginForm({ accessTesting = false }: { accessTesting?: boolean }
         ),
       );
       setCodeInput('');
+      setSelection({ start: 0, end: 0 });
+      setFieldError({});
+      setNow(Date.now());
     } catch (e) {
       const err = asApiError(e);
       setError(err);
@@ -138,82 +178,32 @@ export function LoginForm({ accessTesting = false }: { accessTesting?: boolean }
       setBusy(false);
     }
   }
+  const visibleCode = latinDigits(codeInput).replace(/\d/g, (digit) => number(Number(digit)));
   return (
-    <div className="login-page" data-application="makan-management-panel" data-screen="owner-login">
-      <aside className="login-brand-panel">
-        <div className="brand">
-          <BrandMark />
+    <div
+      className="login-page"
+      dir="rtl"
+      data-application="makan-management-panel"
+      data-screen="owner-login"
+    >
+      <header className="login-header">
+        <span className="login-brand-mark" aria-hidden="true">
           <span>
-            ماکان<span className="brand-sub">مدیریت یکپارچه آموزش</span>
+            <img src="/design/admin/login-brand-mark.svg" alt="" />
           </span>
-        </div>
-        <div className="login-hero">
-          <div className="login-eyebrow">فضای مدیریت ماکان</div>
-          <h1>
-            مدیریت یکپارچه
-            <br />
-            پلتفرم ماکان
-          </h1>
-          <p>سازمان‌ها، حساب‌ها و خدمات آموزشی را در یک فضای منظم مدیریت کنید.</p>
-          <div className="login-hero-features">
-            <div>
-              <Building2 size={20} />
-              <span>
-                <strong>سازمان‌ها</strong>
-                <small>مدیریت، راه‌اندازی و پیگیری</small>
-              </span>
-            </div>
-            <div>
-              <GraduationCap size={20} />
-              <span>
-                <strong>آموزش</strong>
-                <small>مرور وضعیت کلاس‌ها و فعالیت‌ها</small>
-              </span>
-            </div>
-            <div>
-              <ShieldCheck size={20} />
-              <span>
-                <strong>دسترسی‌ها</strong>
-                <small>کنترل نقش‌ها و امنیت حساب‌ها</small>
-              </span>
-            </div>
-          </div>
-        </div>
-        <div className="login-brand-footer">
-          <ShieldCheck size={16} /> ویژه مالک پلتفرم
-        </div>
-      </aside>
+        </span>
+        <span>ماکان</span>
+      </header>
       <main className="login-main">
         <div className="login-form-wrap">
-          <div className="login-mobile-brand">
-            <BrandMark />
-            ماکان
+          <div className="login-heading">
+            <h1>{challenge ? 'کد ورود را وارد کنید' : 'ورود به پنل مدیریت'}</h1>
+            <p id="login-intro">
+              {challenge
+                ? 'کد شش‌رقمی ارسال‌شده به شمارهٔ زیر را وارد کنید.'
+                : 'با شماره همراه حساب مالک پلتفرم وارد شوید.'}
+            </p>
           </div>
-          <div className="login-progress" aria-label="مراحل ورود">
-            <span
-              className={!challenge ? 'current' : 'complete'}
-              aria-current={!challenge ? 'step' : undefined}
-            >
-              ۱<span>شماره همراه</span>
-            </span>
-            <i />
-            <span
-              className={challenge ? 'current' : ''}
-              aria-current={challenge ? 'step' : undefined}
-            >
-              ۲<span>کد ورود</span>
-            </span>
-          </div>
-          <h2>{challenge ? 'کد ورود را وارد کنید' : 'ورود به پنل مدیریت'}</h2>
-          <p className="login-intro">
-            {challenge ? (
-              <>
-                کد ارسال‌شده به <bdi dir="ltr">{normalizeMobile(phoneNumber)}</bdi> را وارد کنید.
-              </>
-            ) : (
-              'با شماره همراه حساب مالک پلتفرم وارد شوید.'
-            )}
-          </p>
           {accessTesting && (
             <div className="form-message" role="status">
               آزمون کد ورود روی سرور واقعی فعال است. نقش مالک هنوز پیکربندی نشده؛ تأیید کد به‌تنهایی
@@ -225,79 +215,109 @@ export function LoginForm({ accessTesting = false }: { accessTesting?: boolean }
               {accessNotice}
             </div>
           )}
-          <form className="form-grid login-form" onSubmit={submit} noValidate>
+          <form className="login-form" onSubmit={submit} noValidate>
             {!challenge ? (
-              <label htmlFor="phone-number">
-                شماره همراه
+              <div className="login-phone">
+                <label htmlFor="phone-number">شماره همراه</label>
                 <input
                   id="phone-number"
-                  aria-label="شماره همراه"
+                  ref={phoneField}
                   dir="ltr"
                   type="tel"
                   autoComplete="tel"
                   inputMode="numeric"
                   maxLength={11}
-                  pattern="09[0-9]{9}"
-                  placeholder="09123456789"
-                  autoFocus
+                  placeholder="0912 000 0000"
                   name="phoneNumber"
+                  aria-describedby={fieldError.phone ? 'phone-error phone-help' : 'phone-help'}
                   aria-invalid={!!fieldError.phone}
                   value={phoneNumber}
-                  onChange={(event) => {
-                    setPhoneNumber(event.target.value);
-                    setFieldError({});
-                  }}
+                  onChange={(event) => updatePhone(event.currentTarget)}
+                  onPaste={(event) => pasteFormatted(event, normalizeMobile, updatePhone)}
                 />
-                {fieldError.phone && <span className="field-error">{fieldError.phone}</span>}
-                <span className="field-help">
-                  شماره همراه باید ۱۱ رقم باشد و با 09 شروع شود؛ مانند 09100000000.
+                <span id="phone-help" className="sr-only">
+                  {mobileError}
                 </span>
-              </label>
+                {fieldError.phone && (
+                  <p id="phone-error" className="field-error" role="alert">
+                    {fieldError.phone}
+                  </p>
+                )}
+              </div>
             ) : (
-              <>
-                <label htmlFor="otp-code">
-                  کد ورود
+              <div className="login-code-fields">
+                <bdi className="login-destination" id="login-destination" dir="ltr">
+                  {normalizeMobile(phoneNumber).replace(/^(\d{4})(\d{3})(\d{4})$/, '$1 $2 $3')}
+                </bdi>
+                <label htmlFor="otp-code">کد ورود</label>
+                <div className="login-otp" dir="ltr">
+                  <div className="login-otp-slots" aria-hidden="true">
+                    {Array.from({ length: 6 }, (_, index) => (
+                      <span
+                        key={index}
+                        className="login-otp-slot"
+                        data-active={index === Math.min(selection.start, 5)}
+                        data-selected={index >= selection.start && index < selection.end}
+                      >
+                        {visibleCode[index]}
+                      </span>
+                    ))}
+                  </div>
                   <input
                     id="otp-code"
-                    aria-label="کد ورود"
-                    className="otp-input"
+                    ref={codeField}
+                    className="login-otp-input"
                     dir="ltr"
+                    type="text"
                     autoComplete="one-time-code"
                     inputMode="numeric"
+                    spellCheck={false}
                     maxLength={6}
-                    pattern="[0-9]{6}"
-                    aria-describedby="otp-help"
                     name="code"
+                    aria-describedby={
+                      'login-intro login-destination' + (fieldError.code ? ' otp-error' : '')
+                    }
                     aria-invalid={!!fieldError.code}
                     value={codeInput}
-                    onChange={(event) => {
-                      setCodeInput(event.target.value);
-                      setFieldError({});
+                    onChange={(event) => updateCode(event.currentTarget)}
+                    onPaste={(event) => pasteFormatted(event, normalizeCode, updateCode)}
+                    onSelect={(event) => trackSelection(event.currentTarget)}
+                    onClick={(event) => {
+                      const input = event.currentTarget;
+                      if (event.detail !== 1 || input.selectionStart !== input.selectionEnd) return;
+                      const bounds = input.getBoundingClientRect();
+                      const slot = Math.max(
+                        0,
+                        Math.min(5, Math.floor(((event.clientX - bounds.left) * 6) / bounds.width)),
+                      );
+                      input.setSelectionRange(slot, slot);
+                      trackSelection(input);
                     }}
                   />
-                  {fieldError.code && <span className="field-error">{fieldError.code}</span>}
-                  <span id="otp-help" className="field-help">
-                    کد ۶ رقمی ارسال‌شده را وارد کنید.
-                  </span>
-                </label>
-                <div className="timer">
-                  <span>
-                    {remaining > 0
-                      ? `اعتبار کد: ${number(Math.floor(remaining / 60))}:${String(remaining % 60).padStart(2, '0')}`
-                      : 'اعتبار کد تمام شده است'}
-                  </span>
-                  <button
-                    type="button"
-                    className="button button-ghost button-sm"
-                    disabled={busy || now < resendAt}
-                    onClick={() => void resend()}
-                  >
-                    {now < resendAt
-                      ? `${number(Math.ceil((resendAt - now) / 1000))} ثانیه تا ارسال مجدد`
-                      : 'ارسال دوباره کد'}
-                  </button>
                 </div>
-              </>
+                {fieldError.code && (
+                  <p id="otp-error" className="field-error" role="alert">
+                    {fieldError.code}
+                  </p>
+                )}
+                <div className="login-resend">
+                  {remaining <= 0 && <span role="status">اعتبار کد تمام شده است</span>}
+                  {resendRemaining > 0 ? (
+                    <span>
+                      ارسال مجدد تا <bdi dir="ltr">{resendTime}</bdi>
+                    </span>
+                  ) : (
+                    <button
+                      className="login-resend-button"
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void resend()}
+                    >
+                      ارسال دوباره کد
+                    </button>
+                  )}
+                </div>
+              </div>
             )}
             {error && (
               <div className="form-message error" role="alert">
@@ -306,33 +326,31 @@ export function LoginForm({ accessTesting = false }: { accessTesting?: boolean }
               </div>
             )}
             <Button
+              className="login-submit"
               type="submit"
               disabled={busy || now < rateUntil || (!!challenge && remaining <= 0)}
             >
               {busy ? 'لطفاً صبر کنید…' : challenge ? 'تأیید و ورود' : 'دریافت کد ورود'}
-              <ArrowLeft size={17} />
             </Button>
             {challenge && (
               <Button
                 variant="ghost"
+                className="login-change-number"
                 type="button"
+                disabled={busy}
                 onClick={() => {
+                  focusPhone.current = true;
                   setChallenge(null);
                   setError(null);
                   setCodeInput('');
+                  setSelection({ start: 0, end: 0 });
                   setFieldError({});
                 }}
               >
-                <ArrowRight size={16} />
                 تغییر شماره همراه
               </Button>
             )}
           </form>
-          <InstallPanel compact />
-          <div className="login-security">
-            <ShieldCheck size={17} />
-            <span>ورود به این فضا فقط برای مالک پلتفرم مجاز است.</span>
-          </div>
         </div>
       </main>
     </div>
