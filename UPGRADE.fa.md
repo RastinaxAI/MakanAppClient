@@ -16,7 +16,7 @@ scp makanapp-upgrade.sh makanapp-images-amd64.tar.zst root@89.46.217.168:/root/ 
 ssh -t root@89.46.217.168 'bash /root/makanapp-upgrade.sh --images /root/makanapp-images-amd64.tar.zst'
 ```
 
-راه‌انداز هش آرشیو و وجود imageهای سرویس‌ها را بررسی می‌کند، سورس را جایگزین می‌کند و مرحلهٔ استقرار و بررسی HTTPS را اجرا می‌کند. پس از پیام `Deployment verified` می‌توانی به بخش ورود لندینگ بروی. [بارگذاری image در Docker](https://docs.docker.com/reference/cli/docker/image/load/)
+راه‌انداز هش آرشیو و وجود imageهای سرویس‌ها را بررسی می‌کند، سورس را جایگزین می‌کند و مرحلهٔ استقرار و بررسی HTTPS را اجرا می‌کند. پس از `Deployment verified` یا `HTTPS verified. All sites are running` به بخش ورود لندینگ برو. [بارگذاری image در Docker](https://docs.docker.com/reference/cli/docker/image/load/)
 
 در انتشارهای بعدی، پس از ساخت imageهای همان کامیت روی کامپیوتر، آرشیو آن‌ها را با `bash ./deploy.sh package --images ./release/makanapp-images-amd64.tar.zst` به بستهٔ سورس مرتبط کن.
 
@@ -38,7 +38,7 @@ scp /home/omidreza-bagheriyan/Desktop/MakanApp/release/makanapp-upgrade.sh root@
 ssh -t root@89.46.217.168 'bash /root/makanapp-upgrade.sh'
 ```
 
-این فرمان وارد سرور می‌شود و فایل را اجرا می‌کند. استخراج دستی، انتقال جداگانهٔ پوشه‌ها و اجرای `init` لازم نیست. ترمینال را تا پایان باز نگه دار؛ ساخت imageها و دانلود وابستگی‌ها ممکن است چند دقیقه طول بکشد. در پایان باید پیام `Deployment verified` را ببینی.
+این فرمان وارد سرور می‌شود و فایل را اجرا می‌کند. ترمینال را تا پایان باز نگه دار. ساخت imageها و دانلود وابستگی‌ها ممکن است چند دقیقه طول بکشد. پس از تأیید HTTPS، نتیجهٔ بررسی اتصال به هر بک‌اند در خروجی می‌آید.
 
 آپدیت، کامل‌بودن فایل و تنظیمات موجود را بررسی می‌کند، سورس قبلی را در `.deployment/source-backups/` نگه می‌دارد و سورس جدید را جایگزین می‌کند؛ فایل‌های قدیمی شاخه‌های سورس نیز باقی نمی‌مانند. سپس `deploy.sh update` را برای ساخت Docker، پشتیبان‌گیری داده‌های لندینگ قبل از migration، راه‌اندازی و بررسی HTTPS اجرا می‌کند. فایل محیط، کلیدها، نشست‌ها، رسانه‌ها و volumeهای موجود حفظ می‌شوند. بسته شامل رمزها، `node_modules`، تست‌های کامپوننت Cypress و کش‌های توسعه نیست. هر چهار کلاینت از همان image مشخص و ثابت Node 24.21.0 لندینگ استفاده می‌کنند؛ لایهٔ پایه و کش دانلود npm بین ساخت‌ها مشترک است.
 
@@ -64,7 +64,7 @@ fuser -v .deployment/deploy.lock .deployment/upgrade.lock
 
 ## ۳. آماده‌کردن ورود پیامکی لندینگ
 
-بعد از پیام `Deployment verified`، در ترمینال کامپیوتر خودت بزن:
+بعد از تأیید HTTPS، در ترمینال کامپیوتر خودت اجرا کن.
 
 ```bash
 ssh -t root@89.46.217.168 'cd /opt/makanapp && bash ./deploy.sh landing-login'

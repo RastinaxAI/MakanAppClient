@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -131,6 +131,18 @@ class DeploymentTests(unittest.TestCase):
         with patch.object(config.socket, "getaddrinfo", return_value=records):
             with self.assertRaisesRegex(ValueError, "AAAA"):
                 config.dns_check(values)
+
+    def test_backend_check_reports_both_addresses_even_when_production_times_out(self):
+        production = "http://94.184.32.84/swagger/index.html"
+        test = "http://94.184.32.84:8090/swagger/index.html"
+        errors = [config.urllib.error.URLError(TimeoutError("timed out")),
+                  config.urllib.error.HTTPError(test, 503, "Unavailable", None, None)]
+        with patch.object(config.urllib.request, "urlopen", side_effect=errors) as request:
+            with self.assertRaises(ValueError) as failure:
+                config.backend_check()
+        self.assertIn(f"{production}: <urlopen error timed out>", str(failure.exception))
+        self.assertIn(f"{test}: HTTP 503", str(failure.exception))
+        self.assertEqual([call(production, timeout=12), call(test, timeout=12)], request.call_args_list)
 
     @unittest.skipUnless(shutil.which("docker"), "Docker CLI is needed for Compose contract validation")
     def test_resolved_compose_separates_environments_and_exposes_only_edge(self):
@@ -323,6 +335,80 @@ exit 90
         self.assertIn("Docker Engine 25+", result.stderr)
         self.assertNotIn("Unexpected Docker mutation", result.stderr)
         self.assertEqual(before, self.env_file.read_bytes())
+
+    def test_update_starts_sites_when_backend_times_out_and_verify_reports_failure(self):
+        deployment = self.folder / "deployment"
+        deployment.mkdir()
+        shutil.copy2(ROOT / "deploy.sh", self.folder)
+        shutil.copy2(ROOT / "deployment/jobs.sh", deployment)
+        (deployment / "config.py").write_text(f"""import runpy
+import sys
+
+command = sys.argv[1]
+if command in ('dns', 'public'):
+    print(command + ' verified')
+elif command == 'backend':
+    raise SystemExit('Host backend check timed out')
+else:
+    runpy.run_path({config.__file__!r}, run_name='__main__')
+""")
+
+        binary = self.folder / "engine"
+        binary.mkdir()
+        docker = binary / "docker"
+        docker.write_text("""#!/bin/bash
+shift 2
+case "$1" in
+  info|ps|rm) exit 0 ;;
+  version) echo 1.44; exit 0 ;;
+  volume) [[ "$2" == inspect ]] && exit 1; exit 91 ;;
+  compose) shift ;;
+  *) exit 91 ;;
+esac
+if [[ "$1" == version ]]; then echo 2.24.0; exit 0; fi
+while [[ $# -gt 0 && "$1" != -f ]]; do shift; done
+shift 2
+case "$1" in
+  config|ps|run) exit 0 ;;
+  up) printf 'compose %s\\n' "$*"; exit 0 ;;
+  exec)
+    cat >/dev/null
+    case "$3" in app|management) backend=http://94.184.32.84 ;; *) backend=http://94.184.32.84:8090 ;; esac
+    [[ "$6" == "$backend" ]] || exit 92
+    printf 'Backend checked from %s\\n' "$3"
+    if [[ "$3" == app ]]; then exit "${MAKAN_FIXTURE_API_STATUS:-20}"; fi ;;
+  *) exit 93 ;;
+esac
+""")
+        docker.chmod(0o700)
+        ss = binary / "ss"
+        ss.write_text("#!/bin/sh\nexit 0\n")
+        ss.chmod(0o700)
+        environment = dict(os.environ, PATH=str(binary) + os.pathsep + os.environ["PATH"],
+                           MAKAN_ENV_FILE=str(self.env_file), MAKAN_SKIP_BUILD="1")
+        launcher = ["bash", str(self.folder / "deploy.sh")]
+        before = self.env_file.read_bytes()
+        result = subprocess.run(launcher + ["update"], env=environment, capture_output=True, text=True, timeout=10)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("compose up -d --no-build --wait --wait-timeout 300", result.stdout)
+        self.assertIn("public verified", result.stdout)
+        self.assertIn("HTTPS verified. All sites are running. Some backend Swagger checks failed.", result.stdout)
+        self.assertNotIn("Deployment verified:", result.stdout)
+        for application in ("app", "testapp", "management", "testmanagement"):
+            self.assertIn("Backend checked from " + application, result.stdout.splitlines())
+        self.assertEqual(before, self.env_file.read_bytes())
+
+        check = subprocess.run(launcher + ["check"], env=environment, capture_output=True, text=True, timeout=10)
+        self.assertNotEqual(0, check.returncode)
+        self.assertIn("Host backend check timed out", check.stderr)
+        verify = subprocess.run(launcher + ["verify"], env=environment, capture_output=True, text=True, timeout=10)
+        self.assertEqual(20, verify.returncode, verify.stdout + verify.stderr)
+        self.assertIn("public verified", verify.stdout)
+
+        wrong_runtime = subprocess.run(launcher + ["update"], env=dict(environment, MAKAN_FIXTURE_API_STATUS="1"),
+                                       capture_output=True, text=True, timeout=10)
+        self.assertNotEqual(0, wrong_runtime.returncode)
+        self.assertIn("Could not verify the application runtime configuration", wrong_runtime.stderr)
 
     def test_cleanup_preview_does_not_require_a_running_docker_engine(self):
         bin_folder = self.folder / "no-engine"

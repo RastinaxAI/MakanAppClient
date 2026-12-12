@@ -15,6 +15,7 @@ BUILDING_SERVICE=''
 QUIESCED=()
 AUTO_RESUME=0
 UPDATE_ONLY=0
+readonly BACKEND_UNAVAILABLE=20
 
 say() { printf '\n[MakanApp] %s\n' "$*"; }
 die() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
@@ -26,17 +27,17 @@ dc() { "${COMPOSE[@]}" "$@"; }
 usage() {
   cat <<'HELP'
 Usage: bash deploy.sh [command]
-  up           Install missing prerequisites, check DNS/API, build and deploy (default)
+  up           Install missing prerequisites, check DNS, build and start the sites (default)
   update       Rebuild and deploy using existing credentials; never create replacement keys
   package      Build release/makanapp-upgrade.sh on your computer
                Optional: --images PATH binds an archive built from the same commit
   install      Install Docker Engine and Compose on Ubuntu/Debian
   init         Generate or validate persistent keys; never replace an existing env file
                New server: --server-ip PUBLIC_IPV4 [--server-ipv6 PUBLIC_IPV6]
-               Then run: bash ./deploy.sh check, followed by bash ./deploy.sh up
+               Then run: bash ./deploy.sh up
                Legacy installations only: --import-landing-env EXISTING_FILE --landing-project makan-landing-prod
   check        Validate credentials, Compose, DNS and both backend servers
-  verify       Verify running backend configuration and public HTTPS for every hostname
+  verify       Require public HTTPS and backend access from all four application containers
   status       Show this deployment's containers
   logs [name]  Follow logs (optional Compose service name)
   backup       Briefly stop landing writers; back up database, media, TLS and credentials
@@ -268,7 +269,6 @@ preflight() {
   check_volumes
   check_ports
   cfg dns
-  cfg backend
 }
 
 quiesce_landing() {
@@ -332,23 +332,46 @@ PY
 }
 
 verify_internal() {
-  local service backend hostname
+  local service backend hostname pid status failed=0 unavailable=0
+  local -a checks=()
   for service in app testapp management testmanagement; do
     backend=http://94.184.32.84
     hostname=$service
     # Keep the existing Compose service and volume identities during a hostname migration.
     case "$service" in app) hostname=learn ;; testapp) hostname=testlearn ;; esac
     case "$service" in testapp|testmanagement) backend=http://94.184.32.84:8090 ;; esac
-    dc exec -T "$service" node - "$backend" "https://$hostname.makanapp.org" <<'JS'
-const [backend, origin] = process.argv.slice(2);
+    dc exec -T "$service" node - "$backend" "https://$hostname.makanapp.org" "$BACKEND_UNAVAILABLE" <<'JS' &
+const [backend, origin, unavailableExitCode] = process.argv.slice(2);
 if (process.env.BACKEND_BASE_URL !== backend || process.env.APP_ORIGIN !== origin || process.env.COOKIE_SECURE !== 'true') {
-  console.error('Runtime origin/backend/secure-cookie configuration is incorrect.'); process.exit(1);
+  console.error(`[Runtime] ${origin}: incorrect backend, origin or secure-cookie configuration`);
+  process.exit(1);
 }
-fetch(backend + '/swagger/index.html', {signal: AbortSignal.timeout(12000)})
-  .then(r => { if (!r.ok) throw new Error(); console.log('[Runtime] ' + origin + ' -> ' + backend + ': OK'); })
-  .catch(() => { console.error('Configured backend is unreachable from this container.'); process.exit(1); });
+const url = `${backend}/swagger/index.html`;
+fetch(url, {signal: AbortSignal.timeout(12000)})
+  .then(async response => {
+    await response.body?.cancel();
+    if (response.status !== 200) throw new Error(`HTTP ${response.status}`);
+    console.log(`[API] ${origin} -> ${url}: HTTP 200`);
+  })
+  .catch(error => {
+    console.error(`[API] ${origin} -> ${url}: ${error.cause?.code ?? error.message}`);
+    process.exitCode = Number(unavailableExitCode);
+  });
 JS
+    checks+=("$!")
   done
+  for pid in "${checks[@]}"; do
+    status=0
+    wait "$pid" || status=$?
+    case "$status" in
+      0) ;;
+      "$BACKEND_UNAVAILABLE") unavailable=1 ;;
+      *) failed=1 ;;
+    esac
+  done
+  if (( failed )); then return 1; fi
+  if (( unavailable )); then return "$BACKEND_UNAVAILABLE"; fi
+  return 0
 }
 
 cleanup() {
@@ -421,8 +444,10 @@ case "$COMMAND" in
     else
       say 'Initialization complete. Existing credentials will be reused; no legacy import is needed for a fresh installation.'
     fi
-    printf 'Next commands (keep the same MAKAN_ENV_FILE if customized):\n  bash ./deploy.sh check\n  bash ./deploy.sh up\n' ;;
-  check) preflight ;;
+    printf 'Deploy with: bash ./deploy.sh up\nHost and backend diagnostics: bash ./deploy.sh check\n' ;;
+  check)
+    preflight
+    cfg backend ;;
   status) dc ps --all ;;
   logs)
     services=()
@@ -437,8 +462,8 @@ case "$COMMAND" in
     say 'Containers stopped. All persistent volumes and credentials retained.' ;;
   verify)
     cfg validate
-    verify_internal
-    cfg public --wait 0 ;;
+    cfg public --wait 0
+    verify_internal ;;
   backup)
     cfg validate
     quiesce_landing
@@ -490,9 +515,17 @@ case "$COMMAND" in
     run_job content-import 300 landing-api python -u -m app.commands.import_content
     say 'Starting all sites and waiting for application health checks'
     dc up -d --no-build --wait --wait-timeout 300 --remove-orphans
-    verify_internal
     say 'Checking public certificates, HTTPS redirects and hostname routing'
     cfg public --wait 180
     dc ps
-    say 'Deployment verified: makanapp.org, learn, management, testlearn, testmanagement.' ;;
+    say 'Checking backend access from the four application containers'
+    backend_status=0
+    verify_internal || backend_status=$?
+    case "$backend_status" in
+      0) say 'Deployment verified: makanapp.org, learn, management, testlearn, testmanagement.' ;;
+      "$BACKEND_UNAVAILABLE")
+        say 'HTTPS verified. All sites are running. Some backend Swagger checks failed.'
+        printf 'Landing login can be configured now. Run bash deploy.sh verify after restoring backend access.\n' >&2 ;;
+      *) die 'Could not verify the application runtime configuration.' ;;
+    esac ;;
 esac

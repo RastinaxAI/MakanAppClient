@@ -31,7 +31,7 @@ scp makanapp-upgrade.sh makanapp-images-amd64.tar.zst root@89.46.217.168:/root/ 
 ssh -t root@89.46.217.168 'bash /root/makanapp-upgrade.sh --fresh --server-ip 89.46.217.168 --images /root/makanapp-images-amd64.tar.zst && bash /opt/makanapp/deploy.sh landing-login'
 ```
 
-مخازن بسته‌های سیستم باید برای نصب Docker در دسترس باشند. بعد از `Deployment verified`، `landing-login` شمارهٔ مدیر و آدرس API یک‌بارمصرف ملی‌پیامک را در ورودی‌های مخفی می‌گیرد. پس از `Landing login ready` کد را از صفحهٔ ورود بگیرید. در سرور با نام کاربری غیر از `root`، فایل‌ها را در پوشهٔ خانگی همان کاربر بفرستید و فرمان‌های نصب و تنظیم پیامک را با `sudo bash` اجرا کنید. [ورود مدیر لندینگ](https://makanapp.org/admin/login)
+مخازن بسته‌های سیستم باید برای نصب Docker در دسترس باشند. بعد از `Deployment verified` یا `HTTPS verified. All sites are running`، `landing-login` شمارهٔ مدیر و آدرس API یک‌بارمصرف ملی‌پیامک را در ورودی‌های مخفی می‌گیرد. پس از `Landing login ready` کد را از صفحهٔ ورود بگیرید. در سرور با نام کاربری غیر از `root`، فایل‌ها را در پوشهٔ خانگی همان کاربر بفرستید و فرمان‌های نصب و تنظیم پیامک را با `sudo bash` اجرا کنید. [ورود مدیر لندینگ](https://makanapp.org/admin/login)
 
 برای ساخت روی سروری که به رجیستری‌ها و مخازن ساخت دسترسی دارد، فایل `makanapp-upgrade.sh` را به‌تنهایی منتقل و روی سرور اجرا کنید.
 
@@ -40,7 +40,22 @@ bash /root/makanapp-upgrade.sh --fresh --server-ip 89.46.217.168
 bash /opt/makanapp/deploy.sh landing-login
 ```
 
-فرمان دوم را بعد از `Deployment verified` اجرا کنید. اگر نصب نیمه‌کاره ماند، پس از رفع خطا همان فرمان نصب را با همان بسته و IP تکرار کنید. راه‌انداز سورس و کلیدهای ساخته‌شده را دوباره استفاده می‌کند.
+فرمان دوم را بعد از تأیید HTTPS اجرا کنید. اگر نصب نیمه‌کاره ماند، پس از رفع خطا همان فرمان نصب را با همان بسته و IP تکرار کنید. راه‌انداز سورس و کلیدهای ساخته‌شده را دوباره استفاده می‌کند.
+
+### ادامه پس از timeout بک‌اند با ایمیج‌های بارگذاری‌شده
+
+اگر نصب قبلی هر هشت پیام `Loaded image` و سپس پیام‌های `DNS ... OK` را نشان داد و در `urlopen error timed out` متوقف شد، اصلاح راه‌انداز را از ترمینال کامپیوتر توسعه بفرستید. این بستهٔ کوچک از ایمیج‌ها و فایل محیطی که روی سرور آماده شده‌اند استفاده می‌کند.
+
+```bash
+cd /home/omidreza-bagheriyan/Desktop/MakanApp/release &&
+scp makanapp-backend-timeout-fix.tar.gz root@89.46.217.168:/root/ &&
+ssh -t root@89.46.217.168 'cd /opt/makanapp &&
+  flock -w 300 .deployment/deploy.lock tar --no-overwrite-dir -xzf /root/makanapp-backend-timeout-fix.tar.gz &&
+  MAKAN_SKIP_BUILD=1 bash ./deploy.sh update &&
+  bash ./deploy.sh landing-login'
+```
+
+پس از راه‌اندازی، نشانی هر درخواست Swagger و وضعیت آن در خروجی می‌آید. اگر پاسخ HTTP نمی‌رسد، روی سرور `94.184.32.84` وضعیت سرویس HTTP و دسترسی `89.46.217.168` به پورت‌های `80` و `8090` را بررسی کنید. پس از رفع مشکل، `bash /opt/makanapp/deploy.sh verify` اتصال از داخل چهار کانتینر و HTTPS دامنه‌ها را دوباره می‌سنجد.
 
 ### ادامهٔ نصب پس از خطای 403 مخزن Docker در اوبونتو ۲۶٫۰۴
 
@@ -98,7 +113,7 @@ bash ./deploy.sh verify
 
 Docker Engine نسخهٔ ۲۵ یا جدیدتر و Compose نسخهٔ ۲٫۲۴ یا جدیدتر لازم است. بررسی سلامت در زمان شروع هر ۲ ثانیه انجام می‌شود و پس از آماده‌شدن، به فاصلهٔ عادی خود برمی‌گردد؛ این کار انتظار راه‌اندازی را کاهش می‌دهد. راه‌انداز پیش از `up` و `check` سازگاری API موتور را بررسی می‌کند. [گزینهٔ start_interval در Docker](https://docs.docker.com/reference/dockerfile/#healthcheck)
 
-بررسی سلامت `learn` و `testlearn` از مسیر سبک `/api/health` استفاده می‌کند و هویت `makan-client` را در پاسخ JSON می‌سنجد. این مسیر صفحهٔ ورود را رندر نمی‌کند، نشست نمی‌سازد و بک‌اند را فراخوانی نمی‌کند. اتصال به بک‌اند هر چهار برنامه و پاسخ HTTPS دامنه‌ها جداگانه در `check` و `verify` بررسی می‌شوند.
+بررسی سلامت `learn` و `testlearn` از مسیر سبک `/api/health` استفاده می‌کند و هویت `makan-client` را در پاسخ JSON می‌سنجد. این مسیر صفحهٔ ورود را رندر نمی‌کند، نشست نمی‌سازد و بک‌اند را فراخوانی نمی‌کند. `check` اتصال به هر دو بک‌اند را از میزبان می‌سنجد. `verify` پاسخ HTTPS دامنه‌ها و دسترسی به بک‌اند را از چهار کانتینر برنامه بررسی می‌کند.
 
 برای نصب تازه، مقدار جدول را با IPv4 عمومی همان سرور جایگزین کنید. رکوردهای زیر به سرور فرانت‌اند اشاره می‌کنند و بک‌اند روی `94.184.32.84` می‌ماند.
 
@@ -182,7 +197,7 @@ sudo bash ./deploy.sh init --server-ip NEW_SERVER_IP
 sudo bash ./deploy.sh up
 ```
 
-فرمان اول وابستگی‌ها و Docker/Compose را آماده و کلیدها را ایجاد می‌کند. فرمان دوم DNS و APIها را بررسی می‌کند، imageها را ترتیبی می‌سازد، migration و ورود محتوای لندینگ را اجرا می‌کند و HTTPS هر شش نام شامل `www` را آزمایش می‌کند. [نصب رسمی Ubuntu](https://docs.docker.com/engine/install/ubuntu/) · [نصب رسمی Debian](https://docs.docker.com/engine/install/debian/)
+فرمان اول وابستگی‌ها و Docker/Compose را آماده و کلیدها را ایجاد می‌کند. فرمان دوم DNS را بررسی می‌کند، imageها را ترتیبی می‌سازد، migration و ورود محتوای لندینگ را اجرا می‌کند و HTTPS هر شش نام شامل `www` را آزمایش می‌کند. سپس نتیجهٔ دسترسی به بک‌اند هر چهار برنامه را گزارش می‌دهد. [نصب رسمی Ubuntu](https://docs.docker.com/engine/install/ubuntu/) · [نصب رسمی Debian](https://docs.docker.com/engine/install/debian/)
 
 برای ساخت فایل محیط و بازبینی آن پیش از انتشار:
 
@@ -277,7 +292,7 @@ sudo env MAKAN_SKIP_BUILD=1 bash ./deploy.sh up
 
 بعد از تغییر سورس برنامه یا Dockerfileها از این گزینه استفاده نکنید. تغییر راه‌انداز میزبان به‌تنهایی نیازمند ساخت دوبارهٔ imageها نیست. اسکریپت قفل اجرای هم‌زمان دارد؛ migration و ورود محتوا هرکدام مهلت ۳۰۰ ثانیه دارند، ورودی تعاملی ندارند و پس از موفقیت، پیام `completed` و مدت اجرا چاپ می‌شود. اگر خطای migration رخ دهد، ادامهٔ انتشار متوقف می‌شود و لازم است قبل از فعال‌کردن دوبارهٔ لندینگ، خطا بررسی شود.
 
-شروع کانتینر به‌تنهایی به معنای آماده‌بودن برنامه نیست. Compose این استقرار منتظر healthcheckهای وابستگی‌ها می‌ماند؛ پس از آن، اسکریپت اتصال API را از داخل هر چهار پنل، گواهی معتبر HTTPS، ریدایرکت HTTP و هویت سرویس هر دامنه را بررسی می‌کند. [ترتیب راه‌اندازی و سلامت سرویس‌ها در Docker Compose](https://docs.docker.com/compose/how-tos/startup-order/)
+Compose منتظر سلامت کانتینرها می‌ماند. سپس راه‌انداز گواهی HTTPS، ریدایرکت HTTP و هویت سرویس هر دامنه را بررسی می‌کند و دسترسی چهار کانتینر به APIهای خارجی را می‌سنجد. اگر بررسی Swagger خطا بدهد، سایت‌ها بالا می‌مانند و `verify` تا رفع مشکل بک‌اند وضعیت خطا گزارش می‌کند. [ترتیب راه‌اندازی و سلامت سرویس‌ها در Docker Compose](https://docs.docker.com/compose/how-tos/startup-order/)
 
 ## ۶. مدیریت لندینگ
 

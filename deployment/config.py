@@ -185,11 +185,21 @@ def dns_check(values):
 
 
 def backend_check():
+    errors = []
     for origin in ("http://94.184.32.84", "http://94.184.32.84:8090"):
-        with urllib.request.urlopen(origin + "/swagger/index.html", timeout=12) as response:
-            if response.status != 200:
-                raise ValueError(f"Backend is unavailable: {origin}")
-        print(f"[API] {origin}: reachable", flush=True)
+        url = origin + "/swagger/index.html"
+        try:
+            with urllib.request.urlopen(url, timeout=12) as response:
+                if response.status != 200:
+                    raise ValueError(f"HTTP {response.status}")
+            print(f"[API] {url}: HTTP 200", flush=True)
+        except urllib.error.HTTPError as error:
+            errors.append(f"{url}: HTTP {error.code}")
+            error.close()
+        except (OSError, ValueError) as error:
+            errors.append(f"{url}: {error}")
+    if errors:
+        raise ValueError("Backend Swagger checks failed from this host:\n" + "\n".join(errors))
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
