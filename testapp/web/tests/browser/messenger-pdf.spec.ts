@@ -460,7 +460,7 @@ for (const theme of ['light', 'dark'])
   });
 
 for (const theme of ['light', 'dark'])
-  test(`PDF ${theme}: tabs query their own data, and empty conversation and emoji are usable`, async ({
+  test(`PDF ${theme}: conversation library tabs query their own data, and empty conversation and emoji are usable`, async ({
     page,
     context,
     request,
@@ -480,44 +480,78 @@ for (const theme of ['light', 'dark'])
     await input.fill('پیوند آزمایشی https://example.org/guide');
     await page.getByRole('button', { name: fa.text_51dd685556b8, exact: true }).click();
     await expect(page.locator('[data-message-id]')).toHaveCount(1);
-    for (const tab of ['people', 'groups', 'pins', 'media', 'links'] as const) {
-      await page.goto('/personal/messages?search=1&searchIn=' + tab);
-      await ready(page);
-      await capture(
-        page,
-        `search-${tab}-${theme}-375`,
-        'Light/Dark ' + { people: 20, groups: 21, pins: 22, media: 23, links: 24 }[tab],
-      );
-      if (tab === 'links')
+    const library = `/personal/messages/${ids.chat}/media`;
+    for (const tab of ['pins', 'media', 'links'] as const) {
+      await page.goto(`${library}?library=${tab}`);
+      await expect(page.getByRole('tabpanel', { name: copy[tab], exact: true })).toBeVisible();
+      if (tab === 'media') {
+        const search = page
+          .getByRole('search')
+          .getByRole('textbox', { name: copy.searchConversation });
+        await search.fill('پیوست');
+        await search.press('Enter');
+        await expect(page).toHaveURL(/[?&]q=/);
+      }
+      if (tab !== 'pins') {
+        await expect(page.locator('[data-message-search-results]')).toBeVisible();
+      }
+      if (tab === 'links') {
         await expect(
           page.locator('[data-message-search-results] a[href="https://example.org/guide"]'),
         ).toBeVisible();
+      }
+      await capture(
+        page,
+        `search-${tab}-${theme}-375`,
+        'Conversation library ' + { pins: 22, media: 23, links: 24 }[tab],
+      );
     }
-    const state = await (await request.get(fixture + '/__test__/state')).json();
-    expect(
-      state.requests.some(
-        (r: { path: string; query: { hasLinks?: string } }) =>
-          r.path === '/api/v1/messages/search' && r.query.hasLinks === 'true',
-      ),
-    ).toBe(true);
-    expect(
-      state.requests.some(
-        (r: { path: string; query: { hasAttachment?: string } }) =>
-          r.path === '/api/v1/messages/search' && r.query.hasAttachment === 'true',
-      ),
-    ).toBe(true);
-    await page.goto('/personal/messages');
+    await expect
+      .poll(async () => {
+        const state = await (await request.get(fixture + '/__test__/state')).json();
+        return state.requests
+          .filter(
+            (row: { method: string; path: string; query: { conversationId: string } }) =>
+              row.method === 'GET' &&
+              row.path === '/api/v1/messages/search' &&
+              row.query.conversationId === ids.chat,
+          )
+          .map((row: { query: Record<string, string> }) => row.query);
+      })
+      .toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ hasLinks: 'true' }),
+          expect.objectContaining({ hasAttachment: 'true', q: 'پیوست' }),
+        ]),
+      );
+    await page.evaluate(() => localStorage.setItem('makan-reading', 'large'));
+    await page.goto(`${library}?library=links`);
+    await expect(page.locator('html')).toHaveAttribute('data-reading', 'large');
+    const searchForm = page.getByRole('search');
+    const searchInput = searchForm.getByRole('textbox', { name: copy.searchConversation });
     for (const width of [320, 390, 430]) {
       await page.setViewportSize({ width, height: 540 });
-      await page.evaluate(() => (document.documentElement.dataset.reading = 'large'));
-      const field = (await page.locator('[data-ui="search"]').first().boundingBox())!;
-      const input = (await page
-        .getByRole('textbox', { name: 'جستجوی گفتگو', exact: true })
-        .boundingBox())!;
-      expect(input.height).toBeLessThanOrEqual(field.height);
-      expect(input.y + input.height).toBeLessThanOrEqual(
-        (await page.getByRole('navigation', { name: 'نوع گفتگوها', exact: true }).boundingBox())!
-          .y + 1,
+      await expect(searchInput).toBeInViewport({ ratio: 1 });
+      await settleLayout(searchForm);
+      const field = (await searchForm.boundingBox())!;
+      const inputBox = (await searchInput.boundingBox())!;
+      expect(inputBox.x).toBeGreaterThanOrEqual(field.x);
+      expect(inputBox.x + inputBox.width).toBeLessThanOrEqual(field.x + field.width + 1);
+      expect(inputBox.y).toBeGreaterThanOrEqual(field.y);
+      expect(inputBox.y + inputBox.height).toBeLessThanOrEqual(field.y + field.height + 1);
+      await capture(page, `library-large-${theme}-${width}`, 'Conversation search with large text');
+    }
+    await page.goto('/personal/messages');
+    await expect(page.locator('html')).toHaveAttribute('data-reading', 'large');
+    for (const width of [320, 390, 430]) {
+      await page.setViewportSize({ width, height: 540 });
+      const inbox = page.getByRole('region', { name: 'فهرست گفتگوها', exact: true });
+      await expect(inbox.getByRole('textbox')).toHaveCount(0);
+      await expect(
+        inbox.getByRole('navigation', { name: 'نوع گفتگوها', exact: true }),
+      ).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
       );
       await capture(
         page,
