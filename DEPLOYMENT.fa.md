@@ -19,31 +19,32 @@ sudo bash ./deploy.sh verify
 
 ## شروع یا ادامهٔ نصب تازه
 
-بستهٔ `release/makanapp-upgrade.sh` روی سرور خالی Ubuntu یا Debian هم اجرا می‌شود. در فرمان‌های زیر، `NEW_SERVER_IP` را با IPv4 عمومی سرور تازه جایگزین کنید. پورت SSH و TCPهای ۸۰ و ۴۴۳ را در پنل ارائه‌دهنده باز بگذارید. [نصب Docker روی Ubuntu](https://docs.docker.com/engine/install/ubuntu/) · [نصب Docker روی Debian](https://docs.docker.com/engine/install/debian/)
+بسته روی سرور خالی Ubuntu یا Debian اجرا می‌شود. راه‌انداز Python و ابزارهای لازم را نصب می‌کند، Docker و Compose را بالا می‌آورد و در نصب اول کلیدهای مستقل می‌سازد. حالت `--images` هر هشت ایمیج را از آرشیو بررسی‌شده بارگذاری می‌کند و مرحلهٔ ساخت روی سرور را رد می‌کند. پورت SSH و TCPهای ۸۰ و ۴۴۳ را در پنل ارائه‌دهنده باز بگذارید. [نصب Docker روی Ubuntu](https://docs.docker.com/engine/install/ubuntu/) · [نصب Docker روی Debian](https://docs.docker.com/engine/install/debian/) · [بارگذاری آرشیو Docker](https://docs.docker.com/reference/cli/docker/image/load/)
 
 در پنل DNS، رکوردهای A برای `@`، `www`، `learn`، `testlearn`، `management` و `testmanagement` را به IP سرور تازه و روی حالت **DNS only** تنظیم کنید. اگر IPv6 فعال است، AAAAها را هم به آدرس تازه تغییر دهید و آن آدرس را با `--server-ipv6` بدهید. برای نصب IPv4، AAAA قدیمی این نام‌ها را از پنل بردارید. پس از انتشار DNS، Caddy برای گواهی عمومی با ایمیل `rastinaxoffice@gmail.com` اقدام می‌کند. [الزامات HTTPS عمومی Caddy](https://caddyserver.com/docs/automatic-https#overview)
 
-روی **کامپیوتر توسعه** بسته را منتقل کنید و وارد سرور شوید.
+برای نصب تازه روی `89.46.217.168` با ایمیج‌های آماده، از ترمینال **کامپیوتر خودتان** اجرا کنید.
 
 ```bash
-scp /home/omidreza-bagheriyan/Desktop/MakanApp/release/makanapp-upgrade.sh root@NEW_SERVER_IP:/root/makanapp-install.sh
-ssh -t root@NEW_SERVER_IP
+cd /home/omidreza-bagheriyan/Desktop/MakanApp/release &&
+scp makanapp-upgrade.sh makanapp-images-amd64.tar.zst root@89.46.217.168:/root/ &&
+ssh -t root@89.46.217.168 'bash /root/makanapp-upgrade.sh --fresh --server-ip 89.46.217.168 --images /root/makanapp-images-amd64.tar.zst && bash /opt/makanapp/deploy.sh landing-login'
 ```
 
-روی **سرور تازه** این فرمان‌ها را اجرا کنید.
+مخازن بسته‌های سیستم باید برای نصب Docker در دسترس باشند. بعد از `Deployment verified`، `landing-login` شمارهٔ مدیر و آدرس API یک‌بارمصرف ملی‌پیامک را در ورودی‌های مخفی می‌گیرد. پس از `Landing login ready` کد را از صفحهٔ ورود بگیرید. در سرور با نام کاربری غیر از `root`، فایل‌ها را در پوشهٔ خانگی همان کاربر بفرستید و فرمان‌های نصب و تنظیم پیامک را با `sudo bash` اجرا کنید. [ورود مدیر لندینگ](https://makanapp.org/admin/login)
+
+برای ساخت روی سروری که به رجیستری‌ها و مخازن ساخت دسترسی دارد، فایل `makanapp-upgrade.sh` را به‌تنهایی منتقل و روی سرور اجرا کنید.
 
 ```bash
-bash /root/makanapp-install.sh --fresh --server-ip NEW_SERVER_IP
+bash /root/makanapp-upgrade.sh --fresh --server-ip 89.46.217.168
 bash /opt/makanapp/deploy.sh landing-login
 ```
 
-فرمان اول سورس را در `/opt/makanapp` قرار می‌دهد، پیش‌نیازها و Docker را نصب می‌کند، فایل محیط را با IP تازه می‌سازد و پنج سایت را بررسی می‌کند. فرمان دوم را بعد از `Deployment verified` بزنید. شمارهٔ `09106105620` و سپس آدرس کامل API رمز یک‌بارمصرف ملی‌پیامک را در ورودی‌های مخفی بدهید. پس از `Landing login ready`، کد را از صفحهٔ ورود بگیرید. [ورود مدیر لندینگ](https://makanapp.org/admin/login)
-
-اگر نصب روی دانلود یا انتشار DNS متوقف شد، همان فرمان نصب را با همان IP تکرار کنید. سورس نصب‌شده و کلیدهای ساخته‌شده دوباره استفاده می‌شوند. در سرور با نام کاربری غیر از `root`، فایل را در پوشهٔ خانگی همان کاربر بفرستید و دو فرمان سرور را با `sudo bash` اجرا کنید.
+فرمان دوم را بعد از `Deployment verified` اجرا کنید. اگر نصب نیمه‌کاره ماند، پس از رفع خطا همان فرمان نصب را با همان بسته و IP تکرار کنید. راه‌انداز سورس و کلیدهای ساخته‌شده را دوباره استفاده می‌کند.
 
 ### ادامهٔ نصب پس از خطای 403 مخزن Docker در اوبونتو ۲۶٫۰۴
 
-در نصب تازهٔ اوبونتو، راه‌انداز در صورت وجود نسخه‌های سازگار، Docker Engine و Compose و Buildx را از مخازن تنظیم‌شدهٔ اوبونتو نصب می‌کند. این بسته‌ها در مؤلفهٔ `universe` اوبونتو ۲۶٫۰۴ منتشر شده‌اند. [بسته‌های اوبونتو ۲۶٫۰۴](https://packages.ubuntu.com/search?keywords=docker&suite=resolute)
+راه‌انداز از بسته‌های سازگار مخازن تعیین‌شدهٔ سیستم استفاده می‌کند. برای اوبونتوی حداقلی، در صورت نیاز مؤلفهٔ امضاشدهٔ `universe` را فعال می‌کند. در Debian جدید، بستهٔ جداگانهٔ `docker-cli` همراه با Engine و Compose نصب می‌شود. راه‌انداز دسترسی به مخزن رسمی Docker را پیش از اضافه‌کردن فایل APT آن می‌سنجد. [بسته‌های اوبونتو ۲۶٫۰۴](https://packages.ubuntu.com/search?keywords=docker&suite=resolute) · [بسته‌های Docker در Debian](https://packages.debian.org/search?keywords=docker&suite=trixie)
 
 اگر راه‌انداز قبلی در `download.docker.com` خطای `403 Forbidden` داده و فایل `docker.sources` را ساخته است، در ترمینال `root` همان سرور این بلوک را اجرا کنید. فایل مخزن Docker به `/root` منتقل می‌شود و نصب پس از آماده‌شدن Docker با همان بستهٔ قبلی ادامه پیدا می‌کند. در خط آخر IP همان تلاش قبلی را بگذارید.
 

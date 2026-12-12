@@ -243,6 +243,73 @@ esac
         for key in config.SECRET_KEYS:
             self.assertNotIn(values[key], result.stdout + result.stderr + retry.stdout + retry.stderr)
 
+    def test_fresh_prebuilt_bundle_initializes_then_loads_without_building(self):
+        target = self.folder / "new server"
+        archive = self.folder / "images.tar.zst"
+        archive.write_bytes(b"fresh deployment images")
+        (self.source / "deploy.sh").write_text("""#!/bin/bash
+set -euo pipefail
+[[ /proc/$$/fd/$MAKAN_DEPLOY_LOCK_FD -ef .deployment/deploy.lock ]]
+case "$1" in
+  init)
+    [[ "$2" == --server-ip && ! -v MAKAN_SKIP_BUILD ]]
+    shift
+    python3 deployment/config.py init "$@" --env-file "$MAKAN_ENV_FILE"
+    touch .deployment/engine-ready ;;
+  update)
+    [[ "$MAKAN_SKIP_BUILD" == 1 && -f .deployment/images-loaded && -f "$MAKAN_ENV_FILE" ]]
+    touch upgrade-invoked.txt ;;
+  *) exit 91 ;;
+esac
+""")
+        with patch.object(upgrade.subprocess, "check_output", side_effect=["abc0123\n", ""]), redirect_stdout(io.StringIO()):
+            upgrade.make_package(self.source, self.bundle, archive)
+
+        binary = self.folder / "fresh-prebuilt-engine"
+        binary.mkdir()
+        docker = binary / "docker"
+        docker.write_text("""#!/bin/bash
+set -euo pipefail
+shift 2
+[[ -f .deployment/engine-ready ]]
+case "$1" in
+  compose)
+    [[ "$2" == --env-file && -f "$3" ]]
+    printf 'makan-platform-app:local\\nmakan-platform-edge:local\\n' ;;
+  image)
+    [[ "$2" == load && "$(cat)" == 'fresh deployment images' ]]
+    printf 'Loaded image: makan-platform-app:local\\n'
+    if [[ -z "${MAKAN_TEST_PARTIAL_IMAGE_ARCHIVE:-}" ]]; then
+      printf 'Loaded image: makan-platform-edge:local\\n'
+      touch .deployment/images-loaded
+    fi ;;
+  *) exit 90 ;;
+esac
+""")
+        docker.chmod(0o700)
+        environment = {"PATH": str(binary) + os.pathsep + os.environ["PATH"]}
+        fresh_args = ("--fresh", "--server-ip", "203.0.113.42", "--images")
+        wrong_archive = self.folder / "wrong-images.tar.zst"
+        wrong_archive.write_bytes(b"wrong build")
+        wrong = self.install(environment, (*fresh_args, str(wrong_archive)), target)
+        self.assertIn("Image archive checksum failed", wrong.stderr)
+        self.assertFalse(target.exists())
+
+        partial = self.install(dict(environment, MAKAN_TEST_PARTIAL_IMAGE_ARCHIVE="1"),
+                               (*fresh_args, str(archive)), target)
+        self.assertIn("missing deployment images: makan-platform-edge:local", partial.stderr)
+        self.assertFalse((target / "upgrade-invoked.txt").exists())
+        env_file = target / ".env.production"
+        credentials = env_file.read_bytes()
+
+        retry = self.install(environment, (*fresh_args, str(archive)), target)
+        self.assertEqual(0, retry.returncode, retry.stderr)
+        self.assertIn("Resuming the fresh installation", retry.stdout)
+        self.assertIn("Loading the verified image archive", retry.stdout)
+        self.assertTrue((target / "upgrade-invoked.txt").is_file())
+        self.assertEqual(credentials, env_file.read_bytes())
+        self.assertEqual("203.0.113.42", config.validate(env_file)["MAKAN_SERVER_IP"])
+
     def test_fresh_bundle_does_not_replace_an_existing_installation(self):
         self.pack_real_launcher()
         result = self.install(args=("--fresh", "--server-ip", "203.0.113.42"))

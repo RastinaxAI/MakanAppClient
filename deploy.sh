@@ -75,6 +75,15 @@ fi
 
 require_root() { (( EUID == 0 )) || die 'Missing system packages require root; run sudo bash deploy.sh up.'; }
 
+apt_refresh() {
+  apt-get -o Acquire::Retries=2 -o APT::Update::Error-Mode=any update
+}
+
+apt_install() {
+  DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=2 -o DPkg::Lock::Timeout=120 \
+    --no-remove install -y --no-install-recommends "$@"
+}
+
 ensure_host_tools() {
   local tool missing=0
   local required=(python3 curl flock timeout ss)
@@ -82,14 +91,15 @@ ensure_host_tools() {
   for tool in "${required[@]}"; do
     command -v "$tool" >/dev/null || missing=1
   done
+  if [[ "$COMMAND" != clean && ! -r /etc/ssl/certs/ca-certificates.crt ]]; then missing=1; fi
   if (( missing )); then
     [[ "$COMMAND" != clean ]] || die 'Cleanup requires python3 and flock (util-linux); Docker is not required.'
     case "$COMMAND" in up|update|install|init) ;; *) die 'Install prerequisites first: sudo bash deploy.sh install' ;; esac
     require_root
     command -v apt-get >/dev/null || die 'Install python3, curl, util-linux, coreutils and iproute2 for your OS.'
     say 'Installing host prerequisites'
-    apt-get update
-    DEBIAN_FRONTEND=noninteractive apt-get install -y python3 ca-certificates curl util-linux coreutils iproute2
+    apt_refresh
+    apt_install python3 ca-certificates curl util-linux coreutils iproute2
   fi
 }
 
@@ -102,6 +112,44 @@ apt_candidate() {
   '
 }
 
+apt_at_least() {
+  local candidate
+  candidate="$(apt_candidate "$1")"
+  [[ -n "$candidate" ]] && dpkg --compare-versions "$candidate" ge "$2"
+}
+
+install_vendor_docker() {
+  local codename="${UBUNTU_CODENAME:-${VERSION_CODENAME:-}}"
+  local origin="https://download.docker.com/linux/$ID"
+  local source=/etc/apt/sources.list.d/makanapp-docker.sources
+  local keyring=/etc/apt/keyrings/makanapp-docker.asc
+  say 'Installing Docker Engine from the official Docker apt repository'
+  if [[ -z "$(apt_candidate docker-ce)" ]]; then
+    [[ -n "$codename" ]] || die 'Could not determine the distribution codename.'
+    [[ ! -e "$source" ]] || die 'The Docker repository is configured but has no Docker Engine package. Check apt output and the server distribution.'
+    curl --fail --silent --show-error --location --retry 2 --connect-timeout 10 --max-time 45 \
+      "$origin/dists/$codename/InRelease" -o /dev/null ||
+      die 'The official Docker repository is unreachable for this release. Check the configured system repositories or see DEPLOYMENT.fa.md.'
+    install -m 0755 -d /etc/apt/keyrings /etc/apt/sources.list.d
+    curl --fail --silent --show-error --location --retry 2 --connect-timeout 10 --max-time 45 \
+      "$origin/gpg" -o "$keyring"
+    chmod a+r "$keyring"
+    cat > "$source" <<REPO
+Types: deb
+URIs: $origin
+Suites: $codename
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: $keyring
+REPO
+    if ! apt_refresh; then
+      mv --backup=numbered -- "$source" "$source.disabled"
+      die 'The new Docker repository failed apt validation. Its source file was disabled so the same command can be retried.'
+    fi
+  fi
+  apt_install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin apparmor
+}
+
 install_docker() {
   require_root
   [[ -f /etc/os-release ]] || die 'Install Docker Engine and Docker Compose for your OS.'
@@ -109,44 +157,35 @@ install_docker() {
   # shellcheck source=/dev/null
   . /etc/os-release
   case "$ID" in ubuntu|debian) ;; *) die 'Automatic installation supports Ubuntu and Debian; install Docker manually on this OS.' ;; esac
+  local compose_package=docker-compose-v2
+  local -a engine_packages=(docker.io)
+  if [[ "$ID" == debian ]]; then
+    compose_package=docker-compose
+    engine_packages+=(docker-cli)
+  fi
+  apt_refresh
   if command -v docker >/dev/null; then
-    if ! "${DOCKER[@]}" compose version >/dev/null 2>&1; then
-      apt-get update
-      if [[ "$(dpkg-query -W -f='${Status}' docker.io 2>/dev/null || true)" == 'install ok installed' ]]; then
-        apt-cache show docker-compose-v2 >/dev/null 2>&1 || die 'This distro lacks docker-compose-v2. Install a current Compose plugin without replacing existing Docker data.'
-        DEBIAN_FRONTEND=noninteractive apt-get install -y docker-compose-v2
-      else
-        DEBIAN_FRONTEND=noninteractive apt-get install -y docker-compose-plugin
-      fi
+    if [[ "$(dpkg-query -W -f='${Status}' docker.io 2>/dev/null || true)" == 'install ok installed' ]]; then
+      apt_at_least "$compose_package" 2.24 || die 'A compatible Compose plugin is unavailable in the configured system repositories. Install Compose 2.24+ for this Docker Engine.'
+      apt_install "$compose_package"
+    else
+      apt_install docker-compose-plugin
     fi
   else
-    apt-get update
+    # Minimal Ubuntu images sometimes omit the signed universe component.
     if [[ "$ID" == ubuntu ]] &&
-        dpkg --compare-versions "$(apt_candidate docker.io)" ge 25 &&
-        dpkg --compare-versions "$(apt_candidate docker-compose-v2)" ge 2.24 &&
+        [[ -z "$(apt_candidate docker.io)" || -z "$(apt_candidate "$compose_package")" || -z "$(apt_candidate docker-buildx)" ]]; then
+      say 'Enabling the Ubuntu universe repository for Docker packages'
+      if ! command -v add-apt-repository >/dev/null; then apt_install software-properties-common; fi
+      add-apt-repository --yes --no-update universe
+      apt_refresh
+    fi
+    if apt_at_least docker.io 25 && apt_at_least "$compose_package" 2.24 &&
         [[ -n "$(apt_candidate docker-buildx)" ]]; then
-      say 'Installing Docker Engine, Compose and Buildx from the configured Ubuntu repositories'
-      DEBIAN_FRONTEND=noninteractive apt-get --no-remove install -y --no-install-recommends \
-        docker.io docker-compose-v2 docker-buildx
+      say "Installing Docker Engine, Compose and Buildx from the configured $ID repositories"
+      apt_install "${engine_packages[@]}" "$compose_package" docker-buildx apparmor
     else
-      say 'Installing Docker Engine from the official Docker apt repository'
-      DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates curl
-      install -m 0755 -d /etc/apt/keyrings
-      curl --fail --show-error --location --retry 3 --connect-timeout 15 --max-time 120 \
-        "https://download.docker.com/linux/$ID/gpg" -o /etc/apt/keyrings/docker.asc
-      chmod a+r /etc/apt/keyrings/docker.asc
-      local codename="${UBUNTU_CODENAME:-${VERSION_CODENAME:-}}"
-      [[ -n "$codename" ]] || die 'Could not determine the distribution codename.'
-      cat > /etc/apt/sources.list.d/docker.sources <<REPO
-Types: deb
-URIs: https://download.docker.com/linux/$ID
-Suites: $codename
-Components: stable
-Architectures: $(dpkg --print-architecture)
-Signed-By: /etc/apt/keyrings/docker.asc
-REPO
-      DEBIAN_FRONTEND=noninteractive apt-get update
-      DEBIAN_FRONTEND=noninteractive apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+      install_vendor_docker
     fi
   fi
   command -v systemctl >/dev/null || die 'Start Docker Engine using your system service manager.'
