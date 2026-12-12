@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import { useI18n } from '@/content/i18n';
 import { Textarea } from './input';
 import { cn } from '@/lib/utils';
+import { SendHorizontal } from './icons';
 import s from './composer.module.css';
 
 /** Presentation only. Draft ownership, upload, scheduling and transport stay in each feature. */
@@ -29,4 +30,8 @@ export function ComposerField({ className, ...props }: ComponentProps<'textarea'
       className={cn(s.field, className)}
     />
   );
+}
+
+export function ComposerSendIcon() {
+  return <SendHorizontal size={20} className={s.sendIcon} aria-hidden="true" data-composer-send />;
 }

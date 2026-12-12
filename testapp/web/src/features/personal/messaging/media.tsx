@@ -12,13 +12,11 @@ import { clientValidator } from '@/lib/api/client-contract';
 import { ApiError } from '@/lib/api/errors';
 import type { TransferProgress } from '@/lib/api/file-transfer';
 import type { TransferOptions } from '@/lib/api/file-transfer';
-import * as Menu from '@radix-ui/react-dropdown-menu';
 import * as Sheet from '@radix-ui/react-dialog';
 import { Check, LoaderCircle, RefreshCw } from '@/components/ui/icons';
 import { BarChart3, ChevronRight, ContactRound, ListChecks } from '@/components/ui/icons';
 import Link from 'next/link';
 import {
-  Smile,
   ImageIcon,
   FilePdf,
   FileWord,
@@ -90,7 +88,6 @@ const interfaceCopyForAttachmentPicker2 = {
   v4Text: defaultInterfaceCopy.v4Text,
   v6Ui: defaultInterfaceCopy.v6Ui,
 };
-const interfaceCopyForEmojiPicker3 = { messengerPdf: defaultInterfaceCopy.messengerPdf };
 const interfaceCopyForVoiceRecording4 = {
   messengerPdf: defaultInterfaceCopy.messengerPdf,
   v6Ui: defaultInterfaceCopy.v6Ui,
@@ -845,54 +842,6 @@ export function AttachmentPicker({
   );
 }
 
-export function EmojiPicker({
-  onSelect,
-  restoreFocus,
-  disabled,
-}: {
-  onSelect: (value: string) => void;
-  restoreFocus: () => void;
-  disabled: boolean;
-}) {
-  const uiText = useInterfaceCopy(interfaceCopyForEmojiPicker3);
-
-  return (
-    <Menu.Root dir="rtl">
-      <Menu.Trigger asChild>
-        <button
-          type="button"
-          className={s.emojiTrigger}
-          disabled={disabled}
-          aria-label={uiText.messengerPdf.emoji}
-        >
-          <Smile size={16} />
-        </button>
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Content
-          className={`${t.theme} ${s.emojiMenu}`}
-          side="top"
-          align="end"
-          sideOffset={8}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            restoreFocus();
-          }}
-        >
-          {uiText.messengerPdf.emojiChoices.map((value) => (
-            <Menu.Item
-              key={value}
-              aria-label={uiText.messengerPdf.emojiInsert(value)}
-              onSelect={() => onSelect(value)}
-            >
-              {value}
-            </Menu.Item>
-          ))}
-        </Menu.Content>
-      </Menu.Portal>
-    </Menu.Root>
-  );
-}
 function VoiceRecording({
   onClose,
   onReady,

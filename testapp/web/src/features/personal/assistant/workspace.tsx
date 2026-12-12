@@ -20,7 +20,6 @@ import {
   FileText,
   Calculator,
   BookOpen,
-  SendHorizontal,
   Paperclip,
   X,
 } from '@/components/ui/icons';
@@ -42,7 +41,8 @@ import { DesktopSidebarToggle } from '@/components/navigation/sidebar-toggle';
 import { uiClass } from '@/components/ui/classes';
 import { useMediaQuery } from '@/components/hooks/use-media-query';
 import { PageLead, SceneLead } from '@/components/ui/page-lead';
-import { Composer, ComposerField } from '@/components/ui/composer';
+import { ComposerEmoji } from '@/components/ui/composer-emoji';
+import { Composer, ComposerField, ComposerSendIcon } from '@/components/ui/composer';
 import { ProductPage } from '@/components/layout/product-page';
 import { usePersonal } from '@/features/personal/provider';
 import { useWorkspaceSnapshot } from '@/features/personal/workspace-snapshot';
@@ -1211,6 +1211,7 @@ function AssistantWorkspace({
             <div hidden={listPage} className={appearance.composeDock}>
               <Composer
                 className={appearance.composer}
+                dir="rtl"
                 data-ui="composer"
                 onSubmit={(event) => {
                   event.preventDefault();
@@ -1219,34 +1220,10 @@ function AssistantWorkspace({
                 aria-busy={request.busy}
               >
                 <Button
-                  type="submit"
-                  size="icon"
-                  className={appearance.send}
-                  aria-label={uiText.text_a3dd80a69e93}
-                  disabled={!canSend}
-                >
-                  {request.busy ? (
-                    <LoaderCircle size={22} className="spinner" />
-                  ) : (
-                    <SendHorizontal size={22} aria-hidden="true" />
-                  )}
-                </Button>
-                <ComposerField
-                  ref={composeRef}
-                  placeholder={translate('assistant.write')}
-                  rows={1}
-                  enterKeyHint="enter"
-                  className={appearance.composeInput}
-                  value={draft}
-                  maxLength={4000}
-                  disabled={deepLinkBlocked || !request.restored}
-                  aria-label={uiText.text_c3fd8e948061}
-                  onChange={(event) => setDraft(event.target.value)}
-                />
-                <Button
                   type="button"
                   size="icon"
                   variant="secondary"
+                  data-assistant-control="attach"
                   aria-label={t.addSource}
                   title={t.addSource}
                   disabled={blocked || discoveryPending || deepLinkBlocked}
@@ -1270,6 +1247,37 @@ function AssistantWorkspace({
                   }}
                 >
                   <BookOpen size={22} aria-hidden="true" />
+                </Button>
+                <ComposerField
+                  ref={composeRef}
+                  dir="rtl"
+                  placeholder={translate('assistant.write')}
+                  rows={1}
+                  enterKeyHint="enter"
+                  className={appearance.composeInput}
+                  value={draft}
+                  maxLength={4000}
+                  disabled={deepLinkBlocked || !request.restored}
+                  aria-label={uiText.text_c3fd8e948061}
+                  onChange={(event) => setDraft(event.target.value)}
+                />
+                <ComposerEmoji
+                  textarea={compose}
+                  disabled={deepLinkBlocked || !request.restored}
+                  onChange={setDraft}
+                />
+                <Button
+                  type="submit"
+                  size="icon"
+                  className={appearance.send}
+                  aria-label={uiText.text_a3dd80a69e93}
+                  disabled={!canSend}
+                >
+                  {request.busy ? (
+                    <LoaderCircle size={22} className="spinner" />
+                  ) : (
+                    <ComposerSendIcon />
+                  )}
                 </Button>
                 <p className={uiClass('sr-only')}>{t.optionalSources}</p>
               </Composer>

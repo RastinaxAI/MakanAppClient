@@ -55,3 +55,6 @@
   outline: none;
   text-decoration-color: var(--text);
 }
+.sendIcon {
+  transform: scaleX(-1);
+}

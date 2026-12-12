@@ -29,8 +29,8 @@ import {
   PanelRight,
 } from '@/components/ui/icons';
 import { Pin, Mic, ChevronRight, X } from './messenger-icons';
-import { FigmaIcon } from '@/components/ui/figma-icon';
-import { Composer, ComposerField } from '@/components/ui/composer';
+import { Composer, ComposerField, ComposerSendIcon } from '@/components/ui/composer';
+import { ComposerEmoji } from '@/components/ui/composer-emoji';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { safeAuthReturnPath } from '@/lib/auth-return';
@@ -42,7 +42,6 @@ import {
   AttachmentPicker,
   AttachmentSummary,
   MessageAttachment,
-  EmojiPicker,
   MessageMediaReview,
   readMessagingReview,
 } from './media';
@@ -65,7 +64,11 @@ import {
 } from './model';
 import { personalMessageQueue, type QueuedMessage } from './outbox';
 import { isManagedConversation } from './summary';
-import { conversationHistoryQuery, conversationSummaryQuery, messageFocusSequence } from './queries';
+import {
+  conversationHistoryQuery,
+  conversationSummaryQuery,
+  messageFocusSequence,
+} from './queries';
 import { OfficialBadge, useOfficialConversationAccess } from './official';
 import { AcademicActivity } from './academic-activity';
 import { ConversationActions, ScheduledSendButton } from './conversation-actions';
@@ -209,8 +212,7 @@ export function ConversationRoom({
     enabled: followSummary || !summary,
   });
   const inboxSummary = followSummary ? undefined : summary;
-  const denied =
-    lookup.error instanceof ApiError && [401, 403, 404].includes(lookup.error.status);
+  const denied = lookup.error instanceof ApiError && [401, 403, 404].includes(lookup.error.status);
   const resolved = inboxSummary ?? (denied ? undefined : (lookup.data ?? summary));
   if (resolved && conversationNeedsWorkspace(resolved, session.context))
     return <ConversationWorkspaceNotice id={id} summary={resolved} />;
@@ -1221,7 +1223,7 @@ function ResolvedConversationRoom({
             </>
           )}
         </div>
-        <div ref={composerRegion} className={uiClass(s.composerArea)}>
+        <div ref={composerRegion} className={uiClass(s.composerArea)} data-chat-composer-area>
           {writable && needsRestriction && restriction.isError && (
             <div className={uiClass(s.mediaPermissionError)} role="status">
               {uiText.text_917b9bf81a8b}
@@ -1294,6 +1296,7 @@ function ResolvedConversationRoom({
             <Composer
               layout="wrapped"
               className={uiClass(s.composer)}
+              dir="rtl"
               data-ui="composer"
               onSubmit={(event) => {
                 event.preventDefault();
@@ -1314,6 +1317,7 @@ function ResolvedConversationRoom({
                       <ComposerField
                         {...mentions.inputProps}
                         ref={composerRef}
+                        dir="rtl"
                         aria-label={uiText.text_8b2fcc6817d9}
                         rows={1}
                         enterKeyHint="enter"
@@ -1329,21 +1333,13 @@ function ResolvedConversationRoom({
                         }}
                       />
                     </div>
-                    <EmojiPicker
-                      disabled={!draftReady || !!sending}
-                      restoreFocus={() => composer.current?.focus()}
-                      onSelect={(value) => {
-                        const start = composer.current?.selectionStart ?? inputText.length;
-                        const end = composer.current?.selectionEnd ?? start;
-                        const next = inputText.slice(0, start) + value + inputText.slice(end);
-                        if (editing) setEditing({ ...editing, text: next });
-                        else mentions.change(next, start + value.length);
-                        requestAnimationFrame(() =>
-                          composer.current?.setSelectionRange(
-                            start + value.length,
-                            start + value.length,
-                          ),
-                        );
+                    <ComposerEmoji
+                      room
+                      textarea={composer}
+                      disabled={!draftReady || mutationBusy || !!sending}
+                      onChange={(value, caret) => {
+                        if (editing) setEditing({ ...editing, text: value });
+                        else mentions.change(value, caret);
                       }}
                     />
                     {!editing && (
@@ -1370,7 +1366,7 @@ function ResolvedConversationRoom({
                         (!inputText.trim() && !editing?.message.attachments.length)
                       }
                     >
-                      <FigmaIcon name="composer-send" size={22} />
+                      <ComposerSendIcon />
                     </ScheduledSendButton>
                   </>
                 )}

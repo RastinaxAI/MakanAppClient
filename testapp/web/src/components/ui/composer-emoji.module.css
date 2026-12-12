@@ -1,0 +1,293 @@
+@font-face {
+  font-family: 'Makan Color Emoji';
+  src: url('/emoji/Noto-COLRv1.woff2') format('woff2');
+  font-display: swap;
+}
+
+.trigger,
+.searchToggle,
+.categories button,
+.tile {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-button);
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.trigger {
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+}
+
+.trigger:is(:hover, [aria-expanded='true']),
+.searchToggle:hover,
+.categories button:hover,
+.tile:hover {
+  background: var(--primary-soft);
+}
+
+.trigger:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.panel {
+  position: absolute;
+  z-index: 15;
+  left: var(--composer-emoji-inset, 0px);
+  inset-block-end: calc(100% + 10px);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: min(292px, 100%);
+  block-size: min(368px, var(--emoji-space, 60dvh));
+  max-inline-size: calc(100% - var(--composer-emoji-inset, 0px));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 0 15px 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 44px;
+}
+
+.header h2,
+.groupTitle {
+  margin: 0;
+  color: var(--text);
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.header .search {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 36px;
+  padding: 4px 8px;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.searchToggle {
+  flex: none;
+  inline-size: 44px;
+  min-block-size: 44px;
+}
+
+.categories,
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+}
+
+.categories {
+  flex: none;
+  margin: 0;
+}
+
+.categories button {
+  min-block-size: 44px;
+}
+
+.panel:not(.roomPanel) .categories .glyph {
+  font-size: 24px;
+}
+
+.results {
+  flex: 1 0 80px;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.groupTitle {
+  font-size: calc(12px * var(--text-scale, 1));
+  min-block-size: 38px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tile {
+  min-inline-size: 48px;
+  min-block-size: 50px;
+  touch-action: manipulation;
+}
+
+.glyph {
+  font-family:
+    'Makan Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  font-weight: normal;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.categoryGlyph {
+  flex: none;
+  font-size: 16px;
+}
+
+.more,
+.feedback {
+  padding: 8px;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.more {
+  inline-size: 100%;
+  min-block-size: 44px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.roomPanel {
+  --room-emoji-height: 448px;
+  --room-emoji-tile-width: 50px;
+  --room-emoji-row-height: 52px;
+  inset-inline: 0;
+  inset-block-end: 100%;
+  inline-size: auto;
+  max-inline-size: none;
+  block-size: min(var(--room-emoji-height), var(--emoji-space, 60dvh));
+  border-radius: 0;
+  padding: 0 11px 6px;
+}
+
+.roomPanel .header {
+  gap: 8px;
+  min-block-size: 58px;
+}
+
+.roomSearch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: min(74%, 444px);
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--muted);
+}
+
+.roomSearch svg {
+  flex: none;
+}
+
+.roomSearch .search {
+  inline-size: 100%;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: right;
+}
+
+.roomSearch .search:focus-visible {
+  outline-offset: 0;
+}
+
+.roomPanel .categories {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.roomPanel .categories button {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding-inline: 3px;
+  color: var(--text);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.roomGroup + .roomGroup {
+  margin-block-start: 10px;
+}
+
+.roomPanel .results {
+  padding-block-start: 4px;
+}
+
+.roomPanel .groupTitle {
+  min-block-size: 30px;
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 500;
+}
+
+.roomPanel .tiles {
+  grid-template-columns: repeat(auto-fill, minmax(var(--room-emoji-tile-width), 1fr));
+}
+
+.roomPanel .tile {
+  min-block-size: var(--room-emoji-row-height);
+}
+
+.roomPanel .tile .glyph {
+  font-size: 36px;
+}
+
+.roomPlaceholder {
+  position: relative;
+}
+
+.roomContinuation {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@container conversation (max-width: 420px) {
+  .roomSearch {
+    inline-size: min(68%, 444px);
+  }
+}
+
+@container conversation (min-width: 700px) {
+  .roomPanel {
+    padding-inline: 23px;
+  }
+
+  .roomPanel .categories {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .roomPanel {
+    --room-emoji-height: 456px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .roomPanel {
+    --room-emoji-height: 480px;
+  }
+}
+
+@media (max-height: 550px) {
+  .panel {
+    padding-inline: 8px;
+  }
+}

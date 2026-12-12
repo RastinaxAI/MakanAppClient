@@ -186,6 +186,31 @@
     "newChannelHint": "Create a channel for announcements",
     "newContactHint": "Add by phone number"
   },
+  "emojiPicker": {
+    "title": "Emoji",
+    "trigger": "Choose emoji",
+    "search": "Search emoji",
+    "clearSearch": "Close emoji search",
+    "categories": "Emoji categories",
+    "results": "Search results",
+    "empty": "No emoji found.",
+    "more": "More emoji",
+    "unavailable": "The emoji list could not load.",
+    "retry": "Try again",
+    "tooLong": "Shorten the text to insert this emoji.",
+    "roomGroups": {
+      "faces": "Smileys",
+      "people": "People",
+      "appearance": "Skin and hair",
+      "nature": "Nature",
+      "food": "Food",
+      "travel": "Travel",
+      "activity": "Activities",
+      "objects": "Objects",
+      "symbols": "Symbols",
+      "flags": "Flags"
+    }
+  },
   "assistant": {
     "title": "Makan Assistant",
     "history": "My conversations",

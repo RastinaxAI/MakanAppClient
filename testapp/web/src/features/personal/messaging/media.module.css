@@ -1,6 +1,5 @@
 /* V7 controls keep the existing upload/voice lifecycle and product tokens. */
-.attachButton,
-.emojiTrigger {
+.attachButton {
   display: grid;
   place-items: center;
   position: relative;
@@ -14,16 +13,9 @@
   background: var(--soft);
   color: var(--text);
 }
-.attachButton svg,
-.emojiTrigger svg {
+.attachButton svg {
   width: 21px;
   height: 21px;
-}
-.emojiTrigger {
-  background: transparent;
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
 }
 .attachButton b {
   position: absolute;
@@ -106,28 +98,6 @@
     border-radius: 20px;
     max-block-size: calc(100% - var(--chat-header-height, 60px) - 28px);
   }
-}
-.emojiMenu {
-  display: grid;
-  grid-template-columns: repeat(4, 44px);
-  gap: 4px;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  box-shadow: 0 4px 12px #1018281a;
-  z-index: 65;
-}
-.emojiMenu > [role='menuitem'] {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  font-size: 24px;
-  border-radius: 8px;
-  outline: none;
-}
-.emojiMenu > [data-highlighted] {
-  background: var(--surface2);
 }
 .sendSheet {
   display: flex;

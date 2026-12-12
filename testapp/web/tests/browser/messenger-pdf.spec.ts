@@ -471,9 +471,11 @@ for (const theme of ['light', 'dark'])
     await page.goto('/personal/messages/' + ids.chat);
     await capture(page, `empty-chat-${theme}-375`, 'Light/Dark 38');
     const input = page.getByRole('textbox', { name: fa.text_8b2fcc6817d9, exact: true });
-    await page.getByRole('button', { name: copy.emoji, exact: true }).click();
+    await page.getByRole('button', { name: fa.coreCopy.emojiPicker.trigger, exact: true }).click();
+    const emoji = page.locator('[data-emoji-group]').first().locator('button[title]').first();
+    await expect(emoji).toBeVisible();
     await capture(page, `emoji-${theme}-375`, 'Light/Dark 39; existing Persian emoji set');
-    await page.getByRole('menuitem').first().click();
+    await emoji.click();
     await expect(input).not.toBeEmpty();
     await input.fill('پیوند آزمایشی https://example.org/guide');
     await page.getByRole('button', { name: fa.text_51dd685556b8, exact: true }).click();

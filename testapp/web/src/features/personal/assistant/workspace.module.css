@@ -717,6 +717,8 @@
   overflow-wrap: anywhere;
 }
 .composeDock .composer {
+  --composer-emoji-inset: 10px;
+  position: relative;
   display: flex;
   flex-direction: row;
   align-items: flex-end;
@@ -739,6 +741,7 @@
   padding: 10px 6px;
   font-size: calc(13px * var(--text-scale, 1));
   line-height: 24px;
+  text-align: right;
 }
 .composer :global(.button-secondary) {
   background: transparent;
