@@ -200,6 +200,54 @@ esac
         self.assertTrue((self.target / "upgrade-invoked.txt").is_file())
         self.assertEqual(self.credentials, self.env_file.read_bytes())
 
+    def test_embedded_client_update_checks_retained_images_and_loads_only_two_clients(self):
+        images = self.folder / "clients.tar.zst"
+        images.write_bytes(b"two client images")
+        launcher = self.source / "deploy.sh"
+        launcher.write_text(launcher.read_text().replace('[[ ! -v MAKAN_SKIP_BUILD ]]', '[[ "$MAKAN_SKIP_BUILD" == 1 ]]'))
+        with patch.object(upgrade.subprocess, "check_output", side_effect=["abc0123\n", ""]), redirect_stdout(io.StringIO()):
+            upgrade.make_package(self.source, self.bundle, images, embed_clients=True)
+        images.unlink()
+        original = self.bundle.read_bytes()
+        binary = self.folder / "engine"
+        binary.mkdir()
+        docker = binary / "docker"
+        docker.write_text("""#!/bin/bash
+set -euo pipefail
+shift 2
+case "$1:$2" in
+  compose:--env-file)
+    printf 'makan-platform-app:local\\nmakan-platform-testapp:local\\nmakan-platform-edge:local\\n' ;;
+  image:inspect)
+    [[ "$*" == 'image inspect makan-platform-edge:local' && ! -v MAKAN_MISSING_RETAINED_IMAGE ]] ;;
+  image:load)
+    [[ "$(cat)" == 'two client images' ]]
+    printf 'Loaded image: makan-platform-app:local\\nLoaded image: makan-platform-testapp:local\\n' ;;
+  *) exit 90 ;;
+esac
+""")
+        docker.chmod(0o700)
+        environment = {"PATH": str(binary) + os.pathsep + os.environ["PATH"]}
+        self.bundle.write_bytes(original[:-1])
+        corrupt = self.install(environment)
+        self.assertIn("Image archive checksum failed", corrupt.stderr)
+        self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
+        self.bundle.write_bytes(original)
+        blank = self.folder / "fresh"
+        fresh = self.install(environment, ("--fresh", "--server-ip", "203.0.113.42"), blank)
+        self.assertIn("requires an existing installation", fresh.stderr)
+        self.assertFalse(blank.exists())
+        missing = self.install(dict(environment, MAKAN_MISSING_RETAINED_IMAGE="1"))
+        self.assertIn("other deployment images already loaded", missing.stderr)
+        self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
+
+        result = self.install(environment)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("Loaded image: makan-platform-testapp:local", result.stdout)
+        self.assertNotIn("Loaded image: makan-platform-edge:local", result.stdout)
+        self.assertTrue((self.target / "upgrade-invoked.txt").is_file())
+        self.assertEqual(self.credentials, self.env_file.read_bytes())
+
     def test_fresh_bundle_initializes_a_new_server_and_retries_with_the_same_credentials(self):
         self.pack_real_launcher()
         target = self.folder / "empty frontend server"

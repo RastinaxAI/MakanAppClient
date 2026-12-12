@@ -31,6 +31,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
     request.signal,
     AbortSignal.timeout(network.timeouts.authentication),
   ]);
+  const started = Date.now();
+  let upstreamPath: string | undefined;
   try {
     if (action === 'logout' || action === 'reset-local-session') {
       const id = await clientSessionId();
@@ -59,19 +61,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
     if (!phone.success) return problem(400, 'VALIDATION_ERROR');
     const otp = action === 'verify' ? otpInputSchema.safeParse(input.code) : null;
     if (otp && !otp.success) return problem(400, 'VALIDATION_ERROR');
-    const response = await backendFetch(
-      `/api/v1/auth/otp/${action === 'challenge' ? 'challenges' : 'verify'}`,
-      {
-        method: 'POST',
-        signal,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...input,
-          phoneNumber: phone.data,
-          ...(otp?.success ? { code: otp.data } : {}),
-        }),
-      },
-    );
+    upstreamPath = action === 'challenge' ? '/api/v1/auth/otp/challenges' : '/api/v1/auth/otp/verify';
+    const response = await backendFetch(upstreamPath, {
+      method: 'POST',
+      signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...input,
+        phoneNumber: phone.data,
+        ...(otp?.success ? { code: otp.data } : {}),
+      }),
+    });
     if (!response.ok || action === 'challenge')
       return safeResponse(
         response,
@@ -91,11 +91,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
     let accepted = false;
     let createdSessionId: string | undefined;
     try {
-      const me = await backendFetch('/api/v1/me', { signal }, value.accessToken);
+      upstreamPath = '/api/v1/me';
+      const me = await backendFetch(upstreamPath, { signal }, value.accessToken);
       if (!me.ok) return safeResponse(me);
       const identity = validator({ $ref: '#/components/schemas/CurrentUserResult' }).safeParse(
         await me.json().catch(() => null),
       );
+      upstreamPath = undefined;
       if (
         !identity.success ||
         (identity.data as { id: string }).id.toLowerCase() !== value.user.id.toLowerCase()
@@ -134,9 +136,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
     }
   } catch (error) {
     if (error instanceof ApiError) return problem(error.status, error.problem);
-    return problem(
-      error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name) ? 504 : 503,
-      'UPSTREAM_UNAVAILABLE',
-    );
+    const status =
+      error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name) ? 504 : 503;
+    if (!upstreamPath || request.signal.aborted) return problem(status, 'UPSTREAM_UNAVAILABLE');
+    const correlationId = randomUUID();
+    console.warn('[Makan auth] Upstream request failed', {
+      correlationId,
+      path: upstreamPath,
+      status,
+      elapsedMs: Date.now() - started,
+    });
+    return problem(status, { code: 'UPSTREAM_UNAVAILABLE', correlationId });
   }
 }

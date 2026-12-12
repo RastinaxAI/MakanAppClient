@@ -18,7 +18,7 @@ import sys
 import tarfile
 import tempfile
 import time
-from contextlib import contextmanager
+from contextlib import nullcontext
 from datetime import datetime, timezone
 
 
@@ -48,6 +48,7 @@ PYTHON_BOOTSTRAP = """if ! command -v python3 >/dev/null; then
 fi
 """
 CLIENTS = ("learn/web", "testlearn/web")
+CLIENT_IMAGES = {"makan-platform-app:local", "makan-platform-testapp:local"}
 PANELS = ("management", "testmanagement")
 SOURCE_TREES = tuple(folder + "/src" for folder in CLIENTS + PANELS) + (
     "landing/apps/web/src", "landing/apps/api/app", "landing/apps/api/alembic",
@@ -181,7 +182,7 @@ def sha256sum(source):
     return digest.hexdigest()
 
 
-def make_package(root, output, image_archive=None):
+def make_package(root, output, image_archive=None, *, embed_clients=False):
     records, contents = {}, {}
     for name, path in input_files(root):
         body = path.read_bytes()
@@ -202,6 +203,10 @@ def make_package(root, output, image_archive=None):
             raise ValueError("Commit the exact sources used for the image build before packaging the archive.")
         with image_archive.open("rb") as source:
             manifest["image_archive_sha256"] = sha256sum(source)
+    if embed_clients:
+        if image_archive is None:
+            raise ValueError("An embedded client update needs both prebuilt client images.")
+        manifest["image_scope"] = "clients"
     contents[MANIFEST] = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode()
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w:gz", compresslevel=6) as archive:
@@ -212,10 +217,11 @@ def make_package(root, output, image_archive=None):
     payload = buffer.getvalue()
     checksum = hashlib.sha256(payload).hexdigest()
     program = (root / "deployment/upgrade.py").read_text()
+    embedded_option = f" --source-bytes {len(payload)}" if embed_clients else ""
     header = (
         "#!/usr/bin/env bash\nset -Eeuo pipefail\numask 077\n"
         + PYTHON_BOOTSTRAP
-        + f"python3 - install \"$0\" --sha256 {checksum} \"$@\" <<'MAKANAPP_UPGRADE_PYTHON_V1'\n"
+        + f"python3 - install \"$0\" --sha256 {checksum}{embedded_option} \"$@\" <<'MAKANAPP_UPGRADE_PYTHON_V1'\n"
         + program + "\nMAKANAPP_UPGRADE_PYTHON_V1\nexit $?"
     ).encode() + MARKER
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -224,15 +230,22 @@ def make_package(root, output, image_archive=None):
         try:
             temporary.write(header)
             temporary.write(payload)
+            if embed_clients:
+                with image_archive.open("rb") as source:
+                    shutil.copyfileobj(source, temporary)
             temporary.flush()
             os.fchmod(temporary.fileno(), 0o700)
             os.replace(temporary_path, output)
         finally:
             temporary_path.unlink(missing_ok=True)
-    digest = hashlib.sha256(output.read_bytes()).hexdigest()
+    with output.open("rb") as completed:
+        digest = sha256sum(completed)
     output.with_suffix(output.suffix + ".sha256").write_text(digest + "  " + output.name + "\n")
     print(f"\nUpgrade ready: {output}\nSize: {output.stat().st_size / 1_000_000:.1f} MB; {len(records)} files; revision {commit}", flush=True)
     name = shlex.quote(output.name)
+    if embed_clients:
+        print(f"\nExisting installation with the other site images already loaded: sudo bash {name}", flush=True)
+        return output
     print(f"\nUpload this file to the frontend server and run it there.\n"
           f"Fresh server: sudo bash {name} --fresh --server-ip PUBLIC_IPV4\n"
           f"Existing installation: sudo bash {name}", flush=True)
@@ -244,9 +257,17 @@ def make_package(root, output, image_archive=None):
 
 
 def read_bundle(bundle, checksum):
-    data = bundle.read_bytes()
-    header, separator, payload = data.partition(MARKER)
-    if not header or not separator or hashlib.sha256(payload).hexdigest() != checksum:
+    with bundle.open("rb") as source:
+        return read_sources(source, checksum)
+
+
+def read_sources(source, checksum, source_bytes=-1):
+    header, separator, _ = source.read(1024 * 1024).partition(MARKER)
+    if not header or not separator:
+        raise ValueError("Upgrade header is missing or incomplete.")
+    source.seek(len(header) + len(separator))
+    payload = source.read(source_bytes)
+    if hashlib.sha256(payload).hexdigest() != checksum:
         raise ValueError("Upgrade checksum failed. Upload the complete file again.")
     with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as archive:
         members = archive.getmembers()
@@ -385,21 +406,16 @@ def publish_fresh_sources(target, manifest, files, server_ip, server_ipv6, env_f
     print(f"[MakanApp] Installed revision {manifest['commit']} sources at {target}", flush=True)
 
 
-@contextmanager
-def verified_image_archive(archive, checksum):
-    if archive is None:
-        yield None
-        return
+def verify_image_archive(source, checksum):
     if not checksum:
         raise ValueError("This release has no matching image archive. Use the script packaged with the images.")
-    with archive.open("rb") as source:
-        if sha256sum(source) != checksum:
-            raise ValueError("Image archive checksum failed. Upload the archive packaged with this release.")
-        source.seek(0)
-        yield source
+    offset = source.tell()
+    if sha256sum(source) != checksum:
+        raise ValueError("Image archive checksum failed. Upload the complete release again.")
+    source.seek(offset)
 
 
-def load_prebuilt_images(source, root, env_file):
+def load_prebuilt_images(source, root, env_file, *, clients_only=False):
     environment = dict(os.environ)
     for key in ("DOCKER_CONTEXT", "COMPOSE_FILE", "COMPOSE_PROFILES", "COMPOSE_PROJECT_NAME"):
         environment.pop(key, None)
@@ -409,6 +425,14 @@ def load_prebuilt_images(source, root, env_file):
                   "--profile", "tools", "config", "--images"],
         cwd=root, env=environment, text=True,
     ).split())
+    if clients_only:
+        if not CLIENT_IMAGES <= expected:
+            raise ValueError("The Compose project does not define the two expected client images.")
+        retained = sorted(expected - CLIENT_IMAGES)
+        if retained and subprocess.run(docker + ["image", "inspect", *retained], cwd=root,
+                                       env=environment, stdout=subprocess.DEVNULL).returncode:
+            raise ValueError("The client update requires the other deployment images already loaded. Use a full release first.")
+        expected = CLIENT_IMAGES
     print("\n[MakanApp] Loading the verified image archive", flush=True)
     result = subprocess.run(docker + ["image", "load"], stdin=source, stdout=subprocess.PIPE,
                             cwd=root, env=environment, text=True, check=True)
@@ -416,14 +440,23 @@ def load_prebuilt_images(source, root, env_file):
     loaded = {line.removeprefix(prefix) for line in result.stdout.splitlines() if line.startswith(prefix)}
     if not expected or not expected <= loaded:
         raise ValueError("Image archive is missing deployment images: " + ", ".join(sorted(expected - loaded)))
+    if clients_only and loaded != expected:
+        raise ValueError("The embedded archive must contain only the two client images.")
     print(result.stdout, end="", flush=True)
 
 
 def install_bundle(bundle, checksum, target, wait_for_lock=DEFAULT_LOCK_WAIT, *,
-                   server_ip=None, server_ipv6=None, image_archive=None):
-    manifest, files = read_bundle(bundle, checksum)
-    with verified_image_archive(image_archive, manifest.get("image_archive_sha256")) as images:
-        return deploy_sources(target, manifest, files, wait_for_lock, server_ip, server_ipv6, images)
+                   server_ip=None, server_ipv6=None, image_archive=None, source_bytes=-1):
+    with bundle.open("rb") as source:
+        manifest, files = read_sources(source, checksum, source_bytes)
+        embedded = manifest.get("image_scope") == "clients"
+        if embedded != (source_bytes > 0) or (embedded and (server_ip is not None or image_archive is not None)):
+            raise ValueError("The embedded client release requires an existing installation. Run it with its included client images.")
+        archive = image_archive.open("rb") if image_archive is not None else nullcontext(source if embedded else None)
+        with archive as images:
+            if images is not None:
+                verify_image_archive(images, manifest.get("image_archive_sha256"))
+            return deploy_sources(target, manifest, files, wait_for_lock, server_ip, server_ipv6, images)
 
 
 def deploy_sources(target, manifest, files, wait_for_lock, server_ip, server_ipv6, images):
@@ -454,7 +487,7 @@ def deploy_sources(target, manifest, files, wait_for_lock, server_ip, server_ipv
                 acquire_lock(deployment_lock, deadline, "Another deployment/backup/operator command is running.")
                 destination_checks(target, files)
                 if images is not None:
-                    load_prebuilt_images(images, stage, env_file)
+                    load_prebuilt_images(images, stage, env_file, clients_only=manifest.get("image_scope") == "clients")
                 stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
                 backup_root = work / "source-backups"
                 backup_root.mkdir(mode=0o700, exist_ok=True)
@@ -496,10 +529,13 @@ def main():
     package = commands.add_parser("package")
     package.add_argument("--root", type=Path, required=True)
     package.add_argument("--output", type=Path)
-    package.add_argument("--images", type=Path, help="Bind the prebuilt image archive for this commit")
+    archives = package.add_mutually_exclusive_group()
+    archives.add_argument("--images", type=Path, help="Bind the prebuilt image archive for this commit")
+    archives.add_argument("--client-images", type=Path, help="Embed just the two prebuilt client images for an existing server")
     install = commands.add_parser("install")
     install.add_argument("bundle", type=Path)
     install.add_argument("--sha256", required=True)
+    install.add_argument("--source-bytes", type=int, default=-1, help=argparse.SUPPRESS)
     install.add_argument("--directory", type=Path, default=Path("/opt/makanapp"))
     install.add_argument("--images", type=Path, help="Use the Docker image archive packaged for this release")
     install.add_argument("--fresh", action="store_true", help="Install on an empty frontend server")
@@ -511,14 +547,19 @@ def main():
     try:
         if args.command == "package":
             root = args.root.resolve()
-            make_package(root, (args.output or root / "release/makanapp-upgrade.sh").resolve(), args.images)
+            name = "makanapp-client-update.sh" if args.client_images else "makanapp-upgrade.sh"
+            make_package(root, (args.output or root / "release" / name).resolve(),
+                         args.client_images or args.images, embed_clients=args.client_images is not None)
             return 0
         if args.wait_for_lock < 0:
             parser.error("--wait-for-lock must be zero or a positive number of seconds")
         if args.fresh != (args.server_ip is not None) or (args.server_ipv6 is not None and not args.fresh):
             parser.error("--fresh and --server-ip must be supplied together")
+        if args.source_bytes != -1 and not 0 < args.source_bytes <= 512 * 1024 * 1024:
+            parser.error("Invalid embedded source archive length")
         return install_bundle(args.bundle, args.sha256, args.directory, args.wait_for_lock,
-                              server_ip=args.server_ip, server_ipv6=args.server_ipv6, image_archive=args.images)
+                              server_ip=args.server_ip, server_ipv6=args.server_ipv6, image_archive=args.images,
+                              source_bytes=args.source_bytes)
     except KeyboardInterrupt:
         print("\n[MakanApp] Upgrade interrupted.", file=sys.stderr)
         return 130

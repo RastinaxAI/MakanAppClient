@@ -1,4 +1,4 @@
-import { test, expect, login, fixture, ids } from './test';
+import { test, expect, login, fixture, ids, origin } from './test';
 import {
   v71Ui as t,
   v6Ui,
@@ -37,6 +37,24 @@ async function noOverflow(page: Page) {
 }
 test.beforeEach(async ({ request }) => {
   await request.post(fixture + '/__test__/design');
+});
+
+test('a slow OTP challenge returns a correlation ID and is never replayed', async ({ request }) => {
+  const path = '/api/v1/auth/otp/challenges';
+  await request.post(fixture + '/__test__/fault', {
+    data: { path, method: 'POST', delay: 12000 },
+  });
+  const response = await request.post('/api/client/auth/challenge', {
+    headers: { Origin: origin },
+    data: { phoneNumber: '09120000101' },
+  });
+  expect(response.status()).toBe(504);
+  const error = await response.json();
+  expect(error.code).toBe('UPSTREAM_UNAVAILABLE');
+  expect(error.correlationId).toMatch(/^[a-f0-9-]{36}$/);
+  expect(response.headers()['x-correlation-id']).toBe(error.correlationId);
+  const state = await (await request.get(fixture + '/__test__/state')).json();
+  expect(state.requests.filter((entry: { path: string }) => entry.path === path)).toHaveLength(1);
 });
 
 test('V1 inline phone stays isolated at 320 with saved large text; national OTP validation is preserved', async ({

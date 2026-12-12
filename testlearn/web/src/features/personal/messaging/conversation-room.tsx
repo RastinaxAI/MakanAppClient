@@ -34,6 +34,7 @@ import {
 import { Pin, Mic, ChevronRight, X } from './messenger-icons';
 import { Composer, ComposerField, ComposerSendIcon } from '@/components/ui/composer';
 import { ComposerEmoji } from '@/components/ui/composer-emoji';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { safeAuthReturnPath } from '@/lib/auth-return';
@@ -81,7 +82,6 @@ import {
   messageFocusSequence,
 } from './queries';
 import { OfficialBadge, useOfficialConversationAccess } from './official';
-import { AcademicActivity } from './academic-activity';
 import { ConversationActions, ScheduledSendButton } from './conversation-actions';
 import { MessageBubble, MessageBody, MessageText } from './message-bubble';
 import { canForwardMessage } from './message-action-policy';
@@ -89,12 +89,10 @@ import { visibleLocalMessages, type AcknowledgedMessage } from './message-reconc
 import { currentInitialTargets } from './invitation-model';
 import { conversationNeedsWorkspace } from './workspace-model';
 import { ConversationWorkspaceNotice } from './workspace-notice';
-import { RichMessage } from './rich-messages';
 import { mutateMessage, type MessageMutation } from './message-mutations';
 import { ConversationAvatar } from './conversation-photo';
 import { useMentions } from './mentions';
 import { PresenceIndicator } from './conversation-controls';
-import { AddConversationMember } from './management';
 import { conversationCapability } from './management-policy';
 import {
   ConversationAvatarSkeleton,
@@ -105,6 +103,15 @@ import {
   ConversationStatusSkeleton,
 } from './conversation-loading';
 import * as defaultInterfaceCopy from '@/content/fa';
+
+const AcademicActivity = dynamic(() =>
+  import('./academic-activity').then((module) => module.AcademicActivity),
+);
+const RichMessage = dynamic(() => import('./rich-messages').then((module) => module.RichMessage));
+const AddConversationMember = dynamic(() =>
+  import('./management').then((module) => module.AddConversationMember),
+);
+
 const interfaceCopyForConversationRoomState = { common_back: defaultInterfaceCopy.common_back };
 const interfaceCopyForResolvedConversationRoom1 = {
   common_back: defaultInterfaceCopy.common_back,
