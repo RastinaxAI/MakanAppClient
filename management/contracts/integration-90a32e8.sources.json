@@ -1,0 +1,35 @@
+{
+  "reviewedAt": "2026-12-11",
+  "referenceCommit": "90a32e8136a00af33a6769855bcc63be30bdd82b",
+  "baselineReferenceCommit": "7ffc5cb135dae807eeda08303cab72ce2c6e31d1",
+  "guide": {
+    "name": "MakanApp-Admin-90a32e8.pdf",
+    "sha256": "2e38fd5c383708606c7b2000c39fd4e7c4ca3e54c7973d04bc20292fdedaaa0a",
+    "reportedBackendTests": 4019,
+    "backendTestsIndependentlyRun": false
+  },
+  "publishedOpenApi": {
+    "test": {
+      "url": "http://94.184.32.84:8090/openapi/v1.json",
+      "sha256": "6716877429f4593c6a55f5f13db039580d3f85a263542816ee340e3cf3050043",
+      "matchesExistingSnapshot": true
+    },
+    "production": {
+      "url": "http://94.184.32.84/openapi/v1.json",
+      "sha256": "cd7a7e224c9d0eef17897100bbb87dbd9747324ac59c7619e4a83eeae4a921c1",
+      "matchesExistingSnapshot": true
+    },
+    "paths": 443,
+    "operations": 499,
+    "schemas": 764,
+    "adminOperations": 90,
+    "selectedOperations": 116,
+    "deployedCommitVerified": false
+  },
+  "transport": {
+    "anonymousPlatformMeStatus": 401,
+    "anonymousPlatformMeCode": "AUTH_REQUIRED",
+    "apiHttpsVerified": false,
+    "authenticatedServerFlowVerified": false
+  }
+}

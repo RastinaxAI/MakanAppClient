@@ -293,11 +293,14 @@ PY
 }
 
 verify_internal() {
-  local service backend
+  local service backend hostname
   for service in app testapp management testmanagement; do
     backend=http://94.184.32.84
+    hostname=$service
+    # Keep the existing Compose service and volume identities during a hostname migration.
+    case "$service" in app) hostname=learn ;; testapp) hostname=testlearn ;; esac
     case "$service" in testapp|testmanagement) backend=http://94.184.32.84:8090 ;; esac
-    dc exec -T "$service" node - "$backend" "https://$service.makanapp.org" <<'JS'
+    dc exec -T "$service" node - "$backend" "https://$hostname.makanapp.org" <<'JS'
 const [backend, origin] = process.argv.slice(2);
 if (process.env.BACKEND_BASE_URL !== backend || process.env.APP_ORIGIN !== origin || process.env.COOKIE_SECURE !== 'true') {
   console.error('Runtime origin/backend/secure-cookie configuration is incorrect.'); process.exit(1);
@@ -382,7 +385,13 @@ case "$COMMAND" in
     printf 'Next commands (keep the same MAKAN_ENV_FILE if customized):\n  bash ./deploy.sh check\n  bash ./deploy.sh up\n' ;;
   check) preflight ;;
   status) dc ps --all ;;
-  logs) dc logs --follow --tail 100 "$@" ;;
+  logs)
+    services=()
+    for service in "$@"; do
+      case "$service" in learn) service=app ;; testlearn) service=testapp ;; esac
+      services+=("$service")
+    done
+    dc logs --follow --tail 100 "${services[@]}" ;;
   down)
     cfg validate
     dc down
@@ -446,5 +455,5 @@ case "$COMMAND" in
     say 'Checking public certificates, HTTPS redirects and hostname routing'
     cfg public --wait 180
     dc ps
-    say 'Deployment verified: makanapp.org, app, management, testapp, testmanagement.' ;;
+    say 'Deployment verified: makanapp.org, learn, management, testlearn, testmanagement.' ;;
 esac

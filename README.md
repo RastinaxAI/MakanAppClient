@@ -5,9 +5,9 @@
 | پوشه | نشانی | بک‌اند |
 | --- | --- | --- |
 | `landing` | `https://makanapp.org` | API و PostgreSQL اختصاصی داخل Docker |
-| `app/web` | `https://app.makanapp.org` | `http://94.184.32.84` |
+| `learn/web` | `https://learn.makanapp.org` | `http://94.184.32.84` |
 | `management` | `https://management.makanapp.org` | `http://94.184.32.84` |
-| `testapp/web` | `https://testapp.makanapp.org` | `http://94.184.32.84:8090` |
+| `testlearn/web` | `https://testlearn.makanapp.org` | `http://94.184.32.84:8090` |
 | `testmanagement` | `https://testmanagement.makanapp.org` | `http://94.184.32.84:8090` |
 
 سورس هر پنج پروژه مستقیماً در این مخزن نگهداری می‌شود؛ clone مخزن به submodule یا دریافت جداگانهٔ مخزن‌های قبلی نیاز ندارد.

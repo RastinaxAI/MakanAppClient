@@ -39,7 +39,7 @@ class UpgradeTests(unittest.TestCase):
         for folder in upgrade.CLIENTS:
             application = folder.split("/")[0]
             (self.source / folder / "config/network.json").write_text(json.dumps({
-                "backendOrigin": "http://94.184.32.84" + (":8090" if application == "testapp" else ""),
+                "backendOrigin": "http://94.184.32.84" + (":8090" if application == "testlearn" else ""),
                 "appOrigin": f"https://{application}.makanapp.org",
             }))
         for folder in upgrade.PANELS:
@@ -65,7 +65,7 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
         with redirect_stdout(io.StringIO()):
             config.initialize(self.env_file)
         self.credentials = self.env_file.read_bytes()
-        for name in ("app/web/.makan-sessions/session.keep", "testapp/web/.next/server/keep", "landing/.media/keep"):
+        for name in ("learn/web/.makan-sessions/session.keep", "testlearn/web/.next/server/keep", "landing/.media/keep"):
             path = self.target / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"private existing runtime data")
@@ -96,7 +96,7 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
         if tamper:
             files["deploy.sh"] = b"changed after manifest creation"
         if crossed_route:
-            name = "app/web/config/network.json"
+            name = "learn/web/config/network.json"
             values = json.loads(files[name])
             values["backendOrigin"] = "http://94.184.32.84:8090"
             files[name] = json.dumps(values).encode()
@@ -114,7 +114,7 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
                 member.size = len(body)
                 archive.addfile(member, io.BytesIO(body))
             if symlink:
-                member = tarfile.TarInfo("app/web/src/link")
+                member = tarfile.TarInfo("learn/web/src/link")
                 member.type, member.linkname = tarfile.SYMTYPE, "/etc/passwd"
                 archive.addfile(member)
         payload = buffer.getvalue()
@@ -131,13 +131,23 @@ printf 'Deployment verified (test fixture)\n' > upgrade-invoked.txt
         for tree in upgrade.SOURCE_TREES:
             self.assertEqual("new source\n", (self.target / tree / "current.txt").read_text())
             self.assertFalse((self.target / tree / "obsolete.txt").exists())
-        for name in ("app/web/.makan-sessions/session.keep", "testapp/web/.next/server/keep", "landing/.media/keep"):
+        for name in ("learn/web/.makan-sessions/session.keep", "testlearn/web/.next/server/keep", "landing/.media/keep"):
             self.assertEqual(b"private existing runtime data", (self.target / name).read_bytes())
         backups = list((self.target / ".deployment/source-backups").iterdir())
         self.assertEqual(1, len(backups))
         self.assertEqual(0o700, backups[0].stat().st_mode & 0o777)
-        self.assertEqual("old source\n", (backups[0] / "trees/app/web/src/obsolete.txt").read_text())
+        self.assertEqual("old source\n", (backups[0] / "trees/learn/web/src/obsolete.txt").read_text())
         self.assertEqual("old launcher\n", (backups[0] / "files/deploy.sh").read_text())
+
+    def test_existing_installation_can_add_the_renamed_client_directories(self):
+        for previous, name in (("app", "learn"), ("testapp", "testlearn")):
+            (self.target / name).rename(self.target / previous)
+        result = self.install()
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(self.credentials, self.env_file.read_bytes())
+        for previous, name in (("app", "learn"), ("testapp", "testlearn")):
+            self.assertEqual("new source\n", (self.target / name / "web/src/current.txt").read_text())
+            self.assertEqual("old source\n", (self.target / previous / "web/src/obsolete.txt").read_text())
 
     def test_missing_credentials_do_not_generate_keys_or_change_sources(self):
         self.env_file.unlink()
@@ -223,7 +233,7 @@ esac
         self.assertEqual("203.0.113.42", values["MAKAN_SERVER_IP"])
         self.assertEqual("2001:db8::42", values["MAKAN_SERVER_IPV6"])
         self.assertEqual("rastinaxoffice@gmail.com", values["MAKAN_ACME_EMAIL"])
-        self.assertEqual("new source\n", (target / "app/web/src/current.txt").read_text())
+        self.assertEqual("new source\n", (target / "learn/web/src/current.txt").read_text())
         before = env.read_bytes()
         retry = self.install(environment, args, target)
         self.assertIn("Resuming the fresh installation", retry.stdout)
@@ -283,10 +293,10 @@ esac
 
     def test_packaging_crossed_client_settings_retains_the_previous_valid_bundle(self):
         original_bundle = self.bundle.read_bytes()
-        for application, other in (("app", "testapp"), ("testapp", "app")):
+        for application, other in (("learn", "testlearn"), ("testlearn", "learn")):
             path = self.source / application / "web/config/network.json"
             original_settings = path.read_text()
-            for key, value in (("backendOrigin", "http://94.184.32.84" + (":8090" if other == "testapp" else "")),
+            for key, value in (("backendOrigin", "http://94.184.32.84" + (":8090" if other == "testlearn" else "")),
                                ("appOrigin", f"https://{other}.makanapp.org")):
                 with self.subTest(application=application, key=key):
                     values = json.loads(original_settings)
@@ -332,7 +342,7 @@ esac
 
     def test_component_specs_stay_local_and_cannot_enter_an_upgrade(self):
         for extension in (".cy.ts", ".cy.tsx"):
-            name = "app/web/src/components/unused" + extension
+            name = "learn/web/src/components/unused" + extension
             (self.source / name).parent.mkdir(parents=True, exist_ok=True)
             (self.source / name).write_text("describe('local component test', () => {})")
             self.assertNotIn(name, dict(upgrade.input_files(self.source)))
@@ -341,7 +351,7 @@ esac
                 upgrade.read_bundle(bundle, checksum)
 
     def test_private_and_traversal_paths_cannot_enter_the_installed_tree(self):
-        for name in ("../outside", "/etc/passwd", ".env.production", "app/web/src/.env.local", "app/web/public/private.key"):
+        for name in ("../outside", "/etc/passwd", ".env.production", "learn/web/src/.env.local", "learn/web/public/private.key"):
             with self.subTest(name=name):
                 bundle, checksum = self.mutated_archive(extra=name)
                 with self.assertRaises(ValueError):
@@ -386,7 +396,7 @@ esac
             upgrade.read_bundle(bundle, checksum)
 
     def test_destination_symlink_does_not_write_outside_the_installation(self):
-        source_tree = self.target / "app/web/src"
+        source_tree = self.target / "learn/web/src"
         outside = self.folder / "outside"
         source_tree.replace(outside)
         source_tree.symlink_to(outside, target_is_directory=True)

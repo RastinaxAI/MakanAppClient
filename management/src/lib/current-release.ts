@@ -1,7 +1,7 @@
-// Release policy reviewed against the NET10 admin production handoff. API presence and
+// Release policy reviewed against the 90a32e8 admin handoff. API presence and
 // an administrative permission do not enable deferred product capabilities.
 export const currentRelease = {
-  contractCommit: '7ffc5cb135dae807eeda08303cab72ce2c6e31d1',
+  contractCommit: '90a32e8136a00af33a6769855bcc63be30bdd82b',
   mediaReviewMode: 'Manual',
   communicationAgeRuntime: 'MetadataOnly',
   ageBasedProductGatingEnabled: false,

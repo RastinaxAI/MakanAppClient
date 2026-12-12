@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECTS = ("app/web", "testapp/web", "management", "testmanagement")
+PROJECTS = ("learn/web", "testlearn/web", "management", "testmanagement")
 PROTECTED = {
     ".git", ".deployment", ".ops", ".auth", ".backups", "backups", "backup", ".media", "media", "uploads",
     ".makan-sessions", ".makan-test-sessions", ".makan-qa-sessions",

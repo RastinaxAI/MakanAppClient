@@ -106,14 +106,23 @@ class DeploymentTests(unittest.TestCase):
             config.validate(self.env_file)
 
     def test_installation_templates_use_the_backend_for_their_environment(self):
-        for name in ("app", "testapp", "management", "testmanagement"):
-            folder = ROOT / name / "web" if name in ("app", "testapp") else ROOT / name
+        for name in ("learn", "testlearn", "management", "testmanagement"):
+            is_client = name in ("learn", "testlearn")
+            folder = ROOT / name / "web" if is_client else ROOT / name
             expected = "http://94.184.32.84" + (":8090" if name.startswith("test") else "")
-            fallback = json.loads((folder / "config/network.json").read_text())["backendOrigin"] if name in ("app", "testapp") else expected
+            default_origin = f"https://{name}.makanapp.org"
+            fallback = expected
+            if is_client:
+                network = json.loads((folder / "config/network.json").read_text())
+                fallback = network["backendOrigin"]
+                self.assertEqual(expected, fallback)
+                self.assertEqual(default_origin, network["appOrigin"])
             for template in (".env.example", ".env.docker.example"):
                 with self.subTest(application=name, template=template):
                     values = config.dotenv(folder / template)
                     self.assertEqual(expected, values.get("BACKEND_BASE_URL") or fallback)
+                    if is_client and template == ".env.docker.example":
+                        self.assertEqual(default_origin, values["APP_ORIGIN"])
 
     def test_dns_rejects_stale_ipv6_records(self):
         values = config.validate(self.env_file)
@@ -133,11 +142,15 @@ class DeploymentTests(unittest.TestCase):
         model = json.loads(result.stdout)
         services = model["services"]
         keys = []
-        for name in ("app", "testapp", "management", "testmanagement"):
-            service = services[name]
+        for service_name, name in (("app", "learn"), ("testapp", "testlearn"),
+                                   ("management", "management"), ("testmanagement", "testmanagement")):
+            service = services[service_name]
             expected = "http://94.184.32.84" + (":8090" if name.startswith("test") else "")
             self.assertEqual(expected, service["environment"]["BACKEND_BASE_URL"])
             self.assertEqual(f"https://{name}.makanapp.org", service["environment"]["APP_ORIGIN"])
+            if service_name != name:
+                self.assertEqual(ROOT / name / "web", Path(service["build"]["context"]))
+                self.assertEqual(service_name + "_sessions", service["volumes"][0]["source"])
             self.assertEqual("true", service["environment"]["COOKIE_SECURE"])
             self.assertTrue(service["read_only"])
             self.assertIn("healthcheck", service)

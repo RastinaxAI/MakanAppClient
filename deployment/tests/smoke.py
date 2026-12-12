@@ -5,6 +5,7 @@ No public certificates, DNS changes, real accounts or production volumes are use
 Run from any directory: python3 deployment/tests/smoke.py
 """
 
+import argparse
 import json
 import hashlib
 import os
@@ -40,7 +41,12 @@ def free_port():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--skip-upstream", action="store_true", help="Check the route configuration without contacting the public backends")
+    args = parser.parse_args()
     timings = {}
+    clients = {"app": "learn", "testapp": "testlearn"}
+    panels = {**clients, "management": "management", "testmanagement": "testmanagement"}
     project = "makan-platform-smoke-" + uuid.uuid4().hex[:8]
     work = ROOT / ".deployment"
     work.mkdir(mode=0o700, exist_ok=True)
@@ -107,8 +113,8 @@ def main():
             run(DOCKER + ["cp", edge_id + ":/data/caddy/pki/authorities/local/root.crt", str(certificate)])
             targets = {
                 "makanapp.org": ("/", "landing"),
-                "app.makanapp.org": ("/enter", "app"),
-                "testapp.makanapp.org": ("/enter", "testapp"),
+                "learn.makanapp.org": ("/enter", "learn"),
+                "testlearn.makanapp.org": ("/enter", "testlearn"),
                 "management.makanapp.org": ("/api/health", "management"),
                 "testmanagement.makanapp.org": ("/api/health", "testmanagement"),
             }
@@ -125,9 +131,14 @@ def main():
             www = run(curl + ["--resolve", f"www.makanapp.org:{https_port}:127.0.0.1", "--cacert", str(certificate), "-D", "-", "-o", "/dev/null", f"https://www.makanapp.org:{https_port}/smoke?check=1"], capture_output=True, text=True).stdout.lower()
             assert "308" in www and "location: https://makanapp.org/smoke?check=1" in www
             print("PASS canonical www redirect preserves path/query", flush=True)
+            for previous, name in clients.items():
+                old_host = previous + ".makanapp.org"
+                response = run(curl + ["--resolve", f"{old_host}:{https_port}:127.0.0.1", "--cacert", str(certificate), "-D", "-", "-o", "/dev/null", f"https://{old_host}:{https_port}/enter?check=1"], capture_output=True, text=True).stdout.lower()
+                assert "308" in response and f"location: https://{name}.makanapp.org/enter?check=1" in response
+            print("PASS former client hostnames redirect to the new domains", flush=True)
             health_probes = {}
-            for service in ("app", "testapp"):
-                host = service + ".makanapp.org"
+            for name in clients.values():
+                host = name + ".makanapp.org"
                 health_headers, health_body = directory / "health-headers", directory / "health-body"
                 code = run(curl + ["--resolve", f"{host}:{https_port}:127.0.0.1", "--cacert", str(certificate), "-D", str(health_headers), "-o", str(health_body), "-w", "%{http_code}", f"https://{host}:{https_port}/api/health"], capture_output=True, text=True).stdout
                 assert code == "200", f"{host}: health HTTP {code}"
@@ -135,16 +146,16 @@ def main():
                 response_headers = health_headers.read_text().lower()
                 assert "cache-control: no-store" in response_headers
                 assert "set-cookie:" not in response_headers
-                page_bytes, probe_bytes = (directory / (service + "-page")).stat().st_size, health_body.stat().st_size
+                page_bytes, probe_bytes = (directory / (name + "-page")).stat().st_size, health_body.stat().st_size
                 assert probe_bytes < 128 and probe_bytes < page_bytes
-                health_probes[service] = {"login_page_bytes": page_bytes, "health_probe_bytes": probe_bytes}
+                health_probes[name] = {"login_page_bytes": page_bytes, "health_probe_bytes": probe_bytes}
             (work / "last-smoke-health.json").write_text(json.dumps(health_probes, indent=2) + "\n")
             print("PASS lightweight client health identity, no-store and no session cookies: " + json.dumps(health_probes), flush=True)
-            for service in ("app", "testapp", "management", "testmanagement"):
-                host = service + ".makanapp.org"
-                source = ROOT / (service + "/web" if service in ("app", "testapp") else service)
-                assets = ["/fonts/makan-reference/Vazirmatn.woff2", "/brand/makan-logo-v2.webp"] if service in ("app", "testapp") else ["/guides/makan-owner-guide.pdf"]
-                if service in ("app", "testapp") and (source / "public/fonts/estedad/Estedad.woff2").is_file():
+            for service, name in panels.items():
+                host = name + ".makanapp.org"
+                source = ROOT / (name + "/web" if service in clients else name)
+                assets = ["/fonts/makan-reference/Vazirmatn.woff2", "/brand/makan-logo-v2.webp"] if service in clients else ["/guides/makan-owner-guide.pdf"]
+                if service in clients and (source / "public/fonts/estedad/Estedad.woff2").is_file():
                     assets.append("/fonts/estedad/Estedad.woff2")
                 for asset in assets:
                     body = directory / "asset"
@@ -153,11 +164,14 @@ def main():
                     assert hashlib.sha256(body.read_bytes()).digest() == hashlib.sha256((source / "public" / asset.lstrip("/")).read_bytes()).digest()
                 run(compose + ["exec", "-T", service, "node", "-e", "const fs=require('node:fs');if(process.getuid()!==1000||fs.existsSync('/usr/local/lib/node_modules')||fs.existsSync('/usr/local/bin/npm')||fs.existsSync('/usr/local/bin/yarn'))process.exit(1)"])
             print("PASS production font/logo/guide bytes + nonroot runtimes without npm/Yarn", flush=True)
-            for service in ("app", "testapp", "management", "testmanagement"):
-                backend = "http://94.184.32.84" + (":8090" if service.startswith("test") else "")
-                javascript = "if(process.env.BACKEND_BASE_URL!==process.argv[1]||process.env.APP_ORIGIN!==process.argv[2]||process.env.COOKIE_SECURE!=='true')process.exit(1);fetch(process.env.BACKEND_BASE_URL+'/swagger/index.html',{signal:AbortSignal.timeout(12000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-                run(compose + ["exec", "-T", service, "node", "-e", javascript, backend, f"https://{service}.makanapp.org"])
-            print("PASS backend selection + backend access from all four containers", flush=True)
+            for service, name in panels.items():
+                backend = "http://94.184.32.84" + (":8090" if name.startswith("test") else "")
+                javascript = "if(process.env.BACKEND_BASE_URL!==process.argv[1]||process.env.APP_ORIGIN!==process.argv[2]||process.env.COOKIE_SECURE!=='true')process.exit(1);"
+                if not args.skip_upstream:
+                    javascript += "fetch(process.env.BACKEND_BASE_URL+'/swagger/index.html',{signal:AbortSignal.timeout(12000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                run(compose + ["exec", "-T", service, "node", "-e", javascript, backend, f"https://{name}.makanapp.org"])
+            print("PASS backend configuration in all four containers", flush=True)
+            print("Public backend access " + ("skipped" if args.skip_upstream else "verified"), flush=True)
             count_query = ["exec", "-T", "landing-db", "psql", "-U", "postgres", "-d", "makan_landing", "-Atc", "SELECT count(*) FROM pages"]
             before = run(compose + count_query, capture_output=True, text=True).stdout.strip()
             assert int(before) > 0

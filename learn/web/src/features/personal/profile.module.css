@@ -1,0 +1,430 @@
+.profile {
+  display: grid;
+  min-inline-size: 0;
+}
+.profileHeader h1 {
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 700;
+}
+.profileHeader > :global(.grow) {
+  inset-inline: 56px;
+}
+.profileHeader > a:global(.button) {
+  background: transparent;
+}
+.profileTheme:global(.button) {
+  color: var(--primary);
+}
+.accountLead,
+.identityCard,
+.summaryHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-inline-size: 0;
+  gap: 12px;
+}
+.accountLead h2,
+.identityCopy h2,
+.sectionTitle {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.accountLead h2 {
+  font-size: calc(26px * var(--text-scale, 1));
+  line-height: 1.65;
+  font-weight: 700;
+}
+.identityCard {
+  min-block-size: 94px;
+  padding: 8px 16px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+}
+.identityCard [data-profile-avatar] {
+  font-size: calc(28px * var(--text-scale, 1));
+  font-weight: 700;
+}
+.identityCopy {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.identityCopy h2 {
+  font-size: calc(22px * var(--text-scale, 1));
+  font-weight: 700;
+  line-height: 1.55;
+}
+.identityCopy > bdi {
+  color: var(--muted);
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1.7;
+}
+.editLink:global(.button) {
+  flex: none;
+  min-block-size: 44px;
+  min-inline-size: 94px;
+  max-inline-size: 45%;
+  padding: 5px 12px;
+  gap: 8px;
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--line);
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 700;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.editLink svg {
+  color: var(--muted);
+  inline-size: 18px;
+  block-size: 18px;
+}
+.accountLead .editLink:global(.button) {
+  min-inline-size: 0;
+  inline-size: 157px;
+}
+.contextSection {
+  display: grid;
+  min-inline-size: 0;
+  gap: 8px;
+  margin-block-start: 10px;
+}
+.contextCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 94px;
+  min-inline-size: 0;
+  padding: 12px 19px 12px 14px;
+  border-radius: 15px;
+  background: var(--profile-context);
+  color: var(--hero-ink);
+}
+.contextCard:hover .contextArrow {
+  background: var(--selected-strong);
+}
+.contextIcon,
+.contextArrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--primary-soft);
+  color: var(--muted);
+}
+.contextIcon {
+  inline-size: 47px;
+  block-size: 47px;
+  border-radius: 13px;
+}
+.contextArrow {
+  color: var(--muted);
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+}
+.contextCard:dir(ltr) .contextArrow svg {
+  transform: rotate(180deg);
+}
+.contextCopy {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.contextCopy strong {
+  font-size: calc(19px * var(--text-scale, 1));
+  line-height: 1.65;
+}
+.contextCopy small {
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.7;
+}
+.sectionTitle {
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: 1.6;
+  font-weight: 700;
+}
+.group {
+  min-inline-size: 0;
+  margin-block-start: 12px;
+}
+.group + .group {
+  margin-block-start: 18px;
+}
+.group .sectionTitle {
+  margin-block-end: 7px;
+}
+.profileList,
+.desktopContact,
+.facts {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: none;
+}
+.profileList [data-density],
+.desktopContact [data-density] {
+  gap: 12px;
+  min-block-size: 53.33px;
+  padding: 6px 15px;
+}
+.profileList [data-density] + [data-density] {
+  position: relative;
+  border-block-start-color: transparent;
+}
+.profileList [data-density] + [data-density]::before {
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline: 60px 14px;
+  block-size: 1px;
+  content: '';
+  background: var(--line);
+  pointer-events: none;
+}
+.profileList [data-density='comfortable'],
+.desktopContact [data-density='comfortable'] {
+  min-block-size: 64px;
+}
+.profileList [data-density] :global(.v5-row-icon-bare),
+.desktopContact [data-density] :global(.v5-row-icon-bare) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 11px;
+  background: var(--soft);
+  color: var(--muted);
+}
+.profileList [data-density] strong,
+.desktopContact [data-density] strong {
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 650;
+  line-height: 1.55;
+}
+.profileList [data-density] small,
+.desktopContact [data-density] small,
+.logoutCopy small {
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: 1.55;
+  font-weight: 400;
+}
+.profileList [data-density]:focus-visible,
+.desktopContact [data-density]:focus-visible {
+  outline-offset: -2px;
+}
+.summary {
+  margin-block-start: 25px;
+}
+.summaryHeading {
+  min-block-size: 44px;
+  margin-block-end: 8px;
+}
+.detailsLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--accent);
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 700;
+}
+.facts {
+  margin: 0;
+}
+.facts div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 52.33px;
+  padding: 8px 14px;
+}
+.facts div + div {
+  border-block-start: 1px solid var(--line);
+}
+.facts dt,
+.facts dd {
+  min-inline-size: 0;
+  margin: 0;
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  font-weight: 650;
+}
+.desktopContact {
+  margin-block-start: 20px;
+}
+.logout:global(.button) {
+  justify-self: start;
+  min-block-size: 52px;
+  gap: 8px;
+  padding-inline: 16px;
+  color: var(--danger);
+  background: transparent;
+  white-space: normal;
+}
+.logoutCopy {
+  display: grid;
+  min-inline-size: 0;
+  gap: 3px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.logoutCopy strong {
+  font-weight: 600;
+}
+.logout svg {
+  flex: none;
+  color: var(--muted);
+}
+.logout:global(.button):hover {
+  background: var(--danger-soft);
+}
+.logoutDialog:global(.dialog-content[data-design-scenario='PRO-LOGOUT']) {
+  --dialog-max-width: 316px;
+}
+.logoutDialog:global(.dialog-content) :global(.dialog-heading) {
+  padding: 18px 17px 0;
+}
+.logoutDialog:global(.dialog-content) :global(.dialog-body) {
+  padding: 20px 17px 28px;
+}
+.logoutDialog:global(.dialog-content) :global(.dialog-actions) {
+  padding: 0 17px 16px;
+}
+.logoutDialog :global(.dialog-actions .confirm-actions) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.logoutDialog :global(.confirm-actions .button) {
+  min-block-size: 46px;
+  padding-inline: 8px;
+  border-radius: 10px;
+  font-size: calc(13px * var(--text-scale, 1));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.logoutDialog :global(.button-outline) {
+  border-color: transparent;
+  background: var(--primary-soft);
+  color: var(--accent);
+}
+.logoutDialog :global(.button-danger) {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--danger);
+}
+.logoutDialog :global(.button-danger:not(:disabled):hover) {
+  background: var(--danger-soft);
+}
+@media (min-width: 768px) {
+  .accountContent {
+    --scene-content-padding: 32px 22px;
+  }
+  .contextSection {
+    margin-block-start: 30px;
+  }
+  .contextSection .sectionTitle {
+    min-block-size: 30px;
+  }
+  .logout:global(.button) {
+    margin-block-start: 8px;
+  }
+}
+.mobileEditLead {
+  display: none;
+}
+.editShimmer {
+  display: grid;
+  gap: 20px;
+}
+.editShimmerPhoto {
+  display: flex;
+  padding-block: 4px;
+}
+.editShimmerPhoto > span {
+  inline-size: 52px;
+  block-size: 52px;
+}
+.editShimmerField {
+  display: grid;
+  gap: 6px;
+  color: var(--text);
+}
+.editShimmerField > div {
+  display: grid;
+  align-items: center;
+  min-block-size: 48px;
+  padding-inline: 12px;
+  border-radius: var(--radius-button);
+  background: var(--surface);
+}
+.editShimmerField > div > span {
+  inline-size: min(45%, 110px);
+  block-size: 9px;
+}
+@media (max-width: 767px) {
+  .editContent {
+    --scene-content-padding: 29px 16px 16px;
+  }
+  .mobileEditLead {
+    display: flex;
+  }
+  .editHeaderTool,
+  .editSaveIcon {
+    display: none;
+  }
+  .editHeader h1 {
+    font-size: calc(14px * var(--text-scale, 1));
+  }
+  .editForm,
+  .editForm [data-ui='field-group'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .editForm {
+    --field-gap: 4px;
+    --field-textarea-min-height: 48px;
+  }
+  .editForm:dir(rtl) [autocomplete='username'] {
+    text-align: right;
+  }
+  .mobileContent {
+    --scene-content-padding: 18px 16px 10px;
+  }
+}
+
+.identitySkeletonAvatar {
+  inline-size: 60px;
+  block-size: 60px;
+  flex: none;
+}
+.profileSkeletonName,
+.profileSkeletonSub {
+  inline-size: min(112px, 85%);
+  block-size: 9px;
+}
+.profileSkeletonSub {
+  inline-size: min(84px, 70%);
+  block-size: 7px;
+  margin-block-start: 10px;
+}
+.contextCopy .profileSkeletonName,
+.contextCopy .profileSkeletonSub {
+  background: color-mix(in srgb, currentColor 32%, transparent);
+}
+.factSkeleton {
+  inline-size: 86px;
+  block-size: 9px;
+}

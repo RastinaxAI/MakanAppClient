@@ -45,7 +45,7 @@ PYTHON_BOOTSTRAP = """if ! command -v python3 >/dev/null; then
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3
 fi
 """
-CLIENTS = ("app/web", "testapp/web")
+CLIENTS = ("learn/web", "testlearn/web")
 PANELS = ("management", "testmanagement")
 SOURCE_TREES = tuple(folder + "/src" for folder in CLIENTS + PANELS) + (
     "landing/apps/web/src", "landing/apps/api/app", "landing/apps/api/alembic",
@@ -142,7 +142,7 @@ def validate_client_routing(files):
     """Catch copied test settings before publishing or installing an upgrade."""
     for folder in CLIENTS:
         application = folder.split("/")[0]
-        expected_backend = "http://94.184.32.84" + (":8090" if application == "testapp" else "")
+        expected_backend = "http://94.184.32.84" + (":8090" if application == "testlearn" else "")
         expected_origin = f"https://{application}.makanapp.org"
         name = folder + "/config/network.json"
         try:

@@ -21,7 +21,7 @@ sudo bash ./deploy.sh verify
 
 بستهٔ `release/makanapp-upgrade.sh` روی سرور خالی Ubuntu یا Debian هم اجرا می‌شود. در فرمان‌های زیر، `NEW_SERVER_IP` را با IPv4 عمومی سرور تازه جایگزین کنید. پورت SSH و TCPهای ۸۰ و ۴۴۳ را در پنل ارائه‌دهنده باز بگذارید. [نصب Docker روی Ubuntu](https://docs.docker.com/engine/install/ubuntu/) · [نصب Docker روی Debian](https://docs.docker.com/engine/install/debian/)
 
-در پنل DNS، رکوردهای A برای `@`، `www`، `app`، `testapp`، `management` و `testmanagement` را به IP سرور تازه و روی حالت **DNS only** تنظیم کنید. اگر IPv6 فعال است، AAAAها را هم به آدرس تازه تغییر دهید و آن آدرس را با `--server-ipv6` بدهید. برای نصب IPv4، AAAA قدیمی این نام‌ها را از پنل بردارید. پس از انتشار DNS، Caddy برای گواهی عمومی با ایمیل `rastinaxoffice@gmail.com` اقدام می‌کند. [الزامات HTTPS عمومی Caddy](https://caddyserver.com/docs/automatic-https#overview)
+در پنل DNS، رکوردهای A برای `@`، `www`، `learn`، `testlearn`، `management` و `testmanagement` را به IP سرور تازه و روی حالت **DNS only** تنظیم کنید. اگر IPv6 فعال است، AAAAها را هم به آدرس تازه تغییر دهید و آن آدرس را با `--server-ipv6` بدهید. برای نصب IPv4، AAAA قدیمی این نام‌ها را از پنل بردارید. پس از انتشار DNS، Caddy برای گواهی عمومی با ایمیل `rastinaxoffice@gmail.com` اقدام می‌کند. [الزامات HTTPS عمومی Caddy](https://caddyserver.com/docs/automatic-https#overview)
 
 روی **کامپیوتر توسعه** بسته را منتقل کنید و وارد سرور شوید.
 
@@ -81,9 +81,9 @@ bash ./deploy.sh verify
 
 | پوشهٔ سورس | دامنه | API پنل |
 | --- | --- | --- |
-| `app/web` | `https://app.makanapp.org` | `http://94.184.32.84` |
+| `learn/web` | `https://learn.makanapp.org` | `http://94.184.32.84` |
 | `management` | `https://management.makanapp.org` | `http://94.184.32.84` |
-| `testapp/web` | `https://testapp.makanapp.org` | `http://94.184.32.84:8090` |
+| `testlearn/web` | `https://testlearn.makanapp.org` | `http://94.184.32.84:8090` |
 | `testmanagement` | `https://testmanagement.makanapp.org` | `http://94.184.32.84:8090` |
 | `landing` | `https://makanapp.org` | API اختصاصی لندینگ داخل Docker |
 
@@ -97,7 +97,7 @@ bash ./deploy.sh verify
 
 Docker Engine نسخهٔ ۲۵ یا جدیدتر و Compose نسخهٔ ۲٫۲۴ یا جدیدتر لازم است. بررسی سلامت در زمان شروع هر ۲ ثانیه انجام می‌شود و پس از آماده‌شدن، به فاصلهٔ عادی خود برمی‌گردد؛ این کار انتظار راه‌اندازی را کاهش می‌دهد. راه‌انداز پیش از `up` و `check` سازگاری API موتور را بررسی می‌کند. [گزینهٔ start_interval در Docker](https://docs.docker.com/reference/dockerfile/#healthcheck)
 
-بررسی سلامت `app` و `testapp` از مسیر سبک `/api/health` استفاده می‌کند و هویت `makan-client` را در پاسخ JSON می‌سنجد. این مسیر صفحهٔ ورود را رندر نمی‌کند، نشست نمی‌سازد و بک‌اند را فراخوانی نمی‌کند. اتصال به بک‌اند هر چهار برنامه و پاسخ HTTPS دامنه‌ها جداگانه در `check` و `verify` بررسی می‌شوند.
+بررسی سلامت `learn` و `testlearn` از مسیر سبک `/api/health` استفاده می‌کند و هویت `makan-client` را در پاسخ JSON می‌سنجد. این مسیر صفحهٔ ورود را رندر نمی‌کند، نشست نمی‌سازد و بک‌اند را فراخوانی نمی‌کند. اتصال به بک‌اند هر چهار برنامه و پاسخ HTTPS دامنه‌ها جداگانه در `check` و `verify` بررسی می‌شوند.
 
 برای نصب تازه، مقدار جدول را با IPv4 عمومی همان سرور جایگزین کنید. رکوردهای زیر به سرور فرانت‌اند اشاره می‌کنند و بک‌اند روی `94.184.32.84` می‌ماند.
 
@@ -105,9 +105,9 @@ Docker Engine نسخهٔ ۲۵ یا جدیدتر و Compose نسخهٔ ۲٫۲۴ �
 | --- | --- | --- |
 | A | `@` | `NEW_SERVER_IP` |
 | A | `www` | `NEW_SERVER_IP` |
-| A | `app` | `NEW_SERVER_IP` |
+| A | `learn` | `NEW_SERVER_IP` |
 | A | `management` | `NEW_SERVER_IP` |
-| A | `testapp` | `NEW_SERVER_IP` |
+| A | `testlearn` | `NEW_SERVER_IP` |
 | A | `testmanagement` | `NEW_SERVER_IP` |
 
 در نصب تازه، `--server-ip` مقدار `MAKAN_SERVER_IP` را در فایل محیط تعیین می‌کند. هنگام جابه‌جایی نصب موجود، رکوردها و همان فیلد در فایل محیط قبلی را به‌روز کنید.
@@ -126,8 +126,8 @@ Docker Engine نسخهٔ ۲۵ یا جدیدتر و Compose نسخهٔ ۲٫۲۴ �
 
 ```text
 /opt/makanapp/
-├── app/web/
-├── testapp/web/
+├── learn/web/
+├── testlearn/web/
 ├── management/
 ├── testmanagement/
 ├── landing/
@@ -164,9 +164,9 @@ rsync -az --no-owner --no-group \
 
 ```bash
 rsync -az --delete-delay --no-owner --no-group --exclude='.env*' \
-  ./app/web/src/ root@89.46.217.168:/opt/makanapp/app/web/src/
+  ./learn/web/src/ root@89.46.217.168:/opt/makanapp/learn/web/src/
 rsync -az --delete-delay --no-owner --no-group --exclude='.env*' \
-  ./testapp/web/src/ root@89.46.217.168:/opt/makanapp/testapp/web/src/
+  ./testlearn/web/src/ root@89.46.217.168:/opt/makanapp/testlearn/web/src/
 ```
 
 فایل محیط تولید، volumeها، نشست‌ها و backupها خارج از این دو شاخه نگهداری می‌شوند. برای نسخهٔ جدید، `bash ./deploy.sh up` را روی سرور اجرا کنید تا imageهای برنامهٔ جدید ساخته شوند؛ گزینهٔ استفاده از imageهای قبلی فقط برای ادامهٔ نصب با همان نسخهٔ برنامه است.
@@ -261,7 +261,7 @@ sudo systemctl disable nginx
 cd /opt/makanapp
 sudo bash ./deploy.sh status
 sudo bash ./deploy.sh logs edge
-sudo bash ./deploy.sh logs app
+sudo bash ./deploy.sh logs learn
 sudo bash ./deploy.sh logs landing-api
 sudo bash ./deploy.sh verify
 ```

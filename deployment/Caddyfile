@@ -28,16 +28,25 @@
 	respond @robots "User-agent: *\nDisallow: /\n" 200
 }
 
-app.makanapp.org {
+learn.makanapp.org {
 	import panel
-	header X-Makan-Service app
+	header X-Makan-Service learn
 	reverse_proxy app:3000
 }
 
-testapp.makanapp.org {
+testlearn.makanapp.org {
 	import panel
-	header X-Makan-Service testapp
+	header X-Makan-Service testlearn
 	reverse_proxy testapp:3000
+}
+
+# Preserve links saved before the client hostnames changed.
+app.makanapp.org, http://app.makanapp.org {
+	redir https://learn.makanapp.org{uri} 308
+}
+
+testapp.makanapp.org, http://testapp.makanapp.org {
+	redir https://testlearn.makanapp.org{uri} 308
 }
 
 management.makanapp.org {
@@ -86,7 +95,7 @@ www.makanapp.org {
 }
 
 # Use the public HTTPS port in redirects, never the internal container port 8443.
-http://makanapp.org, http://www.makanapp.org, http://app.makanapp.org, http://testapp.makanapp.org, http://management.makanapp.org, http://testmanagement.makanapp.org {
+http://makanapp.org, http://www.makanapp.org, http://learn.makanapp.org, http://testlearn.makanapp.org, http://management.makanapp.org, http://testmanagement.makanapp.org {
 	redir https://{host}{uri} 308
 }
 

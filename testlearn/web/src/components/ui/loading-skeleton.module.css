@@ -1,0 +1,102 @@
+.region {
+  min-inline-size: 0;
+}
+.rows,
+.details,
+.answer {
+  background: var(--surface);
+}
+.rows .item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 24px;
+  align-items: center;
+  min-block-size: 68px;
+  gap: 12px;
+  padding: 10px 12px;
+}
+.rows .item + .item {
+  border-block-start: 1px solid var(--line);
+}
+.avatar {
+  inline-size: 40px;
+  block-size: 40px;
+}
+.lines {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.primary {
+  inline-size: min(60%, 160px);
+  block-size: 9px;
+}
+.secondary {
+  inline-size: min(75%, 240px);
+  block-size: 7px;
+}
+.rows .item:nth-child(even) .primary {
+  inline-size: min(48%, 142px);
+}
+.meta {
+  block-size: 7px;
+}
+.cards,
+.fields,
+.media {
+  display: grid;
+  gap: 12px;
+}
+.cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.cards .item,
+.details,
+.answer {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.cards .item,
+.details .item,
+.answer .item {
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  min-block-size: 86px;
+  padding: 16px;
+}
+.details .item {
+  min-block-size: 120px;
+}
+.answer .item {
+  min-block-size: 100px;
+}
+.answer .primary,
+.answer .secondary {
+  inline-size: min(84%, 460px);
+}
+.answer .secondary {
+  inline-size: min(61%, 360px);
+}
+.fields {
+  gap: 18px;
+}
+.fields .item {
+  display: grid;
+  align-content: center;
+  padding-inline: 12px;
+  min-block-size: 48px;
+  border-radius: var(--radius-button);
+  background: var(--surface);
+}
+.media {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+}
+.media .item {
+  display: grid;
+  gap: 10px;
+}
+.thumbnail {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-button);
+}

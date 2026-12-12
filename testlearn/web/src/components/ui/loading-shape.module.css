@@ -1,0 +1,27 @@
+.shape {
+  display: block;
+  position: relative;
+  overflow: clip;
+  background: var(--shimmer-base);
+  border-radius: var(--radius-pill);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root:not([data-motion='reduce'])) .shape::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    inline-size: 54%;
+    background: linear-gradient(116deg, transparent 5%, var(--shimmer-glint) 50%, transparent 95%);
+    animation: shimmer-sweep 1.15s linear 120ms infinite backwards;
+  }
+}
+
+@keyframes shimmer-sweep {
+  from {
+    transform: translateX(112%);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}

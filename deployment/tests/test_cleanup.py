@@ -26,12 +26,12 @@ class CleanupTests(unittest.TestCase):
         return clean(self.root, activity=(set(), set()), **kwargs)
 
     def test_generated_outputs_are_removed_and_source_inputs_remain(self):
-        garbage = [self.write(p) for p in ("app/web/output/review/run/screenshot.png",
-                   "testapp/web/tmp/trace.zip", "management/maintenance/generated/result.json",
+        garbage = [self.write(p) for p in ("learn/web/output/review/run/screenshot.png",
+                   "testlearn/web/tmp/trace.zip", "management/maintenance/generated/result.json",
                    "testmanagement/test-results/result.json")]
-        source = [self.write(p) for p in ("app/web/src/page.tsx", "app/web/tests/unit/a.test.ts",
-                  "app/web/design/reference-v5/source.pdf", "app/web/output/pdf/delivery.pdf",
-                  "DEPLOYMENT.fa.md", "app/web/node_modules/package.json")]
+        source = [self.write(p) for p in ("learn/web/src/page.tsx", "learn/web/tests/unit/a.test.ts",
+                  "learn/web/design/reference-v5/source.pdf", "learn/web/output/pdf/delivery.pdf",
+                  "DEPLOYMENT.fa.md", "learn/web/node_modules/package.json")]
         result = self.run_clean()
         self.assertEqual(4, result["files"])
         self.assertEqual(4 * len(b"generated"), result["bytes"])
@@ -41,29 +41,29 @@ class CleanupTests(unittest.TestCase):
 
     def test_credentials_sessions_databases_and_backups_are_preserved(self):
         names = [".env.production", ".deployment/backups/current/data.dump", ".git/config",
-                 "app/web/.makan-sessions/session.json", "app/web/tmp/.env.local",
-                 "app/web/tmp/.makan-sessions/session.json", "app/web/tmp/private.key",
-                 "app/web/tmp/backup.sqlite3", "app/web/tmp/storage-state.json",
-                 "app/web/tmp/database.dump", "app/web/tmp/db-backup.sql.gz",
-                 "app/web/tmp/private.key.old", "app/web/tmp/backups/data.tar.gz",
-                 "app/web/tmp/.auth/user.json"]
+                 "learn/web/.makan-sessions/session.json", "learn/web/tmp/.env.local",
+                 "learn/web/tmp/.makan-sessions/session.json", "learn/web/tmp/private.key",
+                 "learn/web/tmp/backup.sqlite3", "learn/web/tmp/storage-state.json",
+                 "learn/web/tmp/database.dump", "learn/web/tmp/db-backup.sql.gz",
+                 "learn/web/tmp/private.key.old", "learn/web/tmp/backups/data.tar.gz",
+                 "learn/web/tmp/.auth/user.json"]
         paths = [self.write(name) for name in names]
-        self.write("app/web/tmp/obsolete.log")
+        self.write("learn/web/tmp/obsolete.log")
         result = self.run_clean()
         self.assertEqual(1, result["files"])
         self.assertTrue(all(path.exists() for path in paths))
 
     def test_dry_run_has_no_deletions(self):
-        path = self.write("app/web/output/review/run/image.png")
+        path = self.write("learn/web/output/review/run/image.png")
         result = self.run_clean(dry_run=True)
         self.assertEqual(1, result["files"])
         self.assertTrue(path.exists())
 
     def test_symlinked_parent_or_child_cannot_delete_other_data(self):
         external = self.write("unclassified/important.txt")
-        (self.root / "app/web").mkdir(parents=True)
-        (self.root / "app/web/tmp").symlink_to(external.parent, target_is_directory=True)
-        directory = self.root / "testapp/web/tmp"
+        (self.root / "learn/web").mkdir(parents=True)
+        (self.root / "learn/web/tmp").symlink_to(external.parent, target_is_directory=True)
+        directory = self.root / "testlearn/web/tmp"
         directory.mkdir(parents=True)
         (directory / "outside").symlink_to(external.parent, target_is_directory=True)
         self.run_clean()
@@ -71,15 +71,15 @@ class CleanupTests(unittest.TestCase):
         self.assertTrue((directory / "outside").is_symlink())
 
     def test_live_review_outputs_are_preserved_while_other_projects_are_cleaned(self):
-        active = self.write("testapp/web/output/review/live/index.html")
-        obsolete = self.write("app/web/output/review/old/image.png")
-        result = clean(self.root, activity=(set(), {self.root / "testapp/web"}))
+        active = self.write("testlearn/web/output/review/live/index.html")
+        obsolete = self.write("learn/web/output/review/old/image.png")
+        result = clean(self.root, activity=(set(), {self.root / "testlearn/web"}))
         self.assertTrue(active.exists())
         self.assertFalse(obsolete.exists())
         self.assertEqual(1, result["files"])
 
     def test_a_process_inside_a_temporary_checkout_prevents_its_removal(self):
-        path = self.write("app/web/tmp/checkout/src/index.ts")
+        path = self.write("learn/web/tmp/checkout/src/index.ts")
         result = clean(self.root, activity=({path.parent}, set()))
         self.assertEqual(0, result["files"])
         self.assertTrue(path.exists())

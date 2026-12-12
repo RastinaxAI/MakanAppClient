@@ -12,32 +12,6 @@
   .detail-grid {
     grid-template-columns: 1fr;
   }
-  .login-page {
-    display: block;
-  }
-  .login-brand-panel {
-    display: none;
-  }
-  .login-main {
-    min-height: 100dvh;
-    padding: 36px 28px;
-  }
-  .login-mobile-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 750;
-    font-size: 24px;
-    margin-bottom: 40px;
-  }
-  .login-mobile-brand .brand-mark {
-    width: 38px;
-    height: 38px;
-    padding: 2px;
-  }
-  .login-form-wrap {
-    max-width: 410px;
-  }
 }
 @media (max-width: 640px) {
   h1 {
@@ -188,28 +162,6 @@
   .notification-item {
     flex-direction: column;
     padding: 15px;
-  }
-  .login-main {
-    padding: 30px 24px;
-  }
-  .login-form-wrap > h2 {
-    font-size: 25px;
-    margin-top: 30px;
-  }
-  .login-mobile-brand {
-    margin-bottom: 34px;
-  }
-  .login-intro {
-    margin-bottom: 24px;
-  }
-  .login-progress {
-    gap: 12px;
-  }
-  .login-progress > span > span {
-    font-size: 10px;
-  }
-  .login-security {
-    margin-top: 24px;
   }
   .pwa-update {
     padding: 14px;

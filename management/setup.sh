@@ -556,8 +556,8 @@ updates = {
     'MAKAN_PORT': '3101',
     'COMPOSE_PROJECT_NAME': 'makan-management-panel',
 }
-# Select the production backend for this folder; retain explicit custom origins.
-if settings.get('BACKEND_BASE_URL', '').strip("\"'") in ('', 'http://94.184.32.84', 'http://94.184.32.84/', 'http://94.184.32.84:8090', 'http://94.184.32.84:8090/'):
+# Use the production origin for the two known backends and keep custom installations.
+if settings.get('BACKEND_BASE_URL', '').strip("\"'").rstrip('/') in ('', 'http://94.184.32.84', 'http://94.184.32.84:8090'):
     updates['BACKEND_BASE_URL'] = 'http://94.184.32.84'
 
 result = []

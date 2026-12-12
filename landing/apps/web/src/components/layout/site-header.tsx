@@ -19,7 +19,7 @@ import { publicNavigation } from "@/lib/site-navigation";
 import type { CmsImageRef } from "@/features/cms/types";
 
 export function SiteHeader({
-  appUrl = "https://app.makanapp.org",
+  appUrl = "https://learn.makanapp.org",
   brandName,
   logo,
 }: {

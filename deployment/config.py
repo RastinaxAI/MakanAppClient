@@ -19,7 +19,7 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / ".env.production.example"
 HOSTS = (
-    "makanapp.org", "www.makanapp.org", "app.makanapp.org", "testapp.makanapp.org",
+    "makanapp.org", "www.makanapp.org", "learn.makanapp.org", "testlearn.makanapp.org",
     "management.makanapp.org", "testmanagement.makanapp.org",
 )
 SECRET_KEYS = (
@@ -199,8 +199,8 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def public_check(wait_seconds):
     pending = {
-        "makanapp.org": ("/", "landing"), "app.makanapp.org": ("/enter", "app"),
-        "testapp.makanapp.org": ("/enter", "testapp"),
+        "makanapp.org": ("/", "landing"), "learn.makanapp.org": ("/enter", "learn"),
+        "testlearn.makanapp.org": ("/enter", "testlearn"),
         "management.makanapp.org": ("/api/health", "management"),
         "testmanagement.makanapp.org": ("/api/health", "testmanagement"),
     }

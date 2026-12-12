@@ -7,7 +7,8 @@ import {
   type ReactNode,
 } from "react";
 
-const AppUrl = createContext("https://app.makanapp.org");
+const defaultAppUrl = "https://learn.makanapp.org";
+const AppUrl = createContext(defaultAppUrl);
 
 export function AppEntryProvider({
   url,
@@ -17,7 +18,7 @@ export function AppEntryProvider({
   children: ReactNode;
 }) {
   return (
-    <AppUrl.Provider value={url || "https://app.makanapp.org"}>
+    <AppUrl.Provider value={url || defaultAppUrl}>
       {children}
     </AppUrl.Provider>
   );

@@ -61,11 +61,11 @@ services:
   app:
     <<: *panel
     image: makan-platform-app:local
-    build: {context: ./app/web, target: runtime}
+    build: {context: ./learn/web, target: runtime}
     environment:
       <<: *panel-environment
       BACKEND_BASE_URL: http://94.184.32.84
-      APP_ORIGIN: https://app.makanapp.org
+      APP_ORIGIN: https://learn.makanapp.org
       SESSION_SECRET: ${MAKAN_APP_SESSION_SECRET:?Run ./deploy.sh init}
       CLIENT_COOKIE_NAME: makan_app_session
     networks: [app]
@@ -75,11 +75,11 @@ services:
   testapp:
     <<: *panel
     image: makan-platform-testapp:local
-    build: {context: ./testapp/web, target: runtime}
+    build: {context: ./testlearn/web, target: runtime}
     environment:
       <<: *panel-environment
       BACKEND_BASE_URL: http://94.184.32.84:8090
-      APP_ORIGIN: https://testapp.makanapp.org
+      APP_ORIGIN: https://testlearn.makanapp.org
       SESSION_SECRET: ${MAKAN_TESTAPP_SESSION_SECRET:?Run ./deploy.sh init}
       CLIENT_COOKIE_NAME: makan_testapp_session
     networks: [testapp]

@@ -1,0 +1,590 @@
+/* Account inbox. The application shell owns the outer inset. */
+.workspace {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+.inboxWorkspace {
+  max-width: none;
+  padding: 0;
+  background: var(--bg);
+}
+.inboxWorkspace > .sidebar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-inline-end: 0;
+  border-radius: 0;
+  background: var(--bg);
+}
+.inboxWorkspace :is(.top, .list) {
+  width: 100%;
+  margin-inline: auto;
+}
+.sidebar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  overflow: clip;
+}
+.sidebar,
+.panePadding {
+  position: relative;
+  padding: 0;
+}
+.top {
+  flex: none;
+  background: var(--surface);
+}
+.folders {
+  display: flex;
+  flex-wrap: nowrap;
+  flex: none;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  align-items: stretch;
+  gap: 0;
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+  cursor: grab;
+  user-select: none;
+}
+.folders::-webkit-scrollbar {
+  display: none;
+}
+.folders[data-dragging] {
+  cursor: grabbing;
+}
+.folders > button,
+.folders > a {
+  position: relative;
+  flex: 1 0 auto;
+  min-inline-size: calc(100% / 6);
+  min-height: 44px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 5px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: calc(21px * var(--text-scale, 1));
+  text-align: center;
+  white-space: nowrap;
+}
+.folders > :is(button, a)::before {
+  content: '';
+  position: absolute;
+  inset-inline: 9px;
+  bottom: 0;
+  height: 3px;
+  background: transparent;
+}
+.folders > button[aria-pressed='true']::before {
+  background: var(--primary);
+}
+.folders > button[aria-pressed='true'] {
+  color: var(--text);
+  font-weight: 650;
+}
+.folders > :is(button, a):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
+}
+.list {
+  min-width: 0;
+  padding: 0;
+}
+.inboxCard {
+  background: var(--surface);
+}
+.chatItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 67px;
+  padding: 10px 12px;
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  color: var(--text);
+}
+.chatItem:hover,
+.selected {
+  background: var(--primary-soft);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--avatar-bg);
+  color: var(--avatar-text);
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 500;
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.organizationAvatar {
+  background: var(--surface2);
+}
+.chatSummary {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.row strong {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 4px;
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 600;
+  line-height: calc(22px * var(--text-scale, 1));
+  overflow-wrap: anywhere;
+}
+.preview,
+.orgLabel {
+  min-width: 0;
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: calc(20px * var(--text-scale, 1));
+  overflow-wrap: anywhere;
+}
+.preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.orgLabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: calc(10px * var(--text-scale, 1));
+}
+.unread {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--soft);
+  color: var(--primary);
+  font-size: calc(var(--type-caption-size) * var(--text-scale, 1));
+  line-height: calc(var(--type-caption-line-height) * var(--text-scale, 1));
+  font-weight: 500;
+}
+.paging {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 84px;
+  scroll-padding-block-end: 84px;
+  scroll-padding-block-start: var(--inbox-controls-height, 0px);
+}
+.fixedControls {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  flex: none;
+  display: flow-root;
+  background: var(--surface);
+}
+.scroll[data-inbox-controls-static] .fixedControls {
+  position: static;
+}
+.tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.tool {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+}
+.tool:hover {
+  background: var(--surface2);
+}
+.toolIcon {
+  width: 22px;
+  height: 22px;
+}
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex: none;
+  min-height: 60px;
+  padding: 6px 4px;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+/* Keep focus on the sticky controls within the visible scrollport. */
+.header button {
+  scroll-margin-block-start: calc(-1 * var(--inbox-controls-height, 0px));
+}
+.heading {
+  position: absolute;
+  inset-inline: 52px;
+  min-width: 0;
+  pointer-events: none;
+  text-align: center;
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 600;
+  line-height: calc(24px * var(--text-scale, 1));
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.filterNotice {
+  padding: 16px;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.empty {
+  margin: auto;
+}
+.list:has(.empty) {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 96px;
+  padding: 0;
+}
+.scroll:has(.empty) {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+.noSelection {
+  display: none;
+  min-width: 0;
+  min-height: 0;
+  background: var(--chat-canvas);
+  border-radius: 0;
+}
+.noSelection p {
+  margin-top: 7px;
+  padding: 0;
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 21px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 768px) {
+  .inboxWorkspace > .sidebar {
+    background: var(--surface);
+  }
+  .unselectedWorkspace {
+    display: flex;
+    padding: 0;
+    gap: 0;
+  }
+  .unselectedWorkspace > .sidebar {
+    flex: 0 0 260px;
+    width: 260px;
+    height: 100%;
+    margin: 0;
+  }
+  .noSelection {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    border-inline-start: 1px solid var(--line);
+  }
+}
+@media (min-width: 1100px) {
+  .unselectedWorkspace > .sidebar {
+    flex-basis: 344px;
+    width: 344px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unselectedWorkspace > .sidebar {
+    transition: none;
+  }
+}
+.itemContainer {
+  display: flex;
+  min-width: 0;
+  min-height: 68px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 68px;
+}
+.itemContainer:hover {
+  background: var(--primary-soft);
+}
+.itemDetails {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  padding-block: 8px;
+  padding-inline-end: 12px;
+}
+.itemTime {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  /* The 44px action starts 8px outside the row. Reserve its remaining width and a 2px gap. */
+  padding-inline-start: 38px;
+}
+.itemTime time {
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: calc(var(--caption-font-size) * var(--text-scale, 1));
+  line-height: var(--caption-line-height);
+}
+.itemStatus {
+  display: flex;
+  justify-content: flex-end;
+  padding-inline-end: 12px;
+}
+.itemOptions {
+  position: absolute;
+  inset-inline-start: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  opacity: 0;
+}
+.itemContainer:hover .itemOptions,
+.itemContainer:focus-within .itemOptions {
+  opacity: 1;
+}
+.avatarSlot {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.headerActions {
+  display: flex;
+  margin-inline-start: auto;
+}
+.notificationRow {
+  display: flex;
+  align-items: center;
+  margin: 12px;
+  min-height: 50px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+.notificationLink {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 21px;
+}
+.notificationLink span {
+  flex: 1;
+  color: var(--text);
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 600;
+  line-height: calc(22px * var(--text-scale, 1));
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .notificationLink {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+}
+.noSelectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.selectionContent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 0;
+  padding: max(16px, calc(34.375dvh - 64px)) 16px 24px;
+  overflow-y: auto;
+}
+.selectionContent img {
+  flex: none;
+  margin-bottom: 10px;
+}
+.selectionContent h2 {
+  font-size: calc(17px * var(--text-scale, 1));
+  line-height: 27px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.compose[data-overlay-edge='left'] {
+  left: 16px;
+  inset-block-end: 16px;
+}
+
+.skeletonAvatar {
+  inline-size: 44px;
+  block-size: 44px;
+  flex: none;
+}
+.skeletonName {
+  inline-size: 52%;
+  block-size: calc(8px * var(--text-scale, 1));
+}
+.skeletonPreview {
+  inline-size: 80%;
+  block-size: calc(6px * var(--text-scale, 1));
+  margin-block-start: calc(8px * var(--text-scale, 1));
+}
+.skeletonTime {
+  align-self: flex-start;
+  inline-size: 24px;
+  block-size: 6px;
+  margin-block-start: 4px;
+}
+
+.optionsDialog {
+  --dialog-max-width: 354px;
+  --dialog-radius: 16px;
+  --dialog-border: 1px solid var(--line);
+}
+.optionsDialog :global(.dialog-heading) {
+  min-block-size: 58px;
+  padding: 6px 18px 6px 7px;
+  border-block-end: 1px solid var(--line);
+}
+.optionsDialog :global(.dialog-heading) h2 {
+  font-size: calc(18px * var(--text-scale, 1));
+  line-height: 1.5;
+  font-weight: 700;
+}
+.optionsDialog :global(.dialog-heading) > button {
+  background: transparent;
+  color: var(--muted);
+}
+.optionsDialog :global(.dialog-body) {
+  padding: 0 7px 10px;
+}
+.optionsList [data-density] {
+  min-block-size: 65px;
+  padding: 7px 14px;
+}
+.optionsList [data-density] strong {
+  font-size: calc(14px * var(--text-scale, 1));
+  line-height: 1.6;
+  font-weight: 650;
+}
+.optionsList [data-density] small {
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.6;
+  font-weight: 400;
+}
+.optionsList [data-density] :global(.v5-row-icon-bare) {
+  inline-size: 36px;
+  block-size: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--soft);
+  color: var(--muted);
+}
+
+@media (max-width: 767px) {
+  .inboxCard[data-inbox-skeleton] > :nth-child(n + 10) {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .optionsDialog {
+    --dialog-max-width: 388px;
+  }
+}
+@media (min-width: 1100px) {
+  .inboxCard[data-inbox-skeleton] > :nth-child(n + 13) {
+    display: none;
+  }
+}
