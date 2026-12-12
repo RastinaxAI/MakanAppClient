@@ -13,7 +13,7 @@ from uuid import UUID
 
 BACKEND = "94.184.32.84"
 PORTS = (8090, 80)
-PATHS = ("/swagger/index.html", "/api/v1/me")
+PATHS = ("/health/live", "/health/ready", "/swagger/index.html", "/api/v1/me")
 TRACE_LOG = re.compile(
     r"\[Makan auth\] Upstream request failed\s*\{\s*"
     r"correlationId: ['\"]([a-f0-9-]{36})['\"],\s*"

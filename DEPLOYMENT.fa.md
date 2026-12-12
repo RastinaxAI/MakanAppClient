@@ -357,7 +357,16 @@ ssh root@89.46.217.168 'bash -s -- TRACE_ID' \
   < /home/omidreza-bagheriyan/Desktop/MakanApp/deployment/check-login.sh
 ```
 
-`TCP_TIMEOUT` یعنی اتصال به پورت برقرار نشده است. `HTTP_TIMEOUT` یعنی اتصال برقرار شده و پاسخ HTTP در مهلت مقرر نرسیده است. پاسخ `HTTP 401` برای درخواست بدون نشست به `/api/v1/me` نشان می‌دهد مسیر HTTP پاسخ می‌دهد. برای بررسی شنونده‌ها و پاسخ محلی، همین فایل را روی سرور بک‌اند با `bash check-login.sh --backend` اجرا کنید. بررسی‌ها فقط خواندنی‌اند و به شمارهٔ تلفن یا کلید پیامک نیاز ندارند.
+`TCP_TIMEOUT` یعنی اتصال به پورت برقرار نشده است. `HTTP_TIMEOUT` یعنی اتصال برقرار شده و پاسخ HTTP در مهلت مقرر نرسیده است. بررسی‌های `/health/live` و `/health/ready` به‌ترتیب وضعیت اجرای API و آمادگی سرویس را گزارش می‌کنند. پاسخ `HTTP 401` برای درخواست بدون نشست به `/api/v1/me` نشان می‌دهد مسیر HTTP پاسخ می‌دهد. [راهنمای انتشار بک‌اند](https://github.com/RastinaxAI/MakanApp/blob/main/docs/production/PUBLISH_GUIDE_FA.md)
+
+برای بررسی محلی روی بک‌اند Linux، فایل را با `bash check-login.sh --backend` اجرا کنید. اگر بک‌اند روی Windows/IIS است، در PowerShell همان سرور این دو فرمان را اجرا کنید. [مستند دستور بررسی پورت در ویندوز](https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection)
+
+```powershell
+Get-NetTCPConnection -State Listen -LocalPort 8090 -ErrorAction SilentlyContinue | Select-Object LocalAddress, LocalPort
+curl.exe --disable --noproxy "*" -sS -o NUL --max-time 8 -w "HTTP %{http_code}`n" -H "Host: 94.184.32.84:8090" http://127.0.0.1:8090/health/ready
+```
+
+اگر بررسی محلی `HTTP 200` می‌دهد و فرانت‌اند `TCP_TIMEOUT` گزارش می‌کند، Binding و مسیر شبکه و فایروال بین `89.46.217.168` و پورت `8090` بک‌اند را بررسی کنید. اگر پورت محلی شنونده ندارد، ابتدا وضعیت سایت تست و سرویس میزبان را بررسی کنید. اگر `/health/live` پاسخ `200` و `/health/ready` پاسخ `503` می‌دهد، علت را در لاگ وابستگی‌های API دنبال کنید.
 
 ### ادامهٔ نصب با imageهای آماده پس از خطای 403 در Docker Hub
 
