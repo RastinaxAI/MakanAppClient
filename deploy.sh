@@ -347,16 +347,22 @@ if (process.env.BACKEND_BASE_URL !== backend || process.env.APP_ORIGIN !== origi
   console.error(`[Runtime] ${origin}: incorrect backend, origin or secure-cookie configuration`);
   process.exit(1);
 }
-const url = `${backend}/swagger/index.html`;
-fetch(url, {signal: AbortSignal.timeout(12000)})
-  .then(async response => {
+async function check(path, timeout) {
+  const url = backend + path;
+  const started = performance.now();
+  try {
+    const response = await fetch(url, {redirect: 'error', signal: AbortSignal.timeout(timeout)});
     await response.body?.cancel();
-    if (response.status !== 200) throw new Error(`HTTP ${response.status}`);
-    console.log(`[API] ${origin} -> ${url}: HTTP 200`);
-  })
-  .catch(error => {
-    console.error(`[API] ${origin} -> ${url}: ${error.cause?.code ?? error.message}`);
-    process.exitCode = Number(unavailableExitCode);
+    console.log(`[API] ${origin} -> ${url}: HTTP ${response.status} (${Math.round(performance.now() - started)} ms)`);
+    return response.status === 200;
+  } catch (error) {
+    console.error(`[API] ${origin} -> ${url}: ${error.cause?.code ?? error.name}`);
+    return false;
+  }
+}
+Promise.all([check('/health/ready', 17000), check('/swagger/index.html', 12000)])
+  .then(results => {
+    if (results.includes(false)) process.exitCode = Number(unavailableExitCode);
   });
 JS
     checks+=("$!")
@@ -525,7 +531,7 @@ case "$COMMAND" in
     case "$backend_status" in
       0) say 'Deployment verified: makanapp.org, learn, management, testlearn, testmanagement.' ;;
       "$BACKEND_UNAVAILABLE")
-        say 'HTTPS verified. All sites are running. Some backend Swagger checks failed.'
+        say 'HTTPS verified. All sites are running. Some backend readiness or Swagger checks failed.'
         printf 'Landing login can be configured now. Run bash deploy.sh verify after restoring backend access.\n' >&2 ;;
       *) die 'Could not verify the application runtime configuration.' ;;
     esac ;;

@@ -15,9 +15,14 @@ import { ApiError } from '@/lib/api/errors';
 import type { components } from '@/generated/api/schema';
 import { usePersonal } from '../provider';
 import { scheduledComposerKey } from './rich-message-model';
-import { BlockReportDialog } from './block-report';
+import dynamic from 'next/dynamic';
 import { useInterfaceCopy } from '@/content/i18n';
 import * as defaultInterfaceCopy from '@/content/fa';
+
+const BlockReportDialog = dynamic(() =>
+  import('./block-report').then((module) => module.BlockReportDialog),
+);
+
 const conversationActionCopy = {
   liveFigmaMessaging: defaultInterfaceCopy.liveFigmaMessaging,
   messagingWorkflow: defaultInterfaceCopy.messagingWorkflow,

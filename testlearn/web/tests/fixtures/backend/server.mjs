@@ -278,6 +278,9 @@ export function fixtureBackend(port = 3457) {
         path: url.pathname,
         query: Object.fromEntries(url.searchParams),
         body: url.pathname.includes('/auth/') ? undefined : body,
+        ...(url.pathname === '/api/v1/auth/otp/challenges'
+          ? { correlationId: req.headers['x-correlation-id'] }
+          : {}),
         ...(url.pathname.startsWith('/api/v1/ai/')
           ? {
               aiHeaders: {

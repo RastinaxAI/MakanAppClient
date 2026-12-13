@@ -20,11 +20,25 @@ import json
 import re
 from getpass import getpass
 
+import httpx
 from sqlalchemy import inspect, text
 
 from app.core.config import Settings
 from app.core.security import Security
 from app.db.session import build_engine
+from app.services.sms import OTP_BASE_URL
+
+
+def console_reachability():
+    url = httpx.URL(OTP_BASE_URL).copy_with(path="/")
+    try:
+        with httpx.Client(timeout=5, follow_redirects=False) as client:
+            response = client.head(url)
+        return f"HTTP {response.status_code}"
+    except httpx.TimeoutException:
+        return "TIMEOUT"
+    except httpx.RequestError:
+        return "CONNECTION_FAILED"
 
 
 def diagnose(phone):
@@ -108,7 +122,9 @@ try:
             break
     if not re.fullmatch(r"09[0-9]{9}", phone):
         raise ValueError("Invalid phone")
-    print(json.dumps(diagnose(phone), indent=2))
+    report = diagnose(phone)
+    report["melipayamak_console_https"] = console_reachability()
+    print(json.dumps(report, indent=2))
 except Exception:
     print(json.dumps({"diagnosis": "CHECK_FAILED", "next_step": "Check migration/container health; no credentials or account data were changed."}))
     raise SystemExit(1) from None

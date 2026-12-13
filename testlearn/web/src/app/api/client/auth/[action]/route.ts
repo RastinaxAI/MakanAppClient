@@ -27,11 +27,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
   const { action } = await params;
   if (!['challenge', 'verify', 'logout', 'reset-local-session'].includes(action))
     return problem(404);
-  const signal = AbortSignal.any([
-    request.signal,
-    AbortSignal.timeout(network.timeouts.authentication),
-  ]);
-  const started = Date.now();
+  // The challenge includes the provider's send budget as well as database work.
+  const timeout =
+    action === 'challenge' ? network.timeouts.otpChallenge : network.timeouts.authentication;
+  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(timeout)]);
+  const started = performance.now();
+  const correlationId = randomUUID();
   let upstreamPath: string | undefined;
   try {
     if (action === 'logout' || action === 'reset-local-session') {
@@ -61,25 +62,30 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
     if (!phone.success) return problem(400, 'VALIDATION_ERROR');
     const otp = action === 'verify' ? otpInputSchema.safeParse(input.code) : null;
     if (otp && !otp.success) return problem(400, 'VALIDATION_ERROR');
-    upstreamPath = action === 'challenge' ? '/api/v1/auth/otp/challenges' : '/api/v1/auth/otp/verify';
+    upstreamPath =
+      action === 'challenge' ? '/api/v1/auth/otp/challenges' : '/api/v1/auth/otp/verify';
     const response = await backendFetch(upstreamPath, {
       method: 'POST',
       signal,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Correlation-ID': correlationId },
       body: JSON.stringify({
         ...input,
         phoneNumber: phone.data,
         ...(otp?.success ? { code: otp.data } : {}),
       }),
     });
-    if (!response.ok || action === 'challenge')
-      return safeResponse(
+    if (!response.ok || action === 'challenge') {
+      const result = await safeResponse(
         response,
         action === 'challenge' ? { $ref: '#/components/schemas/RequestOtpResult' } : null,
       );
+      signal.throwIfAborted();
+      return result;
+    }
     const tokens = validator({ $ref: '#/components/schemas/VerifyOtpResult' }).safeParse(
       await response.json().catch(() => null),
     );
+    signal.throwIfAborted();
     if (!tokens.success) return problem(502, 'CONTRACT_MISMATCH');
     const value = tokens.data as {
       accessToken: string;
@@ -92,11 +98,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
     let createdSessionId: string | undefined;
     try {
       upstreamPath = '/api/v1/me';
-      const me = await backendFetch(upstreamPath, { signal }, value.accessToken);
-      if (!me.ok) return safeResponse(me);
+      const me = await backendFetch(
+        upstreamPath,
+        { signal, headers: { 'X-Correlation-ID': correlationId } },
+        value.accessToken,
+      );
+      if (!me.ok) {
+        const result = await safeResponse(me);
+        signal.throwIfAborted();
+        return result;
+      }
       const identity = validator({ $ref: '#/components/schemas/CurrentUserResult' }).safeParse(
         await me.json().catch(() => null),
       );
+      signal.throwIfAborted();
       upstreamPath = undefined;
       if (
         !identity.success ||
@@ -139,12 +154,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
     const status =
       error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name) ? 504 : 503;
     if (!upstreamPath || request.signal.aborted) return problem(status, 'UPSTREAM_UNAVAILABLE');
-    const correlationId = randomUUID();
     console.warn('[Makan auth] Upstream request failed', {
       correlationId,
       path: upstreamPath,
       status,
-      elapsedMs: Date.now() - started,
+      elapsedMs: Math.round(performance.now() - started),
     });
     return problem(status, { code: 'UPSTREAM_UNAVAILABLE', correlationId });
   }

@@ -6,6 +6,7 @@
     "upstream": 25000,
     "ai": 180000,
     "authentication": 10000,
+    "otpChallenge": 20000,
     "cleanup": 2000
   },
   "limits": {

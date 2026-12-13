@@ -392,7 +392,7 @@ esac
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn("compose up -d --no-build --wait --wait-timeout 300", result.stdout)
         self.assertIn("public verified", result.stdout)
-        self.assertIn("HTTPS verified. All sites are running. Some backend Swagger checks failed.", result.stdout)
+        self.assertIn("HTTPS verified. All sites are running. Some backend readiness or Swagger checks failed.", result.stdout)
         self.assertNotIn("Deployment verified:", result.stdout)
         for application in ("app", "testapp", "management", "testmanagement"):
             self.assertIn("Backend checked from " + application, result.stdout.splitlines())

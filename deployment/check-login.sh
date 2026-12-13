@@ -28,16 +28,19 @@ const paths = process.argv.slice(3);
 
 function probe(path) {
   return new Promise(resolve => {
+    const started = performance.now();
+    const elapsed = () => Math.round(performance.now() - started);
+    const timeout = path === '/health/ready' ? 17000 : 8000;
     let connected = false;
-    const request = http.get(origin + path, {agent: false, signal: AbortSignal.timeout(8000)}, response => {
-      resolve({path, status: response.statusCode});
+    const request = http.get(origin + path, {agent: false, signal: AbortSignal.timeout(timeout)}, response => {
+      resolve({path, status: response.statusCode, elapsedMs: elapsed()});
       response.destroy();
     });
     request.on('socket', socket => socket.once('connect', () => { connected = true; }));
     request.on('error', error => {
       const phase = connected ? 'HTTP' : 'TCP';
       const result = error.name === 'AbortError' ? `${phase}_TIMEOUT` : `${phase}_ERROR`;
-      resolve({path, result});
+      resolve({path, result, elapsedMs: elapsed()});
     });
   });
 }
@@ -52,14 +55,17 @@ Promise.all(paths.map(probe)).then(probes => console.log(JSON.stringify({
 
 def probe(address, port, path):
     authority = BACKEND if port == 80 else f"{BACKEND}:{port}"
+    deadline = 17 if path == "/health/ready" else 8
+    timing = ""
     try:
         response = subprocess.run(
             ["curl", "--disable", "--noproxy", "*", "--silent", "--output", "/dev/null",
-             "--connect-timeout", "4", "--max-time", "8", "--header", f"Host: {authority}",
-             "--write-out", "%{http_code} %{time_connect}", f"http://{address}:{port}{path}"],
-            capture_output=True, text=True, timeout=10,
+             "--connect-timeout", "4", "--max-time", str(deadline), "--header", f"Host: {authority}",
+             "--write-out", "%{http_code} %{time_connect} %{time_total}", f"http://{address}:{port}{path}"],
+            capture_output=True, text=True, timeout=deadline + 2,
         )
-        status, connect = response.stdout.split()
+        status, connect, total = response.stdout.split()
+        timing = f" elapsed_ms={round(float(total) * 1000)}"
         if status != "000":
             result = f"HTTP {int(status)}"
         else:
@@ -67,7 +73,7 @@ def probe(address, port, path):
             result = f"{phase}_{'TIMEOUT' if response.returncode == 28 else 'ERROR'}"
     except (OSError, ValueError, subprocess.TimeoutExpired):
         result = "PROBE_UNAVAILABLE"
-    return f"{address}:{port}{path} {result}"
+    return f"{address}:{port}{path} {result}{timing}"
 
 
 def probe_host(address, label):
@@ -118,13 +124,13 @@ def check_frontend(trace):
                 print(f"[trace] {'LOGS_UNAVAILABLE' if logs.returncode else 'NOT_IN_RECENT_TESTAPP_LOGS'}", flush=True)
 
         origin = f"http://{BACKEND}:8090"
-        response = docker("exec", "-i", container, "node", "-", origin, *PATHS, program=CONTAINER_PROBE)
+        response = docker("exec", "-i", container, "node", "-", origin, *PATHS, program=CONTAINER_PROBE, timeout=20)
         response.check_returncode()
         data = json.loads(response.stdout)
         print(f"[testlearn container] routing_matches={str(data['routingMatches']).lower()}", flush=True)
         for item in data["probes"]:
             result = f"HTTP {item['status']}" if "status" in item else item["result"]
-            print(f"[testlearn container] {origin}{item['path']} {result}", flush=True)
+            print(f"[testlearn container] {origin}{item['path']} {result} elapsed_ms={item['elapsedMs']}", flush=True)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError):
         print("[testlearn container] DIAGNOSTICS_UNAVAILABLE", flush=True)
 

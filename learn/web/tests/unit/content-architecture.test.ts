@@ -48,6 +48,8 @@ describe('editable content and endpoint architecture', () => {
     expect(network).not.toHaveProperty('backendOrigin');
     expect(network).not.toHaveProperty('appOrigin');
     expect(network.timeouts.authentication).toBeLessThan(network.timeouts.upstream);
+    expect(network.timeouts.otpChallenge).toBeGreaterThan(network.timeouts.authentication);
+    expect(network.timeouts.otpChallenge).toBeLessThan(network.timeouts.upstream);
   });
   it('returns the study studio to the assistant even on direct entry', () => {
     expect(defaultBackTarget('/personal/assistant/studio')).toBe('/personal/assistant');

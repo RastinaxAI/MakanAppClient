@@ -19,7 +19,8 @@ import { ConfirmAction } from '@/components/ui/confirm-action';
 import { ErrorState } from '@/components/ui/states';
 import { Button } from '@/components/ui/button';
 import { PageLead } from '@/components/ui/page-lead';
-import { MessageActions, type MessageActionMode } from './message-actions';
+import type { MessageActionMode } from './message-actions';
+import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState, type ReactNode, type ComponentProps } from 'react';
 import type { components } from '@/generated/api/schema';
 import { ProfileAvatar } from '../profile-photo';
@@ -28,6 +29,11 @@ import { messageLinks, fileTransferPath } from './media-model';
 import { usePersonal } from '../provider';
 import s from './messenger.module.css';
 import * as defaultInterfaceCopy from '@/content/fa';
+
+const MessageActions = dynamic(() =>
+  import('./message-actions').then((module) => module.MessageActions),
+);
+
 const interfaceCopyForMessageBubble = {
   liveFigmaMessaging: defaultInterfaceCopy.liveFigmaMessaging,
   messengerPdf: defaultInterfaceCopy.messengerPdf,
@@ -402,7 +408,7 @@ export function MessageBubble({
           onConfirm={onDelete}
         />
       )}
-      {message && (
+      {message && actionMode && (
         <MessageActions
           mode={actionMode}
           message={message}

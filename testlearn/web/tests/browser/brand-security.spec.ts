@@ -302,23 +302,30 @@ test('a slow OTP service releases the form within its deadline without silently 
   page,
   request,
 }) => {
+  const path = '/api/v1/auth/otp/challenges';
   await request.post(fixture + '/__test__/fault', {
-    data: { path: '/auth/otp/challenges', method: 'POST', delay: 12000 },
+    data: { path, method: 'POST', delay: 25000 },
   });
   await page.goto('/enter');
   await page.getByLabel('شماره همراه', { exact: true }).fill('09120000199');
   const action = page.getByRole('button', { name: 'دریافت کد تأیید', exact: true });
-  const start = Date.now();
+  const pending = page.waitForResponse('**/api/client/auth/challenge');
   await action.click();
   await expect(
     page.getByRole('alert').and(page.locator(':not(#__next-route-announcer__)')),
   ).toContainText('پاسخ سرویس ورود طول کشید', {
-    timeout: 15000,
+    timeout: 24000,
   });
-  expect(Date.now() - start).toBeLessThan(13500);
+  const response = await pending;
+  expect(response.status()).toBe(504);
+  const error = await response.json();
+  expect(error.code).toBe('UPSTREAM_UNAVAILABLE');
+  expect(error.correlationId).toMatch(/^[a-f0-9-]{36}$/);
+  expect(response.headers()['x-correlation-id']).toBe(error.correlationId);
+  await expect(page.getByRole('alert').filter({ hasText: error.correlationId })).toBeVisible();
   await expect(action).toBeEnabled();
   const state = await (await request.get(fixture + '/__test__/state')).json();
-  expect(
-    state.requests.filter((r: { path: string }) => r.path === '/api/v1/auth/otp/challenges'),
-  ).toHaveLength(1);
+  expect(state.requests.filter((r: { path: string }) => r.path === path)).toEqual([
+    expect.objectContaining({ method: 'POST', correlationId: error.correlationId }),
+  ]);
 });

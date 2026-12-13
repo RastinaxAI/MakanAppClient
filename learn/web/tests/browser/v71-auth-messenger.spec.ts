@@ -39,7 +39,9 @@ test.beforeEach(async ({ request }) => {
   await request.post(fixture + '/__test__/design');
 });
 
-test('a slow OTP challenge returns a correlation ID and is never replayed', async ({ request }) => {
+test('a responsive OTP challenge can complete after the old ten-second deadline', async ({
+  request,
+}) => {
   const path = '/api/v1/auth/otp/challenges';
   await request.post(fixture + '/__test__/fault', {
     data: { path, method: 'POST', delay: 12000 },
@@ -48,11 +50,8 @@ test('a slow OTP challenge returns a correlation ID and is never replayed', asyn
     headers: { Origin: origin },
     data: { phoneNumber: '09120000101' },
   });
-  expect(response.status()).toBe(504);
-  const error = await response.json();
-  expect(error.code).toBe('UPSTREAM_UNAVAILABLE');
-  expect(error.correlationId).toMatch(/^[a-f0-9-]{36}$/);
-  expect(response.headers()['x-correlation-id']).toBe(error.correlationId);
+  expect(response.status()).toBe(202);
+  expect(await response.json()).toMatchObject({ challengeId: expect.any(String) });
   const state = await (await request.get(fixture + '/__test__/state')).json();
   expect(state.requests.filter((entry: { path: string }) => entry.path === path)).toHaveLength(1);
 });
