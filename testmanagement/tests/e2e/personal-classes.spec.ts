@@ -80,6 +80,7 @@ test('reviews a real request version without treating approval as readiness or s
     finalManagerUserId: null,
   });
   await expect(page.getByText(/درخواست تأیید شده است/)).toBeVisible();
+  await expect(page.locator('.staff-case-summary')).toBeFocused();
   await expect(
     page.locator('.staff-case-summary').getByText('در حال آماده‌سازی', { exact: true }),
   ).toBeVisible();

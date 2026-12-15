@@ -40,13 +40,15 @@ export function GlobalSearch({
     const t = setTimeout(() => setTerm(input.trim()), 250);
     return () => clearTimeout(t);
   }, [input]);
+  const currentTerm = input.trim();
+  const showResults = open && currentTerm === term && term.length >= 2;
   const orgs = useApi<components['schemas']['PlatformOrganizationPage']>(
     '/api/admin/v1/organizations?search=' + encodeURIComponent(term) + '&page=1&pageSize=5',
-    open && term.length >= 2,
+    showResults,
   );
   const users = useApi<components['schemas']['PlatformUserPage']>(
     '/api/admin/v1/users?search=' + encodeURIComponent(term) + '&page=1&pageSize=5',
-    open && term.length >= 2,
+    showResults,
   );
   if (!available) return null;
   function openResult() {
@@ -85,7 +87,8 @@ export function GlobalSearch({
               placeholder="حداقل دو حرف بنویسید…"
             />
           </div>
-          {term.length >= 2 && (
+          {currentTerm.length >= 2 && currentTerm !== term && <p role="status">در حال جست‌وجو…</p>}
+          {showResults && (
             <div className="global-search-results">
               {can('/api/admin/v1/organizations') && (
                 <section>

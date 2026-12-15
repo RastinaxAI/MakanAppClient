@@ -6,6 +6,26 @@
 
 برای ارتقا به دامنه‌های `learn.makanapp.org` و `testlearn.makanapp.org`، رکوردهای A هر دو نام را در حالت DNS only روی `89.46.217.168` قرار بده. `learn` و `management` به بک‌اند پورت ۸۰ و `testlearn` و `testmanagement` به پورت ۸۰۹۰ وصل می‌شوند. مسیرها و پارامترهای نشانی‌های قبلی هنگام هدایت به دامنهٔ جدید حفظ می‌شوند. اسکریپت پیش از migration از داده‌های لندینگ پشتیبان می‌گیرد.
 
+## آپدیت هر پنج وب‌سایت روی نصب فعلی
+
+بستهٔ ساخته‌شده با `--web-images` پنج ایمیج وب را در یک فایل دارد. این راه‌انداز فقط کانتینرهای وب `learn`، `testlearn`، `management`، `testmanagement` و لندینگ را بالا می‌آورد و به سرویس موجود API لندینگ وصل می‌شود. در ترمینال کامپیوتر، نام فایل زیر را با نام دقیق بستهٔ دریافتی جایگزین کن.
+
+```bash
+cd /home/omidreza-bagheriyan/Desktop/MakanApp/release
+scp makanapp-web-update.sh makanapp-web-update.sh.sha256 root@89.46.217.168:/root/
+ssh -t root@89.46.217.168
+```
+
+در ترمینال سرور، صحت فایل را بررسی کن و بسته را اجرا کن.
+
+```bash
+cd /root
+sha256sum -c makanapp-web-update.sh.sha256 &&
+bash ./makanapp-web-update.sh
+```
+
+بعد از `Website update complete` از `bash /opt/makanapp/deploy.sh verify` برای بررسی HTTPS و بک‌اندها استفاده کن. دستور `bash /opt/makanapp/deployment/check-login.sh 8090` مسیر `testlearn` و `testmanagement` را از داخل کانتینرهایشان می‌سنجد. می‌توانی کد کامل خطا را با `--trace` بعد از پورت وارد کنی.
+
 ## آپدیت learn و testlearn با یک فایل
 
 بستهٔ ساخته‌شده با `--client-images` سورس اجرایی و ایمیج آمادهٔ دو کلاینت را دارد. روی نصب فعلی، اسکریپت مسیر بک‌اند هر چهار دامنه را بررسی می‌کند و فقط دو کلاینت را با ایمیج‌های داخل فایل و volumeهای نشست موجود بالا می‌آورد. اگر راه‌اندازی آن‌ها ناموفق باشد، ایمیج‌های قبلی را دوباره اجرا می‌کند.
@@ -30,7 +50,7 @@ bash ./makanapp-client-update.sh
 
 ```bash
 bash /opt/makanapp/deploy.sh verify
-bash /opt/makanapp/deployment/check-login.sh TRACE_ID
+bash /opt/makanapp/deployment/check-login.sh 8090
 ```
 
 برای بررسی شمارهٔ مدیر، کلید ذخیره‌شده و اتصال HTTPS به کنسول ملی‌پیامک از کانتینر لندینگ، این دستور را روی سرور بزن و شماره را در ورودی مخفی وارد کن.

@@ -32,6 +32,7 @@ Usage: bash deploy.sh [command]
   package      Build release/makanapp-upgrade.sh on your computer
                Optional: --images PATH binds an archive built from the same commit
                --client-images PATH embeds the two updated client images in one installer
+               --web-images PATH embeds the five updated website images in one installer
   install      Install Docker Engine and Compose on Ubuntu/Debian
   init         Generate or validate persistent keys; never replace an existing env file
                New server: --server-ip PUBLIC_IPV4 [--server-ipv6 PUBLIC_IPV6]

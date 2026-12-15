@@ -66,6 +66,8 @@ const businessMessages: Record<string, string> = {
   PERSONAL_CLASS_NOT_READY: 'آماده‌سازی کلاس هنوز تکمیل نشده است. پیشرفت همان کلاس را بررسی کنید.',
   PERSONAL_CLASS_REQUEST_CONFLICT:
     'وضعیت درخواست کلاس تغییر کرده است. پرونده و سوابق تصمیم را تازه کنید.',
+  PERSONAL_CLASS_SUBMISSION_UNAVAILABLE:
+    'نسخهٔ ارسالی این درخواست در دسترس نیست. پس از دریافت نسخه می‌توانید تصمیم ثبت کنید.',
   PERSONAL_CLASS_VERSION_CONFLICT:
     'نسخه کلاس یا عضویت تغییر کرده است. اطلاعات جاری را دوباره دریافت کنید.',
   PERSONAL_CLASS_LAST_MANAGER_REQUIRED: 'حداقل یک مدیر فعال باید برای کلاس باقی بماند.',

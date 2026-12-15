@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only diagnostics for testlearn OTP timeouts. All network probes are GETs.
+# Read-only diagnostics for the client and management routes. All probes are GETs.
 set -Eeuo pipefail
 
 exec python3 - "$@" <<'PY'
@@ -12,7 +12,10 @@ import subprocess
 from uuid import UUID
 
 BACKEND = "94.184.32.84"
-PORTS = (8090, 80)
+SITES_BY_PORT = {
+    8090: (("testapp", "testlearn"), ("testmanagement", "testmanagement")),
+    80: (("app", "learn"), ("management", "management")),
+}
 PATHS = ("/health/live", "/health/ready", "/swagger/index.html", "/api/v1/me")
 TRACE_LOG = re.compile(
     r"\[Makan auth\] Upstream request failed\s*\{\s*"
@@ -24,7 +27,8 @@ TRACE_LOG = re.compile(
 CONTAINER_PROBE = r"""
 const http = require('node:http');
 const origin = process.argv[2];
-const paths = process.argv.slice(3);
+const appOrigin = process.argv[3];
+const paths = process.argv.slice(4);
 
 function probe(path) {
   return new Promise(resolve => {
@@ -47,7 +51,7 @@ function probe(path) {
 
 Promise.all(paths.map(probe)).then(probes => console.log(JSON.stringify({
   routingMatches: process.env.BACKEND_BASE_URL === origin &&
-    process.env.APP_ORIGIN === 'https://testlearn.makanapp.org',
+    process.env.APP_ORIGIN === appOrigin && process.env.COOKIE_SECURE === 'true',
   probes,
 })));
 """
@@ -76,14 +80,14 @@ def probe(address, port, path):
     return f"{address}:{port}{path} {result}{timing}"
 
 
-def probe_host(address, label):
-    jobs = [(address, port, path) for port in PORTS for path in PATHS]
-    with ThreadPoolExecutor(max_workers=len(jobs)) as workers:
+def probe_host(address, label, ports):
+    jobs = [(address, port, path) for port in ports for path in PATHS]
+    with ThreadPoolExecutor(max_workers=min(4, len(jobs))) as workers:
         for result in workers.map(lambda job: probe(*job), jobs):
             print(f"[{label}] {result}", flush=True)
 
 
-def check_backend():
+def check_backend(ports):
     try:
         response = subprocess.run(
             ["ss", "-H", "-ltn", "( sport = :80 or sport = :8090 )"],
@@ -93,10 +97,12 @@ def check_backend():
         print("[backend listeners] " + (", ".join(listeners) or "NONE"), flush=True)
     except (OSError, subprocess.SubprocessError):
         print("[backend listeners] UNAVAILABLE", flush=True)
-    probe_host("127.0.0.1", "backend loopback")
+    probe_host("127.0.0.1", "backend loopback", ports)
 
 
-def check_frontend(trace):
+def check_container(site, port, trace):
+    service, host = site
+    label = f"[{host} container]"
     environment = dict(os.environ)
     environment.pop("DOCKER_CONTEXT", None)
     engine = ["docker", "--host", environment.get("MAKAN_DOCKER_HOST", "unix:///var/run/docker.sock")]
@@ -107,43 +113,62 @@ def check_frontend(trace):
 
     try:
         containers = docker("ps", "--filter", "label=com.docker.compose.project=makan-platform",
-                            "--filter", "label=com.docker.compose.service=testapp", "--format", "{{.ID}}")
+                            "--filter", f"label=com.docker.compose.service={service}", "--format", "{{.ID}}")
         containers.check_returncode()
         ids = containers.stdout.split()
         if len(ids) != 1:
-            print("[testlearn container] EXPECTED_ONE_RUNNING_TESTAPP", flush=True)
+            print(f"{label} EXPECTED_ONE_RUNNING_CONTAINER", flush=True)
             return
         container = ids[0]
-        if trace:
+        if trace and service in ("app", "testapp"):
             logs = docker("logs", "--tail", "2000", container)
             matches = [event for event in TRACE_LOG.findall(logs.stdout + "\n" + logs.stderr) if event[0] == trace]
             if matches:
                 _, path, status, elapsed = matches[-1]
-                print(f"[trace] {trace} {path} HTTP {status} elapsed_ms={elapsed}", flush=True)
+                print(f"{label} trace={trace} {path} HTTP {status} elapsed_ms={elapsed}", flush=True)
             else:
-                print(f"[trace] {'LOGS_UNAVAILABLE' if logs.returncode else 'NOT_IN_RECENT_TESTAPP_LOGS'}", flush=True)
+                print(f"{label} {'LOGS_UNAVAILABLE' if logs.returncode else 'TRACE_NOT_IN_RECENT_LOGS'}", flush=True)
 
-        origin = f"http://{BACKEND}:8090"
-        response = docker("exec", "-i", container, "node", "-", origin, *PATHS, program=CONTAINER_PROBE, timeout=20)
+        authority = BACKEND if port == 80 else f"{BACKEND}:{port}"
+        origin = f"http://{authority}"
+        response = docker("exec", "-i", container, "node", "-", origin, f"https://{host}.makanapp.org",
+                          *PATHS, program=CONTAINER_PROBE, timeout=20)
         response.check_returncode()
         data = json.loads(response.stdout)
-        print(f"[testlearn container] routing_matches={str(data['routingMatches']).lower()}", flush=True)
+        print(f"{label} routing_matches={str(data['routingMatches']).lower()}", flush=True)
         for item in data["probes"]:
             result = f"HTTP {item['status']}" if "status" in item else item["result"]
-            print(f"[testlearn container] {origin}{item['path']} {result} elapsed_ms={item['elapsedMs']}", flush=True)
+            print(f"{label} {origin}{item['path']} {result} elapsed_ms={item['elapsedMs']}", flush=True)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError):
-        print("[testlearn container] DIAGNOSTICS_UNAVAILABLE", flush=True)
+        print(f"{label} DIAGNOSTICS_UNAVAILABLE", flush=True)
 
 
-parser = argparse.ArgumentParser(description="Check Makan's login path without sending an OTP.")
-parser.add_argument("trace", nargs="?", type=UUID, help="optional login correlation ID")
+parser = argparse.ArgumentParser(prog="check-login.sh", description="Check Makan's login paths without sending an OTP.")
+parser.add_argument("target", nargs="?", help="80 for production, 8090 for test, or a testlearn login correlation ID")
+parser.add_argument("--trace", type=UUID, help="login correlation ID from the affected client")
 parser.add_argument("--backend", action="store_true", help="run on 94.184.32.84 to check local API listeners")
 args = parser.parse_args()
+ports = tuple(SITES_BY_PORT)
+trace = str(args.trace) if args.trace else None
+if args.target in ("80", "8090"):
+    ports = (int(args.target),)
+elif args.target is not None:
+    if trace:
+        parser.error("use --trace once with an optional port of 80 or 8090")
+    try:
+        trace = str(UUID(args.target))
+    except ValueError:
+        parser.error("use port 80 or 8090, or copy the full login correlation ID")
+    ports = (8090,)
 if args.backend:
-    check_backend()
+    check_backend(ports)
 else:
     with ThreadPoolExecutor(max_workers=1) as worker:
-        host = worker.submit(probe_host, BACKEND, "frontend host")
-        check_frontend(str(args.trace) if args.trace else None)
+        host = worker.submit(probe_host, BACKEND, "frontend host", ports)
+        for port in ports:
+            with ThreadPoolExecutor(max_workers=2) as containers:
+                queries = [containers.submit(check_container, site, port, trace) for site in SITES_BY_PORT[port]]
+                for query in queries:
+                    query.result()
         host.result()
 PY

@@ -12,7 +12,7 @@ const bindings = Object.fromEntries(
         !/^\/api\/admin\/v1\/(?:roles|role-assignments|users|organizations|education|audit-logs|moderation)(?:\/|$)/.test(
           o.path,
         ) &&
-        !/\/library\/sources|\/personal-class|\/school-applications|\/support\/|\/privacy\/|\/operations\/|\/finance\/|\/expanded-context$|\/enforce-content-removal$/.test(
+        !/\/library\/sources|\/personal-class|\/school-applications|\/support\/|\/privacy\/|\/operations\/|\/finance\/|\/terms(?:\/|$)|\/expanded-context$|\/enforce-content-removal$/.test(
           o.path,
         ),
     )

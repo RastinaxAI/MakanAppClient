@@ -52,6 +52,83 @@ async function openSchoolDecision(page: Page, decision: string, reason: string) 
 }
 test.beforeEach(() => control({ reset: true }));
 
+test('outdated global search links disappear before the next debounced request', async ({
+  page,
+}) => {
+  await login(page);
+  await page.getByRole('button', { name: 'جست‌وجوی سازمان یا کاربر', exact: true }).click();
+  const search = page.getByRole('textbox', { name: 'عبارت جست‌وجوی سراسری' });
+  const result = page.locator('.global-search-results .search-result').first();
+  await search.fill('مدرسه');
+  await expect(result).toBeVisible();
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 500));
+  await search.fill('عبارت تازه');
+  expect(await result.isVisible()).toBe(false);
+  await search.clear();
+  expect(await result.isVisible()).toBe(false);
+  await expect(search).toBeFocused();
+  await page.clock.resume();
+});
+
+test('shrinking queues replace invalid pages and distinguish local matches from the total', async ({
+  page,
+}) => {
+  const seeded = records();
+  await control({ schoolRecords: seeded });
+  await login(page);
+  await page.goto('/admin/requests?kind=school&page=2&pageSize=1');
+  await expect(page.getByRole('link', { name: /آموزشگاه دوم سپهر/ })).toBeVisible();
+  await control({ schoolRecords: { [id]: seeded[id] } });
+  await page.getByRole('button', { name: 'به‌روزرسانی فهرست', exact: true }).click();
+  await expect(page).toHaveURL(/kind=school&page=1&pageSize=1$/);
+  await expect(page.getByRole('link', { name: /آموزشگاه آزمایشی سپهر/ })).toBeVisible();
+  const search = page.getByRole('textbox', { name: 'جست‌وجو در این صفحه' });
+  await search.fill('نام ناموجود');
+  await search.press('Enter');
+  await expect(page.getByText('۰ نتیجه در این صفحه', { exact: true })).toBeVisible();
+  await expect(page.getByText('۱ مورد در مجموع', { exact: true })).toBeVisible();
+  await expect(search).toBeFocused();
+  const filter = page.getByRole('button', { name: 'نمایش فیلترهای بیشتر', exact: true });
+  await filter.click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('select[name=status]').selectOption('Submitted');
+  await dialog.getByRole('button', { name: 'اعمال فیلتر', exact: true }).click();
+  await expect(page).toHaveURL(/status=Submitted/);
+  await expect(filter).toBeFocused();
+});
+
+test('the account closes back to its trigger, and legacy tabs select the displayed panel', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page);
+  const account = page.getByRole('button', { name: 'حساب کارکنان و تنظیمات', exact: true });
+  await account.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(account).toBeFocused();
+  await page.goto('/admin/account?tab=retired-device-settings');
+  await expect(page).toHaveTitle(/حساب و امنیت/);
+  await expect(page.getByRole('heading', { name: 'اطلاعات حساب', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'حساب کاربری', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  const menu = page.getByRole('button', { name: 'باز کردن منو', exact: true });
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  await page
+    .getByRole('dialog', { name: 'منوی مدیریت', exact: true })
+    .getByRole('button', { name: 'حساب کارکنان و تنظیمات', exact: true })
+    .press('Enter');
+  await expect(page.getByRole('dialog', { name: 'حساب کارکنان', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+});
+
 test('queue search is directly usable at all frame sizes and keeps the current local page', async ({
   page,
 }) => {
@@ -129,7 +206,9 @@ test('dashboard retries a failed counter in place and the mobile menu opens glob
 test('two independent cases preserve filtered queue, selection, page, scroll, audit and browser back', async ({
   page,
 }) => {
-  await control({ schoolRecords: records() });
+  const seeded = records();
+  seeded[other].status = 'UnderReview';
+  await control({ schoolRecords: seeded });
   await login(page);
   await page.setViewportSize({ width: 390, height: 600 });
   const queue = '/admin/requests?kind=school&q=سپهر&page=2&pageSize=1';
@@ -181,11 +260,14 @@ test('two independent cases preserve filtered queue, selection, page, scroll, au
 test('version conflict preserves operator feedback and only retries against a fresh server version', async ({
   page,
 }) => {
-  await control({ schoolRecords: records() });
+  const fresh = records();
+  fresh[id].status = 'UnderReview';
+  await control({ schoolRecords: fresh });
   await login(page);
   await page.goto('/admin/school-applications/' + id);
   const dialog = await openSchoolDecision(page, 'Approved', 'تأیید با مدارک بررسی‌شده');
-  const fresh = records();
+  await dialog.getByRole('button', { name: 'مدیر اولیه', exact: true }).click();
+  await dialog.locator('.entity-option').first().click();
   fresh[id].version = 8;
   await control({ schoolRecords: fresh });
   await dialog.getByRole('button', { name: 'تأیید پرونده', exact: true }).click();
@@ -203,6 +285,9 @@ test('version conflict preserves operator feedback and only retries against a fr
     1, 8,
   ]);
   expect(events[0].body.clientOperationId).not.toBe(events[1].body.clientOperationId);
+  expect(
+    events.map((e: { body: { initialManagerUserId: string } }) => e.body.initialManagerUserId),
+  ).toEqual([id, id]);
   expect((await inspect()).schoolAudit).toHaveLength(1);
 });
 
@@ -323,6 +408,9 @@ test('all 15 ADM routes and active extensions render at their Figma dimensions w
       });
     }
   }
+  const schoolRecords = records();
+  schoolRecords[id].status = 'UnderReview';
+  await control({ schoolRecords });
   for (const [size, width, height] of [
     ['desktop', 1440, 960],
     ['tablet', 820, 1024],

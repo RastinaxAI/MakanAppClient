@@ -106,6 +106,23 @@ test('manifest, icons, worker headers and static-only cache are installable', as
   ).toBe(true);
 });
 
+test('installation help is available under account notifications', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.addEventListener(
+      'beforeinstallprompt',
+      (event) => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      },
+      true,
+    );
+  });
+  await settings(page);
+  const install = page.getByRole('button', { name: 'نصب پنل روی دستگاه', exact: true });
+  await install.click();
+  await expect(page.getByRole('dialog', { name: 'نصب پنل ماکان' })).toBeVisible();
+});
+
 test('offline navigation never restores cached account or API data', async ({ page, context }) => {
   await login(page);
   await page.goto('/admin/users');

@@ -32,6 +32,7 @@ import {
 import { officialMetadataMatches } from './official-model';
 import { ConversationItem } from './conversation-item';
 import { useConversationSelection } from './selection';
+import { useMessagingLive } from './live';
 import s from './messenger.module.css';
 import t from './messaging-theme.module.css';
 import { conversationTitle, messageTime } from './model';
@@ -107,6 +108,7 @@ function ContextMessenger({
   const criteria = readInboxCriteria(search);
   const { filter, view } = criteria;
   const cache = useQueryClient();
+  const { snapshotInterval } = useMessagingLive();
   const inboxSlot = `inbox:${filter}:${view}`;
   const [pageRequest, setPageRequest] = useState<{ slot: string; count: number }>();
   const requestedPages = pageRequest?.slot === inboxSlot ? pageRequest.count : 1;
@@ -118,7 +120,7 @@ function ContextMessenger({
   );
   const inbox = useInfiniteQuery({
     ...inboxQuery,
-    refetchInterval: 5000,
+    refetchInterval: snapshotInterval,
     enabled: showInbox,
   });
   function retryInbox() {

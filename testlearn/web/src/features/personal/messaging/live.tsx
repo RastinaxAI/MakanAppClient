@@ -15,8 +15,14 @@ import {
   type ReactNode,
 } from 'react';
 type LiveState = 'connecting' | 'live' | 'fallback';
-type Live = { state: LiveState; subscribe: (id: string) => () => void };
-const Context = createContext<Live>({ state: 'fallback', subscribe: () => () => {} });
+const fallbackSnapshotInterval = 5000;
+const liveSnapshotInterval = 30000;
+type Live = { state: LiveState; snapshotInterval: number; subscribe: (id: string) => () => void };
+const Context = createContext<Live>({
+  state: 'fallback',
+  snapshotInterval: fallbackSnapshotInterval,
+  subscribe: () => () => {},
+});
 export function MessagingLiveProvider({
   userId,
   revision,
@@ -221,6 +227,8 @@ export function MessagingLiveProvider({
   const value = useMemo<Live>(
     () => ({
       state,
+      // Live updates and replay already refresh active queries when data changes.
+      snapshotInterval: state === 'live' ? liveSnapshotInterval : fallbackSnapshotInterval,
       subscribe(id) {
         const count = active.current.get(id) ?? 0;
         active.current.set(id, count + 1);

@@ -114,6 +114,9 @@ const ModerationDetail = dynamic(
   () => import('@/features/moderation/pages').then((m) => m.ModerationDetail),
   { loading: () => <LoadingSkeleton /> },
 );
+const TermsPage = dynamic(() => import('@/features/terms/page').then((m) => m.TermsPage), {
+  loading: () => <LoadingSkeleton />,
+});
 
 export function AdminView({ section, id }: { section: string; id?: string }) {
   if (id) {
@@ -182,6 +185,8 @@ export function AdminView({ section, id }: { section: string; id?: string }) {
       return <MessagingPage />;
     case 'moderation':
       return <ModerationPage />;
+    case 'terms':
+      return <TermsPage />;
     default:
       return <Dashboard />;
   }

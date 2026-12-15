@@ -177,7 +177,11 @@ test("optional consent refuses tracking then records exact events without PII an
   const rejectedHtml = await (await page.request.get("/")).text();
   expect(rejectedHtml).toContain("تنظیم اندازه‌گیری اختیاری");
   expect(rejectedHtml).not.toContain("اجازه نمی‌دهم");
-  await page.getByRole("tab", { name: "مدرسه", exact: true }).click();
+  const productTabs = page.getByRole("tablist", { name: "پنج بخش اصلی ماکان" });
+  const messenger = productTabs.getByRole("tab", { name: "پیام‌ها", exact: true });
+  const school = productTabs.getByRole("tab", { name: "آموزشگاه", exact: true });
+  await messenger.click();
+  await expect(messenger).toHaveAttribute("aria-selected", "true");
   await page.waitForTimeout(350);
   expect(events).toEqual([]);
   await page.getByRole("button", { name: "تنظیم اندازه‌گیری اختیاری" }).click();
@@ -185,9 +189,10 @@ test("optional consent refuses tracking then records exact events without PII an
   await expect
     .poll(() => events.some((e) => e.name === "session_start"))
     .toBe(true);
-  await page.getByRole("tab", { name: "پیام‌رسان", exact: true }).click();
+  await school.click();
+  await expect(school).toHaveAttribute("aria-selected", "true");
   await page.locator("[data-faq-list] button").first().click();
-  await page.locator("[data-section=hero] a[href^='/demo']").click();
+  await page.locator("[data-section=start] a[href^='/demo']").click();
   await page
     .getByLabel("نام و نام خانوادگی", { exact: true })
     .fill("نام خصوصی آزمایش");
@@ -221,8 +226,8 @@ test("optional consent refuses tracking then records exact events without PII an
     /noindex/,
   );
   await page.goto("/");
-  await page.locator("header a[href='/demo']").first().click();
-  await expect(page).toHaveURL(/\/demo$/);
+  await page.locator("header a[href^='/demo']:visible").first().click();
+  await expect(page).toHaveURL(/\/demo(?:\?|$)/);
   const demoTitle = (
     await (await page.request.get("/api/v1/pages/demo")).json()
   ).payload.headline;
@@ -232,8 +237,8 @@ test("optional consent refuses tracking then records exact events without PII an
   await expect
     .poll(() => events.some((e) => e.name === "navigation_cta_click"))
     .toBe(true);
-  await page.locator("footer a[href='/contact']").first().click();
-  await expect(page).toHaveURL(/\/contact$/);
+  await page.locator("footer a[href^='/contact']").first().click();
+  await expect(page).toHaveURL(/\/contact(?:\?|$)/);
   const contactTitle = (
     await (await page.request.get("/api/v1/pages/contact")).json()
   ).payload.headline;
@@ -243,7 +248,7 @@ test("optional consent refuses tracking then records exact events without PII an
   await expect
     .poll(() => events.some((e) => e.name === "contact_click"))
     .toBe(true);
-  expect(events.some((e) => e.name === "hero_demo_click")).toBe(true);
+  expect(events.some((e) => e.name === "hero_demo_click")).toBe(false);
   expect(events.some((e) => e.name === "feature_tab_view")).toBe(true);
   expect(events.some((e) => e.name === "faq_expand")).toBe(true);
   const payloads = JSON.stringify(events);

@@ -48,8 +48,11 @@ PYTHON_BOOTSTRAP = """if ! command -v python3 >/dev/null; then
 fi
 """
 CLIENTS = ("learn/web", "testlearn/web")
-CLIENT_IMAGES = {"makan-platform-app:local", "makan-platform-testapp:local"}
 PANELS = ("management", "testmanagement")
+SCOPED_SERVICES = {
+    "clients": ("app", "testapp"),
+    "web": ("app", "testapp", "management", "testmanagement", "landing-web"),
+}
 SOURCE_TREES = tuple(folder + "/src" for folder in CLIENTS + PANELS) + (
     "landing/apps/web/src", "landing/apps/api/app", "landing/apps/api/alembic",
 )
@@ -92,17 +95,30 @@ OPTIONAL_FILES = tuple(folder + "/next-env.d.ts" for folder in CLIENTS + PANELS 
     folder + "/" + name for folder in CLIENTS
     for name in (".prettierrc.json", "scripts/generate-copy.mjs")
 )
-CLIENT_PREFIXES = tuple(folder + "/" for folder in CLIENTS)
-CLIENT_SOURCE_TREES = tuple(tree for tree in SOURCE_TREES if tree.startswith(CLIENT_PREFIXES))
-CLIENT_TREES = tuple(tree for tree in TREES if tree.startswith(CLIENT_PREFIXES))
-CLIENT_FILES = tuple(name for name in FILES if name.startswith(CLIENT_PREFIXES)) + (
-    "deployment/check-login.sh", "deployment/check-sms.sh",
-)
-CLIENT_OPTIONAL_FILES = tuple(name for name in OPTIONAL_FILES if name.startswith(CLIENT_PREFIXES))
 SKIP_NAMES = {"node_modules", "__pycache__", ".next", ".git", ".venv", ".makan-sessions"}
 PRIVATE_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".env", ".sqlite", ".sqlite3", ".db"}
 FONT_ORIGINALS = {"Vazirmatn.ttf", "Vazirmatn-Regular.ttf", "Vazirmatn-Bold.ttf"}
 TEST_SUFFIXES = (".cy.ts", ".cy.tsx")
+
+
+def deployment_inputs(scope):
+    if scope is None:
+        return FILES, OPTIONAL_FILES, TREES, SOURCE_TREES
+    extras = ("deployment/check-login.sh", "deployment/check-sms.sh")
+    folders = CLIENTS
+    if scope == "web":
+        folders += PANELS + ("landing/apps/web",)
+        extras += ("landing/package.json", "landing/package-lock.json", "landing/.dockerignore",
+                   "landing/apps/api/configure_apt.sh")
+    elif scope != "clients":
+        raise ValueError("Unsupported deployment image scope.")
+    prefixes = tuple(folder + "/" for folder in folders)
+    return (
+        extras + tuple(name for name in FILES if name.startswith(prefixes)),
+        tuple(name for name in OPTIONAL_FILES if name.startswith(prefixes)),
+        tuple(tree for tree in TREES if tree.startswith(prefixes)),
+        tuple(tree for tree in SOURCE_TREES if tree.startswith(prefixes)),
+    )
 
 
 def safe_name(name):
@@ -121,10 +137,8 @@ def safe_name(name):
     return path
 
 
-def input_files(root, *, clients_only=False):
-    required, optional, trees = (
-        (CLIENT_FILES, CLIENT_OPTIONAL_FILES, CLIENT_TREES) if clients_only else (FILES, OPTIONAL_FILES, TREES)
-    )
+def input_files(root, *, scope=None):
+    required, optional, trees, _ = deployment_inputs(scope)
     names = set(required)
     names.update(name for name in optional if (root / name).is_file())
     for tree in trees:
@@ -192,14 +206,14 @@ def sha256sum(source):
     return digest.hexdigest()
 
 
-def make_package(root, output, image_archive=None, *, embed_clients=False):
+def make_package(root, output, image_archive=None, *, scope=None):
     records, contents = {}, {}
-    for name, path in input_files(root, clients_only=embed_clients):
+    for name, path in input_files(root, scope=scope):
         body = path.read_bytes()
         records[name] = {"sha256": hashlib.sha256(body).hexdigest(), "size": len(body),
                          "mode": 0o755 if path.stat().st_mode & 0o111 else 0o644}
         contents[name] = body
-    validate_client_routing(contents, clients_only=embed_clients)
+    validate_client_routing(contents, clients_only=scope == "clients")
     validate_client_build_inputs(contents)
     try:
         commit = subprocess.check_output(["git", "-C", str(root), "rev-parse", "--short", "HEAD"], text=True, stderr=subprocess.DEVNULL).strip()
@@ -213,10 +227,10 @@ def make_package(root, output, image_archive=None, *, embed_clients=False):
             raise ValueError("Commit the exact sources used for the image build before packaging the archive.")
         with image_archive.open("rb") as source:
             manifest["image_archive_sha256"] = sha256sum(source)
-    if embed_clients:
+    if scope:
         if image_archive is None:
-            raise ValueError("An embedded client update needs both prebuilt client images.")
-        manifest["image_scope"] = "clients"
+            raise ValueError("A scoped update requires the prebuilt images for its site group.")
+        manifest["image_scope"] = scope
     contents[MANIFEST] = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode()
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w:gz", compresslevel=6) as archive:
@@ -227,7 +241,7 @@ def make_package(root, output, image_archive=None, *, embed_clients=False):
     payload = buffer.getvalue()
     checksum = hashlib.sha256(payload).hexdigest()
     program = (root / "deployment/upgrade.py").read_text()
-    embedded_option = f" --source-bytes {len(payload)}" if embed_clients else ""
+    embedded_option = f" --source-bytes {len(payload)}" if scope else ""
     header = (
         "#!/usr/bin/env bash\nset -Eeuo pipefail\numask 077\n"
         + PYTHON_BOOTSTRAP
@@ -240,7 +254,7 @@ def make_package(root, output, image_archive=None, *, embed_clients=False):
         try:
             temporary.write(header)
             temporary.write(payload)
-            if embed_clients:
+            if scope:
                 with image_archive.open("rb") as source:
                     shutil.copyfileobj(source, temporary)
             temporary.flush()
@@ -253,8 +267,8 @@ def make_package(root, output, image_archive=None, *, embed_clients=False):
     output.with_suffix(output.suffix + ".sha256").write_text(digest + "  " + output.name + "\n")
     print(f"\nUpgrade ready: {output}\nSize: {output.stat().st_size / 1_000_000:.1f} MB; {len(records)} files; revision {commit}", flush=True)
     name = shlex.quote(output.name)
-    if embed_clients:
-        print(f"\nUpdate the two clients on the existing server: sudo bash {name}", flush=True)
+    if scope:
+        print(f"\nUpdate the existing server: sudo bash {name}", flush=True)
         return output
     print(f"\nUpload this file to the frontend server and run it there.\n"
           f"Fresh server: sudo bash {name} --fresh --server-ip PUBLIC_IPV4\n"
@@ -288,10 +302,8 @@ def read_sources(source, checksum, source_bytes=-1):
             raise ValueError("Upgrade must contain unique regular files and a manifest.")
         manifest = json.loads(archive.extractfile(MANIFEST).read())
         records = manifest["files"]
-        clients_only = manifest.get("image_scope") == "clients"
-        required, optional, trees = (
-            (CLIENT_FILES, CLIENT_OPTIONAL_FILES, CLIENT_TREES) if clients_only else (FILES, OPTIONAL_FILES, TREES)
-        )
+        scope = manifest.get("image_scope")
+        required, optional, trees, _ = deployment_inputs(scope)
         if manifest.get("format") != 1 or set(names) != set(records) | {MANIFEST} or not set(required) <= set(records):
             raise ValueError("Upgrade manifest is incomplete or unsupported.")
         files = {}
@@ -307,7 +319,7 @@ def read_sources(source, checksum, source_bytes=-1):
             files[name] = body
         if any(not any(name.startswith(tree + "/") for name in records) for tree in trees):
             raise ValueError("Upgrade is missing a source or public directory.")
-    validate_client_routing(files, clients_only=clients_only)
+    validate_client_routing(files, clients_only=scope == "clients")
     validate_client_build_inputs(files)
     return manifest, files
 
@@ -461,7 +473,11 @@ def load_prebuilt_images(source, root, env_file):
     print(output, end="", flush=True)
 
 
-def deploy_clients(target, stage, backup, env_file, images, manifest, files):
+def deploy_web_images(target, stage, backup, env_file, images, manifest, files, source_trees):
+    scope = manifest["image_scope"]
+    selected = SCOPED_SERVICES[scope]
+    expected_images = {f"makan-platform-{service}:local" for service in selected}
+    description = "Client" if scope == "clients" else "Website"
     docker, environment = docker_environment()
     config = target / "deployment/config.py"
     keys = subprocess.check_output([sys.executable, str(config), "keys"], text=True).splitlines()
@@ -479,38 +495,41 @@ def deploy_clients(target, stage, backup, env_file, images, manifest, files):
         if (settings.get("BACKEND_BASE_URL") != backend or settings.get("COOKIE_SECURE") != "true"
                 or settings.get("APP_ORIGIN") != f"https://{host}.makanapp.org"):
             raise ValueError(f"Existing Compose routing for {host} is incorrect. Check compose.production.yaml first.")
-        if service in ("app", "testapp") and services[service].get("image") != f"makan-platform-{service}:local":
-            raise ValueError(f"Unexpected client image for {host} in compose.production.yaml.")
-    names = sorted(CLIENT_IMAGES)
+    for service in selected:
+        if services.get(service, {}).get("image") != f"makan-platform-{service}:local":
+            raise ValueError(f"Unexpected image for {service} in compose.production.yaml.")
+    if scope == "web" and services["landing-web"].get("environment", {}).get("API_INTERNAL_URL") != "http://landing-api:8000":
+        raise ValueError("Existing landing web routing is incorrect. Check compose.production.yaml first.")
+    names = sorted(expected_images)
     previous = subprocess.check_output(docker + ["image", "inspect", "--format", "{{.Id}}", *names],
                                        text=True, **run_options).splitlines()
     if len(previous) != len(names):
-        raise ValueError("The existing client images are required to update this installation safely.")
+        raise ValueError("The previous site images are required to update this installation safely.")
     start = compose + ["up", "-d", "--no-deps", "--no-build", "--pull", "never",
-                       "--wait", "--wait-timeout", "120", "app", "testapp"]
+                       "--wait", "--wait-timeout", "120", *selected]
     tagged = {name: name.removesuffix(":local") + ":" + manifest["commit"] for name in names}
     try:
         loaded, output = load_image_archive(docker, environment, target, images)
         if loaded == set(tagged.values()):
             for name, revision in tagged.items():
                 subprocess.run(docker + ["image", "tag", revision, name], check=True, **run_options)
-        elif loaded != CLIENT_IMAGES:
-            raise ValueError("The embedded archive must contain only the two expected client images.")
+        elif loaded != expected_images:
+            raise ValueError("The embedded archive must contain exactly the expected website images.")
         print(output, end="", flush=True)
-        print("\n[MakanApp] Updating learn and testlearn", flush=True)
+        print("\n[MakanApp] Updating website containers: " + ", ".join(selected), flush=True)
         subprocess.run(start, check=True, **run_options)
-        replace_sources(target, stage, backup, files, CLIENT_SOURCE_TREES)
+        replace_sources(target, stage, backup, files, source_trees)
     except (OSError, ValueError, subprocess.SubprocessError, KeyboardInterrupt):
-        print("\n[MakanApp] Restoring the previous client images", file=sys.stderr, flush=True)
+        print(f"\n[MakanApp] Restoring the previous {description.lower()} images", file=sys.stderr, flush=True)
         try:
             for name, image in zip(names, previous):
                 subprocess.run(docker + ["image", "tag", image, name], check=True, **run_options)
             subprocess.run(start, check=True, **run_options)
         except (OSError, subprocess.SubprocessError):
-            print("[MakanApp] Automatic restoration failed. Check app and testapp with bash deploy.sh status.",
+            print("[MakanApp] Automatic restoration failed. Check the sites with bash deploy.sh status.",
                   file=sys.stderr, flush=True)
         raise
-    print(f"\n[MakanApp] Client update complete. Revision {manifest['commit']}; learn and testlearn are healthy.", flush=True)
+    print(f"\n[MakanApp] {description} update complete. Revision {manifest['commit']}; updated containers are healthy.", flush=True)
     return 0
 
 
@@ -518,9 +537,9 @@ def install_bundle(bundle, checksum, target, wait_for_lock=DEFAULT_LOCK_WAIT, *,
                    server_ip=None, server_ipv6=None, image_archive=None, source_bytes=-1):
     with bundle.open("rb") as source:
         manifest, files = read_sources(source, checksum, source_bytes)
-        embedded = manifest.get("image_scope") == "clients"
+        embedded = manifest.get("image_scope") in SCOPED_SERVICES
         if embedded != (source_bytes > 0) or (embedded and (server_ip is not None or image_archive is not None)):
-            raise ValueError("The embedded client release requires an existing installation. Run it with its included client images.")
+            raise ValueError("The embedded release requires an existing installation. Run it with its included website images.")
         archive = image_archive.open("rb") if image_archive is not None else nullcontext(source if embedded else None)
         with archive as images:
             if images is not None:
@@ -532,8 +551,8 @@ def deploy_sources(target, manifest, files, wait_for_lock, server_ip, server_ipv
     target = target.resolve()
     env_file = Path(os.environ.get("MAKAN_ENV_FILE", str(target / ".env.production"))).resolve()
     fresh = server_ip is not None
-    clients_only = manifest.get("image_scope") == "clients"
-    source_trees = CLIENT_SOURCE_TREES if clients_only else SOURCE_TREES
+    scope = manifest.get("image_scope")
+    _, _, _, source_trees = deployment_inputs(scope)
     if not fresh and (not target.is_dir() or not (target / "deploy.sh").is_file() or not env_file.is_file()):
         raise ValueError(f"Existing installation/credentials not found at {target}. Set --directory and MAKAN_ENV_FILE to the original paths; no new keys were created.")
     destination_checks(target, files, source_trees)
@@ -554,11 +573,11 @@ def deploy_sources(target, manifest, files, wait_for_lock, server_ip, server_ipv
             with tempfile.TemporaryDirectory(prefix="upgrade-stage-", dir=work) as temporary:
                 stage = Path(temporary)
                 write_sources(stage, manifest["files"], files)
-                configuration = (target if clients_only else stage) / "deployment/config.py"
+                configuration = (target if scope else stage) / "deployment/config.py"
                 subprocess.run([sys.executable, str(configuration), "validate", "--env-file", str(env_file)], check=True)
                 acquire_lock(deployment_lock, deadline, "Another deployment/backup/operator command is running.")
                 destination_checks(target, files, source_trees)
-                if images is not None and not clients_only:
+                if images is not None and not scope:
                     load_prebuilt_images(images, stage, env_file)
                 stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
                 backup_root = work / "source-backups"
@@ -566,8 +585,8 @@ def deploy_sources(target, manifest, files, wait_for_lock, server_ip, server_ipv
                 backup = Path(tempfile.mkdtemp(prefix=stamp + "-", dir=backup_root))
                 print(f"\n[MakanApp] Applying revision {manifest['commit']}; previous sources: {backup}", flush=True)
                 (backup / "new-release.json").write_text(json.dumps(manifest, indent=2) + "\n")
-                if clients_only:
-                    return deploy_clients(target, stage, backup, env_file, images, manifest, files)
+                if scope:
+                    return deploy_web_images(target, stage, backup, env_file, images, manifest, files, source_trees)
                 replace_sources(target, stage, backup, files)
         environment = dict(os.environ, MAKAN_ENV_FILE=str(env_file))
         environment.pop("MAKAN_SKIP_BUILD", None)
@@ -606,6 +625,7 @@ def main():
     archives = package.add_mutually_exclusive_group()
     archives.add_argument("--images", type=Path, help="Bind the prebuilt image archive for this commit")
     archives.add_argument("--client-images", type=Path, help="Embed just the two prebuilt client images for an existing server")
+    archives.add_argument("--web-images", type=Path, help="Embed the five prebuilt web images for an existing server")
     install = commands.add_parser("install")
     install.add_argument("bundle", type=Path)
     install.add_argument("--sha256", required=True)
@@ -621,9 +641,11 @@ def main():
     try:
         if args.command == "package":
             root = args.root.resolve()
-            name = "makanapp-client-update.sh" if args.client_images else "makanapp-upgrade.sh"
+            scope = "clients" if args.client_images else "web" if args.web_images else None
+            names = {"clients": "makanapp-client-update.sh", "web": "makanapp-web-update.sh"}
+            name = names.get(scope, "makanapp-upgrade.sh")
             make_package(root, (args.output or root / "release" / name).resolve(),
-                         args.client_images or args.images, embed_clients=args.client_images is not None)
+                         args.client_images or args.web_images or args.images, scope=scope)
             return 0
         if args.wait_for_lock < 0:
             parser.error("--wait-for-lock must be zero or a positive number of seconds")

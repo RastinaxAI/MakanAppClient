@@ -166,22 +166,23 @@ test('rejects forged school scope, class and unknown parameters before forwardin
         await page.request.get('/api/backend/api/admin/v1/library/sources?' + query, { headers: h })
       ).status(),
     ).toBe(400);
-  expect(
-    (
-      await page.request.post('/api/backend/api/admin/v1/library/sources', {
-        headers: h,
-        data: {
-          clientOperationId: id,
-          scope: 'Personal',
-          classId: null,
-          title: 'x',
-          description: null,
-          fileAssetId: id,
-          reason: 'x',
-        },
-      })
-    ).status(),
-  ).toBe(400);
+  for (const scope of [{ scope: 'Personal' }, { scope: 'Library', privateKind: 'TeacherPrivate' }])
+    expect(
+      (
+        await page.request.post('/api/backend/api/admin/v1/library/sources', {
+          headers: h,
+          data: {
+            clientOperationId: id,
+            ...scope,
+            classId: null,
+            title: 'x',
+            description: null,
+            fileAssetId: id,
+            reason: 'x',
+          },
+        })
+      ).status(),
+    ).toBe(400);
   expect((await inspect()).events.filter((e) => e.path.includes('/library'))).toHaveLength(0);
 });
 for (const status of [403, 404, 422, 429, 503])

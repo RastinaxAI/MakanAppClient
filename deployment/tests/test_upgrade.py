@@ -201,8 +201,14 @@ esac
         self.assertEqual(self.credentials, self.env_file.read_bytes())
 
     def test_embedded_client_update_preserves_the_other_sites_and_rolls_back_unhealthy_images(self):
-        images = self.folder / "clients.tar.zst"
-        images.write_bytes(b"two client images")
+        self.check_embedded_update("clients", ("app", "testapp"), "Client")
+
+    def test_embedded_web_update_preserves_landing_api_and_database_and_rolls_back_unhealthy_images(self):
+        self.check_embedded_update("web", ("app", "testapp", "management", "testmanagement", "landing-web"), "Website")
+
+    def check_embedded_update(self, scope, selected, title):
+        images = self.folder / "web.tar.zst"
+        images.write_bytes(b"embedded site images")
         (self.target / "deployment").mkdir()
         shutil.copy2(ROOT / "deployment/config.py", self.target / "deployment/config.py")
         shutil.copy2(ROOT / ".env.production.example", self.target / ".env.production.example")
@@ -217,10 +223,14 @@ esac
                     "COOKIE_SECURE": "true",
                 },
             }
+        configuration["services"]["landing-web"] = {
+            "image": "makan-platform-landing-web:local",
+            "environment": {"API_INTERNAL_URL": "http://landing-api:8000"},
+        }
         compose_fixture = self.folder / "compose.json"
         compose_fixture.write_text(json.dumps(configuration))
         with patch.object(upgrade.subprocess, "check_output", side_effect=["abc0123\n", ""]), redirect_stdout(io.StringIO()):
-            upgrade.make_package(self.source, self.bundle, images, embed_clients=True)
+            upgrade.make_package(self.source, self.bundle, images, scope=scope)
         images.unlink()
         original = self.bundle.read_bytes()
         binary = self.folder / "engine"
@@ -234,7 +244,7 @@ case "$1:$2" in
     shift 9
     case "$*" in
       'config --format json') cat "$MAKAN_COMPOSE_FIXTURE" ;;
-      'up -d --no-deps --no-build --pull never --wait --wait-timeout 120 app testapp')
+      "up -d --no-deps --no-build --pull never --wait --wait-timeout 120 $MAKAN_TEST_SERVICES")
         if flock -n .deployment/deploy.lock true; then exit 93; fi
         printf 'start\\n' >> client-ops.txt
         if [[ -v MAKAN_TEST_UNHEALTHY && ! -f first-start-failed ]]; then
@@ -244,19 +254,28 @@ case "$1:$2" in
       *) exit 92 ;;
     esac ;;
   image:inspect)
-    [[ "$*" == 'image inspect --format {{.Id}} makan-platform-app:local makan-platform-testapp:local' ]]
-    printf 'sha256:old-app\\nsha256:old-testapp\\n' ;;
+    [[ "$*" == "image inspect --format {{.Id}} $MAKAN_TEST_IMAGES" ]]
+    shift 4
+    for image; do
+      service=${image#makan-platform-}
+      printf 'sha256:old-%s\\n' "${service%:local}"
+    done ;;
   image:load)
-    [[ "$(cat)" == 'two client images' ]]
-    printf 'Loaded image: makan-platform-app:abc0123\\nLoaded image: makan-platform-testapp:abc0123\\n' ;;
+    [[ "$(cat)" == 'embedded site images' ]]
+    read -r -a services <<< "$MAKAN_TEST_SERVICES"
+    printf 'Loaded image: makan-platform-%s:abc0123\\n' "${services[@]}" ;;
   image:tag)
     printf '%s\\n' "$*" >> client-ops.txt ;;
   *) exit 90 ;;
 esac
 """)
         docker.chmod(0o700)
-        environment = {"PATH": str(binary) + os.pathsep + os.environ["PATH"],
-                       "MAKAN_COMPOSE_FIXTURE": str(compose_fixture)}
+        environment = {
+            "PATH": str(binary) + os.pathsep + os.environ["PATH"],
+            "MAKAN_COMPOSE_FIXTURE": str(compose_fixture),
+            "MAKAN_TEST_SERVICES": " ".join(selected),
+            "MAKAN_TEST_IMAGES": " ".join(f"makan-platform-{service}:local" for service in sorted(selected)),
+        }
         self.bundle.write_bytes(original[:-1])
         corrupt = self.install(environment)
         self.assertIn("Image archive checksum failed", corrupt.stderr)
@@ -276,7 +295,7 @@ esac
 
         unhealthy = self.install(dict(environment, MAKAN_TEST_UNHEALTHY="1"))
         self.assertNotEqual(0, unhealthy.returncode)
-        self.assertIn("Restoring the previous client images", unhealthy.stderr)
+        self.assertIn(f"Restoring the previous {title.lower()} images", unhealthy.stderr)
         operations = (self.target / "client-ops.txt").read_text()
         self.assertEqual(2, operations.splitlines().count("start"))
         self.assertIn("image tag sha256:old-testapp makan-platform-testapp:local", operations)
@@ -285,12 +304,14 @@ esac
         result = self.install(environment)
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn("Loaded image: makan-platform-testapp:abc0123", result.stdout)
-        self.assertIn("Client update complete", result.stdout)
+        self.assertIn(f"{title} update complete", result.stdout)
         self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
         self.assertFalse((self.target / "learn/web/src/obsolete.txt").exists())
         self.assertEqual("new source\n", (self.target / "testlearn/web/src/current.txt").read_text())
-        for tree in set(upgrade.SOURCE_TREES) - set(upgrade.CLIENT_SOURCE_TREES):
-            self.assertTrue((self.target / tree / "obsolete.txt").is_file())
+        _, _, _, source_trees = upgrade.deployment_inputs(scope)
+        for tree in upgrade.SOURCE_TREES:
+            self.assertEqual(tree not in source_trees, (self.target / tree / "obsolete.txt").is_file())
+            self.assertEqual(tree in source_trees, (self.target / tree / "current.txt").is_file())
         self.assertEqual(self.credentials, self.env_file.read_bytes())
 
     def test_fresh_bundle_initializes_a_new_server_and_retries_with_the_same_credentials(self):

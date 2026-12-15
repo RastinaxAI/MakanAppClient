@@ -343,7 +343,7 @@ function ResolvedConversationRoom({
   const ready = (!managed || metadata.isSuccess) && officialAccess.ready;
   const conversation = metadata.data ?? summary;
   const enabled = ready && !forbidden && (requestScope === 'account' || !changing);
-  const { subscribe } = useMessagingLive();
+  const { subscribe, snapshotInterval } = useMessagingLive();
   useEffect(() => {
     if (enabled) return subscribe(id);
   }, [enabled, id, subscribe]);
@@ -352,11 +352,11 @@ function ResolvedConversationRoom({
       call(path, { signal }),
     ),
     enabled,
-    refetchInterval: 5000,
+    refetchInterval: snapshotInterval,
   });
   const reads = usePersonalApi<components['schemas']['ConversationPeerReadStateResult']>(
     '/api/v1/conversations/' + id + '/read-states',
-    { enabled: enabled && summary.type === 'Direct', poll: 5000, scope: requestScope },
+    { enabled: enabled && summary.type === 'Direct', poll: snapshotInterval, scope: requestScope },
   );
   const messages = useMemo(() => {
     const records = new Map<string, Message>();

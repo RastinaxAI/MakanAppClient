@@ -20,8 +20,6 @@ describe('484e448 current release boundaries', () => {
     for (const path of [
       `/api/v1/school-applications/${id}/quote`,
       `/api/v1/school-applications/${id}/orders`,
-      `/api/admin/v1/school-applications/${id}/provisioning/retry`,
-      `/api/admin/v1/school-applications/${id}/initial-manager/confirm`,
     ])
       expect(deferredOperation('POST', path)).toBe('PAYMENTS_DEFERRED');
     for (const path of [
@@ -33,6 +31,10 @@ describe('484e448 current release boundaries', () => {
     expect(
       deferredOperation('POST', `/api/admin/v1/school-applications/${id}/decisions`),
     ).toBeUndefined();
+    for (const action of ['initial-manager/confirm', 'provisioning/retry'])
+      expect(
+        deferredOperation('POST', `/api/admin/v1/school-applications/${id}/${action}`),
+      ).toBeUndefined();
   });
   it('requires read and manage together for support and read and review for school decisions', () => {
     const support = 'POST /api/admin/v1/support/tickets/{id}/messages';
