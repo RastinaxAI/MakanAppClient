@@ -84,7 +84,7 @@
   "GET /api/admin/v1/personal-class-requests": "platform.personal_classes.read",
   "GET /api/admin/v1/personal-class-requests/{id}": "platform.personal_classes.read",
   "POST /api/admin/v1/personal-class-requests/{id}/review": "platform.personal_classes.review",
-  "GET /api/admin/v1/personal-class-requests/{id}/history": "platform.personal_classes.read",
+  "GET /api/admin/v1/personal-class-requests/{id}/history": "platform.personal_classes.review",
   "GET /api/admin/v1/personal-classes/{classId}/memberships": "platform.personal_classes.read",
   "GET /api/admin/v1/privacy/deletion-requests": "platform.privacy_requests.read",
   "GET /api/admin/v1/privacy/deletion-requests/{requestId}": "platform.privacy_requests.read",
@@ -135,5 +135,8 @@
   "POST /api/admin/v1/support/tickets/{id}/resolve": [
     "platform.support.manage",
     "platform.support.read"
-  ]
+  ],
+  "GET /api/admin/v1/terms": "platform.access",
+  "POST /api/admin/v1/terms": "platform.access",
+  "POST /api/admin/v1/terms/{id}/publish": "platform.access"
 }

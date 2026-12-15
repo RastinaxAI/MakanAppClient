@@ -6,6 +6,9 @@ import { v6Ui } from '../../src/content/fa';
 const day = '2026-11-17';
 const emptyDay = '2026-11-18';
 const thirdDay = '2026-11-19';
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date(day + 'T08:30:00Z'));
+});
 const eventId = (n: number) => '00000000-0000-4000-8000-' + String(7100 + n).padStart(12, '0');
 const events = [8, 10, 16].map((hour, index) => ({
   id: eventId(index),

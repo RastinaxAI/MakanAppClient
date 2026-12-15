@@ -115,21 +115,17 @@ export function RolesPage() {
 export function AccountPage() {
   const { session, logout, reload } = useAccess();
   const requestedTab = useSearchParams().get('tab');
-  const tab = ['profile', 'sessions', 'notifications', 'permissions'].includes(requestedTab ?? '')
-    ? requestedTab
-    : 'profile';
+  const tabs = [
+    { key: 'profile', label: 'حساب کاربری' },
+    { key: 'sessions', label: 'نشست‌های من' },
+    { key: 'notifications', label: 'نصب و اعلان‌ها' },
+    ...(session.platform ? [{ key: 'permissions', label: 'مجوزهای واقعی حساب' }] : []),
+  ];
+  const tab = tabs.find(({ key }) => key === requestedTab)?.key ?? 'profile';
   return (
     <>
       <PageHeader title="حساب و امنیت" description="مشخصات حساب، نشست‌های فعال و مجوزهای دسترسی" />
-      <SectionTabs
-        defaultTab="profile"
-        tabs={[
-          { key: 'profile', label: 'حساب کاربری' },
-          { key: 'sessions', label: 'نشست‌های من' },
-          { key: 'notifications', label: 'نصب و اعلان‌ها' },
-          ...(session.platform ? [{ key: 'permissions', label: 'مجوزهای واقعی حساب' }] : []),
-        ]}
-      />
+      <SectionTabs defaultTab="profile" activeTab={tab} tabs={tabs} />
       {tab === 'profile' && (
         <Panel title="اطلاعات حساب">
           <DataView value={session.user} />

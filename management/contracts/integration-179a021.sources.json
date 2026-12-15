@@ -1,0 +1,27 @@
+{
+  "reviewedAt": "2026-12-15",
+  "handoff": {
+    "file": "MakanApp-Admin-179a021-Integration-FA.pdf",
+    "release": "179a0214727ed3130d3222c947015c0e29905a3f",
+    "sha256": "a233cd87ea451f0eb62c6360beedcd7f4d085dca08b7d62071fd9e90e51a802a",
+    "releasePages": [1, 7],
+    "appendixRelease": "90a32e8"
+  },
+  "liveOpenApi": {
+    "test": {
+      "url": "http://94.184.32.84:8090/openapi/v1.json",
+      "sha256": "69328440ef1645ef43dd3fedf0893aa0fc0e60c83030c5672601ddc19db397a3"
+    },
+    "production": {
+      "url": "http://94.184.32.84/openapi/v1.json",
+      "sha256": "d6e5864ae5065cb8ed40b0d5287638afeb9d6e60e8169d7c243c10f78ad2dcbd"
+    },
+    "equivalentExceptServerUrls": true,
+    "deployedCommitVerified": false,
+    "pathCount": 467,
+    "operationCount": 529,
+    "schemaCount": 799,
+    "adminOperationCount": 93,
+    "panelAllowlistOperationCount": 119
+  }
+}

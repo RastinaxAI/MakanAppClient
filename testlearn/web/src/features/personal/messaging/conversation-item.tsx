@@ -2,6 +2,7 @@
 import { useInterfaceCopy } from '@/content/i18n';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { Archive, Eye, Info, LogOut, Star, Trash2, Eraser } from '@/components/ui/icons';
@@ -18,8 +19,12 @@ import { conversationTitle } from './model';
 import { ProfileAvatar } from '../profile-photo';
 import t from './messaging-theme.module.css';
 import s from './inbox.module.css';
-import { ConversationHistoryAction } from './conversation-actions';
 import * as defaultInterfaceCopy from '@/content/fa';
+
+const ConversationHistoryAction = dynamic(() =>
+  import('./conversation-actions').then((module) => module.ConversationHistoryAction),
+);
+
 const interfaceCopyForConversationItem = {
   messagingWorkflow: defaultInterfaceCopy.messagingWorkflow,
   messengerPdf: defaultInterfaceCopy.messengerPdf,

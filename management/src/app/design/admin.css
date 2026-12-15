@@ -507,6 +507,7 @@ body:has(.staff-shell) .sheet-content {
 .staff-list .list-heading-row h2 {
   font-size: 12px;
   font-weight: 400;
+  color: var(--muted);
 }
 .staff-record {
   position: relative;
@@ -593,7 +594,7 @@ body:has(.staff-shell) .sheet-content {
 }
 .staff-main .updated {
   font-size: 11px;
-  color: var(--quiet);
+  color: var(--muted);
 }
 .staff-case-form {
   width: 100%;

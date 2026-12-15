@@ -103,7 +103,10 @@ test('the account closes back to its trigger, and legacy tabs select the display
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page);
-  const account = page.getByRole('button', { name: 'حساب کارکنان و تنظیمات', exact: true });
+  const account = page.getByRole('button', {
+    name: 'مدیریت مستقل پلتفرم، حساب کارکنان و تنظیمات',
+    exact: true,
+  });
   await account.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -122,7 +125,7 @@ test('the account closes back to its trigger, and legacy tabs select the display
   await page.keyboard.press('Enter');
   await page
     .getByRole('dialog', { name: 'منوی مدیریت', exact: true })
-    .getByRole('button', { name: 'حساب کارکنان و تنظیمات', exact: true })
+    .getByRole('button', { name: 'مدیریت مستقل پلتفرم، حساب کارکنان و تنظیمات', exact: true })
     .press('Enter');
   await expect(page.getByRole('dialog', { name: 'حساب کارکنان', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');

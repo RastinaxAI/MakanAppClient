@@ -64,6 +64,8 @@ export function ListView({
   const [selected, setSelected] = useState('');
   const restored = useRef('');
   const filterTrigger = useRef<HTMLButtonElement>(null);
+  const searchField = useRef<HTMLInputElement>(null);
+  const pendingFocus = useRef<{ url: string; control: 'search' | 'filter' } | null>(null);
   const listElement = useRef<HTMLElement>(null);
   const operation = operationFor('GET', endpoint);
   const queryNames = operation?.parameters.filter((p) => p.in === 'query').map((p) => p.name) ?? [];
@@ -99,7 +101,7 @@ export function ListView({
     }
     return values;
   }
-  function update(values: Record<string, string>) {
+  function update(values: Record<string, string>, focus?: 'search' | 'filter') {
     const next = new URLSearchParams(search.toString());
     next.delete('restoreFocus');
     next.delete('restoreScroll');
@@ -121,7 +123,10 @@ export function ListView({
       next.delete('PageNumber');
       next.delete('Page');
     }
-    router.push(pathname + (next.size ? '?' + next : ''), { scroll: false });
+    const url = pathname + (next.size ? '?' + next : '');
+    pendingFocus.current =
+      focus && next.toString() !== search.toString() ? { url, control: focus } : null;
+    router.push(url, { scroll: false });
   }
   const result = query.data;
   const pageData = isRecord(result) ? result : null;
@@ -156,6 +161,14 @@ export function ListView({
   const sizeName = queryNames.includes('PageSize') ? 'PageSize' : 'pageSize';
   const page = Math.max(1, Number(params.get(pageName) ?? 1) || 1);
   const size = Math.max(1, Number(params.get(sizeName) ?? 20) || 20);
+  const lastPage = total === undefined ? undefined : Math.max(1, Math.ceil(total / size));
+  const correctingPage =
+    lastPage !== undefined &&
+    params.has(pageName) &&
+    !(pageName in fixed) &&
+    page > lastPage &&
+    query.isSuccess &&
+    !query.isFetching;
   const first = columns[0];
   const selectedRow = rows.find(
     (row, index) => recordIdentity(row, index, first?.link?.(row)) === selected,
@@ -164,6 +177,19 @@ export function ListView({
   useEffect(() => {
     setSelected('');
   }, [endpoint, signature]);
+  useEffect(() => {
+    if (!correctingPage || lastPage === undefined) return;
+    const next = new URLSearchParams(search.toString());
+    next.set(pageName, String(lastPage));
+    router.replace(pathname + '?' + next, { scroll: false });
+  }, [correctingPage, lastPage, pageName, pathname, router, search]);
+  useEffect(() => {
+    const pending = pendingFocus.current;
+    if (!pending || pending.url !== pathname + (search.size ? '?' + search.toString() : '')) return;
+    pendingFocus.current = null;
+    const target = pending.control === 'search' ? searchField.current : filterTrigger.current;
+    (target ?? listElement.current)?.focus({ preventScroll: true });
+  }, [pathname, search]);
   useEffect(() => {
     if (!query.isSuccess || restored.current === signature) return;
     const list = cleanListUrl(pathname, search.toString());
@@ -237,7 +263,7 @@ export function ListView({
           className="filter-bar"
           onSubmit={(e) => {
             e.preventDefault();
-            update(collect(e.currentTarget));
+            update(collect(e.currentTarget), 'search');
           }}
         >
           {hasSearch && (
@@ -246,6 +272,7 @@ export function ListView({
                 <AdminSearch size={20} />
               </button>
               <input
+                ref={searchField}
                 name={queryNames.includes(searchName) ? searchName : 'q'}
                 aria-label={queryNames.includes(searchName) ? 'جست‌وجو' : 'جست‌وجو در این صفحه'}
                 defaultValue={search.get(queryNames.includes(searchName) ? searchName : 'q') ?? ''}
@@ -318,7 +345,7 @@ export function ListView({
               className="form-grid"
               onSubmit={(e) => {
                 e.preventDefault();
-                update(collect(e.currentTarget));
+                update(collect(e.currentTarget), 'filter');
                 setExpanded(false);
               }}
             >
@@ -424,12 +451,16 @@ export function ListView({
           <div className="list-heading-row">
             <div className="list-heading">
               <h2>{title}</h2>
-              {total !== undefined && <span className="list-count">{number(total)} مورد</span>}
+              {query.isSuccess && !correctingPage && (needle || total !== undefined) && (
+                <span className="list-count">
+                  {needle ? `${number(rows.length)} نتیجه در این صفحه` : `${number(total)} مورد`}
+                </span>
+              )}
             </div>
             {headingAction}
           </div>
         )}
-        {query.isPending ? (
+        {query.isPending || correctingPage ? (
           <LoadingSkeleton />
         ) : query.isError ? (
           <ErrorState error={query.error} onRetry={() => void query.refetch()} />
@@ -475,19 +506,19 @@ export function ListView({
                 variant="outline"
                 size="icon"
                 aria-label="صفحه قبل"
-                disabled={page <= 1 || query.isFetching}
+                disabled={page <= 1 || query.isFetching || correctingPage}
                 onClick={() => update({ [pageName]: String(page - 1) })}
               >
                 <ChevronRight size={16} />
               </Button>
               <span>
-                صفحه {number(page)} از {number(Math.max(1, Math.ceil(total / size)))}
+                صفحه {number(correctingPage ? lastPage : page)} از {number(lastPage)}
               </span>
               <Button
                 variant="outline"
                 size="icon"
                 aria-label="صفحه بعد"
-                disabled={page * size >= total || query.isFetching}
+                disabled={page * size >= total || query.isFetching || correctingPage}
                 onClick={() => update({ [pageName]: String(page + 1) })}
               >
                 <ChevronLeft size={16} />

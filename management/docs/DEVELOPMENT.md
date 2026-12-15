@@ -23,6 +23,30 @@ npx playwright test --config playwright.docker.config.ts
 
 e2e با سرور مستقل fixture اجرا می‌شود؛ تست Docker به کانتینر روشن نیاز دارد. Chrome باید نصب باشد. آزمون داده‌های واقعی سرور با آزمون fixture یکسان نیست.
 
+### ممیزی کیفیت پنل
+
+`npm test` آزمون‌های واحد، قرارداد، MSW و کامپوننت را اجرا می‌کند. برای انتشار، بررسی‌های زیر را جداگانه اجرا کنید تا شکست هر مرحله در شواهد ثبت شود.
+
+```bash
+npm run typecheck
+npm run lint
+npm run test:coverage
+npm run qa:coverage-gate
+npm run test:e2e
+npm run build
+npm audit
+```
+
+`npm run test:a11y` مجموعهٔ هدفمند Axe و مقایسهٔ تصویری ورود را اجرا می‌کند. تصاویر مرجع روی Chrome در لینوکس ثبت شده‌اند. تغییر مرجع تصویری پس از بازبینی تغییر رابط انجام می‌شود. پوشش Vitest شامل سورس فعال `src` است و حد پذیرش خطوط و شاخه‌ها به‌ترتیب ۸۵٪ و ۸۰٪ است.
+
+تست بار خواندنی محلی را با k6 روی نمونهٔ ایزولهٔ پنل اجرا کنید.
+
+```bash
+k6 run --summary-export=artifacts/qa/management/logs/k6-panel.json tests/performance/public-smoke.js
+```
+
+آدرس پیش‌فرض `http://127.0.0.1:3100` است. این آزمون مسیر ورود و سلامت را می‌سنجد. شواهد اتصال واقعی باید جداگانه از محیط Test و دادهٔ تمرینی تهیه شود.
+
 آزمون اسکریپت استقرار با Nginx و TLS واقعی در محیط جدا؛ دستورات سیستم و Docker در تست شبیه‌سازی می‌شوند و Docker socket به آن داده نمی‌شود:
 
 ```powershell

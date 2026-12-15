@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { MembershipPicker } from './membership-picker';
+import { SubmittedRevisionDetails } from './submitted-revision';
 import { loadAcademicContext } from '@/lib/personal-class-context';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,10 @@ import { operationFor, validator } from '@/lib/api/contract';
 import {
   academicFlags,
   isRowVersion,
+  loadLatestRecordedSubmission,
   reviewDecisions,
+  type RequestHistory,
+  type SubmittedRevision,
   validPersonalClassCommand,
 } from '@/lib/personal-class-policy';
 import type { components } from '@/generated/api/schema';
@@ -27,6 +31,7 @@ const flagLabels = {
 };
 export function PersonalClassAction({
   request,
+  submission,
   classId,
   grant,
   draft,
@@ -34,6 +39,7 @@ export function PersonalClassAction({
   onSuccess,
 }: {
   request?: RequestDetail;
+  submission?: SubmittedRevision;
   classId?: string;
   grant?: Grant;
   draft?: { decision: string; reason: string; manager: string | null };
@@ -56,7 +62,12 @@ export function PersonalClassAction({
         <Button
           size="sm"
           variant={draft ? 'default' : 'outline'}
-          disabled={!reviewable || !memberRead || (!!draft && !draft.reason.trim())}
+          disabled={
+            !reviewable ||
+            !memberRead ||
+            (!!draft && !draft.reason.trim()) ||
+            (request?.latestSubmittedRevisionNumber != null && !submission)
+          }
         >
           {triggerLabel ?? title}
         </Button>
@@ -69,13 +80,16 @@ export function PersonalClassAction({
           title={title}
           className={draft ? 'staff-decision-dialog' : undefined}
           description={
-            request ? request.details.title : 'تغییر مجوز فقط برای دوره عضویت مشخص‌شده ثبت می‌شود.'
+            request
+              ? 'جزئیات درخواست و دلیل تصمیم را پیش از ثبت مرور کنید.'
+              : 'تغییر مجوز فقط برای دوره عضویت مشخص‌شده ثبت می‌شود.'
           }
         >
           <ActionForm
             onSuccess={onSuccess}
             draft={draft}
             request={request}
+            submission={submission}
             classId={classId}
             grant={grant}
             close={() => setOpen(false)}
@@ -88,6 +102,7 @@ export function PersonalClassAction({
 }
 function ActionForm({
   request,
+  submission,
   classId,
   grant,
   close,
@@ -96,6 +111,7 @@ function ActionForm({
   onSuccess,
 }: {
   request?: RequestDetail;
+  submission?: SubmittedRevision;
   classId?: string;
   grant?: Grant;
   close: () => void;
@@ -110,6 +126,8 @@ function ActionForm({
   const [membership, setMembership] = useState(grant?.membershipId ?? '');
 
   const [reviewVersion, setReviewVersion] = useState(request?.version ?? '');
+  const [reviewTitle, setReviewTitle] = useState(request?.details.title);
+  const [reviewSubmission, setReviewSubmission] = useState(submission);
   const [flags, setFlags] = useState<string[]>(
     grant?.capabilities === 'None'
       ? []
@@ -158,7 +176,8 @@ function ActionForm({
   const method = request ? 'POST' : 'PUT';
   const disabledFields = pending || !!snapshot;
   const valid = request
-    ? isRowVersion(reviewVersion)
+    ? isRowVersion(reviewVersion) &&
+      (request.latestSubmittedRevisionNumber == null || !!reviewSubmission)
     : context.isSuccess &&
       !context.isFetching &&
       validator({ type: 'string', format: 'uuid' }).safeParse(membership).success &&
@@ -170,6 +189,7 @@ function ActionForm({
       inFlight.current ||
       stale ||
       Date.now() < waitUntil ||
+      (!!request && !!snapshot) ||
       (!snapshot && (!valid || !reason.trim()))
     )
       return;
@@ -239,7 +259,18 @@ function ActionForm({
         );
         if (!['Submitted', 'UnderReview', 'NeedsChanges'].includes(fresh.status))
           throw new ApiError(409, { code: 'PERSONAL_CLASS_REQUEST_CONFLICT' });
+        const freshSubmission = await loadLatestRecordedSubmission(fresh, (route) =>
+          send<RequestHistory>('/api/backend' + route, {}, guard),
+        );
+        if (
+          !freshSubmission &&
+          (fresh.latestSubmittedRevisionNumber != null ||
+            request.latestSubmittedRevisionNumber != null)
+        )
+          throw new ApiError(409, { code: 'PERSONAL_CLASS_SUBMISSION_UNAVAILABLE' });
         setReviewVersion(fresh.version);
+        setReviewTitle(fresh.details.title);
+        setReviewSubmission(freshSubmission);
       } else {
         const fresh = await context.refetch();
         if (fresh.error) throw fresh.error;
@@ -261,8 +292,10 @@ function ActionForm({
       {request ? (
         <>
           <p className="notice">
-            هدف: {request.details.title}. تصمیم بررسی، با آماده‌شدن یا فعال‌شدن کلاس یکسان نیست.
+            هدف: {reviewSubmission?.details.title ?? reviewTitle}. وضعیت آماده‌سازی کلاس جداگانه
+            گزارش می‌شود.
           </p>
+          {reviewSubmission && <SubmittedRevisionDetails revision={reviewSubmission} />}
           <label>
             تصمیم بررسی
             <select
@@ -377,8 +410,9 @@ function ActionForm({
       {!!error && error !== context.error && <ErrorState error={error} />}
       {snapshot && (
         <p className="notice">
-          نتیجه نامشخص است. ابتدا وضعیت تازه را بررسی کنید؛ تلاش مجدد این فرم دقیقاً همان درخواست
-          قبلی را می‌فرستد.
+          {request
+            ? 'نتیجه نامشخص است. برای تصمیم دوباره ابتدا وضعیت و نسخهٔ ارسالی را تازه‌سازی کنید.'
+            : 'نتیجه نامشخص است. ابتدا وضعیت تازه را بررسی کنید. تلاش مجدد این فرم همان درخواست قبلی را می‌فرستد.'}
         </p>
       )}
       {(stale || snapshot) && (
@@ -390,10 +424,14 @@ function ActionForm({
         <Button
           type="submit"
           disabled={
-            pending || stale || now < waitUntil || (!snapshot && (!valid || !reason.trim()))
+            pending ||
+            stale ||
+            now < waitUntil ||
+            (!!request && !!snapshot) ||
+            (!snapshot && (!valid || !reason.trim()))
           }
         >
-          {pending ? 'در حال ثبت…' : snapshot ? 'ارسال مجدد همین درخواست' : title}
+          {pending ? 'در حال ثبت…' : snapshot && !request ? 'ارسال مجدد همین درخواست' : title}
         </Button>
         {draft && (
           <Button type="button" variant="outline" onClick={close}>

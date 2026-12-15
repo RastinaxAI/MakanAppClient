@@ -4,13 +4,15 @@ import { usePathname, useSearchParams } from 'next/navigation';
 export function SectionTabs({
   tabs,
   defaultTab,
+  activeTab,
 }: {
   tabs: { key: string; label: string }[];
   defaultTab: string;
+  activeTab?: string;
 }) {
   const path = usePathname(),
     params = useSearchParams();
-  const current = params.get('tab') ?? defaultTab;
+  const current = activeTab ?? params.get('tab') ?? defaultTab;
   return (
     <nav className="tabs" aria-label="بخش‌های صفحه">
       {tabs.map((t) => (

@@ -55,20 +55,37 @@ test('school applications use total pagination and real review versions without 
     )
     .toBe(true);
   await page.getByRole('link', { name: /آموزشگاه آزمایشی سپهر/ }).click();
-  await page.getByLabel('تصمیم پیشنهادی', { exact: true }).selectOption('UnderReview');
+  const decision = page.getByLabel('تصمیم پیشنهادی', { exact: true });
+  await expect(decision.locator('option')).toHaveCount(1);
+  await expect(decision).toHaveValue('UnderReview');
   await page.getByLabel('دلیل', { exact: true }).fill('دلیل اولیه آزمون پرونده');
   await page.getByRole('button', { name: 'بازبینی تصمیم', exact: true }).click();
   let dialog = page.getByRole('dialog');
   await dialog.getByLabel('بازخورد برای متقاضی', { exact: true }).fill('مدارک در حال بررسی است.');
   await dialog.getByRole('button', { name: 'شروع بررسی', exact: true }).click();
   await expect(dialog).not.toBeVisible();
-  await page.getByLabel('تصمیم پیشنهادی', { exact: true }).selectOption('Approved');
+  await decision.selectOption('Approved');
   await page.getByLabel('دلیل', { exact: true }).fill('دلیل اولیه آزمون پرونده');
   await page.getByRole('button', { name: 'بازبینی تصمیم', exact: true }).click();
   dialog = page.getByRole('dialog');
   await dialog.getByLabel('بازخورد برای متقاضی', { exact: true }).fill('پرونده تأیید شد.');
   await dialog.getByRole('button', { name: 'تأیید پرونده', exact: true }).click();
+  await expect(
+    dialog.getByText('برای تأیید پرونده، حساب مدیر اولیه را انتخاب کنید.'),
+  ).toBeVisible();
+  expect((await inspect()).events.some((event) => event.path === school + '/decisions')).toBe(
+    false,
+  );
+  await dialog.getByRole('button', { name: 'مدیر اولیه', exact: true }).click();
+  await dialog.locator('.entity-option').first().click();
+  await dialog.getByRole('button', { name: 'تأیید پرونده', exact: true }).click();
   await expect(dialog).not.toBeVisible();
+  await expect(page.getByText('پرونده تأیید شده و مرحلهٔ بررسی پایان یافته است.')).toBeVisible();
+  await expect(decision).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'بازبینی تصمیم', exact: true })).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'راه‌اندازی رایگان آموزشگاه', exact: true }),
+  ).toBeVisible();
   const events = (await inspect()).events.filter((event) => event.path.startsWith(school));
   expect(
     events.map((event) => [event.path, event.body.expectedVersion, event.body.decision]),
@@ -77,6 +94,7 @@ test('school applications use total pagination and real review versions without 
     [school + '/decisions', 2, 'Approved'],
   ]);
   expect(events.some((event) => /confirm|retry|quote|orders/.test(event.path))).toBe(false);
+  expect(events[1].body.initialManagerUserId).toBe(id);
   await page.locator('.operational-details>summary').click();
   await page.getByRole('link', { name: 'سوابق پرونده', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'تاریخچه پرونده', exact: true })).toBeVisible();
@@ -85,6 +103,7 @@ test('school applications use total pagination and real review versions without 
 test('school decision conflicts keep feedback and require an explicit fresh version', async ({
   page,
 }) => {
+  await control({ schoolStatus: 'UnderReview' });
   await login(page);
   await page.goto('/admin/school-applications/' + id);
   await page.getByLabel('تصمیم پیشنهادی', { exact: true }).selectOption('NeedsChanges');
@@ -103,6 +122,7 @@ test('school decision conflicts keep feedback and require an explicit fresh vers
   );
   await dialog.getByRole('button', { name: 'درخواست اصلاح', exact: true }).click();
   await expect(dialog).not.toBeVisible();
+  await expect(page.getByText('پرونده منتظر ارسال دوبارهٔ متقاضی است.')).toBeVisible();
   const events = (await inspect()).events.filter((event) => event.path.endsWith('/decisions'));
   expect(events.map((event) => event.body.expectedVersion)).toEqual([1, 8]);
   expect(events[0].body.clientOperationId).not.toBe(events[1].body.clientOperationId);
@@ -117,7 +137,8 @@ test('historical school revisions stay read-only and failed details remain error
   await page.getByLabel('شماره بازبینی', { exact: true }).fill('1');
   await page.getByRole('button', { name: 'مشاهده بازبینی', exact: true }).click();
   await expect(page.getByText(/مشاهدهٔ بازبینی/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'تأیید پرونده', exact: true })).toHaveCount(0);
+  await expect(page.getByLabel('تصمیم پیشنهادی', { exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'بازبینی تصمیم', exact: true })).toHaveCount(0);
   await control({ failPath: school, failMethod: 'GET', status: 404 });
   await page.getByRole('button', { name: 'نسخه جاری', exact: true }).click();
   await page.reload();
@@ -265,8 +286,6 @@ test('deferred operations cannot be invoked through the proxy even with every ma
       '/api/admin/v1/privacy/deletion-requests/' + id + '/retry',
       'ACCOUNT_DELETION_EXECUTION_DISABLED',
     ],
-    ['POST', school + '/initial-manager/confirm', 'PAYMENTS_DEFERRED'],
-    ['POST', school + '/provisioning/retry', 'PAYMENTS_DEFERRED'],
   ];
   for (const [method, path, code] of cases) {
     const response = await page.request.fetch('/api/backend' + path, {

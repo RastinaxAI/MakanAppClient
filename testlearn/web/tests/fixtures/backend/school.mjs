@@ -22,7 +22,14 @@ export async function schoolCsvRoute({ url, bytes, req, auth, send }) {
     clientOperationId: operationId,
     replayed: false,
     capacityBefore: { studentLimit: null, teacherLimit: null, studentsUsed: 0, teachersUsed: 0 },
-    rows: [{ rowNumber: 2, clientRowId: row.split(',')[0], role: 'Student', status: execute ? 'PersonCreated' : 'ReadyForPerson' }],
+    rows: [
+      {
+        rowNumber: 2,
+        clientRowId: row.split(',')[0],
+        role: 'Student',
+        status: execute ? 'PersonCreated' : 'ReadyForPerson',
+      },
+    ],
   });
 }
 export function schoolRoute({ state, url, body, auth, send, req }) {

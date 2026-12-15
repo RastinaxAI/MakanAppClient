@@ -1,10 +1,13 @@
 export const extendedAdminTitles: Record<string, string> = {
+  'school-applications': 'درخواست‌های آموزشگاه',
+  'personal-class-requests': 'درخواست‌های کلاس مستقل',
   users: 'کاربران',
   education: 'آموزش',
   privacy: 'درخواست‌های حذف حساب',
   operations: 'عملیات سامانه',
   account: 'حساب و امنیت',
   'personal-classes': 'کلاس‌های شخصی',
+  terms: 'شرایط استفاده و حریم خصوصی',
 };
 export const adminScreens = [
   {

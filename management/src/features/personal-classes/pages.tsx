@@ -1,6 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 import Link from '@/components/ui/app-link';
 import { PageHeader } from '@/components/layout/page-header';
 import { Panel, DataView, IdCopy } from '@/components/ui/data-view';
@@ -11,11 +12,18 @@ import { Button } from '@/components/ui/button';
 import { useApi } from '@/lib/api/hooks';
 import { useAccess } from '@/features/access-context/provider';
 import { ApiError } from '@/lib/api/errors';
+import { request } from '@/lib/api/client';
 import { validator } from '@/lib/api/contract';
 import type { components } from '@/generated/api/schema';
 import { PersonalClassAction } from './review';
+import { SubmittedRevisionDetails } from './submitted-revision';
 import { EntityPicker } from '@/components/ui/entity-picker';
-import { reviewDecisions } from '@/lib/personal-class-policy';
+import {
+  loadLatestRecordedSubmission,
+  recordedSubmission,
+  reviewDecisions,
+  type RequestHistory,
+} from '@/lib/personal-class-policy';
 
 const requests = '/api/admin/v1/personal-class-requests';
 const uuid = validator({ type: 'string', format: 'uuid' });
@@ -90,17 +98,44 @@ export function PersonalClassesPage() {
 }
 export function PersonalClassRequestDetail({ id }: { id: string }) {
   const path = requests + '/' + id;
-  const { can } = useAccess();
+  const { can, guard, session } = useAccess();
   const q = useApi<RequestDetail>(path);
+  const canReadHistory = can(path + '/history');
+  const history = useQuery({
+    queryKey: [
+      session.user.id,
+      session.revision,
+      path + '/history',
+      q.data?.latestSubmittedRevisionNumber,
+    ],
+    queryFn: async ({ signal }) =>
+      q.data
+        ? ((await loadLatestRecordedSubmission(q.data, (route) =>
+            request<RequestHistory>('/api/backend' + route, { signal }, guard),
+          )) ?? null)
+        : null,
+    enabled: canReadHistory && q.data?.latestSubmittedRevisionNumber != null,
+  });
   const tab = useSearchParams().get('tab') ?? 'overview';
   const [decision, setDecision] = useState('NeedsChanges'),
     [reason, setReason] = useState(''),
     [manager, setManager] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const approvalSummary = useRef<HTMLDivElement>(null);
+  const [focusResult, setFocusResult] = useState(false);
+  useEffect(() => {
+    if (!focusResult) return;
+    const frame = requestAnimationFrame(() => {
+      approvalSummary.current?.focus({ preventScroll: true });
+      setFocusResult(false);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusResult]);
   if (!can(path)) return <ErrorState error={new ApiError(403)} />;
   if (q.isPending) return <LoadingSkeleton />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   const data = q.data;
+  const submission = history.data ?? undefined;
   const reviewing =
     can(path + '/review', 'POST') &&
     ['Submitted', 'UnderReview', 'NeedsChanges'].includes(data.status);
@@ -108,7 +143,7 @@ export function PersonalClassRequestDetail({ id }: { id: string }) {
     <>
       <PageHeader
         title="بررسی درخواست کلاس مستقل"
-        description={data.details.title}
+        description={submission?.details.title ?? data.details.title}
         parent={{ href: '/admin/personal-classes', label: 'کلاس‌های شخصی' }}
       />
       <div className="staff-case-form">
@@ -166,8 +201,25 @@ export function PersonalClassRequestDetail({ id }: { id: string }) {
           />
         </div>
       </div>
+      {reviewing &&
+        data.latestSubmittedRevisionNumber != null &&
+        !submission &&
+        (history.isError ? (
+          <ErrorState error={history.error} onRetry={() => void history.refetch()} />
+        ) : (
+          <div className="notice" role="status">
+            {history.isFetching
+              ? 'در حال دریافت نسخهٔ ارسالی برای بررسی…'
+              : 'نسخهٔ ارسالی این درخواست در دسترس نیست. پس از دریافت نسخه می‌توانید تصمیم ثبت کنید.'}
+            {canReadHistory && !history.isFetching && (
+              <Button variant="outline" size="sm" onClick={() => void history.refetch()}>
+                دریافت دوباره
+              </Button>
+            )}
+          </div>
+        ))}
       {data.status === 'Approved' && (
-        <div className="staff-case-summary" role="status">
+        <div ref={approvalSummary} tabIndex={-1} className="staff-case-summary" role="status">
           <p>
             درخواست تأیید شده است. وضعیت آماده‌سازی کلاس:{' '}
             <StatusBadge value={data.progress?.classState ?? 'Unknown'} />
@@ -197,7 +249,7 @@ export function PersonalClassRequestDetail({ id }: { id: string }) {
           defaultTab="overview"
           tabs={[
             { key: 'overview', label: 'درخواست و پیشرفت' },
-            { key: 'history', label: 'سوابق تصمیم‌ها' },
+            ...(canReadHistory ? [{ key: 'history', label: 'سوابق تصمیم‌ها' }] : []),
           ]}
         />
         {tab === 'history' ? (
@@ -207,14 +259,33 @@ export function PersonalClassRequestDetail({ id }: { id: string }) {
             columns={[
               { key: 'action', title: 'تصمیم' },
               { key: 'reason', title: 'دلیل' },
+              {
+                key: 'revision',
+                title: 'نسخهٔ ارسالی مرتبط',
+                render: (row) => {
+                  const revision = recordedSubmission(
+                    id,
+                    row as components['schemas']['PersonalClassDecisionDto'],
+                  );
+                  return revision ? (
+                    <SubmittedRevisionDetails revision={revision} />
+                  ) : (
+                    'نسخهٔ ارسالی این رویداد در دسترس نیست.'
+                  );
+                },
+              },
               { key: 'occurredAtUtc', title: 'زمان' },
               { key: 'actorUserId', title: 'عامل' },
             ]}
           />
         ) : (
           <>
-            <Panel title="جزئیات درخواست">
-              <DataView value={data.details} />
+            <Panel title={submission ? 'نسخهٔ ارسالی درخواست' : 'جزئیات جاری درخواست'}>
+              {submission ? (
+                <SubmittedRevisionDetails revision={submission} />
+              ) : (
+                <DataView value={data.details} />
+              )}
             </Panel>
             <Panel title="بررسی و تصمیم">
               <DataView
@@ -243,8 +314,12 @@ export function PersonalClassRequestDetail({ id }: { id: string }) {
         <div className="staff-primary-action">
           <PersonalClassAction
             request={data}
+            submission={submission}
             triggerLabel="بازبینی تصمیم"
-            onSuccess={() => setReason('')}
+            onSuccess={() => {
+              setReason('');
+              setFocusResult(true);
+            }}
             draft={{ decision, reason, manager: decision === 'Approved' ? manager : null }}
           />
         </div>

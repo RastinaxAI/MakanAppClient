@@ -247,10 +247,11 @@
       "policySource": "Live OpenAPI x-platform-permissions"
     },
     "GET /api/admin/v1/personal-class-requests/{id}/history": {
-      "source": "MakanApp_Platform_Admin_Backend_Integration_Guide_80c2e61_FA.pdf",
-      "section": "8-9",
-      "release": "80c2e61",
-      "policySource": "Live OpenAPI x-platform-permissions"
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-12-15",
+      "guide": "MakanApp-Admin-179a021-Integration-FA.pdf",
+      "release": "179a021"
     },
     "GET /api/admin/v1/personal-classes/{classId}/memberships": "vNext guide pages 11-12; verified live x-platform-permissions 2026-11-05",
     "GET /api/admin/v1/privacy/deletion-requests": {
@@ -305,16 +306,16 @@
     "POST /api/admin/v1/school-applications/{id}/initial-manager/confirm": {
       "source": "Live OpenAPI /openapi/v1.json",
       "section": "x-platform-permissions",
-      "reviewedAt": "2026-11-19",
-      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
-      "release": "484e448"
+      "reviewedAt": "2026-12-15",
+      "guide": "MakanApp-Admin-179a021-Integration-FA.pdf",
+      "release": "179a021"
     },
     "POST /api/admin/v1/school-applications/{id}/provisioning/retry": {
       "source": "Live OpenAPI /openapi/v1.json",
       "section": "x-platform-permissions",
-      "reviewedAt": "2026-11-19",
-      "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
-      "release": "484e448"
+      "reviewedAt": "2026-12-15",
+      "guide": "MakanApp-Admin-179a021-Integration-FA.pdf",
+      "release": "179a021"
     },
     "GET /api/admin/v1/school-applications/{id}/history": {
       "source": "Live OpenAPI /openapi/v1.json",
@@ -371,6 +372,27 @@
       "reviewedAt": "2026-11-19",
       "guide": "MakanApp_Frontend_Backend_Integration_FA.pdf",
       "release": "484e448"
+    },
+    "GET /api/admin/v1/terms": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-12-15",
+      "guide": "MakanApp-Admin-179a021-Integration-FA.pdf",
+      "release": "179a021"
+    },
+    "POST /api/admin/v1/terms": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-12-15",
+      "guide": "MakanApp-Admin-179a021-Integration-FA.pdf",
+      "release": "179a021"
+    },
+    "POST /api/admin/v1/terms/{id}/publish": {
+      "source": "Live OpenAPI /openapi/v1.json",
+      "section": "x-platform-permissions",
+      "reviewedAt": "2026-12-15",
+      "guide": "MakanApp-Admin-179a021-Integration-FA.pdf",
+      "release": "179a021"
     }
   },
   "manualMediaReviewPolicy": {
@@ -395,11 +417,11 @@
     ]
   },
   "currentReview": {
-    "reviewedAt": "2026-12-04",
-    "referenceCommit": "69cdbf6fc1ff007bf6892e282233d771226019dd",
-    "guide": "MakanApp-Admin-Production-69cdbf6.pdf",
-    "evidence": "contracts/integration-69cdbf6.sources.json",
-    "adminPoliciesChanged": false
+    "reviewedAt": "2026-12-15",
+    "referenceCommit": "179a0214727ed3130d3222c947015c0e29905a3f",
+    "guide": "MakanApp-Admin-179a021-Integration-FA.pdf",
+    "evidence": "contracts/integration-179a021.sources.json",
+    "adminPoliciesChanged": true
   },
   "reviewHistory": [
     {
@@ -407,6 +429,13 @@
       "referenceCommit": "f7d046607cb5a441faf285bb3181d96b1dae1dfc",
       "guide": "MakanApp_Admin_Panel_Integration_TEST_f7d0466_FA.pdf",
       "evidence": "contracts/integration-f7d0466.sources.json",
+      "adminPoliciesChanged": false
+    },
+    {
+      "reviewedAt": "2026-12-04",
+      "referenceCommit": "69cdbf6fc1ff007bf6892e282233d771226019dd",
+      "guide": "MakanApp-Admin-Production-69cdbf6.pdf",
+      "evidence": "contracts/integration-69cdbf6.sources.json",
       "adminPoliciesChanged": false
     }
   ]

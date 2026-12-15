@@ -1,6 +1,6 @@
 # ماتریس قرارداد اجرایی
 
-Snapshot: 2026-12-11، سرور http://94.184.32.84:8090. تولیدشده از OpenAPI واقعی محیط. شناسه نسخه سند اثبات نسخه مستقرشده سرور نیست.
+Snapshot: 2026-12-15، سرور http://94.184.32.84:8090. تولیدشده از OpenAPI واقعی محیط. شناسه نسخه سند اثبات نسخه مستقرشده سرور نیست.
 
 این ماتریس فقط عملیات مجاز پنل مالک و حساب جاری اپراتور را پوشش می‌دهد. وجود API گروه و کانال رسمی در OpenAPI کامل، آن را به قابلیت این پنل تبدیل نمی‌کند؛ مسیرهای مدرسه، گفتگوی خصوصی، پاسخ آموزشی و Repair/Backfill در واسط پنل ارائه نمی‌شوند. مجوزهای زیر نگاشت پیش‌فرض مستند هستند؛ تنظیمات صریح محیط و مجوز جاری پاسخ سرور نیز بررسی می‌شوند.
 
@@ -98,12 +98,15 @@ Snapshot: 2026-12-11، سرور http://94.184.32.84:8090. تولیدشده از 
 | پلتفرم | `GET /api/admin/v1/personal-class-requests` | بدون بدنه | PersonalClassPageOfPersonalClassRequestDto | status, page, pageSize | platform.personal_classes.read |
 | پلتفرم | `GET /api/admin/v1/personal-class-requests/{id}` | بدون بدنه | PersonalClassRequestDto | — | platform.personal_classes.read |
 | پلتفرم | `POST /api/admin/v1/personal-class-requests/{id}/review` | ReviewPersonalClassRequestCommand | PersonalClassRequestDto | — | platform.personal_classes.review |
-| پلتفرم | `GET /api/admin/v1/personal-class-requests/{id}/history` | بدون بدنه | PersonalClassPageOfPersonalClassDecisionDto | page, pageSize | platform.personal_classes.read |
+| پلتفرم | `GET /api/admin/v1/personal-class-requests/{id}/history` | بدون بدنه | PersonalClassPageOfPersonalClassDecisionDto | page, pageSize | platform.personal_classes.review |
 | پلتفرم | `GET /api/admin/v1/provisioning` | بدون بدنه | PlatformProvisioningPage | status, page, pageSize, clientOperationId | platform.provisioning.read |
 | پلتفرم | `POST /api/admin/v1/provisioning` | ProvisionOrganizationCommand | PlatformProvisioningResult | — | platform.provisioning.manage |
 | پلتفرم | `GET /api/admin/v1/operations/notifications` | بدون بدنه | PlatformNotificationOperations | — | platform.notifications.read |
 | پلتفرم | `GET /api/admin/v1/operations/jobs` | بدون بدنه | PlatformJobOperations | — | platform.operations.read |
 | پلتفرم | `GET /api/admin/v1/operations/health` | بدون بدنه | PlatformSystemHealth | — | platform.operations.read |
+| پلتفرم | `GET /api/admin/v1/terms` | بدون بدنه | array | page | platform.access |
+| پلتفرم | `POST /api/admin/v1/terms` | CreateTermsCommand | TermsDocument | — | platform.access |
+| پلتفرم | `POST /api/admin/v1/terms/{id}/publish` | بدون بدنه | TermsDocument | — | platform.access |
 | پلتفرم | `GET /api/admin/v1/users` | بدون بدنه | PlatformUserPage | search, status, page, pageSize, sortBy, sortDirection | platform.users.read |
 | پلتفرم | `GET /api/admin/v1/users/{userId}` | بدون بدنه | PlatformUserDetail | — | platform.users.read |
 | پلتفرم | `POST /api/admin/v1/users/{userId}/suspend` | PlatformUserStateCommand | PlatformUserMutationResult | — | platform.users.manage |

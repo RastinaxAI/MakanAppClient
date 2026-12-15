@@ -120,7 +120,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           setMenu(false);
           setAccount(true);
         }}
-        aria-label="حساب کارکنان و تنظیمات"
+        aria-label="مدیریت مستقل پلتفرم، حساب کارکنان و تنظیمات"
       >
         <span className="staff-context-icon">
           <AdminActiveGrid size={24} />

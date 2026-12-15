@@ -50,14 +50,13 @@ test('production serves its install manifest, worker and user handbook', async (
   expect(handbook.headers()['content-type']).toContain('application/pdf');
   expect((await handbook.body()).subarray(0, 5).toString()).toBe('%PDF-');
   await page.goto('/login');
-  await expect(page.locator('.login-brand-panel .brand-mark image')).toHaveAttribute(
-    'href',
-    '/brand/makan-logo.png',
+  await expect(page.locator('.login-brand-mark img')).toHaveAttribute(
+    'src',
+    '/design/admin/login-brand-mark.svg',
   );
-  const artwork = await request.get('/brand/makan-logo.png');
+  const artwork = await request.get('/design/admin/login-brand-mark.svg');
   expect(artwork.ok()).toBe(true);
-  expect(artwork.headers()['content-type']).toContain('image/png');
-  await expect(page.getByRole('button', { name: 'نصب پنل روی دستگاه' })).toBeVisible();
+  expect(artwork.headers()['content-type']).toContain('image/svg+xml');
   expect(
     await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
@@ -83,9 +82,15 @@ test('production container serves login and its bundled styles and fonts', async
   });
   const response = await page.goto('/login');
   expect(response?.status()).toBe(200);
-  await expect(page.locator('[data-application="makan-management-panel"][data-screen="owner-login"]')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'ورود به پنل مدیریت', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'به ماکان خوش آمدید', exact: true })).toHaveCount(0);
+  await expect(
+    page.locator('[data-application="makan-management-panel"][data-screen="owner-login"]'),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'ورود به پنل مدیریت', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'به ماکان خوش آمدید', exact: true })).toHaveCount(
+    0,
+  );
   await expect(page.getByRole('link', { name: 'مشاهده نسخه نمایشی بدون حساب' })).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
   expect(assets.some((url) => url.includes('.css'))).toBe(true);

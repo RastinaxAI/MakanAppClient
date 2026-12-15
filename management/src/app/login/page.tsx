@@ -6,6 +6,8 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { canonicalLocalLoginUrl } from '@/lib/login-origin';
 
+export const metadata = { title: 'ورود به پنل مدیریت' };
+
 export default async function Page() {
   await connection();
   const config = serverConfig();

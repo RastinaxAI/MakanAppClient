@@ -5,10 +5,12 @@ import { inboxReturnPath, newMessagePath } from '@/features/personal/messaging/i
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string | string[] }>;
+  searchParams: Promise<{ from?: string | string[]; person?: string | string[] }>;
 }) {
-  const { from } = await searchParams;
+  const { from, person } = await searchParams;
   const inbox = typeof from === 'string' ? inboxReturnPath(from) : null;
-  if (inbox) redirect(newMessagePath(inbox), RedirectType.replace);
+  // Search results carry a selected person. Let the contact view validate and display it.
+  if (inbox && (typeof person !== 'string' || !person))
+    redirect(newMessagePath(inbox), RedirectType.replace);
   return <ContactsPage />;
 }

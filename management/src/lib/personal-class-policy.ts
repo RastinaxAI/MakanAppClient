@@ -1,7 +1,43 @@
+import type { components } from '@/generated/api/schema';
+
 export const reviewDecisions = ['NeedsChanges', 'Approved', 'Rejected'] as const;
 export const academicFlags = ['AuthorAssignments', 'AuthorExams', 'Grade'] as const;
-export type PlatformMembership =
-  import('@/generated/api/schema').components['schemas']['PlatformPersonalClassMembershipDto'];
+export type PlatformMembership = components['schemas']['PlatformPersonalClassMembershipDto'];
+export type SubmittedRevision = components['schemas']['PersonalClassSubmittedRevisionDto'];
+export type RequestHistory = components['schemas']['PersonalClassPageOfPersonalClassDecisionDto'];
+type FormationRequest = components['schemas']['PersonalClassRequestDto'];
+type DecisionEvent = components['schemas']['PersonalClassDecisionDto'];
+
+export function recordedSubmission(requestId: string, event: DecisionEvent) {
+  const revision = event.revision;
+  return event.hasSubmittedSnapshot !== false &&
+    revision?.requestId.toLowerCase() === requestId.toLowerCase()
+    ? revision
+    : undefined;
+}
+
+export async function loadLatestRecordedSubmission(
+  request: FormationRequest,
+  read: (path: string) => Promise<RequestHistory>,
+) {
+  if (request.latestSubmittedRevisionNumber == null) return;
+  const path = `/api/admin/v1/personal-class-requests/${request.id}/history`;
+  const pageSize = 30;
+  for (let page = 1; ; page++) {
+    const history = await read(`${path}?page=${page}&pageSize=${pageSize}`);
+    for (const event of history.items) {
+      const revision = recordedSubmission(request.id, event);
+      if (revision?.revisionNumber === request.latestSubmittedRevisionNumber) return revision;
+    }
+    if (
+      history.items.length === 0 ||
+      history.page !== page ||
+      history.pageSize < 1 ||
+      page * history.pageSize >= history.totalCount
+    )
+      return;
+  }
+}
 export function canReceivePlatformGrant(member: PlatformMembership, classId: string) {
   return (
     member.personalClassId.toLowerCase() === classId.toLowerCase() &&

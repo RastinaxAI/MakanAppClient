@@ -1,5 +1,6 @@
 import { test, expect, login, fixture, ids, origin, settleLayout } from './test';
 import * as copy from '../../src/content/fa';
+import locale from '../../src/content/locales/fa.json';
 import type { Page } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 const t = copy.v6Ui;
@@ -60,13 +61,21 @@ test('main messenger search discovers permitted usernames and starts the same pe
     },
   );
   await page.goto('/personal/messages');
-  await page.getByRole('button', { name: copy.v71Ui.inboxMore, exact: true }).click();
-  await page.getByRole('dialog').getByRole('link', { name: 'جستجو', exact: true }).click();
-  const lookup = page.getByRole('textbox', { name: 'جستجوی گفتگوها', exact: true });
+  await page.getByRole('button', { name: locale.messages.inboxOptions, exact: true }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('link', { name: locale.messages.search, exact: true })
+    .click();
+  const lookup = page.getByRole('searchbox', { name: locale.messages.search, exact: true });
   await lookup.fill('@maryam');
   await lookup.press('Enter');
   const results = page.locator('[data-main-people-results]');
   await results.getByRole('link', { name: t.showContact('مریم رضایی'), exact: true }).click();
+  await expect(page).toHaveURL(
+    (url) =>
+      url.pathname === '/personal/contacts' &&
+      url.searchParams.get('person') === '00000000-0000-4000-8000-000000000102',
+  );
   const dialog = page.locator('[data-v5-scene="MSG-03"]');
   await expect(dialog.getByText(t.phonePrivate, { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: t.startPersonalConversation, exact: true }).click();

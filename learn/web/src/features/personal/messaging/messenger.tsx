@@ -160,8 +160,12 @@ function ContextMessenger({
     [],
   );
   function update(next: InboxCriteria) {
-    const params = withInboxCriteria(new URLSearchParams(search), next);
-    if (params.toString() !== search.toString()) router.push('?' + params, { scroll: false });
+    const current = window.location.search;
+    const params = withInboxCriteria(new URLSearchParams(current), next);
+    const nextSearch = '?' + params;
+    // The inbox consumes these parameters on the client and already refreshes its account query.
+    if (nextSearch !== current)
+      window.history.pushState(null, '', nextSearch + window.location.hash);
   }
   const rows = useMemo(
     () =>

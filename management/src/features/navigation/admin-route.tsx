@@ -20,6 +20,7 @@ const sections = new Set([
   'audit',
   'messaging',
   'moderation',
+  'terms',
 ]);
 const detailSections = new Set([
   'school-applications',

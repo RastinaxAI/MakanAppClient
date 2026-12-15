@@ -156,7 +156,11 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
         }).safeParse(await check.response.json().catch(() => null));
         if (!parsed.success) return problem(502, 'CONTRACT_MISMATCH');
         const source = parsed.data as LibrarySource;
-        if (source.scope !== 'Library' || source.sourceId.toLowerCase() !== sourceId.toLowerCase())
+        if (
+          source.scope !== 'Library' ||
+          source.privateKind != null ||
+          source.sourceId.toLowerCase() !== sourceId.toLowerCase()
+        )
           return problem(404);
         if (!libraryActionAllowed(source, request.method, path))
           return problem(403, 'PERMISSION_DENIED');
@@ -194,7 +198,7 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
           return problem(400, 'VALIDATION_ERROR');
         if (path === '/api/admin/v1/library/sources') {
           const value = valid.data as Record<string, unknown>;
-          if (value.scope !== 'Library' || value.classId !== null)
+          if (value.scope !== 'Library' || value.classId !== null || value.privateKind != null)
             return problem(400, 'LIBRARY_SCOPE_REQUIRED');
         }
         if (
@@ -243,7 +247,7 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
           request.method === 'GET'
             ? (parsed.data as { items: LibrarySource[] }).items
             : [parsed.data as LibrarySource];
-        if (values.some((source) => source.scope !== 'Library'))
+        if (values.some((source) => source.scope !== 'Library' || source.privateKind != null))
           return problem(502, 'CONTRACT_MISMATCH');
       }
       if (path === '/api/v1/workspaces/select' && response.ok) {

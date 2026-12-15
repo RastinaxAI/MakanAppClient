@@ -187,7 +187,9 @@ test('logout ends the owner session while deferred Push requires no device regis
 }) => {
   await browserPushStub(page);
   await settings(page);
-  await page.getByRole('button', { name: 'حساب کارکنان و تنظیمات', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'مدیریت مستقل پلتفرم، حساب کارکنان و تنظیمات', exact: true })
+    .click();
   await page.getByText('خروج از حساب', { exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
   const state = await (await request.get('http://127.0.0.1:4100/__inspect')).json();

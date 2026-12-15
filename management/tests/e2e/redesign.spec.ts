@@ -40,13 +40,17 @@ test('new workspace and core pages fit desktop tablet and mobile', async ({ page
   await ready(page);
   await fits(page);
   await page.screenshot({ path: folder + '/dashboard-desktop.png', fullPage: false });
-  await page.getByRole('button', { name: 'حساب کارکنان و تنظیمات', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'مدیریت مستقل پلتفرم، حساب کارکنان و تنظیمات', exact: true })
+    .click();
   await page.getByRole('button', { name: 'حالت تیره', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'بستن', exact: true }).click();
   await expect(page.locator('.staff-toolbar')).toHaveCSS('background-color', 'rgb(23, 34, 52)');
   await page.screenshot({ path: folder + '/dashboard-dark.png' });
-  await page.getByRole('button', { name: 'حساب کارکنان و تنظیمات', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'مدیریت مستقل پلتفرم، حساب کارکنان و تنظیمات', exact: true })
+    .click();
   await page.getByRole('button', { name: 'حالت روشن', exact: true }).click();
   await page.getByRole('button', { name: 'بستن', exact: true }).click();
   await expect(page.locator('.staff-toolbar')).toHaveCSS('background-color', 'rgb(255, 255, 255)');

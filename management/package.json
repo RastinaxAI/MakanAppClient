@@ -14,7 +14,11 @@
     "api:update": "node scripts/fetch-contract.mjs",
     "release:package": "node scripts/package-release.mjs",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lint": "eslint src",
+    "test:coverage": "vitest run --coverage",
+    "test:a11y": "playwright test tests/e2e/quality-audit.spec.ts",
+    "qa:coverage-gate": "node scripts/check-test-coverage.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "5.2.2",
@@ -36,11 +40,18 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.56.1",
     "@tailwindcss/postcss": "4.3.3",
+    "@testing-library/react": "16.3.3",
     "@types/node": "24.7.2",
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
+    "@vitest/coverage-v8": "4.1.12",
+    "eslint": "9.39.4",
+    "eslint-config-next": "16.4.6",
+    "jsdom": "27.0.1",
+    "msw": "2.11.6",
     "openapi-typescript": "7.13.0",
     "prettier": "3.6.2",
     "tailwindcss": "4.3.3",

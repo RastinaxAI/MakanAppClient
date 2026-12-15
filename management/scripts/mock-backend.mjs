@@ -1,7 +1,7 @@
 // Test-only server. Never imported by the application. No real network mutations.
 import http from 'node:http';
 import fs from 'node:fs';
-import { createECDH } from 'node:crypto';
+import { createECDH, randomUUID } from 'node:crypto';
 const pushKeyPair = createECDH('prime256v1');
 pushKeyPair.generateKeys();
 const pushPublicKey = pushKeyPair.getPublicKey().toString('base64url');
@@ -17,6 +17,12 @@ export const ids = {
   class: '00000000-0000-4000-8000-000000000006',
 };
 const now = () => new Date().toISOString();
+function schoolReviewError(status, startsReview, body) {
+  if (status !== (startsReview ? 'Submitted' : 'UnderReview'))
+    return [409, 'SCHOOL_APPLICATION_VERSION_CONFLICT'];
+  if (body.decision === 'Approved' ? !body.initialManagerUserId : !!body.initialManagerUserId)
+    return [400, 'SCHOOL_APPLICATION_INITIAL_MANAGER_INVALID'];
+}
 function sample(input, depth = 0) {
   if (!input || depth > 12) return null;
   const s = input.$ref ? schemas[input.$ref.split('/').pop()] : input;
@@ -73,6 +79,7 @@ function reset() {
       'platform.audit.read',
       'platform.school_applications.read',
       'platform.school_applications.review',
+      'platform.provisioning.manage',
       'platform.support.read',
       'platform.support.manage',
       'platform.privacy_requests.read',
@@ -133,6 +140,9 @@ function reset() {
     librarySources: [],
     educationExamItems: null,
     personalVersion: 'AAAAAAAAAAE=',
+    personalDraftTitle: 'کلاس شخصی آزمایشی',
+    personalLatestSubmittedRevisionNumber: null,
+    personalHistory: null,
     membershipVersion: 'AAAAAAAAAAI=',
     membershipRole: 'Manager',
     membershipStatus: 'Active',
@@ -152,6 +162,11 @@ function reset() {
     schoolStatus: 'Submitted',
     schoolFeedback: null,
     schoolTotal: 1,
+    schoolManagerId: null,
+    schoolManagerConfirmedAtUtc: null,
+    schoolProvisioned: false,
+    schoolSetupResponseLost: false,
+    terms: [],
     supportVersion: 3,
     supportStatus: 'Open',
     supportStaffId: null,
@@ -431,7 +446,8 @@ export function createMockBackend() {
           submissionLimitation: null,
           applicantUserId: ids.user,
           proposedInitialManagerUserId: ids.user,
-          finalInitialManagerUserId: null,
+          finalInitialManagerUserId: record.initialManagerUserId ?? null,
+          initialManagerConfirmedAtUtc: record.initialManagerConfirmedAtUtc ?? null,
           progress: {
             commercialState: 'Deferred',
             provisioningState: 'NotStarted',
@@ -478,11 +494,17 @@ export function createMockBackend() {
                 : send(409, { code: 'IDEMPOTENCY_CONFLICT' });
             if (body.expectedVersion !== record.version)
               return send(409, { code: 'VERSION_CONFLICT' });
+            const failed = schoolReviewError(record.status, action === 'review', body);
+            if (failed) return send(failed[0], { code: failed[1] });
             record.intents ??= {};
             record.intents[body.clientOperationId] = body;
             const before = record.status;
             record.version++;
             record.status = action === 'review' ? 'UnderReview' : body.decision;
+            if (record.status === 'Approved') {
+              record.initialManagerUserId = body.initialManagerUserId;
+              record.initialManagerConfirmedAtUtc = now();
+            }
             const event = named('SchoolApplicationHistoryResult', {
               id: crypto.randomUUID(),
               action: record.status,
@@ -553,15 +575,17 @@ export function createMockBackend() {
         submissionLimitation: null,
         applicantUserId: ids.user,
         proposedInitialManagerUserId: ids.user,
-        finalInitialManagerUserId: null,
+        finalInitialManagerUserId: state.schoolManagerId,
+        initialManagerConfirmedAtUtc: state.schoolManagerConfirmedAtUtc,
         progress: {
           commercialState: 'Deferred',
-          provisioningState: 'NotStarted',
+          provisioningState: state.schoolProvisioned ? 'Succeeded' : 'NotStarted',
           orderId: null,
           paymentState: null,
           provisioningRequestId: null,
-          organizationId: null,
+          organizationId: state.schoolProvisioned ? ids.org : null,
           subscriptionId: null,
+          managerInvitationId: state.schoolProvisioned ? ids.membership : null,
         },
       });
     const schoolRoot = '/api/admin/v1/school-applications';
@@ -576,6 +600,33 @@ export function createMockBackend() {
     if (url.pathname === schoolRoot + '/offerings' && req.method === 'GET') return send(200, []);
     if (url.pathname === schoolRoot + '/' + ids.user && req.method === 'GET')
       return send(200, school());
+    const initialManagerPath = schoolRoot + '/' + ids.user + '/initial-manager/confirm';
+    const provisioningPath = schoolRoot + '/' + ids.user + '/provisioning/retry';
+    if ([initialManagerPath, provisioningPath].includes(url.pathname) && req.method === 'POST') {
+      const previous = state.schoolIntents[body.clientOperationId];
+      if (previous)
+        return JSON.stringify(previous) === JSON.stringify(body)
+          ? send(200, school())
+          : send(409, { code: 'IDEMPOTENCY_CONFLICT' });
+      if (body.expectedVersion !== state.schoolVersion)
+        return send(409, { code: 'VERSION_CONFLICT' });
+      if (state.schoolStatus !== 'Approved') return send(409, { code: 'VERSION_CONFLICT' });
+      if (url.pathname === initialManagerPath) {
+        if (state.schoolManagerId) return send(409, { code: 'VERSION_CONFLICT' });
+        state.schoolManagerId = body.initialManagerUserId;
+        state.schoolManagerConfirmedAtUtc = now();
+      } else {
+        if (!state.schoolManagerId) return send(409, { code: 'VERSION_CONFLICT' });
+        state.schoolProvisioned = true;
+      }
+      state.schoolIntents[body.clientOperationId] = body;
+      state.schoolVersion++;
+      if (url.pathname === provisioningPath && state.schoolSetupResponseLost) {
+        state.schoolSetupResponseLost = false;
+        return send(503, { code: 'SERVICE_UNAVAILABLE' }, { 'Retry-After': '1' });
+      }
+      return send(200, school());
+    }
     if (url.pathname === schoolRoot + '/' + ids.user + '/history' && req.method === 'GET')
       return send(
         200,
@@ -601,9 +652,16 @@ export function createMockBackend() {
           : send(409, { code: 'IDEMPOTENCY_CONFLICT' });
       if (body.expectedVersion !== state.schoolVersion)
         return send(409, { code: 'VERSION_CONFLICT' });
+      const startsReview = url.pathname.endsWith('/review');
+      const failed = schoolReviewError(state.schoolStatus, startsReview, body);
+      if (failed) return send(failed[0], { code: failed[1] });
       state.schoolIntents[body.clientOperationId] = body;
       state.schoolVersion++;
-      state.schoolStatus = url.pathname.endsWith('/review') ? 'UnderReview' : body.decision;
+      state.schoolStatus = startsReview ? 'UnderReview' : body.decision;
+      if (state.schoolStatus === 'Approved') {
+        state.schoolManagerId = body.initialManagerUserId;
+        state.schoolManagerConfirmedAtUtc = now();
+      }
       state.schoolFeedback = body.applicantFeedback;
       return send(200, school());
     }
@@ -772,6 +830,22 @@ export function createMockBackend() {
     if (url.pathname === '/api/v1/files' && req.method === 'POST')
       return send(201, named('FileAssetResult', { id: ids.user, status: 'Ready' }));
     if (!op) return send(404, { status: 404 });
+    if (op.path === '/api/admin/v1/terms') {
+      if (req.method === 'GET')
+        return send(200, (url.searchParams.get('page') ?? '1') === '1' ? state.terms : []);
+      if (state.terms.some((item) => item.termsVersion === body.termsVersion))
+        return send(409, { code: 'VERSION_CONFLICT' });
+      const document = { ...body, id: randomUUID(), publishedAtUtc: null };
+      state.terms.unshift(document);
+      return send(201, document);
+    }
+    if (op.path === '/api/admin/v1/terms/{id}/publish') {
+      const document = state.terms.find((item) => item.id === url.pathname.split('/')[5]);
+      if (!document) return send(404, { status: 404 });
+      if (document.publishedAtUtc || body) return send(409, { code: 'VERSION_CONFLICT' });
+      document.publishedAtUtc = now();
+      return send(200, document);
+    }
     let result = sample(op.response);
     if (op.path === '/api/admin/v1/operations/health')
       result = named('PlatformSystemHealth', {
@@ -787,7 +861,7 @@ export function createMockBackend() {
         id: ids.user,
         requesterUserId: ids.user,
         details: {
-          title: 'کلاس شخصی آزمایشی',
+          title: state.personalDraftTitle,
           purpose: 'آموزش مهارت',
           description: null,
           suggestedCapacity: 12,
@@ -796,6 +870,7 @@ export function createMockBackend() {
         },
         status: state.personalStatus,
         version: state.personalVersion,
+        latestSubmittedRevisionNumber: state.personalLatestSubmittedRevisionNumber,
         createdClassId: state.personalStatus === 'Approved' ? ids.class : null,
         progress: {
           classState: 'Provisioning',
@@ -823,19 +898,22 @@ export function createMockBackend() {
         state.personalStatus = body.decision;
         state.personalVersion = 'AAAAAAAAAAM=';
         result = personalRequest();
-      } else if (op.path.endsWith('/history'))
+      } else if (op.path.endsWith('/history')) {
+        const items = state.personalHistory ?? [
+          named('PersonalClassDecisionDto', {
+            action: state.personalStatus,
+            reason: 'تصمیم آزمایشی',
+          }),
+        ];
+        const page = Number(url.searchParams.get('page') ?? 1);
+        const pageSize = Number(url.searchParams.get('pageSize') ?? 30);
         result = {
-          items: [
-            named('PersonalClassDecisionDto', {
-              action: state.personalStatus,
-              reason: 'تصمیم آزمایشی',
-            }),
-          ],
-          page: 1,
-          pageSize: 30,
-          totalCount: 1,
+          items: items.slice((page - 1) * pageSize, page * pageSize),
+          page,
+          pageSize,
+          totalCount: items.length,
         };
-      else if (op.path.endsWith('/{id}')) result = personalRequest();
+      } else if (op.path.endsWith('/{id}')) result = personalRequest();
       else
         result = {
           items: [personalRequest()],

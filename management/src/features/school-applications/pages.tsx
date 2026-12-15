@@ -22,6 +22,13 @@ const decisions = [
   ['Rejected', 'رد درخواست'],
   ['Approved', 'تأیید پرونده'],
 ] as const;
+const closedReviewMessages: Partial<Record<Application['status'], string>> = {
+  Draft: 'درخواست هنوز برای بررسی ارسال نشده است.',
+  NeedsChanges: 'پرونده منتظر ارسال دوبارهٔ متقاضی است.',
+  Rejected: 'پرونده رد شده و مرحلهٔ بررسی پایان یافته است.',
+  Approved: 'پرونده تأیید شده و مرحلهٔ بررسی پایان یافته است.',
+  Cancelled: 'درخواست لغو شده و مرحلهٔ بررسی پایان یافته است.',
+};
 export function SchoolApplicationDetail({ id }: { id: string }) {
   const { can } = useAccess();
   const path = root + '/' + id;
@@ -39,15 +46,34 @@ export function SchoolApplicationDetail({ id }: { id: string }) {
   const latestDecision = [...data.decisions].sort(
     (a, b) => Date.parse(b.occurredAtUtc) - Date.parse(a.occurredAtUtc),
   )[0];
-  const reviewing = selectedRevision === null && ['Submitted', 'UnderReview'].includes(data.status);
+  const currentRevision = selectedRevision === null;
+  const reviewing = currentRevision && ['Submitted', 'UnderReview'].includes(data.status);
   const options = [
-    ...(data.status === 'Submitted' && can(path + '/review', 'POST')
+    ...(reviewing && data.status === 'Submitted' && can(path + '/review', 'POST')
       ? [['UnderReview', 'شروع بررسی']]
       : []),
-    ...(can(path + '/decisions', 'POST') ? decisions : []),
+    ...(reviewing && data.status === 'UnderReview' && can(path + '/decisions', 'POST')
+      ? decisions
+      : []),
   ];
   const chosen = options.some((option) => option[0] === decision) ? decision : options[0]?.[0];
   const chosenTitle = options.find((option) => option[0] === chosen)?.[1] ?? '';
+  let decisionNotice: string | null = null;
+  if (selectedRevision !== null) {
+    decisionNotice = `مشاهدهٔ بازبینی ${number(selectedRevision)}. ثبت تصمیم در نسخهٔ جاری انجام می‌شود.`;
+  } else if (!reviewing) {
+    decisionNotice = closedReviewMessages[data.status] ?? 'ثبت تصمیم در وضعیت فعلی در دسترس نیست.';
+  } else if (!options.length) {
+    decisionNotice = 'حساب شما مجوز ثبت تصمیم در این مرحله را ندارد.';
+  }
+  const approved = currentRevision && data.status === 'Approved';
+  const target = (
+    <p className="notice">
+      {data.data.schoolName} · بازبینی {number(data.revision)}
+      <br />
+      <bdi>{id}</bdi>
+    </p>
+  );
   async function reload() {
     const result = await q.refetch({ throwOnError: true });
     return { expectedVersion: result.data?.version };
@@ -76,7 +102,8 @@ export function SchoolApplicationDetail({ id }: { id: string }) {
           <label htmlFor="school-decision">تصمیم پیشنهادی</label>
           <select
             id="school-decision"
-            disabled={!reviewing || !options.length}
+            aria-describedby={decisionNotice ? 'school-decision-help' : undefined}
+            disabled={!options.length}
             value={chosen ?? ''}
             onChange={(e) => setDecision(e.target.value)}
           >
@@ -87,9 +114,14 @@ export function SchoolApplicationDetail({ id }: { id: string }) {
                 </option>
               ))
             ) : (
-              <option value="">ثبت تصمیم مجاز نیست</option>
+              <option value="">بدون اقدام قابل ثبت</option>
             )}
           </select>
+          {decisionNotice && (
+            <p className="field-help" id="school-decision-help">
+              {decisionNotice}
+            </p>
+          )}
         </div>
         <div className="staff-case-field">
           <label htmlFor="school-reason">دلیل</label>
@@ -99,7 +131,7 @@ export function SchoolApplicationDetail({ id }: { id: string }) {
             maxLength={1000}
             value={reviewing ? reason : (latestDecision?.applicantFeedback ?? '')}
             onChange={(e) => setReason(e.target.value)}
-            disabled={!reviewing || !options.length}
+            disabled={!options.length}
             placeholder="دلیل تصمیم را بنویسید"
           />
         </div>
@@ -178,11 +210,6 @@ export function SchoolApplicationDetail({ id }: { id: string }) {
                   نسخه جاری
                 </Button>
               </form>
-              {selectedRevision && (
-                <p className="notice">
-                  مشاهدهٔ بازبینی {number(selectedRevision)}؛ تصمیم فقط روی نسخهٔ جاری ممکن است.
-                </p>
-              )}
             </Panel>
             <Panel title="اطلاعات متقاضی">
               <DataView value={data.data} />
@@ -254,19 +281,43 @@ export function SchoolApplicationDetail({ id }: { id: string }) {
           </>
         )}
         <p className="notice">
-          پرداخت و راه‌اندازی مبتنی بر پرداخت غیرفعال‌اند. تأیید پرونده به معنی آماده‌شدن آموزشگاه
-          نیست.
+          پس از تأیید پرونده و مدیر اولیه، راه‌اندازی رایگان و صدور دعوت از همین پرونده پیگیری
+          می‌شود. وضعیت آماده‌سازی و دعوت را از گزارش سرور بررسی کنید.
         </p>
       </details>
-      {!options.length && (
-        <p className="field-help">اختیار این حساب برای این پرونده فقط مشاهده است.</p>
-      )}
       {!reviewing && (
         <p className="staff-case-summary" role="status">
           وضعیت فعلی پرونده: <StatusBadge value={data.status} />
         </p>
       )}
-      {reviewing && chosen && (
+      {approved && (
+        <div className="row-actions">
+          {!data.finalInitialManagerUserId && (
+            <CommandDialog
+              title="تأیید مدیر اولیه"
+              path={path + '/initial-manager/confirm'}
+              defaults={{ expectedVersion: data.version }}
+              description="حساب مدیر اولیه را صریحاً انتخاب کنید. پذیرش دعوت به عهدهٔ همان حساب است."
+              preview={target}
+              onReload={reload}
+            />
+          )}
+          {data.finalInitialManagerUserId &&
+            (!data.progress?.organizationId ||
+              !data.progress.managerInvitationId ||
+              data.progress.failureCode) && (
+              <CommandDialog
+                title="راه‌اندازی رایگان آموزشگاه"
+                path={path + '/provisioning/retry'}
+                defaults={{ expectedVersion: data.version }}
+                description="وضعیت راه‌اندازی از سرور خوانده می‌شود. تراکنش بانکی قدیمیِ تعیین‌تکلیف‌نشده ممکن است همین پرونده را متوقف کند."
+                preview={target}
+                onReload={reload}
+              />
+            )}
+        </div>
+      )}
+      {chosen && (
         <div className="staff-primary-action">
           <CommandDialog
             key={chosen}
@@ -275,24 +326,21 @@ export function SchoolApplicationDetail({ id }: { id: string }) {
             reviewConfirmation
             path={path + (chosen === 'UnderReview' ? '/review' : '/decisions')}
             disabled={!reason.trim()}
-            description="دلیل و بازخورد را بررسی کنید؛ تصمیم برای همین پرونده ثبت می‌شود."
+            description={
+              chosen === 'Approved'
+                ? 'حساب مدیر اولیه را انتخاب کنید و بازخورد را پیش از ثبت تأیید بررسی کنید.'
+                : 'دلیل و بازخورد را بررسی کنید. تصمیم برای همین پرونده ثبت می‌شود.'
+            }
             defaults={{
               expectedVersion: data.version,
               decision: chosen === 'UnderReview' ? null : chosen,
-              initialManagerUserId:
-                chosen === 'UnderReview' ? null : (data.proposedInitialManagerUserId ?? null),
+              initialManagerUserId: null,
               applicantFeedback: reason.trim(),
             }}
-            hidden={['decision', 'initialManagerUserId']}
+            hidden={chosen === 'Approved' ? ['decision'] : ['decision', 'initialManagerUserId']}
             onReload={reload}
             onSuccess={() => setReason('')}
-            preview={
-              <p className="notice">
-                {data.data.schoolName} · بازبینی {number(data.revision)}
-                <br />
-                <bdi>{id}</bdi>
-              </p>
-            }
+            preview={target}
           />
         </div>
       )}

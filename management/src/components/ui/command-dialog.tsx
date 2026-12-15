@@ -32,6 +32,7 @@ type CommandProps = {
   onSuccess?: (data: unknown) => void;
   onReload?: () => Promise<Record<string, unknown>>;
   resultView?: boolean;
+  lockOnUnknownOutcome?: boolean;
 };
 export function CommandDialog(props: CommandProps) {
   const { can } = useAccess();
@@ -97,6 +98,7 @@ function CommandForm({
   onSuccess,
   onReload,
   resultView,
+  lockOnUnknownOutcome,
   disabled,
   recoveryPayload,
   rememberPayload,
@@ -105,9 +107,12 @@ function CommandForm({
   recoveryPayload: Record<string, unknown> | null;
   rememberPayload: (value: Record<string, unknown> | null) => void;
 }) {
-  const { guard, refreshPermissions } = useAccess();
+  const { guard, can, refreshPermissions } = useAccess();
   const cache = useQueryClient();
   const op = operationFor(method, path);
+  const requiresSchoolManager =
+    /^\/api\/admin\/v1\/school-applications\/[^/]+\/decisions$/.test(path) &&
+    defaults.decision === 'Approved';
   const body = resolve(op?.body ?? {});
   const props = body.properties ?? {};
   const [initial] = useState(() =>
@@ -156,6 +161,12 @@ function CommandForm({
         message: 'دلیل تصمیم را برای متقاضی بنویسید.',
         path: ['applicantFeedback'],
       });
+    if (requiresSchoolManager && !data.initialManagerUserId)
+      ctx.addIssue({
+        code: 'custom',
+        message: 'برای تأیید پرونده، حساب مدیر اولیه را انتخاب کنید.',
+        path: ['initialManagerUserId'],
+      });
     if (path === '/api/v1/me/profile' && typeof data.bio === 'string' && data.bio.length > 500)
       ctx.addIssue({
         code: 'custom',
@@ -183,7 +194,9 @@ function CommandForm({
   const inFlight = useRef(false);
   const [needsReload, setNeedsReload] = useState(false);
   const intentLocked =
-    error?.kind === 'pending' || !!(error?.preserveIntent && !error.outcomeUnknown);
+    error?.kind === 'pending' ||
+    !!(error?.preserveIntent && !error.outcomeUnknown) ||
+    !!(lockOnUnknownOutcome && error?.outcomeUnknown);
   const [submittedPayload, setSubmittedPayload] = useState<Record<string, unknown> | null>(
     recoveryPayload,
   );
@@ -230,7 +243,7 @@ function CommandForm({
     } catch (e) {
       const err = asApiError(e);
       setError(err);
-      if (err.status === 403) {
+      if (err.status === 403 || (lockOnUnknownOutcome && err.outcomeUnknown)) {
         void cache.invalidateQueries({
           predicate: (query) => {
             const resource =
@@ -352,7 +365,10 @@ function CommandForm({
                   )}
                 </div>
               );
-            if (kind || (path.startsWith('/api/admin/') && key === 'planVersionId'))
+            if (
+              (kind && (key !== 'initialManagerUserId' || can('/api/admin/v1/users'))) ||
+              (path.startsWith('/api/admin/') && key === 'planVersionId')
+            )
               return (
                 <div key={key}>
                   <span className="field-title">{fieldTitle}</span>
@@ -365,7 +381,10 @@ function CommandForm({
                           kind={kind}
                           value={typeof controlled.value === 'string' ? controlled.value : null}
                           title={fieldTitle}
-                          nullable={!!s.nullable}
+                          nullable={
+                            !!s.nullable &&
+                            !(key === 'initialManagerUserId' && requiresSchoolManager)
+                          }
                           onChange={(c) => controlled.onChange(c?.value ?? null)}
                         />
                       ) : (
@@ -392,7 +411,7 @@ function CommandForm({
             return (
               <div key={key}>
                 <label htmlFor={'command-' + key}>
-                  {formLabels[key] ?? fieldLabels[key] ?? key}
+                  {fieldTitle}
                   {s.enum ? (
                     <select
                       id={'command-' + key}
@@ -419,6 +438,8 @@ function CommandForm({
                       'body',
                       'applicantFeedback',
                       'bio',
+                      'termsText',
+                      'privacyText',
                     ].includes(key) ? (
                     <textarea
                       id={'command-' + key}
@@ -483,6 +504,9 @@ function CommandForm({
           role={error.kind === 'pending' ? 'status' : 'alert'}
         >
           {error.message}
+          {lockOnUnknownOutcome && error.outcomeUnknown && (
+            <p>پیش از هر اقدام، فهرست نسخه‌ها را تازه‌سازی و نتیجهٔ ثبت را بررسی کنید.</p>
+          )}
           <ErrorDetails
             error={error}
             excludeFieldErrors={Object.keys(props).filter((key) => !versions.includes(key))}
@@ -677,4 +701,9 @@ const formLabels: Record<string, string> = {
   body: 'متن پیام',
   assignedStaffUserId: 'شناسه کارشناس مسئول',
   bio: 'معرفی کوتاه (حداکثر ۵۰۰ نویسه)',
+  termsVersion: 'نسخه شرایط استفاده',
+  privacyVersion: 'نسخه حریم خصوصی',
+  termsText: 'متن شرایط استفاده',
+  privacyText: 'متن حریم خصوصی',
+  effectiveAtUtc: 'زمان اجرا',
 };

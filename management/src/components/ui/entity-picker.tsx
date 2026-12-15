@@ -68,7 +68,7 @@ export function EntityPicker({
   if (names.includes('pageSize')) params.set('pageSize', '10');
   const q = useApi<unknown>(
     endpoint + (params.size ? '?' + params : ''),
-    open || (kind === 'role' && !!value && chosen?.value !== value),
+    (open && search === term) || (kind === 'role' && !!value && chosen?.value !== value),
   );
   const detail = useApi<unknown>(
     endpoint + '/' + (value ?? ''),
@@ -130,7 +130,7 @@ export function EntityPicker({
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          {q.isPending ? (
+          {search !== term || q.isPending ? (
             <p role="status">در حال دریافت…</p>
           ) : q.isError ? (
             <ErrorState error={q.error} onRetry={() => void q.refetch()} />

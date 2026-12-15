@@ -42,6 +42,7 @@ const additional = [
   ['library', 'کتابخانه مرکزی', '/api/admin/v1/library/sources'],
   ['privacy', 'درخواست‌های حذف حساب', '/api/admin/v1/privacy/deletion-requests'],
   ['operations', 'عملیات سامانه', '/api/admin/v1/operations/health'],
+  ['terms', 'شرایط استفاده و حریم خصوصی', '/api/admin/v1/terms'],
 ] as const;
 
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -52,6 +53,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     [dark, setDark] = useState(false),
     [offline, setOffline] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const accountOrigin = useRef<HTMLButtonElement | null>(null);
   const screen = adminScreen(path);
   const parts = path.split('/');
   const back = useListReturn(parts.length > 3 ? '/admin/' + parts[2] : '/admin');
@@ -113,11 +115,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </div>
       <button
         className="staff-identity"
-        onClick={() => {
+        onClick={(event) => {
+          accountOrigin.current = event.currentTarget;
           setMenu(false);
           setAccount(true);
         }}
-        aria-label="حساب کارکنان و تنظیمات"
+        aria-label="مدیریت مستقل پلتفرم، حساب کارکنان و تنظیمات"
       >
         <span className="staff-context-icon">
           <AdminActiveGrid size={24} />
@@ -153,7 +156,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             className="staff-navigation-sheet"
             onCloseAutoFocus={(e) => {
               e.preventDefault();
-              trigger.current?.focus();
+              if (!accountOrigin.current) trigger.current?.focus();
             }}
           >
             {navigation(true)}
@@ -165,6 +168,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <DialogContent
             title="حساب کارکنان"
             description={session.user.displayName || 'کارمند پلتفرم'}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              const origin = accountOrigin.current;
+              accountOrigin.current = null;
+              (origin?.isConnected ? origin : trigger.current)?.focus({ preventScroll: true });
+            }}
           >
             <div className="staff-account-actions">
               <NotificationBell />
