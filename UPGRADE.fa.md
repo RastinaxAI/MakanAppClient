@@ -6,43 +6,42 @@
 
 برای ارتقا به دامنه‌های `learn.makanapp.org` و `testlearn.makanapp.org`، رکوردهای A هر دو نام را در حالت DNS only روی `89.46.217.168` قرار بده. `learn` و `management` به بک‌اند پورت ۸۰ و `testlearn` و `testmanagement` به پورت ۸۰۹۰ وصل می‌شوند. مسیرها و پارامترهای نشانی‌های قبلی هنگام هدایت به دامنهٔ جدید حفظ می‌شوند. اسکریپت پیش از migration از داده‌های لندینگ پشتیبان می‌گیرد.
 
-## آپدیت خطای دریافت کد روی نصب فعلی
+## آپدیت learn و testlearn با یک فایل
 
-فایل `makanapp-login-fix.sh` سورس و دو ایمیج آمادهٔ همین نسخه را دارد. آن را از ترمینال کامپیوتر توسعه انتقال بده و اجرا کن.
+بستهٔ ساخته‌شده با `--client-images` سورس اجرایی و ایمیج آمادهٔ دو کلاینت را دارد. روی نصب فعلی، اسکریپت مسیر بک‌اند هر چهار دامنه را بررسی می‌کند و فقط دو کلاینت را با ایمیج‌های داخل فایل و volumeهای نشست موجود بالا می‌آورد. اگر راه‌اندازی آن‌ها ناموفق باشد، ایمیج‌های قبلی را دوباره اجرا می‌کند.
+
+در ترمینال کامپیوتر، نام `makanapp-client-update.sh` را با نام دقیق بستهٔ دریافتی جایگزین کن.
 
 ```bash
-scp /home/omidreza-bagheriyan/Desktop/MakanApp/release/makanapp-login-fix.sh root@89.46.217.168:/root/ &&
-ssh -t root@89.46.217.168 'bash /root/makanapp-login-fix.sh'
+cd /home/omidreza-bagheriyan/Desktop/MakanApp/release
+scp makanapp-client-update.sh makanapp-client-update.sh.sha256 root@89.46.217.168:/root/
+ssh -t root@89.46.217.168
 ```
 
-پس از اجرا، صفحهٔ ورود `testlearn` را دوباره باز کن و یک‌بار درخواست کد بده. ردیف‌های `/health/ready` در خروجی زمان پاسخ و آمادگی بک‌اند را از داخل کانتینرها نشان می‌دهند. برای پیگیری خطای بعدی، شناسهٔ تازه را به اسکریپت بررسی بده.
+در ترمینال سرور، صحت فایل را بررسی کن و بسته را اجرا کن.
 
 ```bash
-ssh root@89.46.217.168 'bash /opt/makanapp/deployment/check-login.sh TRACE_ID'
+cd /root
+sha256sum -c makanapp-client-update.sh.sha256 &&
+bash ./makanapp-client-update.sh
 ```
 
-برای بررسی شمارهٔ مدیر، کلید ذخیره‌شده و اتصال HTTPS به کنسول ملی‌پیامک از کانتینر لندینگ، دستور زیر را اجرا کن و شماره را در ورودی مخفی بده.
+پس از `Client update complete`، وضعیت سایت‌ها و مسیر بک‌اند را بررسی کن. صفحهٔ ورود را باز کن و یک‌بار درخواست کد بده. اگر تایم‌اوت تکرار شد، برای خطای جدید شناسهٔ پیگیری صفحه را به دستور `check-login.sh` بده. خروجی زمان پاسخ میزبان و کانتینر `testlearn` را نمایش می‌دهد. [ورود آزمایشی](https://testlearn.makanapp.org/enter)
 
 ```bash
-ssh -t root@89.46.217.168 'bash /opt/makanapp/deployment/check-sms.sh'
+bash /opt/makanapp/deploy.sh verify
+bash /opt/makanapp/deployment/check-login.sh TRACE_ID
+```
+
+برای بررسی شمارهٔ مدیر، کلید ذخیره‌شده و اتصال HTTPS به کنسول ملی‌پیامک از کانتینر لندینگ، این دستور را روی سرور بزن و شماره را در ورودی مخفی وارد کن.
+
+```bash
+bash /opt/makanapp/deployment/check-sms.sh
 ```
 
 اگر شماره یا تنظیم ملی‌پیامک نیاز به ثبت دارد، از `bash /opt/makanapp/deploy.sh landing-login` در ترمینال سرور استفاده کن. Enter در ورودی کلید، کلید قابل‌خواندن قبلی را حفظ می‌کند. رسیدن پیامک را با درخواست کد و ورود در صفحهٔ مدیر بررسی کن. [ورود مدیر لندینگ](https://makanapp.org/admin/login)
 
-## آپدیت کلاینت‌ها با یک فایل
-
-برای سرور فعلی که نسخهٔ کامل و هشت ایمیج را قبلاً دریافت کرده، `makanapp-client-update.sh` سورس و دو ایمیج آمادهٔ `learn` و `testlearn` را در یک فایل دارد. راه‌انداز وجود ایمیج‌های مدیریت، لندینگ و Caddy را بررسی می‌کند و از همان‌ها استفاده می‌کند.
-
-```bash
-scp /home/omidreza-bagheriyan/Desktop/MakanApp/release/makanapp-client-update.sh root@89.46.217.168:/root/ &&
-ssh -t root@89.46.217.168 'bash /root/makanapp-client-update.sh && bash /opt/makanapp/deploy.sh landing-login'
-```
-
-در `landing-login` شمارهٔ مدیر را وارد کن. اگر کلید رمز یک‌بارمصرف ملی‌پیامک روی همین دیتابیس ذخیره شده، در ورودی دوم Enter بزن. برای دیتابیس تازه، آدرس کامل API را در همان ورودی مخفی وارد کن. بعد از `Landing login ready` کد را از صفحهٔ ورود بگیر. [ورود مدیر لندینگ](https://makanapp.org/admin/login)
-
-راه‌انداز نتیجهٔ HTTPS و دسترسی هر چهار کانتینر به بک‌اند مربوطه را در خروجی می‌آورد. اگر آدرس `94.184.32.84` پاسخ نمی‌دهد، سرویس HTTP و دسترسی از `89.46.217.168` را روی پورت مربوط بررسی کن. پس از برقراری دسترسی، `bash /opt/makanapp/deploy.sh verify` را اجرا کن. خطای درخواست کد کلاینت با شناسهٔ پیگیری در لاگ همان سرویس ثبت می‌شود.
-
-برای ساخت این فایل روی کامپیوتر توسعه، پس از build هر دو ایمیج با تگ‌های تعریف‌شده در Compose، آرشیو شامل آن دو را با `bash ./deploy.sh package --client-images PATH` بسته‌بندی کن.
+برای ساخت بسته، هر دو ایمیج را از یک نسخهٔ ثبت‌شده بساز. آرشیو باید شامل `makan-platform-app` و `makan-platform-testapp` با تگ `:local` یا تگ هش کوتاه همان نسخه باشد. سپس `bash ./deploy.sh package --client-images PATH` را در کپی تمیز همان نسخه اجرا کن.
 
 ## آپدیت روی سرور با imageهای آماده
 

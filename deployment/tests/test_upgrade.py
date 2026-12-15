@@ -200,11 +200,25 @@ esac
         self.assertTrue((self.target / "upgrade-invoked.txt").is_file())
         self.assertEqual(self.credentials, self.env_file.read_bytes())
 
-    def test_embedded_client_update_checks_retained_images_and_loads_only_two_clients(self):
+    def test_embedded_client_update_preserves_the_other_sites_and_rolls_back_unhealthy_images(self):
         images = self.folder / "clients.tar.zst"
         images.write_bytes(b"two client images")
-        launcher = self.source / "deploy.sh"
-        launcher.write_text(launcher.read_text().replace('[[ ! -v MAKAN_SKIP_BUILD ]]', '[[ "$MAKAN_SKIP_BUILD" == 1 ]]'))
+        (self.target / "deployment").mkdir()
+        shutil.copy2(ROOT / "deployment/config.py", self.target / "deployment/config.py")
+        shutil.copy2(ROOT / ".env.production.example", self.target / ".env.production.example")
+        configuration = {"services": {}}
+        for service, host in (("app", "learn"), ("testapp", "testlearn"),
+                              ("management", "management"), ("testmanagement", "testmanagement")):
+            configuration["services"][service] = {
+                "image": f"makan-platform-{service}:local",
+                "environment": {
+                    "BACKEND_BASE_URL": "http://94.184.32.84" + (":8090" if host.startswith("test") else ""),
+                    "APP_ORIGIN": f"https://{host}.makanapp.org",
+                    "COOKIE_SECURE": "true",
+                },
+            }
+        compose_fixture = self.folder / "compose.json"
+        compose_fixture.write_text(json.dumps(configuration))
         with patch.object(upgrade.subprocess, "check_output", side_effect=["abc0123\n", ""]), redirect_stdout(io.StringIO()):
             upgrade.make_package(self.source, self.bundle, images, embed_clients=True)
         images.unlink()
@@ -217,17 +231,32 @@ set -euo pipefail
 shift 2
 case "$1:$2" in
   compose:--env-file)
-    printf 'makan-platform-app:local\\nmakan-platform-testapp:local\\nmakan-platform-edge:local\\n' ;;
+    shift 9
+    case "$*" in
+      'config --format json') cat "$MAKAN_COMPOSE_FIXTURE" ;;
+      'up -d --no-deps --no-build --pull never --wait --wait-timeout 120 app testapp')
+        if flock -n .deployment/deploy.lock true; then exit 93; fi
+        printf 'start\\n' >> client-ops.txt
+        if [[ -v MAKAN_TEST_UNHEALTHY && ! -f first-start-failed ]]; then
+          touch first-start-failed
+          exit 91
+        fi ;;
+      *) exit 92 ;;
+    esac ;;
   image:inspect)
-    [[ "$*" == 'image inspect makan-platform-edge:local' && ! -v MAKAN_MISSING_RETAINED_IMAGE ]] ;;
+    [[ "$*" == 'image inspect --format {{.Id}} makan-platform-app:local makan-platform-testapp:local' ]]
+    printf 'sha256:old-app\\nsha256:old-testapp\\n' ;;
   image:load)
     [[ "$(cat)" == 'two client images' ]]
-    printf 'Loaded image: makan-platform-app:local\\nLoaded image: makan-platform-testapp:local\\n' ;;
+    printf 'Loaded image: makan-platform-app:abc0123\\nLoaded image: makan-platform-testapp:abc0123\\n' ;;
+  image:tag)
+    printf '%s\\n' "$*" >> client-ops.txt ;;
   *) exit 90 ;;
 esac
 """)
         docker.chmod(0o700)
-        environment = {"PATH": str(binary) + os.pathsep + os.environ["PATH"]}
+        environment = {"PATH": str(binary) + os.pathsep + os.environ["PATH"],
+                       "MAKAN_COMPOSE_FIXTURE": str(compose_fixture)}
         self.bundle.write_bytes(original[:-1])
         corrupt = self.install(environment)
         self.assertIn("Image archive checksum failed", corrupt.stderr)
@@ -237,15 +266,31 @@ esac
         fresh = self.install(environment, ("--fresh", "--server-ip", "203.0.113.42"), blank)
         self.assertIn("requires an existing installation", fresh.stderr)
         self.assertFalse(blank.exists())
-        missing = self.install(dict(environment, MAKAN_MISSING_RETAINED_IMAGE="1"))
-        self.assertIn("other deployment images already loaded", missing.stderr)
-        self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
+        wrong_config = json.loads(compose_fixture.read_text())
+        wrong_config["services"]["testapp"]["environment"]["BACKEND_BASE_URL"] = "http://94.184.32.84"
+        wrong_fixture = self.folder / "wrong-compose.json"
+        wrong_fixture.write_text(json.dumps(wrong_config))
+        wrong = self.install(dict(environment, MAKAN_COMPOSE_FIXTURE=str(wrong_fixture)))
+        self.assertIn("Existing Compose routing for testlearn is incorrect", wrong.stderr)
+        self.assertFalse((self.target / "client-ops.txt").exists())
+
+        unhealthy = self.install(dict(environment, MAKAN_TEST_UNHEALTHY="1"))
+        self.assertNotEqual(0, unhealthy.returncode)
+        self.assertIn("Restoring the previous client images", unhealthy.stderr)
+        operations = (self.target / "client-ops.txt").read_text()
+        self.assertEqual(2, operations.splitlines().count("start"))
+        self.assertIn("image tag sha256:old-testapp makan-platform-testapp:local", operations)
+        self.assertTrue((self.target / "learn/web/src/obsolete.txt").is_file())
 
         result = self.install(environment)
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        self.assertIn("Loaded image: makan-platform-testapp:local", result.stdout)
-        self.assertNotIn("Loaded image: makan-platform-edge:local", result.stdout)
-        self.assertTrue((self.target / "upgrade-invoked.txt").is_file())
+        self.assertIn("Loaded image: makan-platform-testapp:abc0123", result.stdout)
+        self.assertIn("Client update complete", result.stdout)
+        self.assertEqual("old launcher\n", (self.target / "deploy.sh").read_text())
+        self.assertFalse((self.target / "learn/web/src/obsolete.txt").exists())
+        self.assertEqual("new source\n", (self.target / "testlearn/web/src/current.txt").read_text())
+        for tree in set(upgrade.SOURCE_TREES) - set(upgrade.CLIENT_SOURCE_TREES):
+            self.assertTrue((self.target / tree / "obsolete.txt").is_file())
         self.assertEqual(self.credentials, self.env_file.read_bytes())
 
     def test_fresh_bundle_initializes_a_new_server_and_retries_with_the_same_credentials(self):
