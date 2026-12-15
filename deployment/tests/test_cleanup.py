@@ -1,6 +1,7 @@
 """Cleanup is restricted to generated output and protects secrets/live data."""
 
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -26,21 +27,23 @@ class CleanupTests(unittest.TestCase):
         return clean(self.root, activity=(set(), set()), **kwargs)
 
     def test_generated_outputs_are_removed_and_source_inputs_remain(self):
-        garbage = [self.write(p) for p in ("learn/web/output/review/run/screenshot.png",
+        garbage = [self.write(p) for p in ("artifacts/qa/trace.zip", "tmp/obsolete/cache.bin",
+                   "landing/apps/web/playwright-report/index.html", "learn/web/output/review/run/screenshot.png",
                    "testlearn/web/tmp/trace.zip", "management/maintenance/generated/result.json",
                    "testmanagement/test-results/result.json")]
         source = [self.write(p) for p in ("learn/web/src/page.tsx", "learn/web/tests/unit/a.test.ts",
                   "learn/web/design/reference-v5/source.pdf", "learn/web/output/pdf/delivery.pdf",
                   "DEPLOYMENT.fa.md", "learn/web/node_modules/package.json")]
         result = self.run_clean()
-        self.assertEqual(4, result["files"])
-        self.assertEqual(4 * len(b"generated"), result["bytes"])
+        self.assertEqual(len(garbage), result["files"])
+        self.assertEqual(len(garbage) * len(b"generated"), result["bytes"])
         self.assertFalse(result["errors"])
         self.assertTrue(all(not p.exists() for p in garbage))
         self.assertTrue(all(p.exists() for p in source))
 
     def test_credentials_sessions_databases_and_backups_are_preserved(self):
-        names = [".env.production", ".deployment/backups/current/data.dump", ".git/config",
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        names = [".env.production", ".deployment/backups/current/data.dump", ".git/operator-metadata",
                  "learn/web/.makan-sessions/session.json", "learn/web/tmp/.env.local",
                  "learn/web/tmp/.makan-sessions/session.json", "learn/web/tmp/private.key",
                  "learn/web/tmp/backup.sqlite3", "learn/web/tmp/storage-state.json",
@@ -52,6 +55,19 @@ class CleanupTests(unittest.TestCase):
         result = self.run_clean()
         self.assertEqual(1, result["files"])
         self.assertTrue(all(path.exists() for path in paths))
+
+    def test_tracked_files_nested_checkouts_and_delivered_documents_survive(self):
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        tracked = self.write("artifacts/fixture.json")
+        subprocess.run(["git", "-C", str(self.root), "add", "-f", "--", "artifacts/fixture.json"], check=True)
+        nested = self.write("tmp/backend/.git", b"gitdir: ../worktree-metadata")
+        source = self.write("tmp/backend/src/app.py")
+        deliverable = self.write("tmp/report.pdf")
+        generated = self.write("artifacts/qa/obsolete.png")
+        result = self.run_clean()
+        self.assertEqual(1, result["files"])
+        self.assertTrue(all(path.exists() for path in (tracked, nested, source, deliverable)))
+        self.assertFalse(generated.exists())
 
     def test_dry_run_has_no_deletions(self):
         path = self.write("learn/web/output/review/run/image.png")

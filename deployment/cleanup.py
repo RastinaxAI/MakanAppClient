@@ -5,25 +5,32 @@ import argparse
 import json
 import os
 from pathlib import Path
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECTS = ("learn/web", "testlearn/web", "management", "testmanagement")
+CLIENTS = ("learn/web", "testlearn/web")
+PANELS = ("management", "testmanagement")
+PROJECTS = CLIENTS + PANELS + ("landing", "landing/apps/web", "landing/apps/api")
 PROTECTED = {
     ".git", ".deployment", ".ops", ".auth", ".backups", "backups", "backup", ".media", "media", "uploads",
     ".makan-sessions", ".makan-test-sessions", ".makan-qa-sessions",
     "sessions", "storage-state.json", "auth-state.json",
 }
-PRIVATE_SUFFIXES = {".env", ".pem", ".key", ".p12", ".pfx", ".db", ".sqlite", ".sqlite3", ".dump", ".sql"}
+PROTECTED_SUFFIXES = {
+    ".env", ".pem", ".key", ".p12", ".pfx", ".db", ".sqlite", ".sqlite3", ".dump", ".sql",
+    ".git", ".pdf", ".docx",
+}
+GENERATED_FOLDERS = ("artifacts", "test-results", "playwright-report", "coverage", "htmlcov", "tmp")
 
 
 def targets():
-    for project in PROJECTS:
-        for folder in ("test-results", "playwright-report", "tmp"):
-            yield project, project + "/" + folder
-        if project.endswith("/web"):
-            yield project, project + "/output/review"
-        else:
-            yield project, project + "/maintenance/generated"
+    for project in ("",) + PROJECTS:
+        for folder in GENERATED_FOLDERS:
+            yield project, (Path(project) / folder).as_posix()
+    for project in CLIENTS:
+        yield project, project + "/output/review"
+    for project in PANELS:
+        yield project, project + "/maintenance/generated"
 
 
 def active_paths(root):
@@ -42,8 +49,10 @@ def active_paths(root):
                 continue
             scripts = [arg.decode(errors="replace") for arg in args[1:]
                        if arg.lower().endswith((b".js", b".mjs", b".cjs"))]
-            if any("review" in Path(script).name.lower() or "playwright" in script.lower()
-                   or "vitest" in script.lower() for script in scripts):
+            if b"node_repl" in args[0] or any(
+                "review" in Path(script).name.lower() or "playwright" in script.lower()
+                or "vitest" in script.lower() for script in scripts
+            ):
                 script_paths = [(cwd / script).resolve() for script in scripts]
                 for project in PROJECTS:
                     if cwd.is_relative_to(root / project) or any(path.is_relative_to(root / project) for path in script_paths):
@@ -55,20 +64,40 @@ def active_paths(root):
 
 def protected(path):
     return (path.name in PROTECTED or path.name.startswith(".env") or "backup" in path.name.lower()
-            or any(suffix.lower() in PRIVATE_SUFFIXES for suffix in path.suffixes) or path.is_symlink())
+            or any(suffix.lower() in PROTECTED_SUFFIXES for suffix in path.suffixes) or path.is_symlink())
+
+
+def tracked_paths(root, candidates):
+    if not (root / ".git").exists():
+        return set()
+    result = subprocess.run(
+        ["git", "-C", str(root), "--literal-pathspecs", "ls-files", "-z", "--", *candidates],
+        capture_output=True, check=True, timeout=10,
+    )
+    return {root / os.fsdecode(name) for name in result.stdout.split(b"\0") if name}
 
 
 def clean(root, *, dry_run=False, activity=None):
     root = Path(root).resolve()
     busy, reviews = active_paths(root) if activity is None else activity
     report = {"dry_run": dry_run, "files": 0, "bytes": 0, "preserved": 0, "targets": [], "errors": []}
+    planned = tuple(targets())
+    try:
+        tracked = tracked_paths(root, [relative for _, relative in planned])
+    except (OSError, subprocess.SubprocessError):
+        report["errors"].append({"path": ".git", "reason": "Could not check tracked paths"})
+        return report
 
     def remove(path):
-        if protected(path):
+        if path in tracked or protected(path):
             report["preserved"] += 1
             return
         try:
             if path.is_dir():
+                marker = path / ".git"
+                if marker.exists() or marker.is_symlink() or path.is_mount():
+                    report["preserved"] += 1
+                    return
                 for child in path.iterdir():
                     remove(child)
                 if not dry_run:
@@ -86,7 +115,7 @@ def clean(root, *, dry_run=False, activity=None):
         except OSError as error:
             report["errors"].append({"path": str(path.relative_to(root)), "reason": error.strerror})
 
-    for project, relative in targets():
+    for project, relative in planned:
         path = root / relative
         # Do not follow a symlink in any component of an allowlisted path.
         cursor = root

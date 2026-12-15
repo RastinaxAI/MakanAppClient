@@ -43,7 +43,7 @@ Usage: bash deploy.sh [command]
   status       Show this deployment's containers
   logs [name]  Follow logs (optional Compose service name)
   backup       Briefly stop landing writers; back up database, media, TLS and credentials
-  clean        Remove generated review/test output; preserve source, secrets and live state
+  clean        Remove generated workspace and test output
                Optional: --dry-run to preview the cleanup
   down         Stop/remove this deployment's containers; retain all volumes
   admin        Bootstrap the landing owner by phone (interactive)
