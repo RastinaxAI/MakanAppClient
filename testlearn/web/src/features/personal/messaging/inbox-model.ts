@@ -64,6 +64,22 @@ export function newMessagePath(from: string | null) {
 /** Only a known messaging destination or its actual contacts entry can receive picker returns. */
 export function messagingReturnPath(value: string | null) {
   const safe = safeAuthReturnPath(value);
+  if (safe?.startsWith('/personal/messages?')) {
+    const url = new URL(safe, 'https://makan.invalid');
+    if (url.searchParams.get('search') === '1') {
+      const base = safeAuthReturnPath(url.searchParams.get('from'));
+      const from =
+        (base && /^\/personal\/messages\/[0-9a-f-]{36}(?:\?|$)/i.test(base)
+          ? base
+          : inboxReturnPath(base)) ?? '/personal/messages?list=1';
+      const tab = url.searchParams.get('tab');
+      const params = new URLSearchParams({ search: '1', from });
+      if (tab === 'groups' || tab === 'messages' || tab === 'people') params.set('tab', tab);
+      const query = url.searchParams.get('q')?.slice(0, 100);
+      if (query) params.set('q', query);
+      return url.pathname + '?' + params;
+    }
+  }
   const inbox = inboxReturnPath(safe);
   if (inbox) return inbox;
   if (safe && /^\/personal\/contacts(?:[?#]|$)/.test(safe)) return safe;

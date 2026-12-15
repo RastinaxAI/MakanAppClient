@@ -539,7 +539,7 @@
 }
 .composeDock .composeInput {
   min-block-size: 44px;
-  max-block-size: min(160px, 29dvh);
+  max-block-size: min(160px, calc(var(--app-viewport-height, 100dvh) * 0.29));
   padding: 10px 4px;
   border: 0;
   font-size: calc(14px * var(--text-scale, 1));
@@ -547,6 +547,10 @@
   text-align: right;
   align-self: center;
   background: transparent;
+}
+.composeDock .composeInput:placeholder-shown {
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .composeSkeleton {
   margin: 16px 12px;

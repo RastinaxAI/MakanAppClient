@@ -1,5 +1,6 @@
 'use client';
 import { useI18n, useInterfaceCopy } from '@/content/i18n';
+import { SourceAllocations, canOpenSourceAllocations } from './allocations';
 import {
   Input as NativeInput,
   Select as NativeSelect,
@@ -1222,10 +1223,12 @@ export function AssistantSourceUpload({
 }
 export function SourceDetail({ id }: { id: string }) {
   const uiText = useInterfaceCopy(interfaceCopyForSourceDetail5);
+  const { t } = useI18n();
+  const { session } = usePersonal();
 
   const params = useSearchParams();
   const raw = params.get('view');
-  const view = ['content', 'versions', 'visibility', 'knowledge'].includes(raw ?? '')
+  const view = ['content', 'versions', 'visibility', 'knowledge', 'allocations'].includes(raw ?? '')
     ? raw!
     : 'overview';
   const heading = useSourceHeading(view);
@@ -1237,6 +1240,7 @@ export function SourceDetail({ id }: { id: string }) {
     versions: uiText.text_e8300534d21f,
     visibility: uiText.text_d90a435157c3,
     knowledge: uiText.aiIntegration.knowledge,
+    allocations: t('release.sourceAllocation'),
   };
   return (
     <SourceFrame
@@ -1267,6 +1271,11 @@ export function SourceDetail({ id }: { id: string }) {
               {uiText.aiIntegration.knowledge}
             </SourceMenuLink>
           )}
+          {q.data && canOpenSourceAllocations(q.data, session.context) && (
+            <SourceMenuLink href={detail + '?view=allocations'}>
+              {t('release.sourceAllocation')}
+            </SourceMenuLink>
+          )}
           <Button variant="outline" onClick={() => void q.refetch()}>
             {uiText.text_3ac20a5871e1}
           </Button>
@@ -1280,6 +1289,7 @@ export function SourceDetail({ id }: { id: string }) {
       ) : q.data.sourceId !== id ? (
         <ErrorState error={new ApiError(502, { code: 'CONTRACT_MISMATCH' })} />
       ) : !q.data.capabilities.canRead ||
+        (view === 'allocations' && !canOpenSourceAllocations(q.data, session.context)) ||
         (view === 'knowledge' && q.data.scope === 'Library') ||
         (view === 'visibility' && !q.data.capabilities.canChangeVisibility) ||
         (view === 'versions' &&
@@ -1290,6 +1300,8 @@ export function SourceDetail({ id }: { id: string }) {
             q.data.capabilities.canArchive
           )) ? (
         <ErrorState error={new ApiError(403)} />
+      ) : view === 'allocations' ? (
+        <SourceAllocations key={session.revision + ':' + id} source={q.data} />
       ) : (
         <ResolvedSource key={id} source={q.data} view={view} refresh={() => void q.refetch()} />
       )}

@@ -25,6 +25,7 @@ import { base, Field, Pager, useSchoolAction } from './shared';
 import { SchoolSearch } from './directory';
 import { WorkflowForm, WorkflowPage, WorkflowDraftConflict, useWorkflowDraft } from './workflow';
 import { DirectoryHeader, RecordIdentity } from './directory-view';
+import { PeopleImport } from './people-import';
 import s from './people.module.css';
 import * as defaultInterfaceCopy from '@/content/fa';
 const interfaceCopyForPeople = {
@@ -91,6 +92,7 @@ type S = components['schemas'];
 
 export function People() {
   const uiText = useInterfaceCopy(interfaceCopyForPeople);
+  const { session } = usePersonal();
 
   const [page, setPage] = useState(1),
     [search, setSearch] = useState('');
@@ -109,6 +111,9 @@ export function People() {
             setPage(1);
           }}
         />
+        {session.context.activeRole === 'Manager' && (
+          <PeopleImport key={session.revision} onImported={() => void q.refetch()} />
+        )}
       </section>
       <section className={uiClass(s.panel)} aria-label={uiText.text_2b7ab2fd590c}>
         <header className={uiClass(s.resultHeading)}>

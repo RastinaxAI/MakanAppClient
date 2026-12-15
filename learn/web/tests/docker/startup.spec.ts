@@ -47,14 +47,11 @@ test('production serves its install manifest, worker and no owner handbook', asy
   expect(worker.headers()['service-worker-allowed']).toBe('/');
   expect((await request.get('/guides/makan-owner-guide.pdf')).status()).toBe(404);
   await page.goto('/enter');
-  await expect(page.locator('.login-brand-panel .brand-mark image')).toHaveAttribute(
-    'href',
-    '/brand/makan-logo.png',
-  );
-  const artwork = await request.get('/brand/makan-logo.png');
+  await expect(page.locator('[data-auth-step="phone"]')).toBeVisible();
+  await expect(page.locator('head link[rel="icon"][href^="/brand/makan-mark.svg"]')).toHaveCount(1);
+  const artwork = await request.get('/brand/makan-mark.svg');
   expect(artwork.ok()).toBe(true);
-  expect(artwork.headers()['content-type']).toContain('image/png');
-  await expect(page.getByRole('button', { name: 'نصب پنل روی دستگاه' })).toBeVisible();
+  expect(artwork.headers()['content-type']).toContain('image/svg+xml');
   expect(
     await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;

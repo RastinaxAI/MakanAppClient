@@ -814,3 +814,7 @@
   line-height: 26px;
   text-align: right;
 }
+.composerArea .composer textarea:placeholder-shown {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

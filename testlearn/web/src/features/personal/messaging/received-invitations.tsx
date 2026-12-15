@@ -62,8 +62,7 @@ export function MessagingInvitationsAction({
 }) {
   const { t: copy } = useI18n();
   const router = useRouter();
-  const { pendingCount } = useReceivedInvitations();
-  if (!pendingCount) return null;
+  const { pendingCount, query } = useReceivedInvitations();
   const label = copy('messages.invites');
   return (
     <button
@@ -76,6 +75,7 @@ export function MessagingInvitationsAction({
       }
       className={className}
       title={label}
+      aria-busy={query.isPending || undefined}
       aria-label={
         pendingCount !== null && pendingCount > 0
           ? copy('messages.invitationActionLabel', { count: number(pendingCount) })

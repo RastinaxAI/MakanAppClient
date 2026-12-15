@@ -121,6 +121,19 @@
   line-height: var(--comfortable-line-height);
   text-align: start;
 }
+.historyEntry {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  border-bottom: 1px solid var(--line);
+}
+.historyEntry > .historyRow {
+  min-inline-size: 0;
+  border-bottom: 0;
+}
+.historyEntry > :global(.button) {
+  flex: none;
+}
 .historyRow[aria-current],
 .historyRow:hover {
   background: var(--soft);

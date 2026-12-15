@@ -21,6 +21,7 @@
 }
 html {
   scrollbar-gutter: auto;
+  touch-action: pan-x pan-y;
   background: var(--bg);
   color: var(--text);
 }

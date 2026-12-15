@@ -28,7 +28,7 @@ export async function request<T>(
       cache: 'no-store',
       credentials: 'same-origin',
       headers: {
-        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(typeof options.body === 'string' ? { 'Content-Type': 'application/json' } : {}),
         ...(guard ? { 'X-Makan-Context': guard.revision } : {}),
         ...options.headers,
       },

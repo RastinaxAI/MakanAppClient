@@ -45,13 +45,15 @@ export function MessengerSearchResults({
   tab,
   conversationId,
   attachmentFilter,
+  returnHref,
 }: {
   query: string;
   tab: MessageSearchTab;
   conversationId?: string;
   attachmentFilter?: 'files' | 'media';
+  returnHref?: string;
 }) {
-  if (tab === 'people') return <People query={query} />;
+  if (tab === 'people') return <People query={query} returnHref={returnHref} />;
   if (tab === 'groups') return <Groups query={query} />;
   if (tab === 'pins') return <Pins query={query} conversationId={conversationId} />;
   return (
@@ -63,7 +65,7 @@ export function MessengerSearchResults({
     />
   );
 }
-function People({ query }: { query: string }) {
+function People({ query, returnHref }: { query: string; returnHref?: string }) {
   const fa = useInterfaceCopy(interfaceCopyForPeople);
 
   const { call, session } = usePersonal();
@@ -125,7 +127,7 @@ function People({ query }: { query: string }) {
                 '/personal/contacts?' +
                 new URLSearchParams({
                   person: person.userId,
-                  from: '/personal/messages?search=1&q=' + encodeURIComponent(query),
+                  from: returnHref ?? '/personal/messages?search=1&q=' + encodeURIComponent(query),
                 })
               }
             >

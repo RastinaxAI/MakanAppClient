@@ -9,7 +9,7 @@ import { createServer } from 'node:http';
 import { createState, make, ids } from './state.mjs';
 import { authRoute } from './auth.mjs';
 import { messagingRoute } from './messaging.mjs';
-import { schoolRoute } from './school.mjs';
+import { schoolCsvRoute, schoolRoute } from './school.mjs';
 import { workflowRoute } from './workflows.mjs';
 import { attendanceRoute } from './attendance.mjs';
 import { assessmentRoute, seedAssessments, seedAssignmentDraft } from './assessments.mjs';
@@ -319,6 +319,7 @@ export function fixtureBackend(port = 3457) {
       currentAuth = ctx.auth;
       if (streamOverride) return overrideAiStream(ctx, streamOverride);
       if (aiIntegrationRoute(ctx)) return;
+      if (await schoolCsvRoute(ctx)) return;
       if (assignmentDraftRoute(ctx)) return;
       if (notificationDevicesRoute(ctx)) return;
       if (parentCaseRoute(ctx)) return;

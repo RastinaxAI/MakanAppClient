@@ -85903,6 +85903,2167 @@
         ],
         "x-authentication": "anonymous"
       }
+    },
+    "/api/v1/terms/current": {
+      "get": {
+        "tags": [
+          "Terms"
+        ],
+        "operationId": "get_api_v1_terms_current",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermsStatus"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermsStatus"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermsStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/terms/acceptances": {
+      "post": {
+        "tags": [
+          "Terms"
+        ],
+        "operationId": "post_api_v1_terms_acceptances",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptTermsCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptTermsCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptTermsCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermsStatus"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermsStatus"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermsStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "REQUEST_INVALID",
+              "TERMS_INVALID"
+            ]
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          },
+          "409": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "TERMS_VERSION_CONFLICT"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/ai/conversations": {
+      "get": {
+        "tags": [
+          "Ai"
+        ],
+        "description": "فهرست خصوصی زمینهٔ جاری، به ترتیب فعالیت و شناسهٔ نزولی. برای صفحهٔ بعد UpdatedAtUtc و ConversationId از next را با هم بفرستید.",
+        "operationId": "get_api_v1_ai_conversations",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "maximum": 25,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "beforeUtc",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "beforeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiHistoryList"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiHistoryList"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiHistoryList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "REQUEST_INVALID",
+              "AI_INVALID_REQUEST"
+            ]
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN",
+              "AI_CONTEXT_NOT_ALLOWED"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/ai/conversations/search": {
+      "post": {
+        "tags": [
+          "Ai"
+        ],
+        "description": "جست‌وجوی عنوان و متن تکمیل‌شده با کنترل مجوز جاری، بدون پیش‌نمایش. صفحهٔ ۱ تا ۲۵ موردی و مکان‌نمای مرکب فهرست.",
+        "operationId": "post_api_v1_ai_conversations_search",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchAiHistoryCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchAiHistoryCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchAiHistoryCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiHistoryList"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiHistoryList"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiHistoryList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "REQUEST_INVALID",
+              "AI_INVALID_REQUEST"
+            ]
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN",
+              "AI_CONTEXT_NOT_ALLOWED"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/ai/conversations/{conversationId}/title": {
+      "put": {
+        "tags": [
+          "Ai"
+        ],
+        "description": "عنوان خصوصی حداکثر ۱۶۰ نویسه. ترتیب فعالیت و متن پاسخ تغییر نمی‌کنند.",
+        "operationId": "put_api_v1_ai_conversations_by_conversationId_title",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameAiConversationCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameAiConversationCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameAiConversationCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "REQUEST_INVALID",
+              "AI_INVALID_REQUEST"
+            ]
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN",
+              "AI_CONTEXT_NOT_ALLOWED"
+            ]
+          },
+          "404": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AI_CONVERSATION_NOT_FOUND",
+              "SOURCE_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "SOURCE_NOT_READY"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/ai/conversations/{conversationId}": {
+      "delete": {
+        "tags": [
+          "Ai"
+        ],
+        "description": "حذف منطقی و تکرارپذیر گفت‌وگوی مالک از تاریخچه و زمینهٔ دستیار.",
+        "operationId": "delete_api_v1_ai_conversations_by_conversationId",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "REQUEST_INVALID",
+              "AI_INVALID_REQUEST"
+            ]
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN",
+              "AI_CONTEXT_NOT_ALLOWED"
+            ]
+          },
+          "404": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AI_CONVERSATION_NOT_FOUND",
+              "SOURCE_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "SOURCE_NOT_READY"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/ai/conversations/{conversationId}/transcript": {
+      "get": {
+        "tags": [
+          "Ai"
+        ],
+        "description": "زوج‌های تکمیل‌شدهٔ همان مالک، جدیدتر به قدیمی‌تر. nextBeforeSequence صفحهٔ قدیمی‌تر را برمی‌گرداند. دسترسی منبع و کلاس در هر خواندن بررسی می‌شود.",
+        "operationId": "get_api_v1_ai_conversations_by_conversationId_transcript",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "maximum": 25,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "beforeSequence",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "nullable": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiTranscriptPage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiTranscriptPage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiTranscriptPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "REQUEST_INVALID",
+              "AI_INVALID_REQUEST"
+            ]
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN",
+              "AI_CONTEXT_NOT_ALLOWED"
+            ]
+          },
+          "404": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AI_CONVERSATION_NOT_FOUND",
+              "SOURCE_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "SOURCE_NOT_READY"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/ai/conversations/{conversationId}/responses/{responseId}/feedback": {
+      "put": {
+        "tags": [
+          "Ai"
+        ],
+        "description": "بازخورد مالک روی پاسخ کامل و قابل مشاهده. شناسهٔ پاسخ از transcript است. نظر اختیاری حداکثر ۱۰۰۰ نویسه.",
+        "operationId": "put_api_v1_ai_conversations_by_conversationId_responses_by_responseId_feedback",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "responseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAiFeedbackCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAiFeedbackCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAiFeedbackCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "REQUEST_INVALID",
+              "AI_INVALID_REQUEST"
+            ]
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN",
+              "AI_CONTEXT_NOT_ALLOWED"
+            ]
+          },
+          "404": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AI_CONVERSATION_NOT_FOUND",
+              "SOURCE_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "SOURCE_NOT_READY"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      },
+      "delete": {
+        "tags": [
+          "Ai"
+        ],
+        "description": "بازخورد مالک روی پاسخ کامل و قابل مشاهده. شناسهٔ پاسخ از transcript است. نظر اختیاری حداکثر ۱۰۰۰ نویسه.",
+        "operationId": "delete_api_v1_ai_conversations_by_conversationId_responses_by_responseId_feedback",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "responseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "REQUEST_INVALID",
+              "AI_INVALID_REQUEST"
+            ]
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN",
+              "AI_CONTEXT_NOT_ALLOWED"
+            ]
+          },
+          "404": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AI_CONVERSATION_NOT_FOUND",
+              "SOURCE_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "SOURCE_NOT_READY"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/personal-classes/{id}/settings/details": {
+      "get": {
+        "tags": [
+          "PersonalClassLifecycle"
+        ],
+        "summary": "مشاهدهٔ مشخصات جاری کلاس مستقل",
+        "description": "فقط مدیر محلی معتبر کلاس. ظرفیت و پذیرش عضو مسیر جداگانه دارند. ویرایش فقط در ReadyForSetup و Active با expectedVersion جاری مجاز است. توضیح و قواعد حذف‌شده از ورودی پاک می‌شوند.",
+        "operationId": "get_api_v1_personal_classes_by_id_settings_details",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalClassSettingsDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalClassSettingsDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalClassSettingsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "ACADEMIC_PERIOD_INVALID",
+              "ATTENDANCE_CORRECTION_REASON_REQUIRED",
+              "ATTENDANCE_ENROLLMENT_INVALID",
+              "CLASS_INVALID",
+              "COMMERCE_USAGE_INVALID",
+              "COURSE_INVALID",
+              "ORDER_INVALID",
+              "PAYMENT_INVALID",
+              "PAYMENT_REFERENCE_INVALID",
+              "PERSONAL_CLASS_REQUEST_INVALID",
+              "PLATFORM_QUERY_INVALID",
+              "PLATFORM_REASON_REQUIRED",
+              "SESSION_TIME_INVALID",
+              "REQUEST_INVALID"
+            ]
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN",
+              "ACADEMIC_READ_NOT_ALLOWED",
+              "ATTENDANCE_NOT_ALLOWED",
+              "COMMERCE_CONTEXT_NOT_ALLOWED",
+              "COMMERCE_SUMMARY_NOT_ALLOWED",
+              "ENTITLEMENT_REQUIRED",
+              "FEATURE_NOT_ENTITLED",
+              "MANAGER_ROLE_REQUIRED",
+              "ORDER_MANAGEMENT_NOT_ALLOWED",
+              "PLATFORM_ACCESS_DENIED",
+              "TEACHER_NOT_ALLOWED"
+            ]
+          },
+          "404": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "ACADEMIC_PERIOD_NOT_FOUND",
+              "CLASS_NOT_FOUND",
+              "COMMERCE_RESOURCE_NOT_FOUND",
+              "COURSE_NOT_FOUND",
+              "LEARNER_NOT_FOUND",
+              "ORDER_NOT_FOUND",
+              "PAYMENT_ATTEMPT_NOT_FOUND",
+              "PERSONAL_CLASS_NOT_FOUND",
+              "PLATFORM_ASSIGNMENT_NOT_FOUND",
+              "PLATFORM_EDUCATION_RESOURCE_NOT_FOUND",
+              "PLATFORM_MEMBERSHIP_NOT_FOUND",
+              "PLATFORM_MODERATION_CASE_NOT_FOUND",
+              "PLATFORM_ORDER_NOT_FOUND",
+              "PLATFORM_ORGANIZATION_NOT_FOUND",
+              "PLATFORM_PLAN_NOT_FOUND",
+              "PLATFORM_PROVISIONING_NOT_FOUND",
+              "PLATFORM_ROLE_NOT_FOUND",
+              "PLATFORM_SESSION_NOT_FOUND",
+              "PLATFORM_USER_NOT_FOUND",
+              "SCHEDULE_RULE_NOT_FOUND",
+              "SESSION_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "ATTENDANCE_ALREADY_CHANGED",
+              "ATTENDANCE_ALREADY_RECORDED",
+              "CLASS_CAPACITY_EXCEEDED",
+              "CLASS_CREATION_CONFLICT",
+              "CLASS_NOT_ACTIVE",
+              "CLASS_SESSION_CONFLICT",
+              "CLASS_SETTINGS_CONFLICT",
+              "COMMERCE_USAGE_CONFLICT",
+              "ENROLLMENT_ALREADY_ACTIVE",
+              "ENROLLMENT_NOT_ACTIVE",
+              "ORDER_IDEMPOTENCY_CONFLICT",
+              "ORDER_NOT_PAYABLE",
+              "ORGANIZATION_COMMERCIALLY_LOCKED",
+              "PAYMENT_AMOUNT_MISMATCH",
+              "PAYMENT_CURRENCY_MISMATCH",
+              "PAYMENT_IDEMPOTENCY_CONFLICT",
+              "PAYMENT_PENDING_VERIFICATION",
+              "PAYMENT_REFERENCE_CONFLICT",
+              "PERSONAL_CLASS_CAPACITY_REACHED",
+              "PERSONAL_CLASS_LAST_MANAGER_REQUIRED",
+              "PERSONAL_CLASS_MEMBERSHIP_INACTIVE",
+              "PERSONAL_CLASS_NOT_READY",
+              "PERSONAL_CLASS_PROVISIONING_FAILED",
+              "PERSONAL_CLASS_REQUEST_CONFLICT",
+              "PERSONAL_CLASS_REVIEW_REQUIRED",
+              "PERSONAL_CLASS_VERSION_CONFLICT",
+              "PLAN_NOT_PURCHASABLE",
+              "PLATFORM_ACCOUNT_SUSPENDED",
+              "PLATFORM_ASSIGNMENT_CONFLICT",
+              "PLATFORM_BOOTSTRAP_CLOSED",
+              "PLATFORM_LAST_MANAGER_REQUIRED",
+              "PLATFORM_LAST_OWNER_REQUIRED",
+              "PLATFORM_MEMBERSHIP_CONFLICT",
+              "PLATFORM_MODERATION_STATE_CONFLICT",
+              "PLATFORM_ORGANIZATION_CONFLICT",
+              "PLATFORM_PLAN_CONFLICT",
+              "PLATFORM_PLAN_VERSION_NOT_PUBLISHED",
+              "PLATFORM_PROVISIONING_CONFLICT",
+              "PLATFORM_SUBSCRIPTION_CONFLICT",
+              "QUOTA_EXCEEDED",
+              "QUOTA_REQUIRED",
+              "SESSION_CANCELLED",
+              "SESSION_NOT_ACTIVE",
+              "SESSION_TIME_CONFLICT",
+              "SUBSCRIPTION_INACTIVE",
+              "SUBSCRIPTION_REQUIRED",
+              "TEACHER_ASSIGNMENT_ALREADY_ACTIVE",
+              "TEACHER_ASSIGNMENT_NOT_ACTIVE",
+              "TEACHER_SESSION_CONFLICT"
+            ]
+          },
+          "412": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "CONCURRENCY_CONFLICT"
+            ]
+          },
+          "422": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "PLAN_TERMS_INCOMPLETE"
+            ]
+          },
+          "429": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "PAYMENT_RATE_LIMITED"
+            ]
+          },
+          "503": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "COMMERCE_METER_UNAVAILABLE",
+              "PAYMENT_PROVIDER_UNAVAILABLE"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      },
+      "put": {
+        "tags": [
+          "PersonalClassLifecycle"
+        ],
+        "summary": "جایگزینی مشخصات جاری کلاس مستقل",
+        "description": "فقط مدیر محلی معتبر کلاس. ظرفیت و پذیرش عضو مسیر جداگانه دارند. ویرایش فقط در ReadyForSetup و Active با expectedVersion جاری مجاز است. توضیح و قواعد حذف‌شده از ورودی پاک می‌شوند.",
+        "operationId": "put_api_v1_personal_classes_by_id_settings_details",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePersonalClassSettingsCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePersonalClassSettingsCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePersonalClassSettingsCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalClassSettingsDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalClassSettingsDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalClassSettingsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "ACADEMIC_PERIOD_INVALID",
+              "ATTENDANCE_CORRECTION_REASON_REQUIRED",
+              "ATTENDANCE_ENROLLMENT_INVALID",
+              "CLASS_INVALID",
+              "COMMERCE_USAGE_INVALID",
+              "COURSE_INVALID",
+              "ORDER_INVALID",
+              "PAYMENT_INVALID",
+              "PAYMENT_REFERENCE_INVALID",
+              "PERSONAL_CLASS_REQUEST_INVALID",
+              "PLATFORM_QUERY_INVALID",
+              "PLATFORM_REASON_REQUIRED",
+              "SESSION_TIME_INVALID",
+              "REQUEST_INVALID"
+            ]
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN",
+              "ACADEMIC_READ_NOT_ALLOWED",
+              "ATTENDANCE_NOT_ALLOWED",
+              "COMMERCE_CONTEXT_NOT_ALLOWED",
+              "COMMERCE_SUMMARY_NOT_ALLOWED",
+              "ENTITLEMENT_REQUIRED",
+              "FEATURE_NOT_ENTITLED",
+              "MANAGER_ROLE_REQUIRED",
+              "ORDER_MANAGEMENT_NOT_ALLOWED",
+              "PLATFORM_ACCESS_DENIED",
+              "TEACHER_NOT_ALLOWED"
+            ]
+          },
+          "404": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "ACADEMIC_PERIOD_NOT_FOUND",
+              "CLASS_NOT_FOUND",
+              "COMMERCE_RESOURCE_NOT_FOUND",
+              "COURSE_NOT_FOUND",
+              "LEARNER_NOT_FOUND",
+              "ORDER_NOT_FOUND",
+              "PAYMENT_ATTEMPT_NOT_FOUND",
+              "PERSONAL_CLASS_NOT_FOUND",
+              "PLATFORM_ASSIGNMENT_NOT_FOUND",
+              "PLATFORM_EDUCATION_RESOURCE_NOT_FOUND",
+              "PLATFORM_MEMBERSHIP_NOT_FOUND",
+              "PLATFORM_MODERATION_CASE_NOT_FOUND",
+              "PLATFORM_ORDER_NOT_FOUND",
+              "PLATFORM_ORGANIZATION_NOT_FOUND",
+              "PLATFORM_PLAN_NOT_FOUND",
+              "PLATFORM_PROVISIONING_NOT_FOUND",
+              "PLATFORM_ROLE_NOT_FOUND",
+              "PLATFORM_SESSION_NOT_FOUND",
+              "PLATFORM_USER_NOT_FOUND",
+              "SCHEDULE_RULE_NOT_FOUND",
+              "SESSION_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "ATTENDANCE_ALREADY_CHANGED",
+              "ATTENDANCE_ALREADY_RECORDED",
+              "CLASS_CAPACITY_EXCEEDED",
+              "CLASS_CREATION_CONFLICT",
+              "CLASS_NOT_ACTIVE",
+              "CLASS_SESSION_CONFLICT",
+              "CLASS_SETTINGS_CONFLICT",
+              "COMMERCE_USAGE_CONFLICT",
+              "ENROLLMENT_ALREADY_ACTIVE",
+              "ENROLLMENT_NOT_ACTIVE",
+              "ORDER_IDEMPOTENCY_CONFLICT",
+              "ORDER_NOT_PAYABLE",
+              "ORGANIZATION_COMMERCIALLY_LOCKED",
+              "PAYMENT_AMOUNT_MISMATCH",
+              "PAYMENT_CURRENCY_MISMATCH",
+              "PAYMENT_IDEMPOTENCY_CONFLICT",
+              "PAYMENT_PENDING_VERIFICATION",
+              "PAYMENT_REFERENCE_CONFLICT",
+              "PERSONAL_CLASS_CAPACITY_REACHED",
+              "PERSONAL_CLASS_LAST_MANAGER_REQUIRED",
+              "PERSONAL_CLASS_MEMBERSHIP_INACTIVE",
+              "PERSONAL_CLASS_NOT_READY",
+              "PERSONAL_CLASS_PROVISIONING_FAILED",
+              "PERSONAL_CLASS_REQUEST_CONFLICT",
+              "PERSONAL_CLASS_REVIEW_REQUIRED",
+              "PERSONAL_CLASS_VERSION_CONFLICT",
+              "PLAN_NOT_PURCHASABLE",
+              "PLATFORM_ACCOUNT_SUSPENDED",
+              "PLATFORM_ASSIGNMENT_CONFLICT",
+              "PLATFORM_BOOTSTRAP_CLOSED",
+              "PLATFORM_LAST_MANAGER_REQUIRED",
+              "PLATFORM_LAST_OWNER_REQUIRED",
+              "PLATFORM_MEMBERSHIP_CONFLICT",
+              "PLATFORM_MODERATION_STATE_CONFLICT",
+              "PLATFORM_ORGANIZATION_CONFLICT",
+              "PLATFORM_PLAN_CONFLICT",
+              "PLATFORM_PLAN_VERSION_NOT_PUBLISHED",
+              "PLATFORM_PROVISIONING_CONFLICT",
+              "PLATFORM_SUBSCRIPTION_CONFLICT",
+              "QUOTA_EXCEEDED",
+              "QUOTA_REQUIRED",
+              "SESSION_CANCELLED",
+              "SESSION_NOT_ACTIVE",
+              "SESSION_TIME_CONFLICT",
+              "SUBSCRIPTION_INACTIVE",
+              "SUBSCRIPTION_REQUIRED",
+              "TEACHER_ASSIGNMENT_ALREADY_ACTIVE",
+              "TEACHER_ASSIGNMENT_NOT_ACTIVE",
+              "TEACHER_SESSION_CONFLICT"
+            ]
+          },
+          "412": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "CONCURRENCY_CONFLICT"
+            ]
+          },
+          "422": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "PLAN_TERMS_INCOMPLETE"
+            ]
+          },
+          "429": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "PAYMENT_RATE_LIMITED"
+            ]
+          },
+          "503": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "COMMERCE_METER_UNAVAILABLE",
+              "PAYMENT_PROVIDER_UNAVAILABLE"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/sources/{id}/allocations": {
+      "get": {
+        "tags": [
+          "EducationalSources"
+        ],
+        "description": "نشست سازمانی و اختیار جاری همان منبع و مقصد لازم‌اند. تخصیص کلاس فقط همان نسخهٔ منتشرشده را مجاز می‌کند. تخصیص درس برای فهرست مدیریتی است.",
+        "operationId": "get_api_v1_sources_by_id_allocations",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceAllocationPage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceAllocationPage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceAllocationPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "SOURCE_REQUEST_INVALID",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          },
+          "404": {
+            "description": "SOURCE_NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/sources/{id}/allocations/{target}/{targetId}": {
+      "put": {
+        "tags": [
+          "EducationalSources"
+        ],
+        "description": "نشست سازمانی و اختیار جاری همان منبع و مقصد لازم‌اند. تخصیص کلاس فقط همان نسخهٔ منتشرشده را مجاز می‌کند. تخصیص درس برای فهرست مدیریتی است.",
+        "operationId": "put_api_v1_sources_by_id_allocations_by_target_by_targetId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SourceAllocationTarget"
+            }
+          },
+          {
+            "name": "targetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSourceAllocationCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSourceAllocationCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSourceAllocationCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceAllocationResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceAllocationResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceAllocationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "SOURCE_REQUEST_INVALID",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          },
+          "404": {
+            "description": "SOURCE_NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SOURCE_NOT_READY یا SOURCE_VERSION_CONFLICT",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/sources/{id}/allocations/{allocationId}/revoke": {
+      "post": {
+        "tags": [
+          "EducationalSources"
+        ],
+        "description": "نشست سازمانی و اختیار جاری همان منبع و مقصد لازم‌اند. تخصیص کلاس فقط همان نسخهٔ منتشرشده را مجاز می‌کند. تخصیص درس برای فهرست مدیریتی است.",
+        "operationId": "post_api_v1_sources_by_id_allocations_by_allocationId_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "allocationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceMutationCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceMutationCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceMutationCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceAllocationResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceAllocationResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceAllocationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "SOURCE_REQUEST_INVALID",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AUTH_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN"
+            ]
+          },
+          "404": {
+            "description": "SOURCE_NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SOURCE_NOT_READY یا SOURCE_VERSION_CONFLICT",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/organization/people/import/preview": {
+      "post": {
+        "tags": [
+          "SchoolPeopleImport"
+        ],
+        "summary": "پیش‌نمایش ورود گروهی افراد",
+        "description": "مدیر سازمان انتخاب‌شده. فایل CSV با UTF-8 و حداکثر ۵۰ ردیف یا ۶۴ کیبی‌بایت. در پیش‌نمایش شخص، حساب یا دعوت ایجاد نمی‌شود.",
+        "operationId": "post_api_v1_organization_people_import_preview",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "file"
+                ],
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolPeopleImportResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolPeopleImportResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolPeopleImportResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "SCHOOL_IMPORT_INVALID_FILE",
+              "ORGANIZATION_ONBOARDING_INVALID",
+              "REQUEST_INVALID"
+            ]
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN",
+              "WORKSPACE_NOT_ALLOWED"
+            ]
+          },
+          "413": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "SCHOOL_IMPORT_FILE_LIMIT",
+              "REQUEST_TOO_LARGE"
+            ]
+          },
+          "429": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "RATE_LIMITED"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
+    },
+    "/api/v1/organization/people/import/execute": {
+      "post": {
+        "tags": [
+          "SchoolPeopleImport"
+        ],
+        "summary": "اجرای ورود گروهی افراد",
+        "description": "مدیر سازمان انتخاب‌شده. فایل CSV با UTF-8 و حداکثر ۵۰ ردیف یا ۶۴ کیبی‌بایت. تمام ردیف‌ها دوباره اعتبارسنجی می‌شوند. clientOperationId و فایل یکسان رسید قبلی را بازمی‌گردانند.",
+        "operationId": "post_api_v1_organization_people_import_execute",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "file",
+                  "clientOperationId"
+                ],
+                "type": "object",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "$ref": "#/components/schemas/IFormFile"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "clientOperationId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolPeopleImportResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolPeopleImportResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolPeopleImportResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "SCHOOL_IMPORT_INVALID_FILE",
+              "ORGANIZATION_ONBOARDING_INVALID",
+              "REQUEST_INVALID"
+            ]
+          },
+          "401": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_REQUIRED"
+            ]
+          },
+          "403": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "AUTH_FORBIDDEN",
+              "WORKSPACE_NOT_ALLOWED"
+            ]
+          },
+          "409": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "SCHOOL_IMPORT_OPERATION_CONFLICT",
+              "ORGANIZATION_ONBOARDING_CONFLICT"
+            ]
+          },
+          "413": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "SCHOOL_IMPORT_FILE_LIMIT",
+              "REQUEST_TOO_LARGE"
+            ]
+          },
+          "429": {
+            "description": "ProblemDetails؛ خانوادهٔ خطاهای مرتبط این حوزه، نه تضمین وقوع همهٔ کدها در هر عملیات.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakanProblemDetails"
+                }
+              }
+            },
+            "x-error-codes": [
+              "RATE_LIMITED"
+            ]
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-authentication": "bearer-session"
+      }
     }
   },
   "components": {
@@ -110492,6 +112653,11 @@
           },
           "isCurrent": {
             "type": "boolean"
+          },
+          "lastActivityAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         }
       },
@@ -110761,6 +112927,690 @@
         "enum": [
           "Personal",
           "Organization"
+        ],
+        "type": "string"
+      },
+      "TermsStatus": {
+        "required": [
+          "current",
+          "acceptedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "current": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/TermsDocument"
+              }
+            ]
+          },
+          "acceptedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "accepted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TermsDocument": {
+        "required": [
+          "id",
+          "termsVersion",
+          "privacyVersion",
+          "termsText",
+          "privacyText",
+          "effectiveAtUtc",
+          "publishedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "termsVersion": {
+            "type": "string"
+          },
+          "privacyVersion": {
+            "type": "string"
+          },
+          "termsText": {
+            "type": "string"
+          },
+          "privacyText": {
+            "type": "string"
+          },
+          "effectiveAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "AcceptTermsCommand": {
+        "required": [
+          "releaseId"
+        ],
+        "type": "object",
+        "properties": {
+          "releaseId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AiHistoryList": {
+        "required": [
+          "workspace",
+          "organizationId",
+          "role",
+          "classId",
+          "items",
+          "next"
+        ],
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string"
+          },
+          "organizationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "nullable": true
+          },
+          "classId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiHistoryConversation"
+            }
+          },
+          "next": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/AiHistoryPosition"
+              }
+            ]
+          }
+        }
+      },
+      "AiHistoryConversation": {
+        "required": [
+          "conversationId",
+          "updatedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "updatedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "AiHistoryPosition": {
+        "required": [
+          "updatedAtUtc",
+          "conversationId"
+        ],
+        "type": "object",
+        "properties": {
+          "updatedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SearchAiHistoryCommand": {
+        "required": [
+          "query"
+        ],
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int32",
+            "default": 10
+          },
+          "beforeUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "beforeId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        }
+      },
+      "RenameAiConversationCommand": {
+        "required": [
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "AiTranscriptPage": {
+        "required": [
+          "conversationId",
+          "items",
+          "nextBeforeSequence"
+        ],
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiTranscriptPair"
+            }
+          },
+          "nextBeforeSequence": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          }
+        }
+      },
+      "AiTranscriptPair": {
+        "required": [
+          "sequence",
+          "userText",
+          "assistantText"
+        ],
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "userText": {
+            "type": "string"
+          },
+          "assistantText": {
+            "type": "string"
+          },
+          "responseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "feedback": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/AiFeedbackResult"
+              }
+            ]
+          }
+        }
+      },
+      "AiFeedbackResult": {
+        "required": [
+          "rating",
+          "comment",
+          "updatedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "rating": {
+            "$ref": "#/components/schemas/FeedbackRating"
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FeedbackRating": {
+        "enum": [
+          "Positive",
+          "Negative"
+        ],
+        "type": "string"
+      },
+      "SetAiFeedbackCommand": {
+        "required": [
+          "rating"
+        ],
+        "type": "object",
+        "properties": {
+          "rating": {
+            "$ref": "#/components/schemas/FeedbackRating"
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PersonalClassSettingsDto": {
+        "required": [
+          "classId",
+          "title",
+          "purpose",
+          "description",
+          "rules",
+          "state",
+          "canEdit",
+          "updatedAtUtc",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "rules": {
+            "type": "string",
+            "nullable": true
+          },
+          "state": {
+            "$ref": "#/components/schemas/PersonalClassState"
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "updatedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "PersonalClassState": {
+        "enum": [
+          "Provisioning",
+          "ReadyForSetup",
+          "Active",
+          "ProvisioningFailed",
+          "Suspended",
+          "Archived"
+        ],
+        "type": "string"
+      },
+      "UpdatePersonalClassSettingsCommand": {
+        "required": [
+          "expectedVersion",
+          "title",
+          "purpose"
+        ],
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "string",
+            "description": "Base64 استاندارد rowversion هشت‌بایتی؛ نسخهٔ کهنه conflict می‌دهد.",
+            "format": "byte"
+          },
+          "title": {
+            "minLength": 1,
+            "pattern": "^\\s*(?:\\S|\\S[\\s\\S]{0,198}\\S)\\s*$",
+            "type": "string",
+            "description": "محدودیت طول پس از Trim اعمال می‌شود؛ فیلد اجباری نباید فقط whitespace باشد.",
+            "x-normalization": "trim",
+            "x-normalized-max-length": 200
+          },
+          "purpose": {
+            "minLength": 1,
+            "pattern": "^\\s*(?:\\S|\\S[\\s\\S]{0,1998}\\S)\\s*$",
+            "type": "string",
+            "description": "محدودیت طول پس از Trim اعمال می‌شود؛ فیلد اجباری نباید فقط whitespace باشد.",
+            "x-normalization": "trim",
+            "x-normalized-max-length": 2000
+          },
+          "description": {
+            "minLength": 0,
+            "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,3998}\\S))?\\s*$",
+            "type": "string",
+            "description": "محدودیت طول پس از Trim اعمال می‌شود؛ فیلد اجباری نباید فقط whitespace باشد.",
+            "nullable": true,
+            "x-normalization": "trim",
+            "x-normalized-max-length": 4000
+          },
+          "rules": {
+            "minLength": 0,
+            "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,3998}\\S))?\\s*$",
+            "type": "string",
+            "description": "محدودیت طول پس از Trim اعمال می‌شود؛ فیلد اجباری نباید فقط whitespace باشد.",
+            "nullable": true,
+            "x-normalization": "trim",
+            "x-normalized-max-length": 4000
+          }
+        },
+        "additionalProperties": false
+      },
+      "SourceAllocationPage": {
+        "required": [
+          "page",
+          "pageSize",
+          "totalCount",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceAllocationResult"
+            }
+          }
+        }
+      },
+      "SourceAllocationResult": {
+        "required": [
+          "id",
+          "sourceId",
+          "sourceVersion",
+          "organizationId",
+          "target",
+          "targetId",
+          "status",
+          "assignedByUserId",
+          "assignedAtUtc",
+          "revokedByUserId",
+          "revokedAtUtc",
+          "version",
+          "replayed"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "target": {
+            "$ref": "#/components/schemas/SourceAllocationTarget"
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SourceAllocationStatus"
+          },
+          "assignedByUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assignedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revokedByUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "revokedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "version": {
+            "type": "string"
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SourceAllocationTarget": {
+        "enum": [
+          "Class",
+          "Course"
+        ],
+        "type": "string"
+      },
+      "SourceAllocationStatus": {
+        "enum": [
+          "Active",
+          "Revoked",
+          "Superseded",
+          "SourceUnavailable",
+          "TargetInactive"
+        ],
+        "type": "string"
+      },
+      "SetSourceAllocationCommand": {
+        "required": [
+          "publishedVersion",
+          "expectedVersion",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "publishedVersion": {
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "expectedVersion": {
+            "type": "string",
+            "format": "byte",
+            "nullable": true
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      },
+      "SchoolPeopleImportResult": {
+        "required": [
+          "organizationId",
+          "clientOperationId",
+          "replayed",
+          "capacityBefore",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientOperationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "capacityBefore": {
+            "$ref": "#/components/schemas/SchoolImportCapacity"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchoolImportRowResult"
+            }
+          }
+        }
+      },
+      "SchoolImportCapacity": {
+        "required": [
+          "studentLimit",
+          "teacherLimit",
+          "studentsUsed",
+          "teachersUsed"
+        ],
+        "type": "object",
+        "properties": {
+          "studentLimit": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "teacherLimit": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "studentsUsed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "teachersUsed": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SchoolImportRowResult": {
+        "required": [
+          "rowNumber",
+          "clientRowId",
+          "role",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "rowNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "clientRowId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "role": {
+            "enum": [
+              "Student",
+              "Teacher",
+              "Parent",
+              "Manager",
+              null
+            ],
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/SchoolImportRowStatus"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "organizationPersonId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "invitationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        }
+      },
+      "SchoolImportRowStatus": {
+        "enum": [
+          "Rejected",
+          "ReadyForPerson",
+          "ReadyForInvitation",
+          "PersonCreated",
+          "InvitationCreated",
+          "AlreadyRegistered",
+          "InvitationPending"
         ],
         "type": "string"
       }
@@ -111054,6 +113904,7 @@
   ],
   "x-makan-snapshot": {
     "date": "2026-12-11",
-    "origin": "http://94.184.32.84:8090"
+    "origin": "http://94.184.32.84:8090",
+    "additionalRevision": "179a0214727ed3130d3222c947015c0e29905a3f"
   }
 }

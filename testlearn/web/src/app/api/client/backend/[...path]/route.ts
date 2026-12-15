@@ -6,6 +6,7 @@ import { clientSessionId, getClientState } from '@/lib/server/client-session';
 import { readSession, writeSession, withSessionLock, withSessionRead } from '@/lib/server/session';
 import { authenticatedFetch, checkOrigin, problem, safeResponse } from '@/lib/server/backend';
 import { ApiError } from '@/lib/api/errors';
+import { boundedMultipartForm } from '@/lib/server/bounded-multipart';
 export const runtime = 'nodejs';
 async function handler(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   if (request.method !== 'GET' && !checkOrigin(request)) return problem(403, 'ORIGIN_REJECTED');
@@ -79,8 +80,40 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
           return problem(400, 'INVALID_REQUEST_HEADER');
         headers.set(definition.name, value);
       }
-      let body: string | undefined;
-      if (op.body) {
+      let body: string | FormData | undefined;
+      if (
+        path === '/api/v1/organization/people/import/preview' ||
+        path === '/api/v1/organization/people/import/execute'
+      ) {
+        if (state.context.activeRole !== 'Manager') return problem(403);
+        if (!/^multipart\/form-data;\s*boundary=/i.test(request.headers.get('Content-Type') ?? ''))
+          return problem(415);
+        let form: FormData;
+        try {
+          form = await boundedMultipartForm(request, 80 * 1024);
+        } catch (error) {
+          if (error instanceof ApiError) throw error;
+          return problem(400, 'SCHOOL_IMPORT_INVALID_FILE');
+        }
+        const file = form.get('file');
+        const execute = path.endsWith('/execute');
+        const operationId = form.get('clientOperationId');
+        if (
+          !file ||
+          typeof file === 'string' ||
+          !file.size ||
+          file.size > 64 * 1024 ||
+          form.getAll('file').length !== 1 ||
+          Array.from(form.keys()).some(
+            (key) => key !== 'file' && (!execute || key !== 'clientOperationId'),
+          ) ||
+          (execute &&
+            (form.getAll('clientOperationId').length !== 1 ||
+              !validator({ type: 'string', format: 'uuid' }).safeParse(operationId).success))
+        )
+          return problem(400, 'SCHOOL_IMPORT_INVALID_FILE');
+        body = form;
+      } else if (op.body) {
         let value: unknown = null;
         if (request.body) {
           try {

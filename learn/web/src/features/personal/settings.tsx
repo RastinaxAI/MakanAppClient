@@ -97,6 +97,11 @@ export function PersonalSettings() {
       </DataList>
       <DataList variant="separated">
         <DataRow
+          href="/personal/settings/terms"
+          title={copy('release.terms')}
+          icon={<FigmaIcon name="profile-shield" size={24} />}
+        />
+        <DataRow
           href="/personal/contacts?view=sync"
           title={uiText.v6Ui.syncContacts}
           description={uiText.v6Ui.syncHint}

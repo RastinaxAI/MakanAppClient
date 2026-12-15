@@ -7,6 +7,8 @@
 | `DELETE /api/v1/academic/exam-attempts/{attemptId}/answers/{attemptQuestionId}/attachments/{fileAssetId}` | — | ExamAnswerReceiptDto |
 | `DELETE /api/v1/academic/exams/{examId}/questions/{questionId}` | DeleteExamQuestionCommand | بدون JSON |
 | `DELETE /api/v1/academic/submission-attempts/{attemptId}/attachments/{fileAssetId}` | — | SubmissionAttemptResult |
+| `DELETE /api/v1/ai/conversations/{conversationId}` | — | بدون JSON |
+| `DELETE /api/v1/ai/conversations/{conversationId}/responses/{responseId}/feedback` | — | بدون JSON |
 | `DELETE /api/v1/contacts/{contactUserId}` | — | بدون JSON |
 | `DELETE /api/v1/conversations/{conversationId}/archive` | — | ConversationUserStateResult |
 | `DELETE /api/v1/conversations/{conversationId}/members/{targetUserId}` | — | ManagedConversationResult |
@@ -67,7 +69,9 @@
 | `GET /api/v1/academic/submission-attempts/{attemptId}/result` | — | StudentReleasedResult |
 | `GET /api/v1/address-book/delta` | — | ContactDeltaResult |
 | `GET /api/v1/ai/assistant-context` | — | AssistantContextResult |
+| `GET /api/v1/ai/conversations` | — | AiHistoryList |
 | `GET /api/v1/ai/conversations/{conversationId}/history` | — | AiConversationHistoryResult |
+| `GET /api/v1/ai/conversations/{conversationId}/transcript` | — | AiTranscriptPage |
 | `GET /api/v1/commerce/catalog` | — | array |
 | `GET /api/v1/commerce/orders` | — | OrderListResult |
 | `GET /api/v1/commerce/orders/{orderId}` | — | OrderDto |
@@ -150,6 +154,7 @@
 | `GET /api/v1/personal-classes/{classId}/history` | — | PersonalClassPageOfPersonalClassHistoryItem |
 | `GET /api/v1/personal-classes/{classId}/participants` | — | array |
 | `GET /api/v1/personal-classes/{id}/memberships` | — | PersonalClassPageOfPersonalClassMembershipDto |
+| `GET /api/v1/personal-classes/{id}/settings/details` | — | PersonalClassSettingsDto |
 | `GET /api/v1/personal-classes/{id}/spaces` | — | OfficialSpacesPairResult |
 | `GET /api/v1/realtime/account-inbox/changes` | — | AccountChangePageResult |
 | `GET /api/v1/realtime/changes` | — | AccountChangePageResult |
@@ -176,10 +181,12 @@
 | `GET /api/v1/school-applications/{id}/history` | — | SchoolApplicationHistoryPage |
 | `GET /api/v1/sources` | — | SourcePage |
 | `GET /api/v1/sources/{id}` | — | EducationalSourceResult |
+| `GET /api/v1/sources/{id}/allocations` | — | SourceAllocationPage |
 | `GET /api/v1/sources/{id}/processing` | — | EducationalSourceResult |
 | `GET /api/v1/sources/{sourceId}/versions/{version}/knowledge/status` | — | KnowledgeProcessingStatus |
 | `GET /api/v1/support/tickets` | — | SupportTicketPage |
 | `GET /api/v1/support/tickets/{id}` | — | SupportTicketResult |
+| `GET /api/v1/terms/current` | — | TermsStatus |
 | `GET /api/v1/workspaces/current` | — | AccessContext |
 | `GET /api/v1/workspaces/me` | — | array |
 | `GET /api/v1/workspaces/snapshot` | — | WorkspaceSnapshotResult |
@@ -240,6 +247,7 @@
 | `POST /api/v1/address-book/sync` | ContactSyncCommand | ContactSyncResult |
 | `POST /api/v1/ai/chat` | SendAiChatCommand | AiChatResult |
 | `POST /api/v1/ai/chat/stream` | SendAiChatCommand | بدون JSON |
+| `POST /api/v1/ai/conversations/search` | SearchAiHistoryCommand | AiHistoryList |
 | `POST /api/v1/ai/exams/{examId}/prepare` | — | AiExamPreparationResponse |
 | `POST /api/v1/ai/homeworks/{assignmentId}/explain` | ExplainHomeworkCommand | AiHomeworkExplanationResponse |
 | `POST /api/v1/ai/knowledge/rag/answer` | KnowledgeQueryCommand | KnowledgeRagResponse |
@@ -310,6 +318,8 @@
 | `POST /api/v1/organization/guardian-relations/{id}/revoke` | OnboardingStateCommand | SchoolGuardianRelationDto |
 | `POST /api/v1/organization/members/{membershipId}/roles` | GrantSchoolRoleCommand | SchoolMembershipMutationResult |
 | `POST /api/v1/organization/people` | CreateOrganizationPersonCommand | OrganizationPersonDto |
+| `POST /api/v1/organization/people/import/execute` | — | SchoolPeopleImportResult |
+| `POST /api/v1/organization/people/import/preview` | — | SchoolPeopleImportResult |
 | `POST /api/v1/organization/people/{id}/end` | OnboardingStateCommand | OrganizationPersonDto |
 | `POST /api/v1/organization/people/{id}/invitations` | CreatePersonLinkInvitationCommand | PersonLinkInvitationDto |
 | `POST /api/v1/organization/people/{id}/invitations/{invitationId}/revoke` | OnboardingStateCommand | PersonLinkInvitationDto |
@@ -339,6 +349,7 @@
 | `POST /api/v1/school-applications/{id}/quote` | SchoolApplicationCommerceCommand | CommercialQuoteDto |
 | `POST /api/v1/school-applications/{id}/submit` | SchoolApplicationActionCommand | SchoolApplicationResult |
 | `POST /api/v1/sources` | CreateEducationalSourceCommand | EducationalSourceResult |
+| `POST /api/v1/sources/{id}/allocations/{allocationId}/revoke` | SourceMutationCommand | SourceAllocationResult |
 | `POST /api/v1/sources/{id}/archive` | SourceMutationCommand | EducationalSourceResult |
 | `POST /api/v1/sources/{id}/publish` | SourceMutationCommand | EducationalSourceResult |
 | `POST /api/v1/sources/{id}/versions` | CreateSourceVersionCommand | EducationalSourceResult |
@@ -348,12 +359,15 @@
 | `POST /api/v1/sources/{sourceId}/versions/{version}/knowledge/supersede` | KnowledgeMutationCommand | KnowledgeProcessingStatus |
 | `POST /api/v1/support/tickets` | CreateSupportTicketCommand | SupportTicketResult |
 | `POST /api/v1/support/tickets/{id}/messages` | ReplySupportTicketCommand | SupportTicketResult |
+| `POST /api/v1/terms/acceptances` | AcceptTermsCommand | TermsStatus |
 | `POST /api/v1/workspaces/select` | SelectWorkspaceCommand | AccessContext |
 | `PUT /api/v1/academic/exam-attempts/{attemptId}/answers/{attemptQuestionId}` | SaveExamAnswerCommand | ExamAnswerReceiptDto |
 | `PUT /api/v1/academic/sessions/{sessionId}/attendance` | RecordAttendanceCommand | array |
 | `PUT /api/v1/academic/submission-attempts/{attemptId}/evaluation` | SaveEvaluationDraftCommand | EvaluatorEvaluationResult |
 | `PUT /api/v1/address-book/devices/consent` | SetContactConsentCommand | ContactDeviceResult |
 | `PUT /api/v1/ai/assistant-context` | SelectAssistantContextCommand | AssistantContextResult |
+| `PUT /api/v1/ai/conversations/{conversationId}/responses/{responseId}/feedback` | SetAiFeedbackCommand | بدون JSON |
+| `PUT /api/v1/ai/conversations/{conversationId}/title` | RenameAiConversationCommand | بدون JSON |
 | `PUT /api/v1/conversations/{conversationId}/messages/{messageId}/checklist` | UpdateConversationChecklistCommand | ConversationChecklistResult |
 | `PUT /api/v1/conversations/{conversationId}/messages/{messageId}/checklist/items/{itemId}` | SetChecklistItemCommand | ConversationChecklistResult |
 | `PUT /api/v1/conversations/{conversationId}/mute` | SetConversationMuteCommand | ConversationUserStateResult |
@@ -368,5 +382,7 @@
 | `PUT /api/v1/personal-classes/{classId}/academic-permissions/{membershipId}` | SetPersonalClassAcademicPermissionCommand | PersonalClassAcademicPermissionDto |
 | `PUT /api/v1/personal-classes/{id}/memberships/{memberId}/roles` | ChangePersonalClassRolesCommand | PersonalClassMembershipDto |
 | `PUT /api/v1/personal-classes/{id}/settings` | ConfigurePersonalClassCommand | PersonalClassDto |
+| `PUT /api/v1/personal-classes/{id}/settings/details` | UpdatePersonalClassSettingsCommand | PersonalClassSettingsDto |
 | `PUT /api/v1/school-applications/{id}` | UpdateSchoolApplicationCommand | SchoolApplicationResult |
+| `PUT /api/v1/sources/{id}/allocations/{target}/{targetId}` | SetSourceAllocationCommand | SourceAllocationResult |
 | `PUT /api/v1/sources/{id}/visibility` | SourceVisibilityCommand | EducationalSourceResult |

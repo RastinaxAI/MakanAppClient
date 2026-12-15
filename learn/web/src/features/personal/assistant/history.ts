@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useQuery, useQueries, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueries, useQueryClient } from '@tanstack/react-query';
 import { usePersonal } from '../provider';
 import { clientValidator } from '@/lib/api/client-contract';
 import { ApiError } from '@/lib/api/errors';
@@ -9,7 +9,9 @@ import type { components } from '@/generated/api/schema';
 import { validGuid } from './model';
 
 type Reference = { id: string; scope: string; updatedAt?: number };
-type History = components['schemas']['AiConversationHistoryResult'];
+type S = components['schemas'];
+type History = S['AiConversationHistoryResult'];
+type Cursor = S['AiHistoryPosition'];
 type Summary = { title: string; preview: string };
 type Call = ReturnType<typeof usePersonal>['call'];
 
@@ -67,12 +69,79 @@ function summaryOf(data: History): Summary {
 }
 const summaryKey = (account: string, scope: string, id: string) =>
   ['personal', account, 'account', 'assistant-recent-summary', scope, id] as const;
+export const historyDirectoryKey = (account: string, revision: string) =>
+  ['personal', account, revision, 'assistant-history-directory'] as const;
+export const transcriptKey = (account: string, revision: string, scope: string, id: string) =>
+  ['personal', account, revision, 'assistant-transcript', scope, id] as const;
+
+const isUnsupported = (error: unknown) =>
+  error instanceof ApiError && [404, 405].includes(error.status);
+
+export function useHistoryDirectory(scope: string, ready: boolean, query: string, limit: number) {
+  const { session, call } = usePersonal();
+  return useInfiniteQuery({
+    queryKey: [...historyDirectoryKey(session.user.id, session.revision), scope, query, limit],
+    enabled: ready,
+    initialPageParam: null as Cursor | null,
+    queryFn: async ({ signal, pageParam }): Promise<S['AiHistoryList'] | null> => {
+      const position: Record<string, string> = pageParam
+        ? { beforeUtc: pageParam.updatedAtUtc, beforeId: pageParam.conversationId }
+        : {};
+      const path = '/api/v1/ai/conversations';
+      try {
+        if (query) {
+          const body: S['SearchAiHistoryCommand'] = { query, limit, ...position };
+          return await call<S['AiHistoryList']>(path + '/search', {
+            method: 'POST',
+            signal,
+            body: JSON.stringify(body),
+          });
+        }
+        return await call<S['AiHistoryList']>(
+          path + '?' + new URLSearchParams({ limit: String(limit), ...position }),
+          { signal },
+        );
+      } catch (error) {
+        if (!pageParam && isUnsupported(error)) return null;
+        throw error;
+      }
+    },
+    getNextPageParam: (last: S['AiHistoryList'] | null) => last?.next ?? undefined,
+  });
+}
+
+export function useAssistantTranscript(id: string | null, scope: string, ready: boolean) {
+  const { session, call } = usePersonal();
+  return useInfiniteQuery({
+    queryKey: transcriptKey(session.user.id, session.revision, scope, id ?? ''),
+    enabled: ready && validGuid(id),
+    initialPageParam: null as number | null,
+    queryFn: async ({ signal, pageParam }): Promise<S['AiTranscriptPage'] | null> => {
+      const search = new URLSearchParams({ limit: '10' });
+      if (pageParam !== null) search.set('beforeSequence', String(pageParam));
+      try {
+        const page = await call<S['AiTranscriptPage']>(
+          '/api/v1/ai/conversations/' + id + '/transcript?' + search,
+          { signal },
+        );
+        if (aiConversationId(page.conversationId) !== aiConversationId(id))
+          throw new ApiError(502, { code: 'CONTRACT_MISMATCH' });
+        return page;
+      } catch (error) {
+        if (pageParam === null && isUnsupported(error)) return null;
+        throw error;
+      }
+    },
+    getNextPageParam: (last: S['AiTranscriptPage'] | null) => last?.nextBeforeSequence ?? undefined,
+  });
+}
 
 /** Only IDs, scope and the time of acknowledged activity are persisted on this device. */
 export function useAssistantHistory(id: string | null, scope: string, enabled: boolean) {
   const { session, call } = usePersonal();
   const cache = useQueryClient();
   const account = session.user.id;
+  const revision = session.revision;
   const key = 'makan:assistant:history-references:' + account;
   const [index, setIndex] = useState<{ key: string; rows: Reference[] }>({ key: '', rows: [] });
   useEffect(() => {
@@ -106,9 +175,22 @@ export function useAssistantHistory(id: string | null, scope: string, enabled: b
         localStorage.setItem(key, JSON.stringify(rows));
       } catch {}
       setIndex({ key, rows });
+      if (sent) {
+        void cache.invalidateQueries({ queryKey: historyDirectoryKey(account, revision) });
+        void cache.invalidateQueries({ queryKey: transcriptKey(account, revision, scope, value) });
+      }
     },
-    [account, cache, key, scope],
+    [account, cache, key, revision, scope],
   );
+  const forget = (value: string) => {
+    const rows = readIndex(key).filter((row) => row.id !== value || row.scope !== scope);
+    try {
+      localStorage.setItem(key, JSON.stringify(rows));
+    } catch {}
+    setIndex({ key, rows });
+    cache.removeQueries({ queryKey: summaryKey(account, scope, value), exact: true });
+    cache.removeQueries({ queryKey: transcriptKey(account, revision, scope, value), exact: true });
+  };
   const history = useQuery({
     queryKey: ['personal', account, 'account', 'assistant-history', scope, id],
     enabled: enabled && validGuid(id),
@@ -136,7 +218,7 @@ export function useAssistantHistory(id: string | null, scope: string, enabled: b
         : [],
     [index, key, scope],
   );
-  return { ...history, references, remember };
+  return { ...history, scope, ready: enabled, references, remember, forget };
 }
 
 export function useRecentSummaries(references: Reference[]) {

@@ -221,14 +221,17 @@ test('U71-04 all three actions use existing flows and contact save refreshes the
   await login(context, 'Teacher', false);
   await page.goto(picker);
   for (const [label, field] of [
-    [t.newGroup, 'نام گروه'],
-    [t.newChannel, 'نام کانال'],
+    [fa.messages.createGroupAction, 'نام گروه'],
+    [fa.messages.createChannelAction, 'نام کانال'],
   ]) {
     await page.getByRole('link', { name: label, exact: true }).first().click();
     await expect(page.getByLabel(field, { exact: true })).toBeVisible();
     await page.getByRole('link', { name: 'بازگشت', exact: true }).click();
   }
-  await page.getByRole('link', { name: t.newContact, exact: true }).first().click();
+  await page
+    .getByRole('link', { name: fa.messages.createContactAction, exact: true })
+    .first()
+    .click();
   await page.getByLabel(v6Ui.contactName, { exact: true }).fill('مخاطب ذخیره‌شدهٔ جدید');
   await page.getByLabel('شماره همراه', { exact: true }).fill('۰۹۱۲۰۰۰۰۱۰۱');
   await page.getByRole('button', { name: v6Ui.saveContact, exact: true }).click();

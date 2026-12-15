@@ -1,5 +1,6 @@
 import {
   backendRequests,
+  assistantControl,
   button,
   chatId,
   choosePayer,
@@ -7,58 +8,33 @@ import {
   inViewport,
   login,
   noOverflow,
+  openAssistantPane,
   readable,
+  returnToAssistantChat,
   sourceId,
   visit,
   type Theme,
 } from '../support/commands';
+import fa from '../../src/content/locales/fa.json';
 
 const composer = 'textarea[aria-label="متن پیام"]';
 const question = 'textarea[aria-label="سؤال از دستیار"]';
 const send = 'button[aria-label="ارسال پیام"]';
 const answer = '[data-assistant-result]';
 
-function openAssistantContext() {
-  cy.get('[data-assistant-workspace-root]')
-    .should(($root) => {
-      const viewport = $root[0].ownerDocument.defaultView!.innerWidth;
-      const panelWidth = viewport >= 1100 ? 344 : 260;
-      const fits = viewport >= 768 && $root[0].getBoundingClientRect().width >= panelWidth + 320;
-      expect($root.is('[data-inline-context]'), 'context layout after resize').to.equal(fits);
-    })
-    .then(($root) => {
-      if (!$root.is('[data-inline-context]')) button('نمایش تاریخچه و منابع').click();
-    });
-  cy.get('[data-assistant-context-panel]:visible').should('be.visible');
-}
-
-function showAssistantSources() {
-  cy.get('[data-assistant-context-panel]:visible [data-source-toggle]').then(($toggle) => {
-    if ($toggle.attr('aria-expanded') !== 'true') cy.wrap($toggle).click();
-  });
-  cy.get('[data-assistant-source-list]:visible').should('be.visible');
+function openAssistantSources() {
+  assistantControl('composer-sources').click();
+  cy.get('[data-assistant-sources-page] [data-source-list]').should('be.visible');
 }
 
 function openPreparedPrompts() {
-  openAssistantContext();
-  showAssistantSources();
-  cy.get('[data-assistant-context-panel]:visible').contains('button', 'پرامپت‌های آماده').click();
+  openAssistantPane('prompts');
   cy.get('[data-assistant-prompts]').should('be.visible');
 }
 
-function returnToAssistantChat() {
-  cy.get('[data-web-page-header=assistant]').within(() => button('بازگشت').click());
-  cy.get(question).should('be.visible');
-}
-function closeAssistantContext() {
-  cy.get('body').then(($body) => {
-    if ($body.find('button[aria-label="بستن تاریخچه و منابع"]:visible').length)
-      button('بستن تاریخچه و منابع').click();
-  });
-}
 function assistantPanels() {
   openPreparedPrompts();
-  returnToAssistantChat();
+  returnToAssistantChat('prompts');
 }
 
 beforeEach(() => {
@@ -83,7 +59,7 @@ for (const [width, height] of [
           .should('have.value', '9120000101');
         cy.get('#phone-number')
           .should('have.attr', 'dir', 'ltr')
-          .and('have.css', 'text-align', 'end');
+          .and('have.css', 'text-align', 'left');
         button('دریافت کد تأیید').click();
         cy.get('#otp-code').should('be.visible').and('be.focused');
         cy.get('#otp-code').type('000000', { delay: 0 });
@@ -116,14 +92,14 @@ for (const [width, height] of [
         noOverflow();
         inViewport('[data-panel-action="compose"]', 44);
         cy.get('[data-app-navigation]:visible a').should('have.length', 5);
-        button('بیشترِ فهرست پیام‌ها').click();
+        button(fa.messages.inboxOptions).click();
         cy.get('[data-design-scenario="UPD71-MSG-INBOX-MORE"]').within(() => {
           cy.get('a[href*="search=1"]').should('be.visible');
-          cy.get('a[href*="/messages/invitations"]').should('be.visible');
           cy.get('a[href*="/messages/folders"]').should('be.visible');
         });
         cy.get('body').type('{esc}');
-        button('بیشترِ فهرست پیام‌ها').should('be.focused');
+        button(fa.messages.inboxOptions).should('be.focused');
+        cy.get('[data-messaging-invitations-entry]').should('be.visible');
         cy.get('[data-panel-action="compose"]').click();
         cy.contains('h1', 'پیام جدید').should('be.visible');
         cy.get('a[aria-label="بازگشت"]:visible').click();
@@ -149,15 +125,14 @@ for (const [width, height] of [
         login('Student', true);
         visit('/personal/assistant?view=chat', theme);
         cy.get(question).type('سؤال موبایل فارسی Latin 2026', { delay: 0 });
-        openAssistantContext();
-        showAssistantSources();
-        closeAssistantContext();
+        openAssistantSources();
+        returnToAssistantChat('sources');
         cy.get('[role="dialog"]').should('not.exist');
         openPreparedPrompts();
         cy.get('[data-assistant-prompts] button').should('have.length', 6);
         noOverflow();
         cy.screenshot('assistant-outputs-' + theme + '-' + width, { capture: 'viewport' });
-        returnToAssistantChat();
+        returnToAssistantChat('prompts');
         cy.get(question).should('have.value', 'سؤال موبایل فارسی Latin 2026');
         cy.get('[data-app-navigation]:visible').should('be.visible');
         choosePayer('Organization');
@@ -225,18 +200,19 @@ describe('Mobile recovery and resizing', () => {
     fixture('source-ai-ready', { sourceId });
     login();
     visit('/personal/assistant?view=chat', 'dark');
-    openAssistantContext();
-    showAssistantSources();
-    cy.get('[data-assistant-source-list] input[type="checkbox"]').first().check();
-    closeAssistantContext();
+    openAssistantSources();
+    cy.get('[data-assistant-sources-page] input[type="checkbox"]').first().check();
+    returnToAssistantChat('sources');
     choosePayer('Individual');
     cy.get(question).type('پرسش از منبع انتخاب‌شده', { delay: 0 });
     button('ارسال سؤال').click();
     cy.get(answer).should('contain.text', 'پاسخ مستند آزمایشی');
     cy.get(answer).contains('button', 'منبع شخصی آزمایشی').click();
-    cy.get('[role="dialog"] [data-citation-source]').should('be.visible');
-    cy.get('[role="dialog"] a').should('have.attr', 'href', '/personal/resources/' + sourceId);
-    cy.get('body').type('{esc}');
+    cy.get('[data-assistant-subpage=source] [data-citation-source]').should('be.visible');
+    cy.get('[data-citation-source] a')
+      .should('have.attr', 'href')
+      .and('include', 'sourceId=' + sourceId);
+    returnToAssistantChat('source');
     backendRequests('/api/v1/ai/chat').then((calls) => {
       expect(calls).to.have.length(1);
       expect(calls[0].body.selectedSources).to.deep.eq([{ sourceId, version: 1 }]);
@@ -328,9 +304,11 @@ describe('Mobile recovery and resizing', () => {
   it('header search retains its query after reload and returns to the exact list filter', () => {
     login();
     visit('/personal/messages?filter=Direct&list=1', 'dark');
-    button('بیشترِ فهرست پیام‌ها').click();
+    cy.get('[data-chat-list]').contains('مریم رضایی').should('be.visible');
+    button(fa.messages.inboxOptions).click();
     cy.get('[data-design-scenario="UPD71-MSG-INBOX-MORE"] a[href*="search=1"]').click();
-    cy.get('input[aria-label="جستجوی گفتگوها"]')
+    const searchInput = `input[aria-label="${fa.messages.search}"]`;
+    cy.get(searchInput)
       .should('have.length', 1)
       .type('نام طولانی فارسی Latin 2026{enter}', { delay: 0 });
     cy.location('search').should('include', 'q=');
@@ -340,18 +318,11 @@ describe('Mobile recovery and resizing', () => {
       );
     });
     cy.reload();
-    cy.get('input[aria-label="جستجوی گفتگوها"]').should(
-      'have.value',
-      'نام طولانی فارسی Latin 2026',
-    );
-    cy.get('[data-inbox-header] a[aria-label="بازگشت"]').click();
+    cy.get(searchInput).should('have.value', 'نام طولانی فارسی Latin 2026');
+    cy.get('main a[aria-label="بازگشت"]').click();
     cy.location('search').should('eq', '?filter=Direct&list=1');
-    cy.contains('button[aria-pressed]', 'شخصی').should('have.attr', 'aria-pressed', 'true');
-    button('جستجوی گفتگو').should('have.attr', 'aria-expanded', 'false');
-    button('جستجوی گفتگو').click();
-    cy.get('[data-chat-list] input[aria-label="جستجوی گفتگو"]')
-      .should('have.length', 1)
-      .and('have.value', '');
+    cy.get('[data-filter-key=Direct]').should('have.attr', 'aria-pressed', 'true');
+    cy.get(searchInput).should('not.exist');
     cy.get('[data-chat-list]').contains('مریم رضایی').should('be.visible');
     noOverflow();
     cy.screenshot('search-return-direct', { capture: 'viewport' });
@@ -414,10 +385,10 @@ for (const theme of ['light', 'dark'] as Theme[]) {
       noOverflow();
     }
     cy.get('[data-app-navigation]:visible').should('have.length', 0);
-    cy.get(composer).should('have.css', 'font-size', '32px');
+    cy.get(composer).should('have.css', 'font-size', '26px');
     visit('/personal/assistant?view=chat', theme, true);
     cy.get(question)
-      .should('have.css', 'font-size', '26px')
+      .should('have.css', 'font-size', '28px')
       .scrollIntoView()
       .type('پیش‌نویس خوانا و قابل دسترس', { delay: 0 });
     noOverflow();

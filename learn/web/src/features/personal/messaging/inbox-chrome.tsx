@@ -9,7 +9,7 @@ import {
   Bookmark,
   ChevronLeft,
   FolderOpen,
-  Inbox,
+  Search,
   Settings,
 } from '@/components/ui/icons';
 import { PanelAction, PanelActions } from '@/components/ui/panel-actions';
@@ -149,10 +149,14 @@ export function InboxOptions({
   returnPath,
   onSelect,
   openSaved,
+  invitations,
+  disabled = false,
 }: {
   returnPath: string;
   onSelect: (key: InboxPreset) => void;
   openSaved?: (signal: AbortSignal) => Promise<void>;
+  invitations?: ReactNode;
+  disabled?: boolean;
 }) {
   const { t: copy } = useI18n();
   const [optionsOpen, setOptionsOpen] = useState(false);
@@ -193,7 +197,13 @@ export function InboxOptions({
     <div className={s.tools} data-inbox-tools>
       <Dialog open={optionsOpen} onOpenChange={changeOptions}>
         <DialogTrigger asChild>
-          <button type="button" className={s.tool} aria-label={optionsLabel} title={optionsLabel}>
+          <button
+            type="button"
+            className={s.tool}
+            aria-label={optionsLabel}
+            title={optionsLabel}
+            disabled={disabled}
+          >
             <MoreHorizontal className={s.toolIcon} aria-hidden="true" />
           </button>
         </DialogTrigger>
@@ -204,11 +214,9 @@ export function InboxOptions({
         >
           <DataList className={s.optionsList}>
             <DataRow
-              title={copy('messages.invites')}
-              ariaLabel={copy('messages.invites')}
-              description={copy('messages.invitesHint')}
-              icon={<Inbox size={20} />}
-              href={'/personal/messages/invitations?' + from}
+              title={copy('messages.search')}
+              icon={<Search size={20} />}
+              href={'/personal/messages?search=1&' + from}
             />
             <DataRow
               title={copy('messages.saved')}
@@ -248,6 +256,7 @@ export function InboxOptions({
           )}
         </DialogContent>
       </Dialog>
+      {invitations}
     </div>
   );
 }

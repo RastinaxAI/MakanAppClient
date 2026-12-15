@@ -11,6 +11,8 @@ const label = (count: number) =>
     ? fa.messages.invitationActionLabel.replace('{{count}}', number(count))
     : fa.messages.invites;
 const action = (page: Page) => page.locator('[data-messaging-invitations-entry]:visible');
+const moreAction = (page: Page) =>
+  page.getByRole('button', { name: fa.messages.inboxOptions, exact: true });
 
 async function assertHeader(page: Page) {
   const header = page.locator('[data-inbox-header]:visible');
@@ -35,11 +37,12 @@ async function assertHeader(page: Page) {
       header: rect(element),
       invite: rect(element.querySelector('[data-messaging-invitations-entry]')!),
       more: rect(element.querySelector('[data-inbox-tools] button')!),
+      archive: rect(element.querySelector('button')!),
       title: rect(element.querySelector('h1,h2')!),
       overflow: document.documentElement.scrollWidth - innerWidth,
     };
   });
-  for (const control of [geometry.invite, geometry.more]) {
+  for (const control of [geometry.invite, geometry.more, geometry.archive]) {
     expect(control.width).toBe(44);
     expect(control.height).toBe(44);
     expect(control.x).toBeGreaterThanOrEqual(geometry.header.x);
@@ -47,9 +50,14 @@ async function assertHeader(page: Page) {
     expect(control.y).toBeGreaterThanOrEqual(geometry.header.y);
     expect(control.bottom).toBeLessThanOrEqual(geometry.header.bottom);
   }
-  expect(Math.abs(geometry.invite.x - geometry.more.right - 16)).toBeLessThan(1);
-  expect(Math.abs(geometry.title.x - geometry.invite.right - 16)).toBeLessThan(1);
-  expect(Math.abs(geometry.title.right - geometry.header.right)).toBeLessThan(1);
+  const [left, right] = [geometry.invite, geometry.more].sort((a, b) => a.x - b.x);
+  expect(right.x - left.right).toBeCloseTo(8, 0);
+  expect(right.right).toBeLessThanOrEqual(geometry.title.x);
+  expect(geometry.title.right).toBeLessThanOrEqual(geometry.archive.x);
+  expect(geometry.title.x + geometry.title.width / 2).toBeCloseTo(
+    geometry.header.x + geometry.header.width / 2,
+    0,
+  );
   expect(geometry.overflow).toBeLessThanOrEqual(1);
   // The only invitation entry is in the header. No retired row/hit area remains.
   await expect(
@@ -77,15 +85,12 @@ for (const theme of ['light', 'dark'])
       await expect(action(page).locator('b')).toHaveText('۲');
       await expect(action(page).locator('b')).toHaveCSS('width', '22px');
       await expect(action(page).locator('b')).toHaveCSS('height', '22px');
-      await expect(page.locator('[data-inbox-tools] svg')).toHaveCSS('width', '22px');
+      await expect(moreAction(page).locator('svg')).toHaveCSS('width', '22px');
       await expect(action(page).locator('[data-product-icon]')).toHaveCSS('width', '22px');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       await expect(action(page)).toHaveCSS(
         'background-color',
-        theme === 'light' ? 'rgb(238, 241, 245)' : 'rgb(33, 49, 66)',
-      );
-      await expect(action(page).locator('[data-product-icon]')).toHaveCSS(
-        'color',
-        theme === 'light' ? 'rgb(32, 43, 59)' : 'rgb(244, 248, 252)',
+        await moreAction(page).evaluate((element) => getComputedStyle(element).backgroundColor),
       );
       await test.info().attach('header-geometry', {
         body: JSON.stringify(geometry, null, 2),
@@ -256,11 +261,11 @@ for (const width of [320, 390, 834])
     await title.evaluate((element) => {
       element.textContent = 'گفتگوهای شخصی و گروهی با عنوان بسیار طولانی برای آزمون';
     });
-    await expect(title).toHaveCSS('font-size', '36px');
-    await expect(title).toHaveCSS('line-height', '60px');
+    await expect(title).toHaveCSS('font-size', '30px');
+    await expect(title).toHaveCSS('line-height', '48px');
     await assertHeader(page);
     await expect(action(page)).toBeInViewport();
-    await expect(page.locator('[data-inbox-tools] button')).toBeInViewport();
+    await expect(moreAction(page)).toBeInViewport();
     await test.info().attach('large-reading', {
       body: await page.screenshot(),
       contentType: 'image/png',
@@ -279,16 +284,16 @@ test('INV keyboard: More closes with Escape, then Tab reaches invitation action 
 }) => {
   await login(context, 'Teacher', false);
   await page.goto(inbox);
-  const more = page.locator('[data-inbox-tools] button');
-  await action(page).focus();
-  await page.keyboard.press('Tab');
+  const more = moreAction(page);
+  await expect(more).toBeEnabled();
+  await more.focus();
   await expect(more).toBeFocused();
   await more.press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(more).toBeFocused();
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
   await expect(action(page)).toBeFocused();
 });
 
@@ -313,9 +318,7 @@ test('INV desktop return retains selected conversation, query and its multiline 
   await expect(
     page.locator('[data-conversation-folders] [data-filter-key=Direct]'),
   ).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('textbox', { name: 'جستجوی گفتگو', exact: true })).toHaveValue(
-    'سارا',
-  );
+  expect(new URL(page.url()).searchParams.get('q')).toBe('سارا');
 });
 
 test('INV account isolation: a different account does not inherit the previous pending badge', async ({
@@ -336,7 +339,7 @@ test('INV account isolation: a different account does not inherit the previous p
   await expect(action(page).locator('b')).toHaveCount(0);
 });
 
-test('INV mobile return keeps inbox scroll, search and folder with pagination', async ({
+test('INV mobile return keeps inbox scroll and folder with pagination', async ({
   page,
   context,
   request,
@@ -349,7 +352,7 @@ test('INV mobile return keeps inbox scroll, search and folder with pagination', 
   });
   await login(context, 'Teacher', false);
   await page.setViewportSize({ width: 390, height: 844 });
-  const from = '/personal/messages?filter=Direct&q=' + encodeURIComponent('حساب') + '&list=1';
+  const from = '/personal/messages?filter=Direct&list=1';
   await page.goto(from);
   const scroll = page.locator('[data-inbox-scroll]');
   await expect(page.getByText('گفتگوی حساب 1', { exact: true })).toBeVisible();
@@ -367,10 +370,7 @@ test('INV mobile return keeps inbox scroll, search and folder with pagination', 
   await page.getByRole('link', { name: 'بازگشت', exact: true }).click();
   await expect.poll(() => scroll.evaluate((element) => element.scrollTop)).toBeCloseTo(before, 0);
   expect(new URL(page.url()).searchParams.get('filter')).toBe('Direct');
-  expect(new URL(page.url()).searchParams.get('q')).toBe('حساب');
-  await expect(page.getByRole('textbox', { name: 'جستجوی گفتگو', exact: true })).toHaveValue(
-    'حساب',
-  );
+  await expect(page.locator('[data-filter-key=Direct]')).toHaveAttribute('aria-pressed', 'true');
   await expect(action(page)).toHaveAccessibleName(label(2));
 });
 

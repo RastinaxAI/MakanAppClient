@@ -22,6 +22,7 @@ import {
   flattenAccountInbox,
   filterAccountInbox,
   inboxReturnPath,
+  messagingReturnPath,
   readInboxCriteria,
   withInboxCriteria,
   selectInboxPreset,
@@ -42,6 +43,7 @@ import {
   messageFocusSequence,
 } from './queries';
 import { OfficialBadge } from './official';
+import { MessagingInvitationsAction } from './received-invitations';
 import { PresenceIndicator } from './conversation-controls';
 import { useScrollMemory } from '@/components/navigation/scroll-memory';
 import { ConversationLoading } from './conversation-loading';
@@ -74,6 +76,7 @@ const ConversationRoom = dynamic(
   () => import('./conversation-room').then((module) => module.ConversationRoom),
   { loading: () => <ConversationLoading /> },
 );
+const InboxSearch = dynamic(() => import('./inbox-search').then((module) => module.InboxSearch));
 export function Messenger({
   conversationId,
   sidebarOnly = false,
@@ -81,6 +84,8 @@ export function Messenger({
   conversationId?: string;
   sidebarOnly?: boolean;
 }) {
+  const search = useSearchParams();
+  if (!conversationId && !sidebarOnly && search.get('search') === '1') return <InboxSearch />;
   return <ContextMessenger conversationId={conversationId} sidebarOnly={sidebarOnly} />;
 }
 function ContextMessenger({
@@ -281,8 +286,18 @@ function ContextMessenger({
           new URLSearchParams({ from: returnPath }),
       );
   }
+  const optionsReturnPath = conversationId
+    ? messagingReturnPath('/personal/messages/' + conversationId + '?' + search)
+    : returnPath;
   const listTools = (
-    <InboxOptions returnPath={returnPath} onSelect={choosePreset} openSaved={openSaved} />
+    <InboxOptions
+      returnPath={optionsReturnPath}
+      onSelect={choosePreset}
+      openSaved={openSaved}
+      invitations={
+        <MessagingInvitationsAction returnPath={optionsReturnPath} className={inboxStyle.tool} />
+      }
+    />
   );
 
   const inboxControls = showInbox && (

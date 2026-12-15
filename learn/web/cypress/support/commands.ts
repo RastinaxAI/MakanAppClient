@@ -148,21 +148,42 @@ export function inViewport(selector: string, minimumHeight = 0) {
     });
 }
 
-export function choosePayer(value: 'Individual' | 'Organization') {
-  cy.get('[role="banner"] button')
-    .filter((_, element) =>
-      /^(انتخاب سهمیه|سهمیه عادی|سهمیه آموزشگاه)$/.test(
-        (element.getAttribute('aria-label') ?? element.innerText).trim(),
-      ),
-    )
-    .click();
-  cy.get('[role="dialog"]')
-    .should('be.visible')
-    .within(() => {
-      cy.get('select').select(value);
-      button('تأیید انتخاب').click();
+export function assistantControl(name: string) {
+  return cy.get(`[data-assistant-control="${name}"]:visible`).first();
+}
+
+export function openAssistantPane(name: 'history' | 'prompts' | 'status') {
+  cy.get('[data-assistant-workspace-root]').then(($root) => {
+    if (!$root.find('[data-assistant-context-panel]:visible').length)
+      assistantControl('menu').click();
+  });
+  cy.get('[data-assistant-context-panel]:visible').should('be.visible');
+  assistantControl(name).click();
+}
+
+export function returnToAssistantChat(from: string) {
+  const root = '[data-assistant-workspace-root]';
+  cy.get(root).should('have.attr', 'data-assistant-view', from);
+  assistantControl('back').click();
+  cy.get(root)
+    .should('not.have.attr', 'data-assistant-view', from)
+    .then(($root) => {
+      if ($root.attr('data-assistant-view') === 'menu') assistantControl('back').click();
     });
-  cy.get('[role="dialog"]').should('not.exist');
+  cy.get('textarea[aria-label="سؤال از دستیار"]').should('be.visible');
+}
+
+export function choosePayer(value: 'Individual' | 'Organization') {
+  openAssistantPane('status');
+  assistantControl('payer').click();
+  const payer = { Individual: 'اعتبار شخصی', Organization: 'اعتبار آموزشگاه' }[value];
+  cy.get('[data-assistant-subpage="payer"]')
+    .should('be.visible')
+    .contains('label', payer)
+    .find('input[type="radio"]')
+    .check();
+  cy.get('[data-assistant-subpage="payer"]').contains('button', 'اعمال و بازگشت به گفتگو').click();
+  returnToAssistantChat('status');
 }
 
 /** A readable response must fit the actual nested scrollport, not just the window. */

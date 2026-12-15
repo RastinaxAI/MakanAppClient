@@ -240,8 +240,10 @@
 }
 .tools {
   display: flex;
+  flex-direction: row-reverse;
   flex: none;
   align-items: center;
+  gap: 8px;
 }
 .tool {
   display: grid;
@@ -265,10 +267,10 @@
   height: 22px;
 }
 .header {
-  position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(96px, 1fr) minmax(0, auto) minmax(96px, 1fr);
   align-items: center;
-  gap: 0;
+  gap: 4px;
   flex: none;
   min-height: 60px;
   padding: 6px 4px;
@@ -280,11 +282,20 @@
 .header button {
   scroll-margin-block-start: calc(-1 * var(--inbox-controls-height, 0px));
 }
+.searchForm,
+.searchTabs {
+  display: flex;
+  gap: 8px;
+}
+.searchForm > input {
+  flex: 1;
+  min-inline-size: 0;
+}
+.searchTabs {
+  flex-wrap: wrap;
+}
 .heading {
-  position: absolute;
-  inset-inline: 52px;
   min-width: 0;
-  pointer-events: none;
   text-align: center;
   font-size: calc(15px * var(--text-scale, 1));
   font-weight: 600;
@@ -432,7 +443,7 @@
 
 .headerActions {
   display: flex;
-  margin-inline-start: auto;
+  justify-self: end;
 }
 .notificationRow {
   display: flex;

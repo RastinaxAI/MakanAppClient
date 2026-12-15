@@ -12,6 +12,9 @@ test('ordinary runtime opens the connected studio, ignores demo flags and return
       : route.abort(),
   );
   await request.post('http://127.0.0.1:3459/__test__/reset');
+  await request.post('http://127.0.0.1:3459/__test__/ai-integration', {
+    data: { usageMode: 'Unmetered' },
+  });
   const headers = { Origin: 'http://127.0.0.1:3159' };
   const phoneNumber = '09120000101';
   const challenge = await context.request.post('/api/client/auth/challenge', {
@@ -36,18 +39,31 @@ test('ordinary runtime opens the connected studio, ignores demo flags and return
   });
   await page.goto('/personal/assistant/studio?demo=1#samples');
   const studio = page.locator('[data-assistant-studio]');
-  await expect(studio.getByRole('textbox', { name: 'سؤال شما', exact: true })).toBeVisible();
-  await expect(studio.getByRole('textbox', { name: 'سؤال شما', exact: true })).toHaveValue('');
+  await expect(studio.getByRole('heading', { name: 'ابزارهای آموزشی', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'دیدن منابع نمونه', exact: true })).toHaveCount(0);
   await expect(page.locator('[data-assistant-result],[data-app-render-error]')).toHaveCount(0);
-  await page.getByRole('banner').getByRole('link', { name: 'بازگشت', exact: true }).click();
+  await studio.getByRole('button', { name: 'گفتگو با دستیار', exact: true }).click();
   await expect(page).toHaveURL((url) => url.pathname === '/personal/assistant' && !url.search);
   await expect(page.locator('[data-assistant-workspace-root]')).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true })).toHaveValue('');
   await expect(studio).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'دیدن منابع نمونه', exact: true })).toHaveCount(0);
   await expect(page.locator('[data-assistant-response],[data-app-render-error]')).toHaveCount(0);
   expect(writes).toEqual([]);
+  await page
+    .getByRole('textbox', { name: 'سؤال از دستیار', exact: true })
+    .fill('پرسش آزمایشی استودیو');
+  await page.getByRole('button', { name: 'ارسال سؤال', exact: true }).click();
+  await expect(page.locator('[data-assistant-result]')).toContainText(
+    'پاسخ واقعی قرارداد در محیط آزمون',
+  );
+  await expect(page).toHaveURL(/[?&]conversationId=[0-9a-f-]{36}/);
+  expect(writes.filter((path) => /\/ai\/chat(?:\/stream)?$/.test(path))).toEqual([
+    '/api/client/backend/api/v1/ai/chat/stream',
+  ]);
+  await page.goto('/personal/assistant');
+  await expect(page.getByRole('textbox', { name: 'سؤال از دستیار', exact: true })).toBeVisible();
   await info.attach('ordinary-runtime-evidence', {
     contentType: 'application/json',
     body: Buffer.from(

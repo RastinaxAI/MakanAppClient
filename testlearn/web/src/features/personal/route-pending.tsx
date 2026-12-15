@@ -152,7 +152,7 @@ export function PersonalRoutePending({
                     <InboxChrome
                       criteria={criteria}
                       onSelect={choose}
-                      tools={<InboxOptions returnPath={from} onSelect={choose} />}
+                      tools={<InboxOptions returnPath={from} onSelect={choose} disabled />}
                     />
                     {error == null ? (
                       <InboxRowsSkeleton />

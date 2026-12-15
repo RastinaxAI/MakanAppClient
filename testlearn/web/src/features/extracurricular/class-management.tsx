@@ -44,6 +44,7 @@ import {
 } from './api-model';
 import { StaticConnectedFrame } from './frame';
 import { ClassMemberWorkspace } from './class-member';
+import { ClassDetailsSettings } from './class-settings-details';
 import { useClassCommand } from './use-class-command';
 import { useClassViewState } from './frame';
 import { contextSignature } from '@/lib/client-surface';
@@ -1576,6 +1577,7 @@ function ClassSettings({ value }: { value: S['PersonalClassDto'] }) {
           <span className={uiClass('val')}>{value.title}</span>
         </div>
       </div>
+      <ClassDetailsSettings key={value.id} id={value.id} />
       <VersionForm
         primary
         version={value.version}

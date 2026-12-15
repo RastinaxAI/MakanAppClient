@@ -1,5 +1,5 @@
 'use client';
-import { useInterfaceCopy } from '@/content/i18n';
+import { useI18n, useInterfaceCopy } from '@/content/i18n';
 import { uiClass } from '@/components/ui/classes';
 
 import { ProductPage } from '@/components/layout/product-page';
@@ -62,6 +62,7 @@ type Session = components['schemas']['UserSessionResult'];
 const endpoint = '/api/client/security/sessions';
 export function SecurityDevices({ id }: { id?: string }) {
   const uiText = useInterfaceCopy(interfaceCopyForSecurityDevices);
+  const { t } = useI18n();
 
   const q = usePersonalApi<Session[]>(endpoint),
     { call, logout } = usePersonal();
@@ -141,6 +142,12 @@ export function SecurityDevices({ id }: { id?: string }) {
                         <dt>{uiText.text_1b292af7dfa0}</dt>
                         <dd>{date(row.createdAtUtc, true)}</dd>
                       </div>
+                      {row.lastActivityAtUtc && (
+                        <div>
+                          <dt>{t('release.sessionLastActivity')}</dt>
+                          <dd>{date(row.lastActivityAtUtc, true)}</dd>
+                        </div>
+                      )}
                       <div>
                         <dt>{uiText.text_5856d67fad0a}</dt>
                         <dd>{date(row.expiresAtUtc, true)}</dd>

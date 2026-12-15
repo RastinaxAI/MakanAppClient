@@ -1,5 +1,30 @@
 import { ids, id, make, sample, schemas, paged, classRow, assignment } from './state.mjs';
 import { referenceDashboard } from './design-case.mjs';
+export async function schoolCsvRoute({ url, bytes, req, auth, send }) {
+  const action = /^\/api\/v1\/organization\/people\/import\/(preview|execute)$/.exec(url.pathname);
+  if (!action || req.method !== 'POST') return false;
+  if (auth.context.activeRole !== 'Manager') return send({ code: 'AUTH_FORBIDDEN' }, 403);
+  const form = await new Request(url, {
+    method: 'POST',
+    headers: { 'Content-Type': req.headers['content-type'] ?? '' },
+    body: bytes,
+  }).formData();
+  const file = form.get('file');
+  const operationId = form.get('clientOperationId');
+  const execute = action[1] === 'execute';
+  if (!(file instanceof File) || (execute && !operationId))
+    return send({ code: 'SCHOOL_IMPORT_INVALID_FILE' }, 400);
+  const [header, row] = (await file.text()).trim().split('\n');
+  if (header !== 'clientRowId,firstName,lastName,phone,role' || !row)
+    return send({ code: 'SCHOOL_IMPORT_INVALID_FILE' }, 400);
+  return send({
+    organizationId: auth.context.organizationId,
+    clientOperationId: operationId,
+    replayed: false,
+    capacityBefore: { studentLimit: null, teacherLimit: null, studentsUsed: 0, teachersUsed: 0 },
+    rows: [{ rowNumber: 2, clientRowId: row.split(',')[0], role: 'Student', status: execute ? 'PersonCreated' : 'ReadyForPerson' }],
+  });
+}
 export function schoolRoute({ state, url, body, auth, send, req }) {
   const p = url.pathname,
     role = auth.context.activeRole;

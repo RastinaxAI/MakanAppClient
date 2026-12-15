@@ -13,7 +13,6 @@ import {
   Paperclip,
   Plus,
   Search,
-  Sparkles,
   X,
 } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
@@ -61,6 +60,7 @@ import {
 } from './navigation';
 import { useAssistantNavigation, type AssistantPositions } from './use-assistant-navigation';
 import { RecentConversations } from './recent-conversations';
+import { SavedAssistantTurns } from './saved-turns';
 import { AssistantSubscription } from './subscription';
 import { AssistantLoadingWorkspace, AssistantStarter } from './starter';
 import { isTransientReadError } from '../read-state';
@@ -1017,37 +1017,14 @@ function AssistantWorkspace({
                       <Button onClick={startNew}>{t.newConversation}</Button>
                     </div>
                   )}
-                  {historyVisible &&
-                    history.data?.turns.map((turn, index) =>
-                      turn.role.toLowerCase() === 'user' ? (
-                        <div
-                          className={appearance.turn}
-                          key={'history-' + index}
-                          data-assistant-history-turn="user"
-                        >
-                          <div className="bubble mine" data-assistant-question>
-                            <b className={appearance.you}>{uiText.v102Ui.you}</b>
-                            <p className="message" dir="auto">
-                              {turn.text}
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        <div
-                          className={appearance.turn}
-                          key={'history-' + index}
-                          data-assistant-history-turn="assistant"
-                        >
-                          <section className="bubble v5-native-form" data-assistant-result>
-                            <header data-assistant-response-header>
-                              <Sparkles size={23} aria-hidden="true" />
-                              <b>{translate('assistant.title')}</b>
-                            </header>
-                            <AssistantText text={turn.text} />
-                          </section>
-                        </div>
-                      ),
-                    )}
+                  {historyVisible && history.data && (
+                    <SavedAssistantTurns
+                      key={history.data.conversationId + ':' + historyScope}
+                      history={history.data}
+                      scope={historyScope}
+                      disabled={blocked}
+                    />
+                  )}
                   {policy.isError && <p role="status">{ai.creditCheckFailed}</p>}
                   {draft.trim().length > 4000 && <p role="status">{adaptiveUi.questionTooLong}</p>}
                   {contextMismatch && <p role="status">{uiText.v6Ui.assistantSchoolContext}</p>}

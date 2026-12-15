@@ -103,6 +103,8 @@ export function aiIntegrationRoute({ state, auth, url, req, res, body, send }) {
     while (turns.reduce((n, t) => n + [...t.text].length, 0) > 12000) turns.shift();
     return send({ conversationId: history[1].replaceAll('-', ''), turns });
   }
+  if (/^\/api\/v1\/ai\/conversations(?:\/search|\/[^/]+\/transcript)?$/.test(path))
+    return send({ code: 'NOT_FOUND' }, 404);
   if (!options?.enabled)
     return send(
       {
